@@ -84,9 +84,9 @@ const char * const flash_types[] = {	/* also used in buzzmu(mcastu.c) */
 	"ice strike",
 	"sleep ray",
 	"finger of death",
-	"bolt of lightning",	/* There is no spell, used for retribution */
+	"lightning bolt",	/* spell, and used for retribution */
 	"",
-	"",
+	"acid blast",
 	"",
 	"",
 
@@ -1972,6 +1972,7 @@ boolean ordinary;
 			 break;
 		case WAN_LIGHTNING:
 		    makeknown(WAN_LIGHTNING);
+		case SPE_LIGHTNING_BOLT:
 		    if (how_resistant(SHOCK_RES) < 100) {
 				You("shock yourself!");
 				damage = resist_reduce(d(12,6),SHOCK_RES);
@@ -2231,6 +2232,7 @@ boolean ordinary;
 		    break;
 		case WAN_ACID:
 		    makeknown(WAN_ACID);
+		case SPE_ACID_BLAST:
 		    if (Acid_resistance) {
 			shieldeff(u.ux, u.uy);
 			pline_The("acid doesn't seem to hurt!");
@@ -2626,6 +2628,10 @@ register struct	obj	*obj;
 			buzz(AD_MAGM + 9, u.ulevel / sp_skill + 1, u.ux, u.uy, u.dx, u.dy);
 		 } else if (otyp >= SPE_FLAME && otyp <= SPE_FINGER_OF_DEATH) {
 			buzz(otyp - SPE_MAGIC_MISSILE + 10, u.ulevel / 2 + 1, u.ux, u.uy, u.dx, u.dy);
+		 } else if (otyp == SPE_LIGHTNING_BOLT) {
+			buzz(ZT_SPELL(ZT_LIGHTNING), u.ulevel / 2 + 1, u.ux, u.uy, u.dx, u.dy);
+		 } else if (otyp == SPE_ACID_BLAST) {
+			buzz(ZT_SPELL(ZT_ACID), u.ulevel / 2 + 1, u.ux, u.uy, u.dx, u.dy);
 		 } else if (otyp == WAN_ACID) {
 			buzz(ZT_WAND(ZT_ACID), 6, u.ux, u.uy, u.dx, u.dy);
 		 } else if (otyp >= WAN_MAGIC_MISSILE && otyp <= WAN_LIGHTNING) {
@@ -3226,6 +3232,10 @@ struct obj **ootmp;	/* to return worn armor for caller to disintegrate */
 		    break;
 		}
 		tmp = d(nd,ray_sides);
+		if (spellcaster) {
+		    tmp += spell_damage_bonus();
+		    if (tmp < 1) tmp = 1;
+		}
 		if (!rn2(6)) _erode_obj(MON_WEP(mon),AD_ACID);
 		if (!rn2(6)) erode_armor(mon, TRUE);
 		break;
@@ -3507,7 +3517,10 @@ register int dx,dy;
 	 }
 
     /* if its a Hero Spell then get its SPE_TYPE */
-    spell_type = is_hero_spell(type) ? SPE_MAGIC_MISSILE + abstype : 0;
+    spell_type = !is_hero_spell(type) ? 0 :
+		 (abstype == ZT_LIGHTNING) ? SPE_LIGHTNING_BOLT :
+		 (abstype == ZT_ACID) ? SPE_ACID_BLAST :
+		 SPE_MAGIC_MISSILE + abstype;
 
     fltxt = flash_types[(type <= -30) ? abstype : abs(type)];
     if(u.uswallow) {

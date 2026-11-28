@@ -966,6 +966,8 @@ boolean atme;
 	 */
 	case SPE_ICE_STRIKE:
 	case SPE_FLAME:
+	case SPE_LIGHTNING_BOLT:
+	case SPE_ACID_BLAST:
 	    if (role_skill >= P_SKILLED) {
 	        if (throwspell()) {
 		    cc.x=u.dx;cc.y=u.dy;
@@ -979,10 +981,16 @@ boolean atme;
 			    }
 			} else {
 			    explode(u.dx, u.dy,
+				    (pseudo->otyp == SPE_LIGHTNING_BOLT) ? 15 :
+				    (pseudo->otyp == SPE_ACID_BLAST) ? 17 :
 				    pseudo->otyp - SPE_MAGIC_MISSILE + 10,
 				    max(1, u.ulevel/2 + 1 + spell_damage_bonus()), 0,
 					(pseudo->otyp == SPE_ICE_STRIKE) ?
-						EXPL_FROSTY : EXPL_FIERY);
+						EXPL_FROSTY :
+					(pseudo->otyp == SPE_LIGHTNING_BOLT) ?
+						EXPL_MAGICAL :
+					(pseudo->otyp == SPE_ACID_BLAST) ?
+						EXPL_NOXIOUS : EXPL_FIERY);
 			}
 			u.dx = cc.x+rnd(3)-2; u.dy = cc.y+rnd(3)-2;
 			if (!isok(u.dx,u.dy) || !cansee(u.dx,u.dy) ||
