@@ -1720,3 +1720,19 @@ Farlooking at any `z` monster now reads **"z       a bizarre monster (merozalghu
 
 Checked in wizard mode by farlooking at a created merozalghu and a zruty: both read "a bizarre monster (...)". The `items` stress test ran clean. Only the binary changes.
 
+## Batch 183: weaker merozalghi breath
+
+Acid breath of the merozalghi is toned down (`monst.c`). A monster's breath is rolled as `damn * max(damd, 6) / 6` dice of d6 (Batch 25), so the listed dice and the real damage were: lesser merozalghu 2d12 (4d6, average 14) and lesser soldier 3d12 (6d6, 21), merozalghu and captain 4d12 and accursed 4d12 (all 8d6, 28). Now:
+
+| Monster | Breath now | Average |
+|---|---|---|
+| Lesser merozalghu | 2d6 | 7 |
+| Lesser merozalghu soldier | 2d6 | 7 |
+| Merozalghu | 3d6 | 10.5 |
+| Merozalghu captain | 3d6 | 10.5 |
+| Accursed merozalghu | 4d6 | 14 |
+
+**Miralt is unchanged** (6d12, which rolls as 12d6, average 42), and the warlock, shaman, necromancer and cultist still have no breath. The monsters' other attacks, and how often they breathe, are as before. A hero polymorphed into one uses the new dice for `#monster`. The monster list is unchanged, so saves still load.
+
+Checked that the data files rebuild and the `items` stress test ran clean. I did not sample actual breath damage in play (a first try with a slowed monster ended with the test hero dead before any breath), so the figures follow from the formula only.
+
