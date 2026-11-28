@@ -1750,3 +1750,7 @@ The aimed scroll of fire (Batch 184) now deals dice instead of the vanilla small
 
 Checked in wizard mode with a temporary log of the damage passed to `explode()`: cursed scrolls gave 1 to 6 (seven readings, 1,1,2,2,4,5,6), two uncursed gave 10 and 14, and one blessed gave 23. The `use` and `items` stress tests ran clean. The uncursed and blessed samples are too few to show the full range.
 
+## Batch 186: scroll of ice price
+
+The scroll of ice now costs **100** zorkmids (it was 200), the same as the scroll of fire (`objects.c`). The scrolls of shocking grasp and confuse monster were already both 100, so they are unchanged; the spellbooks still differ because a spellbook's price is 100 times its level (shocking grasp is level 1, confuse monster level 2), which was left alone at the user's word. Shop prices only: the binary changes, saves still load, and the `items` stress test ran clean.
+
