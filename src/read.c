@@ -1507,7 +1507,7 @@ register struct obj	*sobj;
 		}
 		if (Underwater) {
 			pline_The("water around you vaporizes violently!");
-			explode(u.ux, u.uy, 11, (2*(rn1(3, 3) + 2 * cval) + 1)/3,
+			explode(u.ux, u.uy, 11, d(3 + 2 * cval, 6),
 							SCROLL_CLASS, EXPL_FIERY);
 			return(1);
 		}
@@ -1531,7 +1531,7 @@ register struct obj	*sobj;
 			pline_The("scroll erupts in a tower of flame!");
 			burn_away_slime();
 		    }
-		    explode(cc.x, cc.y, 11, (2*(rn1(3, 3) + 2 * cval) + 1)/3,
+		    explode(cc.x, cc.y, 11, d(3 + 2 * cval, 6),
 							SCROLL_CLASS, EXPL_FIERY);
 		}
 		return(1);

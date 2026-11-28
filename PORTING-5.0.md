@@ -1744,3 +1744,9 @@ Checked in wizard mode: the prompt appears after the usual messages, escape give
 
 Also noted (no change): the merozalghi breath figures in Batch 183 are as the user liked them.
 
+## Batch 185: scroll of fire damage
+
+The aimed scroll of fire (Batch 184) now deals dice instead of the vanilla small-number formula: **cursed 1d6, uncursed 3d6, blessed 5d6** (`read.c`, `d(3 + 2*bcsign, 6)`; it was 1-2, 2-3 and 3-5 points), against the scroll of ice's 2d6, 4d6 and 6d6. The same dice apply when the scroll is read underwater. Fire keeps its extras: it burns items and doors in the blast, and the explosion still burns away sliming when it reaches you. Everything else about the scroll is as in Batch 184, and monsters reading one are unchanged (`muse.c`).
+
+Checked in wizard mode with a temporary log of the damage passed to `explode()`: cursed scrolls gave 1 to 6 (seven readings, 1,1,2,2,4,5,6), two uncursed gave 10 and 14, and one blessed gave 23. The `use` and `items` stress tests ran clean. The uncursed and blessed samples are too few to show the full range.
+
