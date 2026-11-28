@@ -1708,3 +1708,9 @@ The Bard's gods (`role.c`) are now **St. Cuthbert** (lawful), **Fharlanghn** (ne
 
 Checked in wizard mode on the ^X screen: a neutral Bard worships Fharlanghn and a chaotic Bard Olidammara, with St. Cuthbert listed as the lawful god.
 
+## Batch 181: fewer fumble boots, more boots of shielding
+
+Generation probabilities in `objects.c`: **fumble boots 11 to 7** and **boots of shielding 2 to 6** (out of 1000 among armor; the armor class still sums to 1000, and `makedefs` built without a probability error). Fumble boots are now about 1 armor piece in 140 (and 5.6% of boots rather than 8.7%), boots of shielding about 1 in 170. Nothing else about either changes. Only newly generated objects are affected; saves and bones still load.
+
+Checked that the data files rebuild cleanly and the `items` stress test ran clean. I did not sample generated boots to measure the rates.
+

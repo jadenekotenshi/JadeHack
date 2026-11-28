@@ -621,13 +621,13 @@ BOOTS("elven boots", "mud boots",
 BOOTS("kicking boots", "buckled boots",
 		0, 1,  0,         11, 2, 15,  8,  9, 0, IRON, CLR_BROWN),
 BOOTS("fumble boots", "riding boots",
-		0, 1,  FUMBLING,  11, 2, 20, 30,  9, 0, LEATHER, HI_LEATHER),
+		0, 1,  FUMBLING,   7, 2, 20, 30,  9, 0, LEATHER, HI_LEATHER),
 BOOTS("levitation boots", "snow boots",
 		0, 1,  LEVITATION,11, 2, 15, 30,  9, 0, LEATHER, HI_LEATHER),
 /* fixed appearance: immune to bear traps, spear traps, spiked pits and
    wounded legs */
 BOOTS("boots of shielding", "crystal boots",
-		0, 1,  0,		2, 2, 20, 100,  8, 0, GEMSTONE, HI_GLASS),
+		0, 1,  0,		6, 2, 20, 100,  8, 0, GEMSTONE, HI_GLASS),
 #undef HELM
 #undef CLOAK
 #undef SHIELD
