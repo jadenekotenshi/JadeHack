@@ -1714,3 +1714,9 @@ Generation probabilities in `objects.c`: **fumble boots 11 to 7** and **boots of
 
 Checked that the data files rebuild cleanly and the `items` stress test ran clean. I did not sample generated boots to measure the rates.
 
+## Batch 182: the `z` class is a "bizarre monster"
+
+Farlooking at any `z` monster now reads **"z       a bizarre monster (merozalghu)"** instead of "a zruty (merozalghu)": the class description in `monexplain` (`drawing.c`) changes from "zruty" to "bizarre monster". The same string is used by the symbol-only `/` lookup, the genocide-by-class prompt (typing "bizarre" now matches the class, while a monster named "zruty" still matches that monster) and the pickup/object-class menu; the zruty monster itself is untouched, as is its `data.base` entry.
+
+Checked in wizard mode by farlooking at a created merozalghu and a zruty: both read "a bizarre monster (...)". The `items` stress test ran clean. Only the binary changes.
+
