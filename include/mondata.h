@@ -116,7 +116,10 @@
 #define is_domestic(ptr)	(((ptr)->mflags2 & M2_DOMESTIC) != 0L)
 #define is_demon(ptr)		(((ptr)->mflags2 & M2_DEMON) != 0L)
 #define hates_blessed(ptr)	(is_undead(ptr) || is_demon(ptr) || \
-				 (ptr) == &mons[PM_IMPEDE])
+				 (ptr) == &mons[PM_IMPEDE] || \
+				 (ptr)->mlet == S_IMP || \
+				 (ptr)->mlet == S_VAMPIRE || \
+				 (ptr)->mlet == S_ZRUTY)
 #define is_mercenary(ptr)	(((ptr)->mflags2 & M2_MERC) != 0L)
 #define is_male(ptr)		(((ptr)->mflags2 & M2_MALE) != 0L)
 #define is_female(ptr)		(((ptr)->mflags2 & M2_FEMALE) != 0L)

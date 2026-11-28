@@ -1093,7 +1093,24 @@ register struct obj	*sobj;
 	    }
 	case SCR_DESTROY_ARMOR:
 	    {
-		otmp = some_armor(&youmonst);
+		/* as in NetHack 5.0: uncursed it only wears two to four of your
+		   worn pieces down (and finishes off one that is already
+		   ruined), blessed lets you pick the piece to destroy, and
+		   cursed destroys a random one */
+		struct obj *worn[7];
+		int nworn = 0, i, hits;
+
+		if (uarmc) worn[nworn++] = uarmc;
+		if (uarm) worn[nworn++] = uarm;
+#ifdef TOURIST
+		if (uarmu) worn[nworn++] = uarmu;
+#endif
+		if (uarmh) worn[nworn++] = uarmh;
+		if (uarmg) worn[nworn++] = uarmg;
+		if (uarmf) worn[nworn++] = uarmf;
+		if (uarms) worn[nworn++] = uarms;
+		otmp = nworn ? worn[rn2(nworn)] : (struct obj *)0;
+
 		if(confused) {
 			if(!otmp) {
 				strange_feeling(sobj,"Your bones itch.");
@@ -1105,18 +1122,67 @@ register struct obj	*sobj;
 			p_glow2(otmp, NH_PURPLE);
 			break;
 		}
-		if(!sobj->cursed || !otmp || !otmp->cursed) {
-		    if(!destroy_arm(otmp)) {
-			strange_feeling(sobj,"Your skin itches.");
-			exercise(A_STR, FALSE);
-			exercise(A_CON, FALSE);
-			return(1);
-		    } else
+		if (!otmp) {
+		    strange_feeling(sobj,"Your skin itches.");
+		    exercise(A_STR, FALSE);
+		    exercise(A_CON, FALSE);
+		    return(1);
+		}
+		if (sobj->blessed && nworn > 1) {
+		    /* choose which piece goes */
+		    winid win = create_nhwindow(NHW_MENU);
+		    menu_item *sel = (menu_item *)0;
+		    anything any;
+		    int n;
+
+		    known = TRUE;
+		    any.a_void = 0;
+		    start_menu(win);
+		    for (i = 0; i < nworn; i++) {
+			any.a_obj = worn[i];
+			add_menu(win, NO_GLYPH, &any, worn[i]->invlet, 0,
+				 ATR_NONE, doname(worn[i]), MENU_UNSELECTED);
+		    }
+		    end_menu(win, "Destroy which piece of armor?");
+		    n = select_menu(win, PICK_ONE, &sel);
+		    destroy_nhwindow(win);
+		    if (n > 0) {
+			otmp = sel[0].item.a_obj;
+			free((genericptr_t)sel);
+		    }
+		    /* (nothing chosen: the random piece above) */
+		    if (!destroy_arm(otmp))
+			pline("%s is untouched.", Yname2(otmp));
+		} else if (sobj->cursed) {
+		    if (otmp->cursed) {	/* armor and scroll both cursed */
+			Your("%s %s.", xname(otmp), otense(otmp, "vibrate"));
+			if (otmp->spe >= -6) otmp->spe--;
+			make_stunned(HStun + rn1(10, 10), TRUE);
+		    } else if (destroy_arm(otmp)) {
 			known = TRUE;
-		} else {	/* armor and scroll both cursed */
-		    Your("%s %s.", xname(otmp), otense(otmp, "vibrate"));
-		    if (otmp->spe >= -6) otmp->spe--;
-		    make_stunned(HStun + rn1(10, 10), TRUE);
+		    } else {
+			pline("%s is untouched.", Yname2(otmp));
+		    }
+		} else {
+		    /* two to four random pieces worn down by a level each; one
+		       that is already as ruined as it gets is destroyed, and
+		       that ends it */
+		    for (hits = rn1(3, 2); hits > 0; hits--) {
+			otmp = worn[rn2(nworn)];
+			if (otmp->oerodeproof) {
+			    pline("%s is not affected.", Yname2(otmp));
+			    continue;
+			}
+			if (greatest_erosion(otmp) >= MAX_ERODE) {
+			    if (destroy_arm(otmp)) {
+				known = TRUE;
+				break;
+			    }
+			} else {
+			    (void) _erode_obj(otmp, AD_MAGM);
+			    known = TRUE;
+			}
+		    }
 		}
 	    }
 	    break;
