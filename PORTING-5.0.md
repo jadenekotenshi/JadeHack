@@ -1736,3 +1736,11 @@ Acid breath of the merozalghi is toned down (`monst.c`). A monster's breath is r
 
 Checked that the data files rebuild and the `items` stress test ran clean. I did not sample actual breath damage in play (a first try with a slowed monster ended with the test hero dead before any breath), so the figures follow from the formula only.
 
+## Batch 184: the scroll of fire is aimed
+
+Reading a scroll of fire now works like the scroll of ice (`read.c`): "You have found a scroll of fire!" and a cursor prompt, "Where do you want to center the blast?". The blast is the same one as before (a fiery explosion of `(2*(rn1(3,3) + 2*bcsign) + 1)/3` damage, so a blessed scroll hits harder and a cursed one softer), but it is centered on the square you pick, within sight and fewer than about 5 squares away (`distu` under 32, as the ice scroll). Picking your own square gives the old behavior: "The scroll erupts in a tower of flame!" and burning slime away. As with the ice scroll, **cancelling** the prompt ("Never mind.") or picking an unseen or too-distant square ("You feel a sudden warmth.") **wastes the scroll**. Confused reading is unchanged (it only singes your hands, or is a pretty fire if you resist), and reading **underwater** still centers on you ("The water around you vaporizes violently!"). Monsters reading one are unchanged (`muse.c`).
+
+Checked in wizard mode: the prompt appears after the usual messages, escape gives "Never mind.", an unseen target gives "You feel a sudden warmth.", aiming at yourself caught a pet and burned a door next to the hero, and aiming two squares west caught a kitten in the tower of flame. The `use` and `items` stress tests ran clean. I did not check the blast's damage numbers in play, or the underwater and slime cases.
+
+Also noted (no change): the merozalghi breath figures in Batch 183 are as the user liked them.
+

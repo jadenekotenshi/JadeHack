@@ -1505,14 +1505,35 @@ register struct obj	*sobj;
 		    }
 		    return(1);
 		}
-		if (Underwater)
+		if (Underwater) {
 			pline_The("water around you vaporizes violently!");
-		else {
-		    pline_The("scroll erupts in a tower of flame!");
-		    burn_away_slime();
-		}
-		explode(u.ux, u.uy, 11, (2*(rn1(3, 3) + 2 * cval) + 1)/3,
+			explode(u.ux, u.uy, 11, (2*(rn1(3, 3) + 2 * cval) + 1)/3,
 							SCROLL_CLASS, EXPL_FIERY);
+			return(1);
+		}
+		{
+		    /* like the scroll of ice, the blast is aimed */
+		    coord cc;
+
+		    You("have found a scroll of fire!");
+		    pline("Where do you want to center the blast?");
+		    cc.x = u.ux;
+		    cc.y = u.uy;
+		    if (getpos(&cc, TRUE, "the desired position") < 0) {
+			pline("%s", Never_mind);
+			return(1);
+		    }
+		    if (!cansee(cc.x, cc.y) || distu(cc.x, cc.y) >= 32) {
+			You_feel("a sudden warmth.");
+			return(1);
+		    }
+		    if (cc.x == u.ux && cc.y == u.uy) {
+			pline_The("scroll erupts in a tower of flame!");
+			burn_away_slime();
+		    }
+		    explode(cc.x, cc.y, 11, (2*(rn1(3, 3) + 2 * cval) + 1)/3,
+							SCROLL_CLASS, EXPL_FIERY);
+		}
 		return(1);
 	case SCR_EARTH:
 	    /* TODO: handle steeds */
