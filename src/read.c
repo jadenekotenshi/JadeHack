@@ -1661,6 +1661,11 @@ register struct obj	*sobj;
 		}
 		punish(sobj);
 		break;
+	case SCR_TEMPEST:
+		known = TRUE;
+		pline("Violent winds swirl around you!");
+		tempest(u.ux, u.uy, 1, 50);
+		break;
 	case SCR_ICE: {
 		coord cc;
 		int dam, x, y;

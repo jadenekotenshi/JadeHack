@@ -1798,6 +1798,8 @@ E void FDECL(show_region, (NhRegion*, XCHAR_P, XCHAR_P));
 E void FDECL(save_regions, (int,int));
 E void FDECL(rest_regions, (int,BOOLEAN_P));
 E NhRegion* FDECL(create_gas_cloud, (XCHAR_P, XCHAR_P, int, size_t));
+E void FDECL(tempest, (int,int,int,int));
+E void NDECL(chain_lightning);
 
 /* ### restore.c ### */
 

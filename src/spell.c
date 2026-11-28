@@ -30,7 +30,6 @@ STATIC_DCL boolean FDECL(dospellmenu, (const char *,int,int *));
 STATIC_DCL int FDECL(percent_success, (int));
 STATIC_DCL int NDECL(throwspell);
 STATIC_DCL void NDECL(cast_protection);
-STATIC_DCL void NDECL(cast_reflection);
 STATIC_DCL void FDECL(spell_backfire, (int));
 STATIC_DCL const char *FDECL(spelltypemnemonic, (int));
 STATIC_DCL int FDECL(isqrt, (int));
@@ -436,6 +435,24 @@ register struct obj *spellbook;
 			return 0;
 		}
 
+		/* A book that is not cursed shows what spell it teaches once
+		   you begin to read it (from GnollHack), and you may stop; a
+		   cursed one reveals nothing.  Neither says whether it is
+		   blessed or uncursed. */
+		if (!spellbook->cursed && !confused &&
+		    booktype != SPE_BOOK_OF_THE_DEAD &&
+		    !objects[booktype].oc_name_known) {
+		    char qbuf[QBUFSZ];
+
+		    makeknown(booktype);
+		    Sprintf(qbuf, "This is %s.  Continue reading?",
+			    an(xname(spellbook)));
+		    if (yn(qbuf) != 'y') {
+			delay = 0;
+			return(1);
+		    }
+		}
+
 		/* Books are often wiser than their readers (Rus.) */
 		spellbook->in_use = TRUE;
 		if ((!spellbook->blessed || (spellbook->blessed && Role_if(PM_CAVEMAN))) &&
@@ -447,8 +464,10 @@ register struct obj *spellbook;
 			int read_ability = ACURR(A_INT) + 4 + u.ulevel/2
 			    - 2*objects[booktype].oc_level
 			    + ((ublindf && ublindf->otyp == LENSES) ? 2 : 0);
-			/* only wizards know if a spell is too difficult */
-			if (Role_if(PM_WIZARD) && read_ability < 20 &&
+			/* only wizards and witches know if a spell is too
+			   difficult */
+			if ((Role_if(PM_WIZARD) || Role_if(PM_WITCH)) &&
+			    read_ability < 20 &&
 			    !confused) {
 			    char qbuf[QBUFSZ];
 			    Sprintf(qbuf,
@@ -779,23 +798,6 @@ cast_protection()
 	}
 }
 
-STATIC_OVL void
-cast_reflection()
-{
-	if (HReflecting) {
-		if (!Blind)
-			pline("The shimmering globe around you becomes slightly brighter.");
-		else
-			You_feel("slightly more smooth.");
-	} else {
-		if (!Blind)
-			pline("A shimmering globe appears around you!");
-		else
-			You_feel("smooth.");
-	}
-	incr_itimeout(&HReflecting, rn1(10, HReflecting ? 20 : 100));
-}
-
 /* attempting to cast a forgotten spell will cause disorientation */
 STATIC_OVL void
 spell_backfire(spell)
@@ -968,6 +970,7 @@ boolean atme;
 	case SPE_FLAME:
 	case SPE_LIGHTNING_BOLT:
 	case SPE_ACID_BLAST:
+	case SPE_POISON_BLAST:
 	    if (role_skill >= P_SKILLED) {
 	        if (throwspell()) {
 		    cc.x=u.dx;cc.y=u.dy;
@@ -983,13 +986,15 @@ boolean atme;
 			    explode(u.dx, u.dy,
 				    (pseudo->otyp == SPE_LIGHTNING_BOLT) ? 15 :
 				    (pseudo->otyp == SPE_ACID_BLAST) ? 17 :
+				    (pseudo->otyp == SPE_POISON_BLAST) ? 16 :
 				    pseudo->otyp - SPE_MAGIC_MISSILE + 10,
 				    max(1, u.ulevel/2 + 1 + spell_damage_bonus()), 0,
 					(pseudo->otyp == SPE_ICE_STRIKE) ?
 						EXPL_FROSTY :
 					(pseudo->otyp == SPE_LIGHTNING_BOLT) ?
 						EXPL_MAGICAL :
-					(pseudo->otyp == SPE_ACID_BLAST) ?
+					(pseudo->otyp == SPE_ACID_BLAST ||
+					 pseudo->otyp == SPE_POISON_BLAST) ?
 						EXPL_NOXIOUS : EXPL_FIERY);
 			}
 			u.dx = cc.x+rnd(3)-2; u.dy = cc.y+rnd(3)-2;
@@ -1000,11 +1005,15 @@ boolean atme;
 			    u.dy = cc.y;
 		        }
 		    }
+		    /* the blast of poison leaves a stinking cloud there,
+		       like the scroll of stinking cloud */
+		    if (pseudo->otyp == SPE_POISON_BLAST)
+			(void) create_gas_cloud(cc.x, cc.y, 3, 8);
 		}
 		break;
 	    } /* else fall through... */
 
-	case SPE_STENCH:
+
 		if (atme) u.dx = u.dy = u.dz = 0;
 		else if (!getdir((char *)0)) {
 		    pline_The("magical energy is released!");
@@ -1111,16 +1120,25 @@ boolean atme;
 		if (!jump(max(role_skill,1)))
 			pline("%s", nothing_happens);
 		break;
-	case SPE_DETECT_FOOT:
-		pline("Your nose tingles, and you smell feet!");
-		if (nolimbs(youmonst.data) || slithy(youmonst.data)) {
-			pline("You aren't sure where the feet might be, though.");
-		} else {
-			pline("You see here a %s on the end of your %s.",body_part(FOOT),body_part(LEG));
-		}
+	case SPE_CHAIN_LIGHTNING:
+		chain_lightning();
 		break;
-	case SPE_REFLECTION:
-		cast_reflection();
+	case SPE_TEMPEST:
+		/* a blast of wind around you: wider with skill, and at Expert
+		   it can be aimed (the skill only changes how far it reaches
+		   and how often what it throws about is left stunned) */
+		if (role_skill >= P_EXPERT) {
+		    if (throwspell()) {
+			pline("Winds swirl around the target!");
+			tempest(u.dx, u.dy, 2, 95);
+		    }
+		} else if (role_skill >= P_SKILLED) {
+		    pline("Winds swirl around you!");
+		    tempest(u.ux, u.uy, 2, 75);
+		} else {
+		    pline("Winds swirl around you!");
+		    tempest(u.ux, u.uy, 1, 50);
+		}
 		break;
 	case SPE_SHOCKING_GRASP:
 		/* hits stored depend on skill in attack spells */
@@ -1493,48 +1511,48 @@ int spell;
 		     uwep->oartifact == ART_BOLINE_OF_CERRIDWEN ||
 		     uwep->oartifact == ART_BESOM_OF_HECATE))
 	{
-#define STAFFBONUS 50
+		/* wizards and priests get half as much again from a staff */
+		int staffbonus = (Role_if(PM_WIZARD) || Role_if(PM_PRIEST)) ? 75 : 50;
 		if (spell_skilltype(spellid(spell)) == P_CLERIC_SPELL && uwep->otyp == STAFF_OF_HOLINESS)
 		{
-			chance += STAFFBONUS;
+			chance += staffbonus;
 		}
 		if (spell_skilltype(spellid(spell)) == P_HEALING_SPELL &&
 			(uwep->otyp == STAFF_OF_HEALING ||
 			 uwep->oartifact == ART_BOLINE_OF_CERRIDWEN))
 		{
-			chance += STAFFBONUS;
+			chance += staffbonus;
 		}
 		if (spell_skilltype(spellid(spell)) == P_DIVINATION_SPELL && uwep->otyp == STAFF_OF_DIVINATION)
 		{
-			chance += STAFFBONUS;
+			chance += staffbonus;
 		}
 		if (spell_skilltype(spellid(spell)) == P_MATTER_SPELL && uwep->otyp == STAFF_OF_MATTER)
 		{
-			chance += STAFFBONUS;
+			chance += staffbonus;
 		}
 		if (spell_skilltype(spellid(spell)) == P_ESCAPE_SPELL && uwep->otyp == STAFF_OF_ESCAPE)
 		{
-			chance += STAFFBONUS;
+			chance += staffbonus;
 		}
 		if (spell_skilltype(spellid(spell)) == P_ATTACK_SPELL && uwep->otyp == STAFF_OF_BATTLE)
 		{
-			chance += STAFFBONUS;
+			chance += staffbonus;
 		}
 		/* a broom works as a staff of enchantment */
 		if (spell_skilltype(spellid(spell)) == P_ENCHANTMENT_SPELL &&
 			(uwep->otyp == STAFF_OF_ENCHANTMENT || uwep->otyp == BROOM ||
 			 uwep->oartifact == ART_BOLINE_OF_CERRIDWEN))
 		{
-			chance += STAFFBONUS;
+			chance += staffbonus;
 		}
 		/* the Besom of Hecate is a staff of every school (its broom
 		   nature already covers enchantment) */
 		if (uwep->oartifact == ART_BESOM_OF_HECATE &&
 			spell_skilltype(spellid(spell)) != P_ENCHANTMENT_SPELL)
 		{
-			chance += STAFFBONUS;
+			chance += staffbonus;
 		}
-#undef STAFFBONUS
 	}
 
 	/* Any athame, and the wizard staff, give a small bonus to every school.
@@ -1559,8 +1577,15 @@ int spell;
 		    case ATHAME_OF_BATTLE:	school = P_ATTACK_SPELL; break;
 		    case ATHAME_OF_ENCHANTMENT: school = P_ENCHANTMENT_SPELL; break;
 		}
-		if (school != P_NONE && spell_skilltype(spellid(spell)) == school)
-		    chance += ((Role_if(PM_WITCH) || Role_if(PM_BARD)) ? 50 : 30) - 10;
+		if (school != P_NONE && spell_skilltype(spellid(spell)) == school) {
+		    int abonus = (Role_if(PM_WITCH) || Role_if(PM_BARD)) ? 50 : 30;
+
+		    /* witches and healers get half as much again; bards, who
+		       fight better than they cast, do not */
+		    if (Role_if(PM_WITCH) || Role_if(PM_HEALER))
+			abonus = abonus * 3 / 2;
+		    chance += abonus - 10;	/* the plain athame's 10 is in */
+		}
 	}
 
 	/* Oh, wait... and there's one more.  Wizards are casters,

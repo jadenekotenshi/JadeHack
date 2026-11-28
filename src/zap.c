@@ -61,6 +61,11 @@ STATIC_DCL int FDECL(spell_hit_bonus, (int,BOOLEAN_P));
 
 #define is_hero_spell(type)	((type) >= 10 && (type) < 20)
 
+/* a tempest (spell or scroll): a wand of wind's blast centred on any square,
+   which can leave what it throws about stunned */
+static boolean in_tempest = FALSE;
+static int tempest_cx, tempest_cy, tempest_stun;
+
 #ifndef OVLB
 STATIC_VAR const char are_blinded_by_the_flash[];
 extern const char * const flash_types[];
@@ -85,7 +90,7 @@ const char * const flash_types[] = {	/* also used in buzzmu(mcastu.c) */
 	"sleep ray",
 	"finger of death",
 	"lightning bolt",	/* spell, and used for retribution */
-	"",
+	"poison blast",
 	"acid blast",
 	"",
 	"",
@@ -352,17 +357,35 @@ struct obj *otmp;
 		    }
 		}
 		break;
-	case WAN_WIND:
+	case WAN_WIND: {
+		int wcx = in_tempest ? tempest_cx : u.ux,
+		    wcy = in_tempest ? tempest_cy : u.uy;
+
 		/* Actually distance, not damage */
 		dmg = rnd(2) + (bigmonst(mtmp->data) ? 0 : rnd(3));	
-		hurtlex = sgn(mtmp->mx - u.ux);
-		hurtley = sgn(mtmp->my - u.uy);
-		if (hurtlex) { hurtley = rnd(3)-2; }
+		hurtlex = sgn(mtmp->mx - wcx);
+		hurtley = sgn(mtmp->my - wcy);
+		if (in_tempest && !hurtlex && !hurtley) {
+		    /* at the very centre of a tempest: any way at all */
+		    hurtlex = rn2(3) - 1;
+		    hurtley = rn2(3) - 1;
+		} else if (hurtlex) { hurtley = rnd(3)-2; }
 		else if (hurtley) { hurtlex = rnd(3)-2; }
 		pline("%s is blown around!",Monnam(mtmp));
 		mhurtle(mtmp,hurtlex,hurtley,dmg);
+		if (in_tempest && mtmp->mhp > 0 && tempest_stun > 0 &&
+			rn2(100) < tempest_stun) {
+		    if (!mtmp->mstun && canseemon(mtmp))
+			pline("%s is stunned by the winds!", Monnam(mtmp));
+		    if (mtmp->mstun && mtmp->mstuntime == 0)
+			mtmp->mstuntime = rnd(6);
+		    else
+			mtmp->mstuntime += rnd(6);
+		    mtmp->mstun = 1;
+		}
 		makeknown(otyp);
 		break;
+	    }
 	default:
 		impossible("What an interesting effect (%d)", otyp);
 		break;
@@ -1787,6 +1810,14 @@ bhitpile(obj,fhito,tx,ty)
 	    makeknown(obj->otyp);
     }
 
+    if (obj->otyp == WAN_WIND) {
+	/* the blast scatters the whole pile at once, so the objects `next_obj'
+	   would lead to are gone or elsewhere by the time we got to them */
+	if (level.objects[tx][ty])
+	    hitanything += (*fhito)(level.objects[tx][ty], obj);
+	return hitanything;
+    }
+
     poly_zapped = -1;
     for(otmp = level.objects[tx][ty]; otmp; otmp = next_obj) {
 		/* Fix for polymorph bug, Tim Wright */
@@ -2247,10 +2278,15 @@ boolean ordinary;
 		    break;
 
 		case WAN_STINKING_FOG:
-		case SPE_STENCH:
 		    /* zapped at yourself: a cloud on your own square (a line
 		       of them when aimed elsewhere; see weffects()) */
-		    if (obj->otyp == WAN_STINKING_FOG) makeknown(WAN_STINKING_FOG);
+		    makeknown(WAN_STINKING_FOG);
+		    (void) create_gas_cloud(u.ux, u.uy, 1, 8);
+		    break;
+		case SPE_POISON_BLAST:
+		    /* a poisoned blast of your own, and its cloud */
+		    if (!Reflecting)
+			poisoned("blast", A_DEX, "poisoned blast", 15);
 		    (void) create_gas_cloud(u.ux, u.uy, 1, 8);
 		    break;
 		default: impossible("object %d used?",obj->otyp);
@@ -2570,7 +2606,7 @@ register struct	obj	*obj;
 		disclose = TRUE;
 	} else
 #endif
-	if (otyp == WAN_STINKING_FOG || otyp == SPE_STENCH) {
+	if (otyp == WAN_STINKING_FOG) {
 	    /* a line of single-square stinking clouds; also fills the zapper's
 	       own square when zapped at yourself */
 	    int fx = u.ux, fy = u.uy, steps, range = rn1(6, 6);
@@ -2630,6 +2666,8 @@ register struct	obj	*obj;
 			buzz(otyp - SPE_MAGIC_MISSILE + 10, u.ulevel / 2 + 1, u.ux, u.uy, u.dx, u.dy);
 		 } else if (otyp == SPE_LIGHTNING_BOLT) {
 			buzz(ZT_SPELL(ZT_LIGHTNING), u.ulevel / 2 + 1, u.ux, u.uy, u.dx, u.dy);
+		 } else if (otyp == SPE_POISON_BLAST) {
+			buzz(ZT_SPELL(ZT_POISON_GAS), u.ulevel / 2 + 1, u.ux, u.uy, u.dx, u.dy);
 		 } else if (otyp == SPE_ACID_BLAST) {
 			buzz(ZT_SPELL(ZT_ACID), u.ulevel / 2 + 1, u.ux, u.uy, u.dx, u.dy);
 		 } else if (otyp == WAN_ACID) {
@@ -2673,6 +2711,137 @@ spell_damage_bonus()
 	tmp = 2;
 
     return tmp;
+}
+
+/*
+ * A tempest: the effect of a wand of wind on every square within `radius' of
+ * (cx,cy) that can be seen from there, except the hero's own.  What it blows
+ * about is left stunned `stunpct' percent of the time.  It does no damage of
+ * its own.  Used by the spell and the scroll of tempest.
+ */
+void
+tempest(cx, cy, radius, stunpct)
+int cx, cy, radius, stunpct;
+{
+	struct obj *pseudo = mksobj(WAN_WIND, FALSE, FALSE);
+	boolean was_known = objects[WAN_WIND].oc_name_known;
+	struct monst *mtmp, *mlist[64];
+	int x, y, i, nm = 0;
+
+	pseudo->blessed = pseudo->cursed = 0;
+	in_tempest = TRUE;
+	tempest_cx = cx;
+	tempest_cy = cy;
+	tempest_stun = stunpct;
+
+	/* monsters first, each of them once however far the wind throws it */
+	for (x = cx - radius; x <= cx + radius; x++)
+	    for (y = cy - radius; y <= cy + radius; y++) {
+		if (!isok(x, y) || (x == u.ux && y == u.uy)) continue;
+		if (!(x == cx && y == cy) && !clear_path(cx, cy, x, y))
+		    continue;
+		if ((mtmp = m_at(x, y)) != 0 && nm < 64) mlist[nm++] = mtmp;
+	    }
+	for (i = 0; i < nm; i++) {
+	    mtmp = mlist[i];
+	    if (mtmp->mhp <= 0) continue;
+	    bhitpos.x = mtmp->mx;
+	    bhitpos.y = mtmp->my;
+	    (void) bhitm(mtmp, pseudo);
+	}
+	for (x = cx - radius; x <= cx + radius; x++)
+	    for (y = cy - radius; y <= cy + radius; y++) {
+		if (!isok(x, y) || (x == u.ux && y == u.uy)) continue;
+		if (!(x == cx && y == cy) && !clear_path(cx, cy, x, y))
+		    continue;
+		if (level.objects[x][y]) {
+		    bhitpos.x = x;
+		    bhitpos.y = y;
+		    (void) bhitpile(pseudo, bhito, x, y);
+		}
+	    }
+	in_tempest = FALSE;
+	if (!was_known) objects[WAN_WIND].oc_name_known = 0;
+	obfree(pseudo, (struct obj *)0);
+	vision_full_recalc = 1;
+}
+
+/*
+ * Chain lightning: a bolt two squares long goes out from the hero in each of
+ * the eight directions, and every hostile monster it strikes forks it into
+ * three more (straight on and to either side) from that monster's square.
+ * Each monster is struck once, for the damage of a lightning spell cast
+ * through two dice; each one costs 1 more Pw.  Peaceful and shock-resistant
+ * monsters stop the bolt.
+ */
+#define CHAIN_MAX 100
+void
+chain_lightning()
+{
+	struct { xchar x, y; int dir; } q[CHAIN_MAX];
+	struct monst *hitm[CHAIN_MAX];
+	int head = 0, tail = 0, nhit = 0, dir, i;
+
+	for (dir = 0; dir < 8; dir++) {
+	    q[tail].x = u.ux; q[tail].y = u.uy; q[tail].dir = dir; tail++;
+	}
+	while (head < tail) {
+	    int dx, dy, step, x = q[head].x, y = q[head].y, d = q[head].dir;
+
+	    head++;
+	    dx = xdir[d]; dy = ydir[d];
+	    tmp_at(DISP_BEAM, zapdir_to_glyph(dx, dy, ZT_LIGHTNING));
+	    for (step = 0; step < 2; step++) {
+		struct monst *mon;
+		struct obj *otmp = (struct obj *)0;
+		boolean seen, had_pw;
+		int tmp;
+
+		x += dx; y += dy;
+		if (!isok(x, y) || !ZAP_POS(levl[x][y].typ) ||
+			closed_door(x, y))
+		    break;
+		if (cansee(x, y)) {
+		    tmp_at(x, y);
+		    delay_output();
+		}
+		mon = m_at(x, y);
+		if (!mon) continue;
+		for (i = 0; i < nhit; i++) if (hitm[i] == mon) break;
+		if (i < nhit) continue;		/* already struck */
+		if (mon->mpeaceful || resists_elec(mon)) break;
+		if (nhit >= CHAIN_MAX) break;
+		hitm[nhit++] = mon;
+		bhitpos.x = x;
+		bhitpos.y = y;
+		seen = canspotmon(mon);
+		mon->mstrategy &= ~STRAT_WAITMASK;
+		tmp = zhitm(mon, ZT_SPELL(ZT_LIGHTNING), 2, &otmp);
+		had_pw = (u.uen > 0);
+		if (had_pw) {
+		    u.uen--;
+		    flags.botl = 1;
+		}
+		if (mon->mhp < 1) {
+		    roast_kill = TRUE;
+		    killed(mon);
+		    roast_kill = FALSE;
+		} else if (seen) {
+		    hit("lightning bolt", mon, exclam(tmp));
+		}
+		/* three bolts on from here, if there is power left for them */
+		if (had_pw) {
+		    int k;
+		    for (k = -1; k <= 1 && tail < CHAIN_MAX; k++) {
+			q[tail].x = x; q[tail].y = y;
+			q[tail].dir = (d + k + 8) % 8;
+			tail++;
+		    }
+		}
+		break;
+	    }
+	    tmp_at(DISP_END, 0);
+	}
 }
 
 /*
@@ -3225,6 +3394,10 @@ struct obj **ootmp;	/* to return worn armor for caller to disintegrate */
 		    break;
 		}
 		tmp = d(nd,ray_sides);
+		if (spellcaster) {
+		    tmp += spell_damage_bonus();
+		    if (tmp < 1) tmp = 1;
+		}
 		break;
 	case ZT_ACID:
 		if (resists_acid(mon)) {
@@ -3520,6 +3693,7 @@ register int dx,dy;
     spell_type = !is_hero_spell(type) ? 0 :
 		 (abstype == ZT_LIGHTNING) ? SPE_LIGHTNING_BOLT :
 		 (abstype == ZT_ACID) ? SPE_ACID_BLAST :
+		 (abstype == ZT_POISON_GAS) ? SPE_POISON_BLAST :
 		 SPE_MAGIC_MISSILE + abstype;
 
     fltxt = flash_types[(type <= -30) ? abstype : abs(type)];
@@ -3571,7 +3745,8 @@ register int dx,dy;
 	    range += zap_over_floor(sx, sy, type, &shopdamage, FALSE);
 
 	/* poison breath (green dragons) leaves stinking cloud squares behind */
-	if (abs(type) >= 20 && abstype == ZT_POISON_GAS)
+	if ((abs(type) >= 20 || type == ZT_SPELL(ZT_POISON_GAS)) &&
+	    abstype == ZT_POISON_GAS)
 	    (void) create_gas_cloud(sx, sy, 1, 4);
 
 	if (mon) {
