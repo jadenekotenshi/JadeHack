@@ -1009,7 +1009,8 @@ static const char * const bogusmons[] = {
 	"giant funnel-web spider", "green widow", "hideous abomination",
 	"beaked lobster", "walky-walk", "turkey", "giant swan",
 	"moldy pudding", "mold soldier", "fungus knight",
-	"rabtail", "silkbite"
+	"rabtail", "silkbite",
+	"werefox", "fops", "fopsen", "assfly"
 };
 
 

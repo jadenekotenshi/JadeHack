@@ -1785,7 +1785,7 @@ Checked in wizard mode (a Wizard levelled to experience level 10 with potions): 
 
 Checked in wizard mode: the preview prompt appears (decline leaves the book as "a spellbook of chain lightning" with no blessing shown; a cursed book gave only "You feel a wrenching sensation."); chain lightning hit six monsters in a pack and cost 17 Pw (10 + 7); tempest blew monsters around at each skill, stunned about half of those at Basic (logged ten of twenty-two calls), and the scroll said its message; poison blast's ray left clouds along its way and the Skilled version produced "caught in the poison gas cloud!" and a lingering cloud. The Skilled and Expert levels were tested with the skill forced in a temporary test build (not kept). The `items`, `use` and `corpse` stress tests ran clean. Not checked: the Healer athame bonus, the Priest staff bonus, a Witch's warning prompt itself, and the Expert tempest's aimed blast away from walls.
 
-**Not done: the Witch and Bard spellbook gift.** I found no spellbook gift from sacrifice for Wizards, Priests or Healers to copy: sacrifice gifts here are artifacts or plain blessed weapons and armor, the only blessed-spellbook boon is a high-Luck prayer result open to every role (`pleased()`, `pray.c`), and the Wizard's Finger of Death book and the Monk's restore ability come with crowning. This waits for the user's word.
+**Dropped: the Witch and Bard spellbook gift.** The request assumed Wizards, Priests and Healers can be given a blessed spellbook as a sacrifice gift, but no such gift exists here: sacrifice gifts are artifacts or plain blessed weapons and armor, the only blessed-spellbook boon is a high-Luck prayer result open to every role (`pleased()`, `pray.c`), and the Wizard's Finger of Death book and the Monk's restore ability come with crowning. At the user's word nothing was added.
 
 ## Batch 189: destroy armor as in NetHack 5.0; blessed weapons hurt more kinds of monster
 
@@ -1798,4 +1798,10 @@ Checked in wizard mode: the preview prompt appears (decline leaves the book as "
 **Blessed damage** (`hates_blessed()` in `mondata.h`): the extra d4 of blessed weapons (and of a blessed shield's bash, and of blessed gloves when fighting bare-handed) now also applies to **every `i` (imps and minor demons), `V` (vampires) and `z` (zruty and the merozalghi)** monsters, as well as the undead, the demons and the impede it already covered. The +2 to hit that blessed weapons get against undead and demons is unchanged. A blessed Lancea Longini's extra d6 against demons and imps stays too.
 
 Checked in wizard mode: a Valkyrie with armor on every slot read four uncursed scrolls (hard hat rusts, gloves smolder to "completely", cloak smolders, then the gloves vanish and the helmet turned to dust on a later read once ruined), a blessed one (the menu appeared and the chosen boots disintegrated) and cursed ones (the cloak crumbled; with only cursed or no valid piece, the "strange feeling"). A temporary log of damage bonuses showed `hates_blessed` true for a homunculus, a vampire and a zruty and false for a little dog (not kept). The `items`, `use` and `corpse` stress tests ran clean. Not checked: damage totals in play, or the confused scroll after this change.
+
+## Batch 190: more hallucinatory monsters
+
+Four more names for `bogusmons[]` (`do_name.c`), shown for monsters while you hallucinate: **werefox, fops, fopsen, assfly**. Only the binary changes. Also reworded the Batch 188 note about the Witch and Bard spellbook gift (it was left pending; the user dropped it).
+
+Checked that the game builds and the `items` stress test ran clean; I did not wait to see the new names while hallucinating.
 
