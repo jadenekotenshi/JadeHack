@@ -753,6 +753,10 @@ u_init()
 	    u.uenmax += rnd(urole.enadv.inrnd);
 	if (urace.enadv.inrnd > 0)
 	    u.uenmax += rnd(urace.enadv.inrnd);
+	/* casters always start with at least 5 Pw */
+	if (u.uenmax < 5 && (Role_if(PM_BARD) || Role_if(PM_WIZARD) ||
+		Role_if(PM_WITCH) || Role_if(PM_PRIEST) || Role_if(PM_HEALER)))
+	    u.uenmax = 5;
 	u.uen = u.uenmax;
 	u.uspellprot = 0;
 	adjabil(0,1);

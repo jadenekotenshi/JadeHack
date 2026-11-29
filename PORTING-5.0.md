@@ -1805,3 +1805,9 @@ Four more names for `bogusmons[]` (`do_name.c`), shown for monsters while you ha
 
 Checked that the game builds and the `items` stress test ran clean; I did not wait to see the new names while hallucinating.
 
+
+## Batch 191: casters start with at least 5 Pw
+
+In `u_init()` (`u_init.c`), after the starting energy is rolled (role and race fixed amounts plus their random parts), a **Bard, Healer, Priest, Witch or Wizard** whose maximum Pw came out below 5 has it raised to 5, and the current Pw is set to match. Roles and races that already roll 5 or more are unchanged, and non-casters are untouched. In practice this matters for the Bard (which rolls low) and for Healers with an unlucky roll.
+
+Checked on 20 fresh starts as a human: Healers 5 to 6, Bards 5 every time, Priests 6 to 8, Witches 6 to 8, Wizards 6 to 7. A low roll only shows up with the weaker race and role pairs, which I did not start. Stress tests: see the commit.
