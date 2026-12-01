@@ -121,7 +121,7 @@ static struct trobj Monk[] = {
 };
 static struct trobj Pirate[] = {
 #define PIR_CUTLASS	0
-	{ SABER, 0, WEAPON_CLASS, 1, 0 },
+	{ CUTLASS, 0, WEAPON_CLASS, 1, 0 },
 #define PIR_KNIVES	1
 	{ KNIFE, 0, WEAPON_CLASS, 5, 0 },	/* quan is variable */
 #define PIR_ARMOR	2
@@ -846,7 +846,7 @@ u_init()
 		    ini_inv(Pirate);
 		    /* the cutlass, knives and pick-axe are rustproof */
 		    for (otmp = invent; otmp; otmp = otmp->nobj)
-			if (otmp->otyp == SABER || otmp->otyp == KNIFE ||
+			if (otmp->otyp == CUTLASS || otmp->otyp == KNIFE ||
 			    otmp->otyp == ELVEN_DAGGER ||
 			    otmp->otyp == PICK_AXE) {
 			    otmp->oerodeproof = 1;

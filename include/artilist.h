@@ -280,12 +280,12 @@ A("The Wallet of Perseus",	BAG_OF_HOLDING,
 	NO_ATTK,	SPDF_NONE,	NO_CARY,	0, A_NONE, NON_PM, NON_PM, 10000L ),
 
 /*
- *	Reaver (after dNetHack): the Pirate's crowning gift, a saber (a
- *	cutlass in pirate-speak).  +d5 to hit and +2d8 damage against
+ *	Reaver (after dNetHack): the Pirate's crowning gift, a cutlass.
+ *	+d5 to hit and +2d8 damage against
  *	everything (see spec_dbon()), and a Pirate who hits sometimes
  *	snatches an item from the target (see artifact_hit()).
  */
-A("Reaver",			SABER,
+A("Reaver",			CUTLASS,
 	(SPFX_NOGEN|SPFX_RESTR), 0, 0,
 	PHYS(5,16),	SPDF_NONE,	NO_CARY,	0, A_CHAOTIC, PM_PIRATE, NON_PM, 4000L ),
 

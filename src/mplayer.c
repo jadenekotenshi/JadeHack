@@ -221,7 +221,7 @@ register boolean special;
 		    if (rn2(2)) weapon = BROADSWORD;
 		    break;
 		case PM_PIRATE:
-		    weapon = rn2(3) ? SABER : pirate_blade();
+		    weapon = rn2(3) ? CUTLASS : pirate_blade();
 		    cloak = rn2(2) ? OILSKIN_CLOAK : STRANGE_OBJECT;
 		    armor = rn2(2) ? LEATHER_JACKET : STRANGE_OBJECT;
 		    break;

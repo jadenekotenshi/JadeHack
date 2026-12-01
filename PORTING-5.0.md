@@ -1893,3 +1893,16 @@ Checked in wizard mode: a wish for "Fire Brand" gave "a broadsword named Fire Br
 - Unchanged: falchion d8/d8, **silver saber d8/d8** (kept lower on purpose, since its silver damage would otherwise make it the best), crysteel falchion d8+1, dao d6+d4, messer d6/d6.
 
 Checked with a temporary test that rolled `dmgval()` 20,000 times against an owlbear and a gnome (the test hook is not kept): kriegsmesser 2 to 16, average 9.0 against both; saber 1 to 10, average 5.5; scimitar and falchion 4.5 with the scimitar's to-hit bonus at 1 and the falchion's at 0; silver saber 4.5; dao 6.0. The `items` and `use` stress tests ran clean. Not checked: Pirate starts, to-hit rolls with the scimitar in play.
+
+## Batch 200: the cutlass is its own weapon
+
+The Pirate's "pirate-speak" that renamed the saber "cutlass" is gone (`xname()` and `distant_name()`, and the old wish alias "cutlass" for the saber). In its place there is a **new weapon, the cutlass**, with a falchion's stats: d8 against both sizes, weight 45, price 20, iron, curved sword skill (`objects.c`). It is always identified, with probability 6 (the saber's), which came out of the spear (44 to 38) so the weapon class still totals 1000. A new object, so **old saves do not load**.
+
+Where the cutlass now stands in for what used to be a saber:
+- the **Pirate's starting weapon** (still rustproof and +0);
+- **Reaver's base item** (`artilist.h`), and the Pirate's crowning gift, which also turns a nearby scimitar, falchion, messer, dao, saber, silver saber, orcish scimitar or cutlass into Reaver, as before (`pray.c`);
+- the weapons carried by **Pirate-type monsters** (the "saber" slot in `pirate_blade()`, Mayor Cummerbund's blade, player-monster pirates in `mplayer.c`).
+
+The plain saber (d10 since Batch 199) is unchanged, and the merozalghu soldiers' and captains' sword lists keep it. `makesingular()` in `objnam.c` needed two lines so that "cutlass" and "cutlasses" are not mangled by the plural rules ("cutlas").
+
+Checked in wizard mode: a Pirate started with "a rustproof +0 cutlass (weapon in hand)"; wishes for "saber", "cutlass", "2 cutlasses", "falchion" and "Reaver" gave a saber, cutlasses, a falchion and "a cutlass named Reaver". The `items`, `use` and `corpse` stress tests ran clean. Not checked: the crowning gift converting a weapon, a Pirate monster's weapon in play, shop prices.

@@ -106,8 +106,6 @@ register int otyp;
 	if ((Role_if(PM_SAMURAI) || Role_if(PM_NINJA)) &&
 		Japanese_item_name(otyp))
 		actualn = Japanese_item_name(otyp);
-	else if (Role_if(PM_PIRATE) && otyp == SABER)
-		actualn = "cutlass";
 	switch(ocl->oc_class) {
 	case COIN_CLASS:
 		Strcpy(buf, "coin");
@@ -298,8 +296,6 @@ boolean ignore_oquan;
 	if ((Role_if(PM_SAMURAI) || Role_if(PM_NINJA)) &&
 		Japanese_item_name(typ))
 		actualn = Japanese_item_name(typ);
-	else if (Role_if(PM_PIRATE) && typ == SABER)
-		actualn = "cutlass";
 
 	buf[0] = '\0';
 	/*
@@ -1766,6 +1762,10 @@ const char *oldstr;
 			if (!BSTRCMP(bp, p-7, "gauches") ||
 			    !BSTRCMP(bp, p-9, "bardiches"))
 				goto mins;
+			if (!BSTRCMP(bp, p-9, "cutlasses")) {
+				p[-2] = '\0';
+				return bp;
+			}
 			if (!BSTRCMP(bp, p-5, "boxes") ||
 			    !BSTRCMP(bp, p-4, "ches") ||
 			    !BSTRCMP(bp, p-4, "shes") ||	/* leashes */
@@ -1796,6 +1796,7 @@ const char *oldstr;
 			   !BSTRCMP(bp, p-9, "iron bars") ||
 #endif
 			   !BSTRCMP(bp, p-5, "aklys") ||
+			   !BSTRCMP(bp, p-7, "cutlass") ||
 			   !BSTRCMP(bp, p-6, "fungus"))
 				return bp;
 	mins:
@@ -1892,7 +1893,6 @@ struct alt_spellings {
 	{ "pickax", PICK_AXE },
 	{ "whip", BULLWHIP },
 	{ "sabre", SABER },
-	{ "cutlass", SABER },
 	{ "silver sabre", SILVER_SABER },
 	{ "smooth shield", SHIELD_OF_REFLECTION },
 	{ "grey dragon scale mail", GRAY_DRAGON_SCALE_MAIL },

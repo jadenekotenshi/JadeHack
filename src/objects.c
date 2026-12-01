@@ -112,7 +112,7 @@ WEAPON("boomerang", (char *)0,
 
 /* spears */
 WEAPON("spear", (char *)0,
-	1, 1, 0, 44, 30,  3,  8,  8, 0, P,   P_SPEAR, IRON, HI_METAL),
+	1, 1, 0, 38, 30,  3,  8,  8, 0, P,   P_SPEAR, IRON, HI_METAL),
 WEAPON("elven spear", "runed spear",
 	0, 1, 0, 10, 30,  3,  9,  8, 0, P,   P_SPEAR, WOOD, HI_WOOD),
 WEAPON("orcish spear", "crude spear",
@@ -199,6 +199,9 @@ WEAPON("silver saber", (char *)0,
 /* new curved swords */
 WEAPON("falchion", (char *)0,
 	1, 0, 0, 12, 45, 20,  8,  8, 0, S,   P_CURVED_SWORD, IRON, HI_METAL),
+/* the Pirate's sword: a falchion by another name; Reaver is one */
+WEAPON("cutlass", (char *)0,
+	1, 0, 0,  6, 45, 20,  8,  8, 0, S,   P_CURVED_SWORD, IRON, HI_METAL),
 WEAPON("crysteel falchion", "crystal falchion",
 	0, 0, 0,  1, 45,150,  8,  8, 1, S,   P_CURVED_SWORD, GEMSTONE, CLR_BRIGHT_CYAN),
 WEAPON("kriegsmesser", (char *)0,

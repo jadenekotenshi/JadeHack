@@ -173,7 +173,7 @@ pirate_blade()
 	    case 0: case 1: case 2: case 3: return SCIMITAR;
 	    case 4: case 5: return FALCHION;
 	    case 6: case 7: return MESSER;
-	    case 8: case 9: case 10: return SABER;
+	    case 8: case 9: case 10: return CUTLASS;
 	    default: return SILVER_SABER;
 	}
 }
@@ -378,7 +378,7 @@ register struct monst *mtmp;
 		    (void)mongets(mtmp, HIGH_BOOTS);
 		    (void)mongets(mtmp, LEATHER_GLOVES);
 		    if (!rn2(3)) {
-			otmp = mksobj(SABER, FALSE, FALSE);
+			otmp = mksobj(CUTLASS, FALSE, FALSE);
 			if (otmp) { set_erodeproof(otmp); (void) mpickobj(mtmp, otmp); }
 		    } else (void)mongets(mtmp, pirate_blade());
 		    if (!rn2(3)) (void)mongets(mtmp, LEATHER_JACKET);

@@ -661,21 +661,21 @@ pirate_crowning()
     if (obj && obj->oartifact == ART_REAVER) {
 	obj->dknown = TRUE;
 	Your("cutlass gleams like the sea at dawn.");
-    } else if (exist_artifact(SABER, artiname(ART_REAVER))) {
+    } else if (exist_artifact(CUTLASS, artiname(ART_REAVER))) {
 	/* the only Reaver is somewhere else */
 	obj = (struct obj *)0;
     } else if (obj && (obj->otyp == SCIMITAR || obj->otyp == FALCHION ||
 		       obj->otyp == MESSER || obj->otyp == DAO ||
-		       obj->otyp == SABER ||
+		       obj->otyp == SABER || obj->otyp == CUTLASS ||
 		       obj->otyp == SILVER_SABER ||
 		       obj->otyp == ORCISH_SCIMITAR)) {
 	if (!Blind) Your("%s shines brightly for a moment.", xname(obj));
-	obj->otyp = SABER;
+	obj->otyp = CUTLASS;
 	obj->owt = weight(obj);
 	obj = oname(obj, artiname(ART_REAVER));
 	if (obj && obj->oartifact == ART_REAVER) u.ugifts++;
     } else {
-	obj = mksobj(SABER, FALSE, FALSE);
+	obj = mksobj(CUTLASS, FALSE, FALSE);
 	obj = oname(obj, artiname(ART_REAVER));
 	if (obj && obj->oartifact == ART_REAVER) {
 	    obj->oeroded = obj->oeroded2 = 0;
