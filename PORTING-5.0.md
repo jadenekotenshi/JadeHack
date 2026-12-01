@@ -1811,3 +1811,12 @@ Checked that the game builds and the `items` stress test ran clean; I did not wa
 In `u_init()` (`u_init.c`), after the starting energy is rolled (role and race fixed amounts plus their random parts), a **Bard, Healer, Priest, Witch or Wizard** whose maximum Pw came out below 5 has it raised to 5, and the current Pw is set to match. Roles and races that already roll 5 or more are unchanged, and non-casters are untouched. In practice this matters for the Bard (which rolls low) and for Healers with an unlucky roll.
 
 Checked on 20 fresh starts as a human: Healers 5 to 6, Bards 5 every time, Priests 6 to 8, Witches 6 to 8, Wizards 6 to 7. A low roll only shows up with the weaker race and role pairs, which I did not start. Stress tests: see the commit.
+
+## Batch 192: Bard starting potions and a scroll
+
+The Bard's five or six **potions of booze** are gone. In their place (`Bard[]` in `u_init.c`):
+- **Two potions of healing**, each with the normal chance of being blessed (never cursed, as with all starting items).
+- **One potion of water**, blessed (so, holy water) **25% of the time** and otherwise uncursed; never cursed.
+- **One random scroll**, a one-in-ten pick from identify, enchant weapon, enchant armor, remove curse, magic mapping, fire, ice, stinking cloud, shocking grasp and confuse monster, with the normal chance of being blessed. All of these are known from the start, like the rest of a starting inventory.
+
+Checked on about ten fresh Bards as a human: every one had two potions of healing (one had a blessed one), a water potion (two of them holy), and a scroll of magic mapping, enchant armor, identify, stinking cloud, shocking grasp or fire; none was cursed. Not checked: that each of the ten scrolls shows up at its one-in-ten rate, or Bards of other races.

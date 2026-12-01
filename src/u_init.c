@@ -55,11 +55,15 @@ static struct trobj Bard[] = {
 	{ APPLE, 0, FOOD_CLASS, 3, 0 },		/* quan is variable */
 #define BARD_ORANGES	3
 	{ ORANGE, 0, FOOD_CLASS, 3, 0 },	/* quan is variable */
-#define BARD_BOOZE	4
-	{ POT_BOOZE, 0, POTION_CLASS, 5, 0 },	/* quan is variable */
-#define BARD_INSTRUMENT	5
+#define BARD_HEALING	4
+	{ POT_HEALING, 0, POTION_CLASS, 2, UNDEF_BLESS },
+#define BARD_WATER	5
+	{ POT_WATER, 0, POTION_CLASS, 1, 0 },	/* blessed 25% of the time */
+#define BARD_SCROLL	6
+	{ SCR_IDENTIFY, 0, SCROLL_CLASS, 1, UNDEF_BLESS },	/* varies */
+#define BARD_INSTRUMENT	7
 	{ WOODEN_HARP, 0, TOOL_CLASS, 1, UNDEF_BLESS },
-#define BARD_MINOR	6
+#define BARD_MINOR	8
 	{ TIN_WHISTLE, 0, TOOL_CLASS, 1, UNDEF_BLESS },
 	{ SPE_SLEEP, 0, SPBOOK_CLASS, 1, 1 },
 	{ HIGH_BOOTS, 0, ARMOR_CLASS, 1, UNDEF_BLESS },	/* jackboots */
@@ -867,7 +871,21 @@ u_init()
 		}
 		Bard[BARD_APPLES].trquan = rn1(4, 3);
 		Bard[BARD_ORANGES].trquan = rn1(4, 3);
-		Bard[BARD_BOOZE].trquan = rn1(2, 5);
+		/* a potion of water, blessed one time in four (never cursed) */
+		Bard[BARD_WATER].trbless = !rn2(4);
+		/* one scroll out of a handful of useful ones */
+		switch (rn2(10)) {
+		case 0: Bard[BARD_SCROLL].trotyp = SCR_IDENTIFY; break;
+		case 1: Bard[BARD_SCROLL].trotyp = SCR_ENCHANT_WEAPON; break;
+		case 2: Bard[BARD_SCROLL].trotyp = SCR_ENCHANT_ARMOR; break;
+		case 3: Bard[BARD_SCROLL].trotyp = SCR_REMOVE_CURSE; break;
+		case 4: Bard[BARD_SCROLL].trotyp = SCR_MAGIC_MAPPING; break;
+		case 5: Bard[BARD_SCROLL].trotyp = SCR_FIRE; break;
+		case 6: Bard[BARD_SCROLL].trotyp = SCR_ICE; break;
+		case 7: Bard[BARD_SCROLL].trotyp = SCR_STINKING_CLOUD; break;
+		case 8: Bard[BARD_SCROLL].trotyp = SCR_SHOCKING_GRASP; break;
+		default: Bard[BARD_SCROLL].trotyp = SCR_CONFUSE_MONSTER; break;
+		}
 		if (Race_if(PM_ORC))
 		    Bard[BARD_INSTRUMENT].trotyp = rn2(2) ? BUGLE : TOOLED_HORN;
 		else
