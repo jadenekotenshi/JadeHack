@@ -1960,3 +1960,14 @@ Human averages at level 30 now: Ninja and Pirate 126 (was 115), Samurai 142 (was
 ## Batch 208: Knight and Bard hit dice
 
 Further `Hit points` rows in `role.c`, to make the roles fall into martial, caster and generalist groups with a few leaning the other way: the **Knight**'s random per-level gain below xlev goes from d10 to **d8** (casterish among the martial roles) and the **Bard**'s from d8 to **d10** (martial-ish among the casters). Human averages at levels 10 / 20 / 30: Knight 70 / 100 / 130 (was 79 / 109 / 139), Bard 75 / 95 / 115 (was 66 / 86 / 106). The Healer is deliberately left alone: its low-rate die lasts to level 20 and its offence is the weakest among the casters, so its defence is meant to be high. Not checked in play; the `items` stress test ran clean.
+
+## Batch 209: gauntlets of fortune confer extra luck
+
+The gauntlets of fortune only raised the Luck *baseline* by 5 (`nh_timeout()`: Luck drifts towards +5 at one point per 600 turns), and did nothing like a luckstone or the Luck Blade. `confers_luck()` in `artifact.c` now also returns true for gauntlets of fortune **while they are worn** (carried but unworn gauntlets do nothing), so the existing luckstone machinery applies to them:
+- the +3 `moreluck` bonus (or -3 if cursed), immediately rather than by drift;
+- blessed gauntlets stop good Luck from timing out, cursed ones stop bad Luck from timing out, uncursed ones stop both (this is the same BUC rule as luckstones, via `stone_luck()`);
+- `^X` shows "You have extra luck" / "reduced luck" and the time-out lines.
+
+`Gloves_on()` and `Gloves_off()` in `do_wear.c` call `set_moreluck()` when the gauntlets are put on or taken off (in `Gloves_off()` after `setworn()` has cleared them), including when they are stolen, destroyed or removed by polymorph. The +5 baseline is unchanged, so the gauntlets still pull Luck up over time on top of the new bonus. Because the luck check follows the BUC of the gauntlets, wearing cursed ones is now as bad as carrying a cursed luckstone, and they cannot be removed.
+
+Checked in wizard mode (`^X`, which shows Luck in wizard mode): baseline "Your luck is zero"; carrying blessed gauntlets unworn, still zero; worn, "You are lucky (3)", "You have extra luck", "Good luck does not time out for you"; after taking them off, zero again; a cursed pair worn, "You are unlucky (-3)", "You have reduced luck", "Bad luck does not time out for you", and "You can't. They are cursed." on removal. Not checked in play: theft, destruction and polymorph removal, which go through the same `Gloves_off()` path. The `items` stress test ran clean.

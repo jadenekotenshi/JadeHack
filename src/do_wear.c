@@ -484,9 +484,12 @@ Gloves_on()
     switch(uarmg->otyp) {
 		case LEATHER_GLOVES:
 		case GAUNTLETS_OF_FORCE:
-		case GAUNTLETS_OF_FORTUNE:
 		case GAUNTLETS_OF_PROTECTION:
 		case GLOVES_OF_EXPERTISE:
+			break;
+		case GAUNTLETS_OF_FORTUNE:
+			set_moreluck();
+			flags.botl = 1;
 			break;
 		case GAUNTLETS_OF_HASTE:
 			if (!oldprop && !(HFast & TIMEOUT)) {
@@ -516,6 +519,7 @@ Gloves_off()
 {
     long oldprop = u.uprops[objects[uarmg->otyp].oc_oprop].extrinsic & ~WORN_GLOVES;
     boolean was_haste = FALSE;
+    boolean was_fortune = (uarmg->otyp == GAUNTLETS_OF_FORTUNE);
 
     takeoff_mask &= ~W_ARMG;
 
@@ -543,6 +547,10 @@ Gloves_off()
 		default: impossible(unknown_type, c_gloves, uarmg->otyp);
     }
     setworn((struct obj *)0, W_ARMG);
+    if (was_fortune) {
+	set_moreluck();		/* gloves are no longer worn */
+	flags.botl = 1;
+    }
     if (was_haste && !Very_fast && !cancelled_don) {
 	makeknown(GAUNTLETS_OF_HASTE);
 	You_feel("yourself slow down%s.", Fast ? " a bit" : "");

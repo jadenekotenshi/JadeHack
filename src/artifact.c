@@ -572,6 +572,9 @@ struct obj *obj;
     /* might as well check for this too */
     if (obj->otyp == LUCKSTONE) return TRUE;
 
+    /* gauntlets of fortune only count while they are being worn */
+    if (obj->otyp == GAUNTLETS_OF_FORTUNE) return (boolean)((obj->owornmask & W_ARMG) != 0);
+
     return (obj->oartifact && spec_ability(obj, SPFX_LUCK));
 }
 
