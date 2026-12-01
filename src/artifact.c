@@ -1685,6 +1685,22 @@ int dieroll; /* needed for Magicbane and vorpal blades */
 	    }
 	    Strcpy(who, youdefend ? "you" : mon_nam(mdef));
 	    if (realizes_damage) {
+		/* returning TRUE below suppresses the caller's ordinary hit
+		   message, so print it here, ahead of the effect message
+		   (not when the blow is fatal: then the kill message is
+		   the one to show) */
+		if ((slowed || hurt || blinded) &&
+			(youdefend ? (Upolyd ? u.mh : u.uhp) : mdef->mhp) > *dmgptr) {
+		    if (youattack)
+			You("%s %s%s",
+			    !flags.verbose ? "hit" :
+			    Role_if(PM_BARBARIAN) ? "smite" : "hit",
+			    flags.verbose ? mon_nam(mdef) : "it",
+			    (flags.verbose && canseemon(mdef)) ?
+				exclam(*dmgptr) : ".");
+		    else if (youdefend && magr)
+			pline("%s hits!", Monnam(magr));
+		}
 		if (slowed && hurt)
 		    pline("%s %s entangled by barbed chains of darkness!",
 			  youdefend ? "You" : upstart(strcpy(buf2, who)),

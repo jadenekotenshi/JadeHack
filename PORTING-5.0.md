@@ -1971,3 +1971,17 @@ The gauntlets of fortune only raised the Luck *baseline* by 5 (`nh_timeout()`: L
 `Gloves_on()` and `Gloves_off()` in `do_wear.c` call `set_moreluck()` when the gauntlets are put on or taken off (in `Gloves_off()` after `setworn()` has cleared them), including when they are stolen, destroyed or removed by polymorph. The +5 baseline is unchanged, so the gauntlets still pull Luck up over time on top of the new bonus. Because the luck check follows the BUC of the gauntlets, wearing cursed ones is now as bad as carrying a cursed luckstone, and they cannot be removed.
 
 Checked in wizard mode (`^X`, which shows Luck in wizard mode): baseline "Your luck is zero"; carrying blessed gauntlets unworn, still zero; worn, "You are lucky (3)", "You have extra luck", "Good luck does not time out for you"; after taking them off, zero again; a cursed pair worn, "You are unlucky (-3)", "You have reduced luck", "Bad luck does not time out for you", and "You can't. They are cursed." on removal. Not checked in play: theft, destruction and polymorph removal, which go through the same `Gloves_off()` path. The `items` stress test ran clean.
+
+## Batch 210: Ravenbrand prints the hit message too
+
+When one of Ravenbrand's effects (slowing, lacerating, blinding) triggered, `artifact_hit()` returned "handled", so the caller skipped its ordinary "You hit the foe!" line and only the effect message was shown. The Ravenbrand block in `artifact.c` now prints the ordinary hit line itself first: "You hit <monster>!" (or "smite" for a Barbarian, "You hit it." with `verbose` off) when you attack, and "<Monster> hits!" when something hits you with it, then the effect message, e.g. "You hit the giant turtle!  Darkness clings to the giant turtle!". It is skipped when the blow is fatal, so the kill message is not preceded by a hit line it would not normally have. Other artifacts' effect messages are unchanged.
+
+Checked in wizard mode by fighting giant turtles with Ravenbrand: "You hit the giant turtle!  Darkness clings to the giant turtle!", "You hit the giant turtle!" followed by "Shards of darkness lacerate the giant turtle!", and a fatal blow showing "Darkness clings to the giant turtle!  You kill the giant turtle!". Not checked: the monster-wields-Ravenbrand case (the same one-line `hits!` message used by ordinary monster weapon hits). The `items` stress test ran clean.
+
+## Batch 211: two-weapon fighting tweaks
+
+Two constants in `weapon_hit_bonus()` (`weapon.c`):
+- The to-hit penalty for **Unskilled** (and Restricted) two-weapon skill goes from -9 to **-6**. Basic (-7), Skilled (-5) and Expert (-3) are unchanged, so Unskilled (-6) is now *better* than Basic (-7). That inversion follows the request literally and is left in place; Basic may need moving too. The damage penalties (-3 Unskilled, -1 Basic, 0 Skilled, +1 Expert) are unchanged.
+- The heaviest off-hand weapon allowed at **Expert** goes from 40 to **50**, which lets an elven broadsword (weight 50) be used without the "very unwieldy" -30. Unskilled/Basic stay at 20 and Skilled at 30.
+
+Not checked in play (constants only; the build compiles). The `items` stress test ran clean.

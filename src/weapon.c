@@ -1321,7 +1321,7 @@ struct obj *weapon;
 		switch (skill) {
 			default: impossible(bad_skill, skill); /* fall through */
 			case P_ISRESTRICTED:
-			case P_UNSKILLED:   bonus = -9; break;	  /* tweaked back to support 2-handers */
+			case P_UNSKILLED:   bonus = -6; break;
 			case P_BASIC:	bonus = -7; break;
 			case P_SKILLED:	bonus = -5; break;
 			case P_EXPERT:	bonus = -3; break;
@@ -1339,7 +1339,7 @@ struct obj *weapon;
 			case P_UNSKILLED:
 			case P_BASIC:		 maxweight = 20; break;	 /* daggers */
 			case P_SKILLED:	 maxweight = 30; break;	 /* shortswords and spears */
-			case P_EXPERT:		 maxweight = 40; break;	 /* sabers and long swords */
+			case P_EXPERT:		 maxweight = 50; break;	 /* sabers, long swords and elven broadswords */
 		}
 		if (uswapwep->owt > maxweight) {
 			pline("Your %s seem%s very unwieldy.",xname(uswapwep),uswapwep->quan == 1 ? "s" : "");
