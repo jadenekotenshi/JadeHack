@@ -1183,6 +1183,22 @@ u_init()
 
 	find_ac();			/* get initial ac value */
 	init_attr(Role_if(PM_CAVEMAN) ? 80 : 75);	/* init attribute values */
+	/* racial adjustments to the starting attributes (never past the
+	   race's maximum) */
+	{
+	    int radj[A_MAX], k;
+	    for (k = 0; k < A_MAX; k++) radj[k] = 0;
+	    if (Race_if(PM_HUMAN))	radj[rn2(A_MAX)] += 2;
+	    else if (Race_if(PM_ELF))	radj[A_DEX]++, radj[A_INT]++;
+	    else if (Race_if(PM_DWARF))	radj[A_CON]++, radj[A_WIS]++;
+	    else if (Race_if(PM_GNOME))	radj[A_CHA]++, radj[A_CON]++;
+	    else if (Race_if(PM_ORC))	radj[A_STR]++, radj[A_CON]++;
+	    for (k = 0; k < A_MAX; k++)
+		while (radj[k]-- > 0 && ABASE(k) < ATTRMAX(k)) {
+		    ABASE(k)++;
+		    AMAX(k)++;
+		}
+	}
 	max_rank_sz();			/* set max str size for class ranks */
 /*
  *	Do we really need this?

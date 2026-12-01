@@ -1820,3 +1820,21 @@ The Bard's five or six **potions of booze** are gone. In their place (`Bard[]` i
 - **One random scroll**, a one-in-ten pick from identify, enchant weapon, enchant armor, remove curse, magic mapping, fire, ice, stinking cloud, shocking grasp and confuse monster, with the normal chance of being blessed. All of these are known from the start, like the rest of a starting inventory.
 
 Checked on about ten fresh Bards as a human: every one had two potions of healing (one had a blessed one), a water potion (two of them holy), and a scroll of magic mapping, enchant armor, identify, stinking cloud, shocking grasp or fire; none was cursed. Not checked: that each of the ten scrolls shows up at its one-in-ten rate, or Bards of other races.
+
+## Batch 193: racial stat maximums and starting stat bonuses
+
+**Maximums** (`races[]` in `role.c`): the **elf's Dexterity maximum is 20** (was 18), the **dwarf's is 18** (was 20), and the **orc's Constitution maximum is 20** (was 18) and **Strength maximum 18/100** (was 18/50). Every other maximum is as before.
+
+**Starting bonuses** (`u_init.c`, right after the role's starting stats are rolled by `init_attr()`): each race adds to its starting stats, never past the race's maximum for that stat:
+
+| Race | Bonus |
+|---|---|
+| Human | +2 to one stat chosen at random (all of it to the same stat) |
+| Elf | +1 Dexterity, +1 Intelligence |
+| Dwarf | +1 Constitution, +1 Wisdom |
+| Gnome | +1 Charisma, +1 Constitution |
+| Orc | +1 Strength, +1 Constitution |
+
+A starting Strength of 18 turns into 18/01 with a +1, as with any other point of Strength. The existing small random variation of a stat at start, and the Strength and Constitution boost that makes sure you can carry your starting inventory, still apply after the bonus. Starting stats now total two points more than before (77 where a role used to get 75), so every start is a little stronger.
+
+Checked on 20 fresh characters (4 each of human, elf, gnome and orc rangers, and dwarf archeologists): the stats of nearly all added up to 77, and the ones that did not were within the old random variation. The caps themselves, and the bonus being clamped at a cap, were not tested against a stat sitting right at its maximum.
