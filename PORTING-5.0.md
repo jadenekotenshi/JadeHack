@@ -1940,3 +1940,9 @@ Checked in wizard mode (temporary weight-dump hook, not kept): wishing for "scro
 The **second-hand bookstore** (`shknam.c`) now stocks scroll cases: 5% of its items, taken from the scrolls (90% to 85%), so it is 85% scrolls, 10% spellbooks and 5% scroll cases. Rare-book shops, which are mostly spellbooks, do not stock them, and no other shop type does except the general store's random stock. A shop-stocked case comes from the same generator as any other, so it may already hold 0 to 3 scrolls, which the shopkeeper sells with it.
 
 Not checked in play: no bookstore was generated (a wizard-mode run would need to find one); the change is a table entry using the same `-OBJECT` form the delicatessen uses for its ice boxes. The `items` stress test ran clean.
+
+## Batch 206: "crysteel falchion stone" naming bug
+
+`typename()` in `objnam.c`, which builds the name shown in the discoveries list and the "call" prompts, appended " stone" to any identified object whose material is gemstone, on the assumption that only gems and rocks have that material. The crysteel falchion is gemstone too, so it was listed as "crysteel falchion stone". It now adds " stone" only for objects of the gem class. Nothing else in the game is gemstone outside the gem class, so only the falchion was affected. The `xname()` path (inventory names) already tested the class and was fine.
+
+Checked in wizard mode: reading a scroll of identify on a crystal falchion gave "a +0 crysteel falchion", and the discoveries list showed "crysteel falchion (crystal falchion)". The `items` stress test ran clean.

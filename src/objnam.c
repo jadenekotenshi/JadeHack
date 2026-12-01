@@ -138,7 +138,8 @@ register int otyp;
 	default:
 		if(nn) {
 			Strcpy(buf, actualn);
-			if (GemStone(otyp))
+			/* only real gems and rocks: a crysteel falchion is GEMSTONE too */
+			if (ocl->oc_class == GEM_CLASS && GemStone(otyp))
 				Strcat(buf, " stone");
 			if(un)
 				Sprintf(eos(buf), " called %s", un);
