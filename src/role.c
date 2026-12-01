@@ -96,7 +96,7 @@ const struct Role roles[] = {
 	{   7,  7,  7, 10,  6, 10 },
 	{  20, 10, 10, 20, 10, 30 },
 	/* Init   Lower  Higher */
-	{ 10, 0,  0, 8,  1, 0 },	/* Hit points */
+	{ 10, 0,  0,10,  1, 0 },	/* Hit points */
 	{  1, 4,  0, 1,  0, 2 },10,	/* Energy */
 	10, 5, 1, 2, 10, A_CHA, SPE_SLEEP,   -4
 },
@@ -171,7 +171,7 @@ const struct Role roles[] = {
 	{  13,  7, 14,  8, 10, 17 },
 	{  30, 15, 15, 10, 20, 10 },
 	/* Init   Lower  Higher */
-	{ 14, 0,  0,10,  2, 0 },	/* Hit points */
+	{ 14, 0,  0, 8,  2, 0 },	/* Hit points */
 	{  6, 0,  0, 2,  0, 2 },10,	/* Energy */
 	10, 8,-2, 0,  9, A_WIS, SPE_EXTRA_HEALING,     -4
 },

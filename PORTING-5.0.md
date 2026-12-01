@@ -1956,3 +1956,7 @@ Changes to the roles' `Hit points` rows in `role.c` (columns are initial, then t
 - **Wizard**: asked to go from 2 to 1, but it was **already 1** (the earlier summary that said 2 was wrong, from a parsing mix-up with the Dark Knight table). Left alone.
 
 Human averages at level 30 now: Ninja and Pirate 126 (was 115), Samurai 142 (was 123), Tourist 123 (was 107). Not checked in play (the values are table data and HP gains are random); the `items` stress test ran clean.
+
+## Batch 208: Knight and Bard hit dice
+
+Further `Hit points` rows in `role.c`, to make the roles fall into martial, caster and generalist groups with a few leaning the other way: the **Knight**'s random per-level gain below xlev goes from d10 to **d8** (casterish among the martial roles) and the **Bard**'s from d8 to **d10** (martial-ish among the casters). Human averages at levels 10 / 20 / 30: Knight 70 / 100 / 130 (was 79 / 109 / 139), Bard 75 / 95 / 115 (was 66 / 86 / 106). The Healer is deliberately left alone: its low-rate die lasts to level 20 and its offence is the weakest among the casters, so its defence is meant to be high. Not checked in play; the `items` stress test ran clean.
