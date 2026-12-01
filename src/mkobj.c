@@ -173,6 +173,8 @@ struct obj *box;
 			break;
 		case BAG_OF_HOLDING:	
 			n = 1; box->capacity = MAX_CAPACITY; break;
+		case SCROLL_CASE:
+			n = 3; box->capacity = 1000; break;
 		default:		
 			n = 0; box->capacity = 1000; break;
 	}
@@ -187,6 +189,12 @@ struct obj *box;
 			if (otmp->timed) {
 				(void) stop_timer(ROT_CORPSE, (genericptr_t)otmp);
 				(void) stop_timer(REVIVE_MON, (genericptr_t)otmp);
+			}
+	    } else if (box->otyp == SCROLL_CASE) {
+			if (!(otmp = mkobj(SCROLL_CLASS, TRUE))) continue;
+			if (weight(box) + otmp->owt > box->capacity) {
+				obfree(otmp,(struct obj*) 0);
+				continue;
 			}
 	    } else {
 			register int tprob;
@@ -572,6 +580,7 @@ boolean artif;
 		case SMALL_SACK:
 		case SACK:
 		case OILSKIN_SACK:
+		case SCROLL_CASE:
 		case BAG_OF_HOLDING:	mkbox_cnts(otmp);
 					break;
 #ifdef TOURIST
@@ -898,6 +907,9 @@ bag_contents_weight(bag, w)
 struct obj *bag;
 int w;
 {
+	/* a scroll case holds only scrolls (weight 5 each), which weigh 1 each
+	   inside it, however the case itself is blessed or cursed */
+	if (bag->otyp == SCROLL_CASE) return w / 5;
 	if (bag->oartifact == ART_WALLET_OF_PERSEUS ||
 	    bag->oartifact == ART_TREASURY_OF_PROTEUS)
 	    return bag->cursed ? (w * 4) : (1 + (w / (bag->blessed ? 6 : 3)));

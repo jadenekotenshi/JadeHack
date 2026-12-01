@@ -3303,6 +3303,7 @@ doapply()
 	case SACK:
 	case BAG_OF_HOLDING:
 	case OILSKIN_SACK:
+	case SCROLL_CASE:
 	case IRON_SAFE:
 		res = use_container(obj, 1);
 		break;

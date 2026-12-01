@@ -1879,6 +1879,10 @@ register struct obj *obj;
 	} else if (obj->otyp == LEASH && obj->leashmon != 0) {
 		pline("%s attached to your pet.", Tobjnam(obj, "are"));
 		return 0;
+	} else if (current_container->otyp == SCROLL_CASE &&
+		   obj->oclass != SCROLL_CLASS) {
+		pline("%s only holds scrolls.", The(xname(current_container)));
+		return 0;
 	} else if (obj->owt + get_container_weight(current_container) > current_container->capacity) {
 		pline("You can't seem to fit %s into %s; it's too full.",
 				doname(obj),doname(current_container));

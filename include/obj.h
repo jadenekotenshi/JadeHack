@@ -372,6 +372,7 @@ struct obj {
 
 /* containers that shrink the weight of their contents */
 #define shrinks_contents(o)	((o)->otyp == BAG_OF_HOLDING || \
+				 (o)->otyp == SCROLL_CASE || \
 				 (o)->oartifact == ART_TREASURY_OF_PROTEUS)
 
 #endif /* OBJ_H */
