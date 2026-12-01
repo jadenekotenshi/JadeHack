@@ -228,12 +228,13 @@ static struct trobj Wizard[] = {
 };
 
 static struct trobj Witch[] = {
-	{ ATHAME, 1, WEAPON_CLASS, 1, 0 },
+	{ SICKLE, 1, WEAPON_CLASS, 1, 0 },	/* wielded */
+	{ ATHAME, 0, WEAPON_CLASS, 1, 0 },	/* alternate weapon */
 	{ BROOM, 0, TOOL_CLASS, 1, 0 },
 	{ LEATHER_ARMOR, 0, ARMOR_CLASS, 1, 0 },
 	{ ROBE, 0, ARMOR_CLASS, 1, 0 },
 	{ CRAM_RATION, 0, FOOD_CLASS, 2, 0 },
-#define WIT_HERB1	5	/* three random herbs: type and quantity set at start */
+#define WIT_HERB1	6	/* three random herbs: type and quantity set at start */
 	{ CLOVE_OF_GARLIC, 0, FOOD_CLASS, 1, 0 },
 	{ CLOVE_OF_GARLIC, 0, FOOD_CLASS, 1, 0 },
 	{ CLOVE_OF_GARLIC, 0, FOOD_CLASS, 1, 0 },
@@ -242,9 +243,9 @@ static struct trobj Witch[] = {
 	{ UNDEF_TYP, UNDEF_SPE, RING_CLASS, 1, UNDEF_BLESS },
 	{ POT_HEALING, 0, POTION_CLASS, 1, UNDEF_BLESS },
 	{ POT_EXTRA_HEALING, 0, POTION_CLASS, 1, UNDEF_BLESS },
-#define WIT_POTIONS	13	/* d4+2 random potions: quantity set at start */
+#define WIT_POTIONS	14	/* d4+2 random potions: quantity set at start */
 	{ UNDEF_TYP, UNDEF_SPE, POTION_CLASS, 3, UNDEF_BLESS },
-#define WIT_SCROLLS	14	/* d3+2 random scrolls: quantity set at start */
+#define WIT_SCROLLS	15	/* d3+2 random scrolls: quantity set at start */
 	{ UNDEF_TYP, UNDEF_SPE, SCROLL_CLASS, 3, UNDEF_BLESS },
 	{ SPE_SLEEP, 0, SPBOOK_CLASS, 1, 1 },
 	{ UNDEF_TYP, UNDEF_SPE, SPBOOK_CLASS, 1, 1 },	/* clerical, divination or healing */

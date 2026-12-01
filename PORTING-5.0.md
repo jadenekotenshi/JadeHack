@@ -1914,3 +1914,9 @@ The **giant solifuge** (`monst.c`) was killing heroes outright: its **bite drops
 Damage per round if everything hits: 25 average (5 to 44) before, **17 average (5 to 30)** now (3.5 + 3.5 + 5.5 + 4.5). At speed 24 it got two rounds per turn, about 50 average; at speed 20 it gets about 1.67, **about 28 average per turn**, roughly 43% less. The hug still only lands if both claws hit.
 
 Checked that the rebuilt game reads the new numbers (a temporary hook printed speed 20 and the attacks 1d6, 1d6, 1d10 bite, 1d8 hug; not kept). The `items` and `use` stress tests ran clean. Not checked: fighting one in play.
+
+## Batch 202: Witch starts with a sickle
+
+The Witch's starting weapons (`u_init.c`) are now a **+1 sickle, wielded**, and the **athame at +0** (it was +1), carried as the alternate weapon (`x` swaps). Everything else in the kit is unchanged. The `WIT_HERB1`, `WIT_POTIONS` and `WIT_SCROLLS` table indices each moved up by one because of the extra entry. The sickle uses the knife skill, which Witches can take to Expert.
+
+Checked in wizard mode: a human Witch started with "a +1 sickle (weapon in hand)" and "a +0 athame (alternate weapon; not wielded)", plus three different herbs, the potions and the scrolls as before. The `items` stress test ran clean. Not checked: other races/alignments (the kit is the same for all).
