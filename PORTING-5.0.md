@@ -1838,3 +1838,11 @@ Checked on about ten fresh Bards as a human: every one had two potions of healin
 A starting Strength of 18 turns into 18/01 with a +1, as with any other point of Strength. The existing small random variation of a stat at start, and the Strength and Constitution boost that makes sure you can carry your starting inventory, still apply after the bonus. Starting stats now total two points more than before (77 where a role used to get 75), so every start is a little stronger.
 
 Checked on 20 fresh characters (4 each of human, elf, gnome and orc rangers, and dwarf archeologists): the stats of nearly all added up to 77, and the ones that did not were within the old random variation. The caps themselves, and the bonus being clamped at a cap, were not tested against a stat sitting right at its maximum.
+
+## Batch 194: the helm of brilliance is a hard helmet
+
+The helm of brilliance is made of glass, so the old test for a "hard helmet" (the helmet being metal) never counted it. A new macro `is_hard_helmet()` (`objclass.h`) counts **metal, glass, crystal, gemstone and mineral** helmets. It replaces the old test everywhere a hard helmet softens something that hits your head: rock traps and other rocks landing on your head, piercers dropping from the ceiling ("Its blow glances off your helmet."), the iron ball falling on you, a rock loosened from the ceiling by a dig or force bolt zapped upward, boulders from a scroll of earth (yours, and a monster's own use of one, whose reading also checks the monster's helmet), and an object you threw upward coming back down. The Mitre of Holiness, being a helm of brilliance, is covered too.
+
+Spellcasting is **not** changed: the spellcasting penalty for metal helmets still looks at metal only, so the helm of brilliance still does not hamper spells, as before (see the note at the helm in `objects.c`).
+
+Checked in wizard mode: an uncursed scroll of earth with the crystal helmet worn gave "Fortunately, you are wearing a hard helmet." and with nothing on the head it did not. Rock traps and piercers use the same macro but were not triggered separately. The `items` and `use` stress tests ran clean.

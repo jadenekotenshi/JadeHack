@@ -767,7 +767,7 @@ unsigned trflags;
 			  body_part(HEAD));
 
 		    if (uarmh) {
-			if(is_metallic(uarmh)) {
+			if(is_hard_helmet(uarmh)) {
 			    pline("Fortunately, you are wearing a hard helmet.");
 			    dmg = 2;
 			} else if (flags.verbose) {
@@ -1354,7 +1354,7 @@ int zx,zy;
 	if (somehit) {
 		pline("Some rocks land on your %s!",body_part(HEAD));
 		if (uarmh) {
-			if (is_metallic(uarmh)) {
+			if (is_hard_helmet(uarmh)) {
 				pline("Your hard helmet protects you somewhat.");
 				dmg /= 2;
 			} else if (flags.verbose) {

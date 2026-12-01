@@ -1708,7 +1708,7 @@ stillinwater:;
 			      Amonnam(mtmp), ceiling(u.ux,u.uy));
 			if(mtmp->mtame) /* jumps to greet you, not attack */
 			    ;
-			else if(uarmh && is_metallic(uarmh))
+			else if(uarmh && is_hard_helmet(uarmh))
 			    pline("Its blow glances off your helmet.");
 			else if (u.uac + 3 <= rnd(20))
 			    You("are almost hit by %s!",

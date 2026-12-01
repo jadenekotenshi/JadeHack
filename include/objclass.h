@@ -67,6 +67,13 @@ struct objclass {
 #define is_organic(otmp)	(objects[otmp->otyp].oc_material <= WOOD)
 #define is_metallic(otmp)	(objects[otmp->otyp].oc_material >= IRON && \
 				 objects[otmp->otyp].oc_material <= MITHRIL)
+/* helmets hard enough to protect against falling rocks and piercers:
+   metal, and also glass, crystal, gemstone and mineral (helm of brilliance) */
+#define is_hard_helmet(otmp)	(is_metallic(otmp) || \
+				 objects[otmp->otyp].oc_material == GLASS || \
+				 objects[otmp->otyp].oc_material == CRYSTAL || \
+				 objects[otmp->otyp].oc_material == GEMSTONE || \
+				 objects[otmp->otyp].oc_material == MINERAL)
 
 /* primary damage: fire/rust/--- */
 /* is_flammable(otmp), is_rottable(otmp) in mkobj.c */

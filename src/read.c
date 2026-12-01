@@ -1653,7 +1653,7 @@ register struct obj	*sobj;
 				}
 	    	    	    	mdmg = dmgval(otmp2, mtmp) * otmp2->quan;
 				if (helmet) {
-				    if(is_metallic(helmet)) {
+				    if(is_hard_helmet(helmet)) {
 					if (canspotmon(mtmp))
 					    pline("Fortunately, %s is wearing a hard helmet.", mon_nam(mtmp));
 					else if (flags.soundok)
@@ -1699,7 +1699,7 @@ register struct obj	*sobj;
 			You("are hit by %s!", doname(otmp2));
 			dmg = dmgval(otmp2, &youmonst) * otmp2->quan;
 			if (uarmh && !sobj->cursed) {
-			    if(is_metallic(uarmh)) {
+			    if(is_hard_helmet(uarmh)) {
 				pline("Fortunately, you are wearing a hard helmet.");
 				if (dmg > 2) dmg = 2;
 			    } else if (flags.verbose) {
