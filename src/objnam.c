@@ -41,6 +41,7 @@ STATIC_DCL struct Jitem Japanese_items[];
 STATIC_OVL struct Jitem Japanese_items[] = {
 	{ SHORT_SWORD, "wakizashi" },
 	{ BROADSWORD, "ninja-to" },
+	{ BOOTS_OF_STEALTH, "ninja tabi" },
 	{ FLAIL, "nunchaku" },
 	{ GLAIVE, "naginata" },
 	{ LOCK_PICK, "osaku" },
@@ -332,7 +333,7 @@ boolean ignore_oquan;
 			Strcpy(buf, "poisoned ");
 	    case VENOM_CLASS:
 	    case TOOL_CLASS:
-		if (typ == LENSES)
+		if (is_lens_otyp(typ))
 			Strcpy(buf, "pair of ");
 		else if (typ == CAULDRON && obj->spe)
 			Strcpy(buf, "water-filled ");
@@ -1724,6 +1725,7 @@ const char *oldstr;
 	    if (BSTRNCMPI(bp, p-3, "Eye", 3) &&
 		BSTRNCMP(bp, p-4, "boot", 4) &&
 		BSTRNCMP(bp, p-5, "glove", 5) &&
+		BSTRNCMP(bp, p-5, "lense", 5) &&
 		BSTRNCMP(bp, p-8, "gauntlet", 8))
 		while ((*p = *(p+1)) != 0) p++;
 	    return bp;

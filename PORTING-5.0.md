@@ -1846,3 +1846,21 @@ The helm of brilliance is made of glass, so the old test for a "hard helmet" (th
 Spellcasting is **not** changed: the spellcasting penalty for metal helmets still looks at metal only, so the helm of brilliance still does not hamper spells, as before (see the note at the helm in `objects.c`).
 
 Checked in wizard mode: an uncursed scroll of earth with the crystal helmet worn gave "Fortunately, you are wearing a hard helmet." and with nothing on the head it did not. Rock traps and piercers use the same macro but were not triggered separately. The `items` and `use` stress tests ran clean.
+
+## Batch 195: cloak of charisma, boots of stealth, lenses of searching; human racial armor
+
+Three new objects (so a full rebuild, and **old saves do not load**: the object numbers moved):
+
+**Cloak of charisma** (`objects.c`): AC 2, MC 2, cloth, bright green, appearance **"decorated cape"** (shuffled with the other magic cloaks: `shuffle(CLOAK_OF_PROTECTION, CLOAK_OF_CHARISMA)` in `o_init.c`), probability 8 like the others. Its **enchantment is added to Charisma while worn** (`adj_abon()` in `do_wear.c`, the same way gauntlets of dexterity and the helm of brilliance work): putting it on, taking it off, reading enchant armor on it, a cursed destroy armor scroll that cuts its enchantment, a drain life effect and cancellation all keep Charisma right. It **identifies itself when worn only if its enchantment is not +0**. It counts as **gnomish armor** (`is_gnomish_armor()`): a gnome wearing one gets the gnomish racial AC bonus.
+
+**Boots of stealth** (`objects.c`): AC 1, cloth, dark blue, appearance **"reinforced footwraps"** (shuffled with the other magic boots), weight 10, probability 3 ("rare"). They give stealth, with the same "You walk very quietly." / "You sure are noisy." messages as elven boots, and **a Samurai or Ninja sees them as "ninja tabi"** (`Japanese_items[]`). A Ninja has a **one in ten chance to start with +1 boots of stealth instead of the +1 low boots** (`u_init.c`).
+
+**Lenses of searching** (`objects.c`): a magical pair of lenses, **appearance "lenses" so it looks like a plain pair of lenses** until you learn otherwise, probability 5 like plain lenses, price 150 (plain lenses 80). Worn, they give the usual lens bonuses (the lenses checks in `apply.c`, `detect.c`, `spell.c` and the rest now use `is_lens_otyp()` instead of testing for plain `LENSES`) **plus automatic searching** (it shows up under `^X` as "You have automatic searching."). They do not identify themselves: nothing visible happens when you put them on. `makesingular()` in `objnam.c` also needed a fix so that a wish for "lenses of searching" does not turn "lenses" into "lense".
+
+**Human racial armor** (`find_ac()`, `is_human_armor()`): **ring mail, scale mail, plate mail, banded mail, the leather cloak and the plain helmet** now count as human armor. Humans previously had no racial armor at all, so I gave them **the same +1 AC bonus that elves and dwarves get** for their own racial armor (orcs and gnomes get +2). *That figure was my choice; the request did not give one.* It is the single `racial_bonus` line in `find_ac()`.
+
+**Probabilities:** the armor class and the tool class must each total 1000, so the new items' probability came out of existing ones: chain mail 70 to 66, studded leather armor 70 to 67 and leather armor 80 to 76 (11 in all, for the cloak 8 and the boots 3), and blindfold 50 to 47 and towel 50 to 48 (5, for the lenses).
+
+Checked in wizard mode: a +3 cloak of charisma raised Charisma 9 to 12 and taking it off put it back, naming itself when worn; boots of stealth gave "You walk very quietly."; lenses of searching showed automatic searching in `^X`; a human wearing plate mail, ring mail and a helmet got exactly one more point of AC than their listed AC; a Ninja showed "+1 pair of ninja tabi" in one of 30 starts (one in ten expected). The `items`, `use` and `corpse` stress tests ran clean. Not checked: gnome AC from the cloak, the Samurai's name for the boots, cancelling or draining a worn cloak, how often the lenses turn up, and shop prices.
+
+Note that most cloaks of charisma will be +0 and do nothing when found, as with gauntlets of dexterity: only a cloak that came out enchanted (or that you enchant) does anything.

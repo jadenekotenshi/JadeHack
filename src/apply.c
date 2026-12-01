@@ -120,7 +120,7 @@ use_towel(obj)
 			      (old ? "has more" : "now has"));
 			make_blinded(Blinded + (long)u.ucreamed - old, TRUE);
 		    } else {
-			const char *what = (ublindf->otyp == LENSES) ?
+			const char *what = (is_lens_otyp(ublindf->otyp)) ?
 					    "lenses" : "blindfold";
 			if (ublindf->cursed) {
 			    You("push your %s %s.", what,
@@ -3271,6 +3271,7 @@ doapply()
 	switch(obj->otyp){
 	case BLINDFOLD:
 	case LENSES:
+	case LENSES_OF_SEARCHING:
 		if (obj == ublindf) {
 		    if (!cursed(obj)) Blindf_off(obj);
 		} else if (!ublindf)

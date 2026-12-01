@@ -224,7 +224,7 @@ shuffle_all()
 	shuffle(LEATHER_GLOVES, GLOVES_OF_EXPERTISE, FALSE);
 
 	/* shuffle the cloaks */
-	shuffle(CLOAK_OF_PROTECTION, CLOAK_OF_DISPLACEMENT, FALSE);
+	shuffle(CLOAK_OF_PROTECTION, CLOAK_OF_CHARISMA, FALSE);
 
 	/* shuffle the boots [if they change, update find_skates() below] */
 	shuffle(SPEED_BOOTS, LEVITATION_BOOTS, FALSE);

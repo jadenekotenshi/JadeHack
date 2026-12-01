@@ -658,7 +658,7 @@ int n, rep;
 	break;
     default:		/* tools, gems, rocks, venom */
 	if (oclass == TOOL_CLASS && (otyp == BLINDFOLD || otyp == TOWEL ||
-				     otyp == LENSES)) {
+				     is_lens_otyp(otyp))) {
 	    ust_cmd(doputon, o, 0);
 	    if (ust_held(o) && o->owornmask) {
 		ust_exercise(n);

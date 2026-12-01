@@ -1957,6 +1957,7 @@ boolean in_view;
 			impossible("breaking odd object?");
 		case CRYSTAL_PLATE_MAIL:
 		case LENSES:
+		case LENSES_OF_SEARCHING:
 		case MIRROR:
 		case CRYSTAL_BALL:
 #ifdef TOURIST

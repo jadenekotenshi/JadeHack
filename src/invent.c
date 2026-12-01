@@ -959,7 +959,7 @@ register const char *let,*word;
 		else if ((putting_on(word) &&
 		    ((otmp->oclass == FOOD_CLASS && otmp->otyp != MEAT_RING) ||
 		    (otmp->oclass == TOOL_CLASS &&
-		     otyp != BLINDFOLD && otyp != TOWEL && otyp != LENSES)))
+		     otyp != BLINDFOLD && otyp != TOWEL && !is_lens_otyp(otyp))))
 		|| (!strcmp(word, "wield") &&
 		    (otmp->oclass == TOOL_CLASS && !is_weptool(otmp)))
 		|| (!strcmp(word, "eat") && !is_edible(otmp))
@@ -1222,7 +1222,7 @@ struct obj *otmp;
 		s1 = "T", s2 = "take", s3 = " off";
 	} else if ((ocls == RING_CLASS || otyp == MEAT_RING) ||
 		ocls == AMULET_CLASS ||
-		(otyp == BLINDFOLD || otyp == TOWEL || otyp == LENSES)) {
+		(otyp == BLINDFOLD || otyp == TOWEL || is_lens_otyp(otyp))) {
 	    if (!strcmp(word, "wear"))
 		s1 = "P", s2 = "put", s3 = " on";
 	    else if (!strcmp(word, "take off"))
@@ -1232,7 +1232,7 @@ struct obj *otmp;
 	    what = "that";
 	    /* quantity for armor and accessory objects is always 1,
 	       but some things should be referred to as plural */
-	    if (otyp == LENSES || is_gloves(otmp) || is_boots(otmp))
+	    if (is_lens_otyp(otyp) || is_gloves(otmp) || is_boots(otmp))
 		what = "those";
 	    pline("Use the '%s' command to %s %s%s.", s1, s2, what, s3);
 	} else {
@@ -1807,7 +1807,7 @@ struct obj *obj;
 		break;
 	    case TOOL_CLASS:
 		if (obj->otyp == BLINDFOLD || obj->otyp == TOWEL ||
-		    obj->otyp == LENSES) {
+		    is_lens_otyp(obj->otyp)) {
 		    if (worn) IA('R', IA_REMOVE, "Remove this");
 		    else IA('P', IA_PUTON, "Put this on");
 		}

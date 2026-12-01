@@ -907,6 +907,12 @@ register struct obj *obj;
 				flags.botl = 1;
 			}
 			break;
+		case CLOAK_OF_CHARISMA:
+			if ((obj->owornmask & W_ARMC) && (obj == uarmc)) {
+				ABON(A_CHA) -= obj->spe;
+				flags.botl = 1;
+			}
+			break;
 		case HELM_OF_BRILLIANCE:
 			if ((obj->owornmask & W_ARMH) && (obj == uarmh)) {
 				ABON(A_INT) -= obj->spe;
@@ -1016,6 +1022,12 @@ register struct obj *obj;
 	case RIN_INCREASE_DAMAGE:
 	    if ((obj->owornmask & W_RING) && u_ring)
 	    	u.udaminc--;
+	    break;
+	case CLOAK_OF_CHARISMA:
+	    if ((obj->owornmask & W_ARMC) && (obj == uarmc)) {
+	    	ABON(A_CHA)--;
+	    	flags.botl = 1;
+	    }
 	    break;
 	case HELM_OF_BRILLIANCE:
 	    if ((obj->owornmask & W_ARMH) && (obj == uarmh)) {

@@ -480,19 +480,19 @@ ARMOR("elven mithril-coat", (char *)0,
 ARMOR("gnomish suit", "little blue vest",
 	0, 0, 0, 0,	12, 0, 50,  10,  9, 0, ARM_SUIT, CLOTH, CLR_BLUE),
 ARMOR("chain mail", (char *)0,
-	1, 0, 0, 0,	70, 5, 200,  75,  5, 1, ARM_SUIT, IRON, HI_METAL),
+	1, 0, 0, 0,	66, 5, 200,  75,  5, 1, ARM_SUIT, IRON, HI_METAL),
 ARMOR("orcish chain mail", "crude chain mail",
 	0, 0, 0, 0,	20, 5, 200,  75,  6, 1, ARM_SUIT, IRON, CLR_BLACK),
 ARMOR("scale mail", (char *)0,
 	1, 0, 0, 0,	70, 5, 150,  45,  6, 0, ARM_SUIT, IRON, HI_METAL),
 ARMOR("studded leather armor", (char *)0,
-	1, 0, 0, 0,	70, 3, 125,  15,  7, 1, ARM_SUIT, LEATHER, HI_LEATHER),
+	1, 0, 0, 0,	67, 3, 125,  15,  7, 1, ARM_SUIT, LEATHER, HI_LEATHER),
 ARMOR("ring mail", (char *)0,
 	1, 0, 0, 0,	70, 5, 150, 100,  7, 0, ARM_SUIT, IRON, HI_METAL),
 ARMOR("orcish ring mail", "crude ring mail",
 	0, 0, 0, 0,	20, 5, 150,  80,  8, 1, ARM_SUIT, IRON, CLR_BLACK),
 ARMOR("leather armor", (char *)0,
-	1, 0, 0, 0,	80, 3, 75,   5,  8, 0, ARM_SUIT, LEATHER, HI_LEATHER),
+	1, 0, 0, 0,	76, 3, 75,   5,  8, 0, ARM_SUIT, LEATHER, HI_LEATHER),
 ARMOR("leather jacket", (char *)0,
 	1, 0, 0, 0,	10, 0,	30,  10,  9, 0, ARM_SUIT, LEATHER, CLR_BLACK),
 
@@ -531,6 +531,9 @@ CLOAK("cloak of magic resistance", "ornamental cope",
 		0, 1,	ANTIMAGIC,  2, 0, 10, 60,  9, 3, CLOTH, CLR_WHITE),
 CLOAK("cloak of displacement", "piece of cloth",
 		0, 1,	DISPLACED,  8, 0, 10, 50,  9, 2, CLOTH, HI_CLOTH),
+/* its enchantment adds to Charisma (see adj_abon()); counts as gnomish armor */
+CLOAK("cloak of charisma", "decorated cape",
+		0, 1,	0,	    8, 0, 10, 60,  8, 2, CLOTH, CLR_BRIGHT_GREEN),
 
 /* shields */
 SHIELD("small shield", (char *)0,
@@ -622,6 +625,9 @@ BOOTS("kicking boots", "buckled boots",
 		0, 1,  0,         11, 2, 15,  8,  9, 0, IRON, CLR_BROWN),
 BOOTS("fumble boots", "riding boots",
 		0, 1,  FUMBLING,   7, 2, 20, 30,  9, 0, LEATHER, HI_LEATHER),
+/* "ninja tabi" to a Samurai or Ninja */
+BOOTS("boots of stealth", "reinforced footwraps",
+		0, 1,  STEALTH,    3, 2, 10,  50,  9, 0, CLOTH, CLR_BLUE),
 BOOTS("levitation boots", "snow boots",
 		0, 1,  LEVITATION,11, 2, 15, 30,  9, 0, LEATHER, HI_LEATHER),
 /* fixed appearance: immune to bear traps, spear traps, spiked pits and
@@ -768,8 +774,13 @@ TOOL("mirror", "looking glass", 0, 0, 0, 0,  60, 13,  10, GLASS, HI_SILVER),
 #endif
 TOOL("crystal ball", "glass orb", 0, 0, 1, 1,  15,150,  60, GLASS, HI_GLASS),
 TOOL("lenses", (char *)0,	1, 0, 0, 0,   5,  3,  80, GLASS, HI_GLASS),
-TOOL("blindfold", (char *)0,    1, 0, 0, 0,  50,  2,  20, CLOTH, CLR_BLACK),
-TOOL("towel", (char *)0,        1, 0, 0, 0,  50,  2,  50, CLOTH, CLR_MAGENTA),
+/* looks like a plain pair of lenses; the lens bonuses plus searching */
+OBJECT( OBJ("lenses of searching", "lenses"), \
+	BITS(0,0,0,0,1,0,0,0,0,0,0,P_NONE,GLASS), \
+	SEARCHING, TOOL_CLASS, 5, 0, \
+	3, 150, 0, 0, 0, 0, 3, HI_GLASS ),
+TOOL("blindfold", (char *)0,    1, 0, 0, 0,  47,  2,  20, CLOTH, CLR_BLACK),
+TOOL("towel", (char *)0,        1, 0, 0, 0,  48,  2,  50, CLOTH, CLR_MAGENTA),
 #ifdef STEED
 TOOL("saddle", (char *)0,       1, 0, 0, 0,  25,200, 150, LEATHER, HI_LEATHER),
 TOOL("leash", (char *)0,        1, 0, 0, 0,  45, 12,  20, LEATHER, HI_LEATHER),

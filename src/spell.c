@@ -326,7 +326,7 @@ learn()
 	boolean costly = TRUE;
 
 	/* JDS: lenses give 50% faster reading; 33% smaller read time */
-	if (delay && ublindf && ublindf->otyp == LENSES && rn2(2)) delay++;
+	if (delay && ublindf && is_lens_otyp(ublindf->otyp) && rn2(2)) delay++;
 	if (Confusion) {		/* became confused while learning */
 	    (void) confused_book(book);
 	    book = 0;			/* no longer studying */
@@ -463,7 +463,7 @@ register struct obj *spellbook;
 			/* uncursed - chance to fail */
 			int read_ability = ACURR(A_INT) + 4 + u.ulevel/2
 			    - 2*objects[booktype].oc_level
-			    + ((ublindf && ublindf->otyp == LENSES) ? 2 : 0);
+			    + ((ublindf && is_lens_otyp(ublindf->otyp)) ? 2 : 0);
 			/* only wizards and witches know if a spell is too
 			   difficult */
 			if ((Role_if(PM_WIZARD) || Role_if(PM_WITCH)) &&

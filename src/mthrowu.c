@@ -1153,7 +1153,7 @@ int whodidit;	/* 1==hero, 0=other, -1==just check whether it'll pass thru */
 #endif
 			obj_type != TALLOW_CANDLE &&
 			obj_type != WAX_CANDLE &&
-			obj_type != LENSES &&
+			!is_lens_otyp(obj_type) &&
 			obj_type != TIN_WHISTLE &&
 			obj_type != MAGIC_WHISTLE);
 		break;

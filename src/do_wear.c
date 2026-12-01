@@ -127,6 +127,7 @@ Boots_on()
 		}
 		break;
 	case ELVEN_BOOTS:
+	case BOOTS_OF_STEALTH:
 		if (!oldprop && !HStealth && !BStealth) {
 			makeknown(uarmf->otyp);
 			if (Levitation || Flying)
@@ -186,6 +187,7 @@ Boots_off()
 		}
 		break;
 	case ELVEN_BOOTS:
+	case BOOTS_OF_STEALTH:
 		if (!oldprop && !HStealth && !BStealth && !cancelled_don) {
 			makeknown(otyp);
 			You("sure are noisy.");
@@ -247,6 +249,11 @@ Cloak_on()
 	case ROBE:
 	case LEATHER_CLOAK:
 		break;
+	case CLOAK_OF_CHARISMA:
+		/* the enchantment is the Charisma bonus; the cloak shows
+		   itself only when that is not +0 (see adj_abon()) */
+		adj_abon(uarmc, uarmc->spe);
+		break;
 	case MUMMY_WRAPPING:
 		/* Note: it's already being worn, so we have to cheat here. */
 		if ((HInvis || EInvis || pm_invisible(youmonst.data)) && !Blind) {
@@ -283,6 +290,7 @@ Cloak_off()
 {
     int otyp = uarmc->otyp;
     long oldprop = u.uprops[objects[otyp].oc_oprop].extrinsic & ~WORN_CLOAK;
+    schar chabon = (otyp == CLOAK_OF_CHARISMA) ? uarmc->spe : 0;
 
     takeoff_mask &= ~W_ARMC;
 	/* For mummy wrapping, taking it off first resets `Invisible'. */
@@ -323,8 +331,15 @@ Cloak_off()
 	case ALCHEMY_SMOCK:
 		EAcid_resistance &= ~WORN_CLOAK;
   		break;
+	case CLOAK_OF_CHARISMA:
+		if (!cancelled_don && chabon) {
+		    ABON(A_CHA) -= chabon;
+		    flags.botl = 1;
+		}
+		break;
 	default: impossible(unknown_type, c_cloak, otyp);
     }
+    cancelled_don = FALSE;
     return 0;
 }
 
@@ -1193,7 +1208,7 @@ register struct obj *otmp;
 	    if (was_blind) {
 		/* "still cannot see" makes no sense when removing lenses
 		   since they can't have been the cause of your blindness */
-		if (otmp->otyp != LENSES)
+		if (!is_lens_otyp(otmp->otyp))
 		    You("still cannot see.");
 	    } else {
 		changed = TRUE;	/* !was_blind */
@@ -1716,7 +1731,7 @@ doputon()
 		Your("%s%s are full, and you're already wearing an amulet and %s.",
 			humanoid(youmonst.data) ? "ring-" : "",
 			makeplural(body_part(FINGER)),
-			ublindf->otyp==LENSES ? "some lenses" : "a blindfold");
+			is_lens_otyp(ublindf->otyp) ? "some lenses" : "a blindfold");
 		return(0);
 	}
 	otmp = getobj(accessories, "put on");
@@ -1809,11 +1824,11 @@ doputon()
 				Your("%s is already covered by a towel.",
 					body_part(FACE));
 			else if (ublindf->otyp == BLINDFOLD) {
-				if (otmp->otyp == LENSES)
+				if (is_lens_otyp(otmp->otyp))
 					already_wearing2("lenses", "a blindfold");
 				else
 					already_wearing("a blindfold");
-			} else if (ublindf->otyp == LENSES) {
+			} else if (is_lens_otyp(ublindf->otyp)) {
 				if (otmp->otyp == BLINDFOLD)
 					already_wearing2("a blindfold", "some lenses");
 				else
@@ -1822,7 +1837,7 @@ doputon()
 				already_wearing(something); /* ??? */
 			return(0);
 		}
-		if (otmp->otyp != BLINDFOLD && otmp->otyp != TOWEL && otmp->otyp != LENSES) {
+		if (otmp->otyp != BLINDFOLD && otmp->otyp != TOWEL && !is_lens_otyp(otmp->otyp)) {
 			You_cant("wear that!");
 			return(0);
 		}
@@ -1886,13 +1901,15 @@ find_ac()
 	 * solely for their use
 	 */
 	racial_bonus = (Race_if(PM_ORC) || Race_if(PM_GNOME)) ? 2 : 
-							(Race_if(PM_ELF) || Race_if(PM_DWARF)) ? 1 : 0;
+							(Race_if(PM_ELF) || Race_if(PM_DWARF) ||
+							 Race_if(PM_HUMAN)) ? 1 : 0;
 
 	if(uarm) {
 		uac -= ARM_BONUS(uarm);
 		if ((Race_if(PM_ORC) && (uarm->otyp == ORCISH_CHAIN_MAIL || uarm->otyp == ORCISH_RING_MAIL ||
 				 uarm->otyp == BRONZE_PLATE_MAIL)) ||
 				(Race_if(PM_GNOME) && uarm->otyp == GNOMISH_SUIT) ||
+				(Race_if(PM_HUMAN) && is_human_armor(uarm)) ||
 				(Race_if(PM_ELF) && uarm->otyp == ELVEN_MITHRIL_COAT) ||
 				(Race_if(PM_DWARF) && uarm->otyp == DWARVISH_MITHRIL_COAT)) {
 			uac -= racial_bonus;
@@ -1901,6 +1918,8 @@ find_ac()
 	if(uarmc) {
 		uac -= ARM_BONUS(uarmc);
 		if ((Race_if(PM_ORC) && uarmc->otyp == ORCISH_CLOAK) ||
+				(Race_if(PM_GNOME) && uarmc->otyp == CLOAK_OF_CHARISMA) ||
+				(Race_if(PM_HUMAN) && is_human_armor(uarmc)) ||
 				(Race_if(PM_ELF) && uarmc->otyp == ELVEN_CLOAK) ||
 				(Race_if(PM_DWARF) && uarmc->otyp == DWARVISH_CLOAK)) {
 			uac -= racial_bonus;
@@ -1915,6 +1934,7 @@ find_ac()
 		uac -= ARM_BONUS(uarmh);
 		if ((Race_if(PM_ORC) && uarmh->otyp == ORCISH_HELM) ||
 				(Race_if(PM_GNOME) && uarmh->otyp == GNOMISH_HELM) ||
+				(Race_if(PM_HUMAN) && is_human_armor(uarmh)) ||
 				(Race_if(PM_ELF) && uarmh->otyp == ELVEN_LEATHER_HELM) ||
 				(Race_if(PM_DWARF) && uarmh->otyp == DWARVISH_IRON_HELM)) {
 			uac -= racial_bonus;
@@ -2539,6 +2559,13 @@ register schar delta;
 		if (delta) {
 			makeknown(uarmg->otyp);
 			ABON(A_DEX) += (delta);
+		}
+		flags.botl = 1;
+	}
+	if (uarmc && uarmc == otmp && otmp->otyp == CLOAK_OF_CHARISMA) {
+		if (delta) {
+			makeknown(uarmc->otyp);
+			ABON(A_CHA) += (delta);
 		}
 		flags.botl = 1;
 	}

@@ -255,7 +255,16 @@ struct obj {
 				|| (otmp)->otyp == DWARVISH_MITHRIL_COAT\
 				|| (otmp)->otyp == DWARVISH_CLOAK\
 				|| (otmp)->otyp == DWARVISH_ROUNDSHIELD)
-#define is_gnomish_armor(otmp)	(FALSE)
+#define is_gnomish_armor(otmp)	((otmp)->otyp == CLOAK_OF_CHARISMA)
+/* armor that counts as human racial armor (see find_ac()) */
+#define is_human_armor(otmp)	((otmp)->otyp == RING_MAIL\
+				|| (otmp)->otyp == SCALE_MAIL\
+				|| (otmp)->otyp == PLATE_MAIL\
+				|| (otmp)->otyp == BANDED_MAIL\
+				|| (otmp)->otyp == LEATHER_CLOAK\
+				|| (otmp)->otyp == HELMET)
+/* a pair of lenses, plain or of searching */
+#define is_lens_otyp(otyp)	((otyp) == LENSES || (otyp) == LENSES_OF_SEARCHING)
 
 				
 /* Eggs and other food */

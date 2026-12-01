@@ -168,6 +168,7 @@ static struct trobj Ninja[] = {
 	{ POT_INVISIBILITY, 0, POTION_CLASS, 1, 1 },
 	{ LOCK_PICK, 0, TOOL_CLASS, 1, 0 },	/* osaku; enchantment is meaningless */
 	{ LEATHER_CLOAK, 1, ARMOR_CLASS, 1, UNDEF_BLESS },
+#define N_BOOTS		6
 	{ LOW_BOOTS, 1, ARMOR_CLASS, 1, UNDEF_BLESS },
 	{ GRAPPLING_HOOK, 1, TOOL_CLASS, 1, UNDEF_BLESS },	/* kaginawa */
 	{ 0, 0, 0, 0, 0 }
@@ -1000,6 +1001,8 @@ u_init()
 		break;
 	case PM_NINJA:
 		Ninja[N_SHURIKEN].trquan = 10 + d(2,6);	/* 12..22 */
+		/* one time in ten, +1 ninja tabi instead of the low boots */
+		if (!rn2(10)) Ninja[N_BOOTS].trotyp = BOOTS_OF_STEALTH;
 		ini_inv(Ninja);
 		skill_init(Skill_N);
 		break;
