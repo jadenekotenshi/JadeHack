@@ -1934,3 +1934,9 @@ A new container tool, the **scroll case** (`objects.c`): always identified, leat
 Not done, on purpose: the case does not protect scrolls from water (it is leather, not oilskin) and no shop type stocks it specially. Capacity is the usual 1000 weight, measured with the scrolls' full 5 each, so it takes about 200 scrolls.
 
 Checked in wizard mode (temporary weight-dump hook, not kept): wishing for "scroll case" gives a scroll case; applying it offered take out/put in; the put-in menu moved scrolls and refused weapons, armor, food, potions, rings and tools; a case holding 3 scrolls weighed 53 and one holding 10 scrolls weighed 60, at the original weight of 50, so 28 and 35 at the new weight of 25. The `items` and `use` stress tests ran clean. Not checked: taking scrolls out and the carried weight dropping back, shops, cancellation or water damage with the case.
+
+## Batch 205: scroll cases in the bookstore
+
+The **second-hand bookstore** (`shknam.c`) now stocks scroll cases: 5% of its items, taken from the scrolls (90% to 85%), so it is 85% scrolls, 10% spellbooks and 5% scroll cases. Rare-book shops, which are mostly spellbooks, do not stock them, and no other shop type does except the general store's random stock. A shop-stocked case comes from the same generator as any other, so it may already hold 0 to 3 scrolls, which the shopkeeper sells with it.
+
+Not checked in play: no bookstore was generated (a wizard-mode run would need to find one); the change is a table entry using the same `-OBJECT` form the delicatessen uses for its ice boxes. The `items` stress test ran clean.
