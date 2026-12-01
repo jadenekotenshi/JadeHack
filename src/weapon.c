@@ -258,7 +258,7 @@ struct monst *mon;
 		case DWARVISH_MATTOCK:
 		case TWO_HANDED_SWORD:	tmp += d(2,6); break;
 
-		case KRIEGSMESSER:	tmp += rnd(6); break;	/* 2d6 */
+		case KRIEGSMESSER:	tmp += rnd(8); break;	/* 2d8 */
 		case ELVEN_BROADSWORD:	tmp += rnd(6); break;	/* 2d6 */
 		case DAO:		tmp += rnd(4); break;	/* d6+d4 */
 		case CRYSTEEL_FALCHION:	tmp++; break;
@@ -290,7 +290,7 @@ struct monst *mon;
 		case DAO:		tmp += rnd(4); break;
 
 		case CRYSTEEL_FALCHION:	tmp++; break;
-		case KRIEGSMESSER:
+		case KRIEGSMESSER:	tmp += rnd(8); break;	/* 2d8 */
 		case ACID_VENOM:	tmp += rnd(6); break;
 	    }
 	}
