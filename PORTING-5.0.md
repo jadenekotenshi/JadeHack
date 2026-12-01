@@ -1946,3 +1946,13 @@ Not checked in play: no bookstore was generated (a wizard-mode run would need to
 `typename()` in `objnam.c`, which builds the name shown in the discoveries list and the "call" prompts, appended " stone" to any identified object whose material is gemstone, on the assumption that only gems and rocks have that material. The crysteel falchion is gemstone too, so it was listed as "crysteel falchion stone". It now adds " stone" only for objects of the gem class. Nothing else in the game is gemstone outside the gem class, so only the falchion was affected. The `xname()` path (inventory names) already tested the class and was fine.
 
 Checked in wizard mode: reading a scroll of identify on a crystal falchion gave "a +0 crysteel falchion", and the discoveries list showed "crysteel falchion (crystal falchion)". The `items` stress test ran clean.
+
+## Batch 207: hit point advancement tweaks
+
+Changes to the roles' `Hit points` rows in `role.c` (columns are initial, then the per-level fixed and random parts below the role's xlev, then above it):
+- **Ninja** and **Pirate**: the random per-level gain below xlev goes from d8 to **d10** (+1 average).
+- **Samurai**: the fixed per-level gain at and above xlev (11) goes from 1 to **2**.
+- **Tourist**: the fixed per-level gain at and above xlev (14) goes from 0 to **1**. Gnomish and orcish Tourists previously gained nothing at all after level 14; they now gain 1.
+- **Wizard**: asked to go from 2 to 1, but it was **already 1** (the earlier summary that said 2 was wrong, from a parsing mix-up with the Dark Knight table). Left alone.
+
+Human averages at level 30 now: Ninja and Pirate 126 (was 115), Samurai 142 (was 123), Tourist 123 (was 107). Not checked in play (the values are table data and HP gains are random); the `items` stress test ran clean.

@@ -223,7 +223,7 @@ const struct Role roles[] = {
 	{  10, 10,  7, 12, 10,  7 },
 	{  25, 12,  8, 28, 19,  8 },
 	/* Init   Lower  Higher */
-	{ 11, 0,  0, 8,  1, 0 },	/* Hit points */
+	{ 11, 0,  0,10,  1, 0 },	/* Hit points */
 	{  1, 0,  0, 1,  0, 1 },12,	/* Energy */
 	10, 8, 0, 2,  9, A_INT, SPE_TELEPORT_AWAY,   -4
 },
@@ -273,7 +273,7 @@ const struct Role roles[] = {
 	{  10,  7,  7, 10, 10,  7 },
 	{  22, 15, 10, 22, 20, 11 },
 	/* Init   Lower  Higher */
-	{ 11, 0,  0, 8,  1, 0 },	/* Hit points */
+	{ 11, 0,  0,10,  1, 0 },	/* Hit points */
 	{  1, 0,  0, 1,  0, 1 },12,	/* Energy */
 	10, 8, 0, 2,  9, A_CHA, SPE_CAUSE_FEAR,   -4
 },
@@ -364,7 +364,7 @@ const struct Role roles[] = {
 	{  10,  8,  7, 10, 17,  6 },
 	{  30, 10,  8, 30, 14,  8 },
 	/* Init   Lower  Higher */
-	{ 13, 0,  0,10,  1, 0 },	/* Hit points */
+	{ 13, 0,  0,10,  2, 0 },	/* Hit points */
 	{  1, 0,  0, 1,  0, 1 },11,	/* Energy */
 	10, 10, 0, 0,  8, A_INT, SPE_CLAIRVOYANCE,    -4
 },
@@ -390,7 +390,7 @@ const struct Role roles[] = {
 	{   7, 10,  6,  7,  7, 10 },
 	{  15, 10, 10, 15, 30, 20 },
 	/* Init   Lower  Higher */
-	{ 11, 0,  0, 8,  0, 0 },	/* Hit points */
+	{ 11, 0,  0, 8,  1, 0 },	/* Hit points */
 	{  1, 0,  0, 1,  0, 1 },14,	/* Energy */
 	0, 5, 1, 2, 10, A_CHA, SPE_CHARM_MONSTER,   -4
 },
