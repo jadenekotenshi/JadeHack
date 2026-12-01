@@ -2002,3 +2002,23 @@ Follow-up to Batch 211, which had left Unskilled (-6) better than Basic (-7). Th
 | Expert | 0 (-3) | +2 (+1) |
 
 Unchanged: the off-hand weight limits (20 at Unskilled/Basic, 30 Skilled, 50 Expert, with -30 to-hit above the limit), the 75% hit cap while Unskilled, and the extra -2 to-hit when riding. Not checked in play (constants only; the build compiles). The `items` stress test ran clean.
+
+## Batch 214: scroll of repair
+
+A new scroll, **repair**: label "ETAOIN SHRDLU" (shuffled like the others), price 100, probability 20 (taken from identify, 110 to 90, so the class still totals 1000), 12 ink to write. It is object `SCR_REPAIR`, placed after shocking grasp in `objects.c`; a new object, so old saves will not load.
+
+**Reading it** (`seffects()` in `read.c`; the helper `repairable()` picks the candidates): a candidate is any weapon, armor or weapon-tool in your inventory with erosion of any kind (rusty, burnt, corroded, rotted or melted; any level, either erosion type). A repaired item loses *all* its erosion, both kinds, and each gets "Your X looks as good as new!" Erodeproofing is not touched, and worn armor's AC is recalculated.
+- **Uncursed:** repairs one randomly chosen candidate; the scroll identifies itself.
+- **Blessed:** repairs 1d6 randomly chosen candidates (fewer if you have fewer), each at most once.
+- **Cursed**, or **no candidate in the pack:** "Your skin burns!" with no other effect and no damage, and if the scroll is still unidentified you are prompted to call it.
+- **Confused**, whatever the BUC: instead of mending anything, "You feel repaired!" and 4d4 (cursed), 4d6 (uncursed) or 4d8 (blessed) HP are restored (`healup()`, so no maximum-HP gain). The scroll is not identified by this.
+
+Two readings of the request worth knowing: burnt and melted items count as eroded, not just the rusty/rotten/corroded ones named, and "your skin burns" is only a message.
+
+Checked in wizard mode: an uncursed scroll fixed one of four eroded items (and identified itself); a cursed one gave "Your skin burns!"; a blessed one fixed three items and stopped when none were left; with nothing eroded an unidentified scroll gave "Your skin burns!" and the "Call a scroll labeled ..." prompt; repairing a worn thoroughly rusty dwarvish iron helm took AC from 2 to 0; confused and hurt (HP 7), a cursed scroll gave "You feel repaired!" and HP 14, and a blessed one restored to full (15). Not checked: scroll shop pricing and generation, writing it with a magic marker. The `use` stress test ran clean; `items` timed out once on the first build and survived when rerun on the final build (it has timed out spuriously before).
+
+## Batch 215: scroll probability rebalance
+
+Scroll generation probabilities in `objects.c` (parts per 1000 of the scroll class, still totalling 1000). Down: punishment 12 to 7, amnesia 20 to 15, genocide 15 to 10, earth 18 to 13, food detection 25 to 20 (5 each), and confuse monster 53 to 40. Up: repair 20 to **30** (Batch 214 had given it 20), shocking grasp 23 to 28, enchant armor 70 to 77 and remove curse 70 to 77 (5 each, plus 2 of the confuse monster share), and the other 13 points from confuse monster spread over the five commonest scrolls: identify 90 to 93, enchant weapon 80 to 83, light 77 to 80 (3 each) and enchant armor and remove curse 2 each. Identify, which Batch 214 had cut from 110 to 90, is now 93.
+
+Final top of the table: identify 93, enchant weapon 83, light 80, enchant armor 77, remove curse 77, teleportation 55, create monster 45, magic mapping 45, confuse monster 40. No code changed beyond the table. The stress tests ran clean.

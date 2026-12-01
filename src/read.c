@@ -953,6 +953,18 @@ unsigned newtype;
 	if (u.ushock > 40) u.ushock = 40;
 }
 
+/* an eroded (rusty, burnt, corroded, rotted or melted) weapon, armor or
+   weapon-tool that a scroll of repair can mend */
+STATIC_OVL boolean
+repairable(obj)
+struct obj *obj;
+{
+	return (boolean)((obj->oclass == WEAPON_CLASS ||
+			  obj->oclass == ARMOR_CLASS || is_weptool(obj)) &&
+			 obj->otyp != CRYSKNIFE &&
+			 (obj->oeroded || obj->oeroded2));
+}
+
 int
 seffects(sobj)
 register struct obj	*sobj;
@@ -1730,6 +1742,39 @@ register struct obj	*sobj;
 		}
 		punish(sobj);
 		break;
+	case SCR_REPAIR:
+	    {
+		int nfix = 0, want, n;
+		struct obj *cand;
+
+		if (confused) {
+		    /* the scroll mends the reader instead */
+		    You_feel("repaired!");
+		    healup(sobj->cursed ? d(4,4) : sobj->blessed ? d(4,8) : d(4,6),
+			   0, FALSE, FALSE);
+		    break;
+		}
+		/* blessed: 1d6 items, otherwise one; cursed: none at all */
+		want = sobj->cursed ? 0 : sobj->blessed ? rnd(6) : 1;
+		while (nfix < want) {
+		    cand = (struct obj *)0;
+		    n = 0;
+		    for (otmp = invent; otmp; otmp = otmp->nobj)
+			if (repairable(otmp) && !rn2(++n)) cand = otmp;
+		    if (!cand) break;
+		    cand->oeroded = cand->oeroded2 = 0;
+		    if (cand->owornmask) {
+			find_ac();
+			flags.botl = 1;
+		    }
+		    pline("%s %s as good as new!", Yname2(cand),
+			  otense(cand, "look"));
+		    nfix++;
+		}
+		if (nfix) known = TRUE;
+		else Your("skin burns!");
+		break;
+	    }
 	case SCR_TEMPEST:
 		known = TRUE;
 		pline("Violent winds swirl around you!");

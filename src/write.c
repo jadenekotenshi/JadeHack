@@ -39,6 +39,7 @@ register struct obj *otmp;
 	case SCR_CONFUSE_MONSTER:
 	case SCR_SHOCKING_GRASP:
 	case SCR_TEMPEST:
+	case SCR_REPAIR:
 		return(12);
 /*		break; */
 	case SCR_IDENTIFY:
