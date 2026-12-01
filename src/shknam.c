@@ -349,6 +349,7 @@ int shp_indx;
 {
 	register int sh, sx, sy;
 	int srace = 0;
+	s_level *sptr;
 	struct monst *shk;
 	struct permonst* mdat;
 
@@ -445,6 +446,17 @@ int shp_indx;
 		/* and scrolls and books fall to spellcasters */
 		case SCROLL_CLASS:
 		case SPBOOK_CLASS:
+			/* Minetown, the Mall and anywhere down to DL 15 have an
+			   ordinary human shopkeeper (never one of the other
+			   races, and never a lich); below DL 15 it is always
+			   one of the liches */
+			if (depth(&u.uz) <= 15 ||
+			    strcmp(dungeons[u.uz.dnum].dname, "The Mall") == 0 ||
+			    (In_mines(&u.uz) && (sptr = Is_special(&u.uz)) != 0 &&
+			     sptr->flags.town)) {
+			    srace = PM_SHOPKEEPER;
+			    break;
+			}
 			/* not PM_LICH + rn2(4): Vecna (a unique) sits between
 			   the master lich and the arch-lich */
 			switch (rn2(4)) {

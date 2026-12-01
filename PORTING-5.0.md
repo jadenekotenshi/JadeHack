@@ -2022,3 +2022,13 @@ Checked in wizard mode: an uncursed scroll fixed one of four eroded items (and i
 Scroll generation probabilities in `objects.c` (parts per 1000 of the scroll class, still totalling 1000). Down: punishment 12 to 7, amnesia 20 to 15, genocide 15 to 10, earth 18 to 13, food detection 25 to 20 (5 each), and confuse monster 53 to 40. Up: repair 20 to **30** (Batch 214 had given it 20), shocking grasp 23 to 28, enchant armor 70 to 77 and remove curse 70 to 77 (5 each, plus 2 of the confuse monster share), and the other 13 points from confuse monster spread over the five commonest scrolls: identify 90 to 93, enchant weapon 80 to 83, light 77 to 80 (3 each) and enchant armor and remove curse 2 each. Identify, which Batch 214 had cut from 110 to 90, is now 93.
 
 Final top of the table: identify 93, enchant weapon 83, light 80, enchant armor 77, remove curse 77, teleportation 55, create monster 45, magic mapping 45, confuse monster 40. No code changed beyond the table. The stress tests ran clean.
+
+## Batch 216: scroll and spellbook shopkeeper species
+
+`shkinit()` in `shknam.c` gave every scroll and spellbook shopkeeper a random lich, at any depth. Now:
+- On **Minetown**, in **the Mall**, and on any level down to **DL 15**, the shopkeeper is an ordinary **human** shopkeeper (the plain "shopkeeper", not one of the random elf, dwarf, orc or gnome shopkeepers that shops of no special class can get), never a lich.
+- **Below DL 15** (DL 16 and deeper) it is always one of the four **liches** (lich, demilich, master lich, arch-lich, as before, never Vecna).
+
+DL 15 itself counts as "down to 15". Minetown has no scroll or book shop in any of its variants and the Mall (reached at DL 8 to 15) is never deeper than 15, so those two conditions are redundant with the depth test today; they are there so the rule holds if either changes. The usual genocide fallback is unchanged: if the lich species picked is extinct the shop gets an ordinary shopkeeper. Shopkeepers of other shop types are unchanged, and so is how lich shopkeepers price scrolls and books (`shk.c`).
+
+Checked in wizard mode with `SHOPTYPE=?` (every shop a scroll shop) and a temporary logging hook in the build tree, level-teleporting through DL 2 to 24: every scroll shopkeeper at DL 1 to 15 (about 15 of them) was a plain shopkeeper, and every one at DL 17 to 24 (10 of them) was a demilich, master lich or arch-lich (none at DL 16, which had no shop). The Mall and Minetown were not visited. The hook was removed afterwards. The `items` stress test survived on its second run (the first timed out with no log lines, as it sometimes does).
