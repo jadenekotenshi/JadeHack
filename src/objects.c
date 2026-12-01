@@ -212,10 +212,10 @@ WEAPON("dao", (char *)0,
 	1, 0, 0,  8, 50, 80,  6,  6, 0, S,   P_CURVED_SWORD, IRON, HI_METAL),
 						/* +d4 small and large: d6+d4 */
 WEAPON("broadsword", (char *)0,
-	1, 0, 0, 10, 70, 10,  4,  6, 0, S,   P_LONG_SWORD, IRON, HI_METAL),
+	1, 0, 0, 10, 40, 10,  4,  6, 0, S,   P_LONG_SWORD, IRON, HI_METAL),
 						/* +d4 small, +d4 large */
 WEAPON("elven broadsword", "runed broadsword",
-	0, 0, 0,  8, 70, 10,  6,  6, 0, S,   P_LONG_SWORD, WOOD, HI_WOOD),
+	0, 0, 0,  8, 50, 10,  6,  6, 0, S,   P_LONG_SWORD, WOOD, HI_WOOD),
 						/* +d4 small, +d6 large (2d6) */
 WEAPON("long sword", (char *)0,
 	1, 0, 0, 34, 40, 15,  8, 12, 0, S,   P_LONG_SWORD, IRON, HI_METAL),

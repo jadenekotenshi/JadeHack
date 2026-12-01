@@ -1874,3 +1874,7 @@ Against **large** monsters (`dmgval()` in `weapon.c`):
 Small-monster damage is unchanged (broadsword and runesword d4+d4, elven broadsword d6+d4). The comments beside the three weapons in `objects.c` are updated. Stormbringer, a runesword, goes through the same `dmgval()` and gains the same bonus.
 
 Checked with a temporary test that rolled `dmgval()` 20,000 times against an owlbear (large) and a gnome (small): broadsword large 2 to 10 averaging 6.00 and runesword 6.01, elven broadsword large 2 to 12 averaging 7.00, with the small-monster figures unchanged (5.01, 6.02, 5.02). The test hook is not kept. For comparison the long sword averages 6.47 against large monsters and the rapier 2.49. The `items` and `use` stress tests ran clean.
+
+## Batch 197: lighter broadswords
+
+The **broadsword's weight drops from 70 to 40** (the same as the long sword and katana) and the **elven broadsword's from 70 to 50**. Nothing else about either changes. Only `objects.c` changes, so the build can reuse everything else. The `items` and `use` stress tests ran clean.
