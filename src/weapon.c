@@ -238,13 +238,12 @@ struct monst *mon;
 		case CROSSBOW_BOLT:
 		case SILVER_CROSSBOW_BOLT:
 		case MORNING_STAR:
-		case PARTISAN:
-		case RUNESWORD:
-		case ELVEN_BROADSWORD:
-		case BROADSWORD:	tmp++; break;
+		case PARTISAN:		tmp++; break;
 
 		case FLAIL:
 		case RANSEUR:
+		case BROADSWORD:	/* d6+d4 */
+		case RUNESWORD:		/* d6+d4 */
 		case VOULGE:		tmp += rnd(4); break;
 
 		case ACID_VENOM:
@@ -260,6 +259,7 @@ struct monst *mon;
 		case TWO_HANDED_SWORD:	tmp += d(2,6); break;
 
 		case KRIEGSMESSER:	tmp += rnd(6); break;	/* 2d6 */
+		case ELVEN_BROADSWORD:	tmp += rnd(6); break;	/* 2d6 */
 		case DAO:		tmp += rnd(4); break;	/* d6+d4 */
 		case CRYSTEEL_FALCHION:	tmp++; break;
 	    }

@@ -1864,3 +1864,13 @@ Three new objects (so a full rebuild, and **old saves do not load**: the object 
 Checked in wizard mode: a +3 cloak of charisma raised Charisma 9 to 12 and taking it off put it back, naming itself when worn; boots of stealth gave "You walk very quietly."; lenses of searching showed automatic searching in `^X`; a human wearing plate mail, ring mail and a helmet got exactly one more point of AC than their listed AC; a Ninja showed "+1 pair of ninja tabi" in one of 30 starts (one in ten expected). The `items`, `use` and `corpse` stress tests ran clean. Not checked: gnome AC from the cloak, the Samurai's name for the boots, cancelling or draining a worn cloak, how often the lenses turn up, and shop prices.
 
 Note that most cloaks of charisma will be +0 and do nothing when found, as with gauntlets of dexterity: only a cloak that came out enchanted (or that you enchant) does anything.
+
+## Batch 196: heavier large-monster damage for the broadswords
+
+Against **large** monsters (`dmgval()` in `weapon.c`):
+- **Broadsword and runesword**: d6+d4 (2 to 10, average 6), was d6+1.
+- **Elven broadsword**: 2d6 (2 to 12, average 7), was d6+1.
+
+Small-monster damage is unchanged (broadsword and runesword d4+d4, elven broadsword d6+d4). The comments beside the three weapons in `objects.c` are updated. Stormbringer, a runesword, goes through the same `dmgval()` and gains the same bonus.
+
+Checked with a temporary test that rolled `dmgval()` 20,000 times against an owlbear (large) and a gnome (small): broadsword large 2 to 10 averaging 6.00 and runesword 6.01, elven broadsword large 2 to 12 averaging 7.00, with the small-monster figures unchanged (5.01, 6.02, 5.02). The test hook is not kept. For comparison the long sword averages 6.47 against large monsters and the rapier 2.49. The `items` and `use` stress tests ran clean.

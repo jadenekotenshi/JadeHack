@@ -213,10 +213,10 @@ WEAPON("dao", (char *)0,
 						/* +d4 small and large: d6+d4 */
 WEAPON("broadsword", (char *)0,
 	1, 0, 0, 10, 70, 10,  4,  6, 0, S,   P_LONG_SWORD, IRON, HI_METAL),
-						/* +d4 small, +1 large */
+						/* +d4 small, +d4 large */
 WEAPON("elven broadsword", "runed broadsword",
 	0, 0, 0,  8, 70, 10,  6,  6, 0, S,   P_LONG_SWORD, WOOD, HI_WOOD),
-						/* +d4 small, +1 large */
+						/* +d4 small, +d6 large (2d6) */
 WEAPON("long sword", (char *)0,
 	1, 0, 0, 34, 40, 15,  8, 12, 0, S,   P_LONG_SWORD, IRON, HI_METAL),
 WEAPON("rapier", (char *)0,
@@ -235,7 +235,7 @@ WEAPON("tsurugi", "long samurai sword",
 						/* +2d6 large */
 WEAPON("runesword", "runed broadsword",
 	0, 0, 0,  1, 40,300,  4,  6, 0, S,   P_LONG_SWORD, IRON, CLR_BLACK),
-						/* +d4 small, +1 large */
+						/* +d4 small, +d4 large */
 						/* +5d2 +d8 from level drain */
 
 /* polearms */
