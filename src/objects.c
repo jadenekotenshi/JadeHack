@@ -747,7 +747,7 @@ CONTAINER("ice box", (char *)0,         1, 0, 0,   5,900,  42, PLASTIC, CLR_WHIT
 /* a witch's cauldron: fill it with water, then brew, stew or scry */
 CONTAINER("cauldron", (char *)0,        1, 0, 0,   8,200,  40, IRON, HI_METAL),
 /* holds only scrolls, and each scroll inside weighs 1 (see weight()) */
-CONTAINER("scroll case", (char *)0,     1, 0, 0,   8, 50,  20, LEATHER, HI_LEATHER),
+CONTAINER("scroll case", (char *)0,     1, 0, 0,   8, 25,  20, LEATHER, HI_LEATHER),
 CONTAINER("small sack", "small bag",    0, 0, 0,  30, 15,   2, CLOTH, HI_CLOTH),
 CONTAINER("sack", "bag",                0, 0, 0,  20, 15,   2, CLOTH, HI_CLOTH),
 CONTAINER("oilskin sack", "bag",        0, 0, 0,   5, 15, 100, CLOTH, HI_CLOTH),
