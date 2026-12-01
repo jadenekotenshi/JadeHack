@@ -1322,8 +1322,8 @@ struct obj *weapon;
 			default: impossible(bad_skill, skill); /* fall through */
 			case P_ISRESTRICTED:
 			case P_UNSKILLED:   bonus = -6; break;
-			case P_BASIC:	bonus = -7; break;
-			case P_SKILLED:	bonus = -5; break;
+			case P_BASIC:	bonus = -5; break;
+			case P_SKILLED:	bonus = -4; break;
 			case P_EXPERT:	bonus = -3; break;
 		}
 		/* Heavy things are hard to use in your offhand unless you're

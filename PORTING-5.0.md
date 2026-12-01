@@ -1985,3 +1985,7 @@ Two constants in `weapon_hit_bonus()` (`weapon.c`):
 - The heaviest off-hand weapon allowed at **Expert** goes from 40 to **50**, which lets an elven broadsword (weight 50) be used without the "very unwieldy" -30. Unskilled/Basic stay at 20 and Skilled at 30.
 
 Not checked in play (constants only; the build compiles). The `items` stress test ran clean.
+
+## Batch 212: two-weapon to-hit progression evened out
+
+Follow-up to Batch 211, which had left Unskilled (-6) better than Basic (-7). The to-hit penalties in `weapon_hit_bonus()` (`weapon.c`) are now a steady one-point progression: Unskilled **-6**, Basic **-5** (was -7), Skilled **-4** (was -5), Expert **-3** (unchanged). Damage penalties and the off-hand weight limits are unchanged. Not checked in play (constants only; the build compiles). The `items` stress test ran clean.
