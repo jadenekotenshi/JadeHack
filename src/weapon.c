@@ -1322,9 +1322,9 @@ struct obj *weapon;
 			default: impossible(bad_skill, skill); /* fall through */
 			case P_ISRESTRICTED:
 			case P_UNSKILLED:   bonus = -6; break;
-			case P_BASIC:	bonus = -5; break;
-			case P_SKILLED:	bonus = -4; break;
-			case P_EXPERT:	bonus = -3; break;
+			case P_BASIC:	bonus = -4; break;
+			case P_SKILLED:	bonus = -2; break;
+			case P_EXPERT:	bonus = 0; break;
 		}
 		/* Heavy things are hard to use in your offhand unless you're
 		 * very good at what you're doing.
@@ -1412,9 +1412,9 @@ struct obj *weapon;
 	    default:
 	    case P_ISRESTRICTED:
 	    case P_UNSKILLED:	bonus = -3; break;
-	    case P_BASIC:	bonus = -1; break;
-	    case P_SKILLED:	bonus = 0; break;
-	    case P_EXPERT:	bonus = 1; break;
+	    case P_BASIC:	bonus = 0; break;
+	    case P_SKILLED:	bonus = 1; break;
+	    case P_EXPERT:	bonus = 2; break;
 	}
     } else if (type == P_BARE_HANDED_COMBAT) {
 	/*

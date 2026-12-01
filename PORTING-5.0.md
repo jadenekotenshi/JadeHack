@@ -1989,3 +1989,16 @@ Not checked in play (constants only; the build compiles). The `items` stress tes
 ## Batch 212: two-weapon to-hit progression evened out
 
 Follow-up to Batch 211, which had left Unskilled (-6) better than Basic (-7). The to-hit penalties in `weapon_hit_bonus()` (`weapon.c`) are now a steady one-point progression: Unskilled **-6**, Basic **-5** (was -7), Skilled **-4** (was -5), Expert **-3** (unchanged). Damage penalties and the off-hand weight limits are unchanged. Not checked in play (constants only; the build compiles). The `items` stress test ran clean.
+
+## Batch 213: two-weapon skill bonuses set explicitly
+
+`weapon_hit_bonus()` and `weapon_dam_bonus()` in `weapon.c`, for two-weapon fighting (the lower of your two-weapon skill and the swung weapon's skill is used):
+
+| Skill | To-hit (was) | Damage (was) |
+|---|---|---|
+| Unskilled / Restricted | -6 (-6) | -3 (-3) |
+| Basic | -4 (-5) | 0 (-1) |
+| Skilled | -2 (-4) | +1 (0) |
+| Expert | 0 (-3) | +2 (+1) |
+
+Unchanged: the off-hand weight limits (20 at Unskilled/Basic, 30 Skilled, 50 Expert, with -30 to-hit above the limit), the 75% hit cap while Unskilled, and the extra -2 to-hit when riding. Not checked in play (constants only; the build compiles). The `items` stress test ran clean.
