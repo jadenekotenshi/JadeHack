@@ -434,8 +434,20 @@ int shp_indx;
 		/* wands and potions also similar... */
 		case WAND_CLASS:
 		case POTION_CLASS:
-			srace = PM_WOODLAND_ELF + rn2(4);
+		    {
+			/* named one by one: the drow sit in the middle of the
+			   elves in monst.c, so a PM_WOODLAND_ELF + rn2(n) range
+			   would pick some of them and miss Grey-elves and
+			   elf-lords */
+			static const int elfshk[] = {
+			    PM_WOODLAND_ELF, PM_GREEN_ELF, PM_GREY_ELF,
+			    PM_ELF_LORD, PM_DROW_WARRIOR, PM_DROW_MAGE,
+			    PM_DROW_CLERIC
+			};
+
+			srace = elfshk[rn2(SIZE(elfshk))];
 			break;
+		    }
 		case TOOL_CLASS:
 			/* Make sure we don't redo Izchak's here */
 			if (shtypes[shp_indx].prob != 0)
@@ -448,8 +460,8 @@ int shp_indx;
 		case SPBOOK_CLASS:
 			/* Minetown, the Mall and anywhere down to DL 15 have an
 			   ordinary human shopkeeper (never one of the other
-			   races, and never a lich); below DL 15 it is always
-			   one of the liches */
+			   races, and never a lich or a drow); below DL 15 it is
+			   always a lich or a drow */
 			if (depth(&u.uz) <= 15 ||
 			    strcmp(dungeons[u.uz.dnum].dname, "The Mall") == 0 ||
 			    (In_mines(&u.uz) && (sptr = Is_special(&u.uz)) != 0 &&
@@ -459,11 +471,15 @@ int shp_indx;
 			}
 			/* not PM_LICH + rn2(4): Vecna (a unique) sits between
 			   the master lich and the arch-lich */
-			switch (rn2(4)) {
+			/* a lich or a drow, all seven equally likely */
+			switch (rn2(7)) {
 			    case 0: srace = PM_LICH; break;
 			    case 1: srace = PM_DEMILICH; break;
 			    case 2: srace = PM_MASTER_LICH; break;
-			    default: srace = PM_ARCH_LICH; break;
+			    case 3: srace = PM_ARCH_LICH; break;
+			    case 4: srace = PM_DROW_WARRIOR; break;
+			    case 5: srace = PM_DROW_MAGE; break;
+			    default: srace = PM_DROW_CLERIC; break;
 			}
 			break;
 		default:
@@ -482,7 +498,7 @@ int shp_indx;
 	}
 	else
 	{
-		srace = rn2(5);
+		srace = rn2(6);
 		if (srace) { 
 			switch (srace) {
 				case 1:
@@ -500,6 +516,15 @@ int shp_indx;
 				case 4:
 					mdat = &mons[PM_GNOME];
 					shk->mnum = PM_GNOME;
+					break;
+				case 5:
+					/* a drow, unless that kind is extinct
+					   (then an ordinary shopkeeper) */
+					srace = PM_DROW_WARRIOR + rn2(3);
+					if (mvitals[srace].mvflags & G_GONE)
+						srace = PM_SHOPKEEPER;
+					mdat = &mons[srace];
+					shk->mnum = srace;
 					break;
 				case 0:
 				default:
