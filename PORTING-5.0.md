@@ -1906,3 +1906,11 @@ Where the cutlass now stands in for what used to be a saber:
 The plain saber (d10 since Batch 199) is unchanged, and the merozalghu soldiers' and captains' sword lists keep it. `makesingular()` in `objnam.c` needed two lines so that "cutlass" and "cutlasses" are not mangled by the plural rules ("cutlas").
 
 Checked in wizard mode: a Pirate started with "a rustproof +0 cutlass (weapon in hand)"; wishes for "saber", "cutlass", "2 cutlasses", "falchion" and "Reaver" gave a saber, cutlasses, a falchion and "a cutlass named Reaver". The `items`, `use` and `corpse` stress tests ran clean. Not checked: the crowning gift converting a weapon, a Pirate monster's weapon in play, shop prices.
+
+## Batch 201: giant solifuge nerf
+
+The **giant solifuge** (`monst.c`) was killing heroes outright: its **bite drops from 3d8 to 1d10** and its **speed from 24 to 20**. Its two claws (d6 each) and hug (d8) are unchanged, as are its level (9), AC (2) and everything else.
+
+Damage per round if everything hits: 25 average (5 to 44) before, **17 average (5 to 30)** now (3.5 + 3.5 + 5.5 + 4.5). At speed 24 it got two rounds per turn, about 50 average; at speed 20 it gets about 1.67, **about 28 average per turn**, roughly 43% less. The hug still only lands if both claws hit.
+
+Checked that the rebuilt game reads the new numbers (a temporary hook printed speed 20 and the attacks 1d6, 1d6, 1d10 bite, 1d8 hug; not kept). The `items` and `use` stress tests ran clean. Not checked: fighting one in play.
