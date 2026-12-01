@@ -855,6 +855,11 @@ u_init()
 			}
 		    knows_object(OILSKIN_CLOAK);
 		    knows_object(OILSKIN_SACK);
+		    /* a Pirate knows every curved sword on sight */
+		    for (i = 1; i < NUM_OBJECTS; i++)
+			if (objects[i].oc_class == WEAPON_CLASS &&
+			    objects[i].oc_skill == P_CURVED_SWORD)
+			    knows_object(i);
 		    skill_init(Skill_Pir);
 		}
 		break;

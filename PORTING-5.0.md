@@ -1920,3 +1920,9 @@ Checked that the rebuilt game reads the new numbers (a temporary hook printed sp
 The Witch's starting weapons (`u_init.c`) are now a **+1 sickle, wielded**, and the **athame at +0** (it was +1), carried as the alternate weapon (`x` swaps). Everything else in the kit is unchanged. The `WIT_HERB1`, `WIT_POTIONS` and `WIT_SCROLLS` table indices each moved up by one because of the extra entry. The sickle uses the knife skill, which Witches can take to Expert.
 
 Checked in wizard mode: a human Witch started with "a +1 sickle (weapon in hand)" and "a +0 athame (alternate weapon; not wielded)", plus three different herbs, the potions and the scrolls as before. The `items` stress test ran clean. Not checked: other races/alignments (the kit is the same for all).
+
+## Batch 203: Pirates know every curved sword
+
+A Pirate now starts with **every curved-sword object identified** (`u_init.c`, a loop over weapons with the curved sword skill): scimitar, orcish scimitar, crysteel falchion, and the already-named falchion, cutlass, saber, silver saber, kriegsmesser, messer and dao. In practice the visible effect is that the scimitar ("curved sword"), orcish scimitar ("crude curved sword") and crysteel falchion ("crystal falchion") never show their unidentified names. Like other starting knowledge it is not listed in discoveries.
+
+Checked in wizard mode: a Pirate that wished for a scimitar, orcish scimitar, crysteel falchion, dao and broadsword saw the first three by their true names. The `items` stress test ran clean. Not checked: other roles are unaffected (the loop is inside the Pirate case only).
