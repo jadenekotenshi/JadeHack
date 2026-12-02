@@ -366,7 +366,7 @@ register struct monst *mtmp;
 		    m_initthrow(mtmp, CROSSBOW_BOLT, 12);
 		    (void)mongets(mtmp, SHORT_SWORD);
 		    (void)mongets(mtmp, BULLWHIP);
-		    if (rn2(2)) (void)mongets(mtmp, LEATHER_ARMOR);
+		    if (rn2(2)) (void)mongets(mtmp, GAMBESON);
 		} else if (mm == PM_PIRATE_BROTHER) {
 		    otmp = mksobj(pirate_blade(), TRUE, FALSE);
 		    if (otmp) { otmp->cursed = 0; (void) mpickobj(mtmp, otmp); }
@@ -514,7 +514,7 @@ register struct monst *mtmp;
 			}
 			if (rn2(3))
 			    (void)mongets(mtmp, rn2(2) ? ORCISH_CHAIN_MAIL
-						       : ORCISH_RING_MAIL);
+						       : ORCISH_GAMBESON);
 			if (!rn2(2)) (void)mongets(mtmp, ORCISH_SHIELD);
 			if (!rn2(3)) (void)mongets(mtmp, IRON_SHOES);
 			break;
@@ -591,7 +591,7 @@ register struct monst *mtmp;
 		    struct obj *armor;
 
 		    mk_mon_artifact(mtmp, TWO_HANDED_SWORD, ART_SWORD_OF_KAS);
-		    (void)mongets(mtmp, PLATE_MAIL);
+		    (void)mongets(mtmp, STEEL_CUIRASS);
 		    (void)mongets(mtmp, HELMET);
 		    (void)mongets(mtmp, LEATHER_GLOVES);
 		    (void)mongets(mtmp, IRON_SHOES);
@@ -606,7 +606,7 @@ register struct monst *mtmp;
 		    /* always armed and armored; half carry a messer */
 		    static const int swords[] = { LONG_SWORD, SHORT_SWORD,
 			BROADSWORD, SCIMITAR, FALCHION, RAPIER, SABER };
-		    (void)mongets(mtmp, BRONZE_PLATE_MAIL);
+		    (void)mongets(mtmp, BRONZE_CUIRASS);
 		    (void)mongets(mtmp, rn2(2) ? MESSER :
 				  swords[rn2(SIZE(swords))]);
 		    break;
@@ -616,7 +616,7 @@ register struct monst *mtmp;
 		    static const int swords[] = { LONG_SWORD, BROADSWORD,
 			SCIMITAR, FALCHION, KATANA, TWO_HANDED_SWORD, RAPIER,
 			SABER };
-		    (void)mongets(mtmp, BRONZE_PLATE_MAIL);
+		    (void)mongets(mtmp, BRONZE_CUIRASS);
 		    (void)mongets(mtmp, rn2(2) ? DAO :
 				  swords[rn2(SIZE(swords))]);
 		    break;
@@ -663,7 +663,7 @@ register struct monst *mtmp;
 		    /* cursed, rusty weapon and cursed, rotted armor */
 		    mk_pirate_gear(mtmp, rn2(2) ? pirate_blade() : KNIFE, 1);
 		    mk_pirate_gear(mtmp, rn2(2) ? HIGH_BOOTS : LEATHER_JACKET, 1);
-		    if (!rn2(4)) mk_pirate_gear(mtmp, LEATHER_ARMOR, 0);
+		    if (!rn2(4)) mk_pirate_gear(mtmp, GAMBESON, 0);
 		    if (!rn2(4))
 			mk_pirate_gear(mtmp, rn2(3) ? KNIFE : SHORT_SWORD, 0);
 		    break;
@@ -673,7 +673,7 @@ register struct monst *mtmp;
 				(rn2(3) ? SHORT_SWORD : rn2(2) ? SCIMITAR : SPEAR));
 		    break;
 		}
-		if (!rn2(4)) (void)mongets(mtmp, LEATHER_ARMOR);
+		if (!rn2(4)) (void)mongets(mtmp, GAMBESON);
 		if (!rn2(4))
 			(void)mongets(mtmp, (rn2(3) ? KNIFE : SHORT_SWORD));
 		break;
@@ -712,7 +712,7 @@ register struct monst *mtmp;
 		switch (mm) {
 		    case PM_DAMNED_PIRATE:
 			mk_pirate_gear(mtmp, SCIMITAR, 0);
-			mk_pirate_gear(mtmp, LEATHER_ARMOR, 1);
+			mk_pirate_gear(mtmp, GAMBESON, 1);
 			break;
 		    case PM_MEPHISTOPHELES: {
 			struct obj *rans = mksobj(RANSEUR, FALSE, FALSE);
@@ -840,15 +840,15 @@ register struct	monst	*mtmp;
 
 		    if (mac < -1 && rn2(5))
 			mac += 7 + mongets(mtmp, (rn2(5)) ?
-					   PLATE_MAIL : CRYSTAL_PLATE_MAIL);
+					   STEEL_CUIRASS : CRYSTAL_CUIRASS);
 		    else if (mac < 3 && rn2(5))
 			mac += 6 + mongets(mtmp, (rn2(3)) ?
-					   SPLINT_MAIL : BANDED_MAIL);
+					   BRIGANDINE : BANDED_ARMOR);
 		    else if (rn2(5))
 			mac += 3 + mongets(mtmp, (rn2(3)) ?
-					   RING_MAIL : STUDDED_LEATHER_ARMOR);
+					   JACK_CHAIN_ARMOR : LEATHER_SCALE_ARMOR);
 		    else
-			mac += 2 + mongets(mtmp, LEATHER_ARMOR);
+			mac += 2 + mongets(mtmp, GAMBESON);
 
 		    if (mac < 10 && rn2(3))
 			mac += 1 + mongets(mtmp, HELMET);

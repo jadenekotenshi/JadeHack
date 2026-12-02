@@ -1608,21 +1608,21 @@
           protection in NetHack.  Here is an (incomplete) list of the armor
           classes provided by various suits of armor:
 
-                             dragon scale mail         1
-                             plate mail                3
-                             crystal plate mail        3
-                             bronze plate mail         4
-                             splint mail               4
-                             banded mail               4
+                             dragon scale mail         3
+                             steel cuirass             3
+                             crystal cuirass           3
+                             bronze cuirass            4
+                             brigandine                4
+                             banded armor              4
                              dwarvish mithril-coat     4
                              elven mithril-coat        5
                              chain mail                5
                              orcish chain mail         6
-                             scale mail                6
-                             studded leather armor     7
-                             ring mail                 7
-                             orcish ring mail          8
-                             leather armor             8
+                             coat of plates            6
+                             leather scale armor       7
+                             jack-chain armor          7
+                             orcish gambeson           8
+                             gambeson                  8
                              leather jacket            9
                              no armor                 10
 

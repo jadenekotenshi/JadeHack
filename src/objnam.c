@@ -48,7 +48,7 @@ STATIC_OVL struct Jitem Japanese_items[] = {
 	{ GRAPPLING_HOOK, "kaginawa" },
 	{ WOODEN_HARP, "koto" },
 	{ KNIFE, "shito" },
-	{ PLATE_MAIL, "tanko" },
+	{ STEEL_CUIRASS, "tanko" },
 	{ HELMET, "kabuto" },
 	{ LEATHER_GLOVES, "yugake" },
 	{ FOOD_RATION, "gunyoki" },
@@ -1778,7 +1778,8 @@ const char *oldstr;
 			if (!BSTRCMP(bp, p-6, "gloves") ||
 			    !BSTRCMP(bp, p-6, "lenses") ||
 			    !BSTRCMP(bp, p-5, "shoes") ||
-			    !BSTRCMP(bp, p-6, "scales"))
+			    !BSTRCMP(bp, p-6, "scales") ||
+			    !BSTRCMP(bp, p-9, "of plates"))	/* coat of plates */
 				return bp;
 
 		} else if (!BSTRCMP(bp, p-5, "boots") ||
@@ -1798,7 +1799,8 @@ const char *oldstr;
 #endif
 			   !BSTRCMP(bp, p-5, "aklys") ||
 			   !BSTRCMP(bp, p-7, "cutlass") ||
-			   !BSTRCMP(bp, p-6, "fungus"))
+			   !BSTRCMP(bp, p-6, "fungus") ||
+			   !BSTRCMP(bp, p-7, "cuirass"))
 				return bp;
 	mins:
 		p[-1] = '\0';
@@ -1902,8 +1904,9 @@ struct alt_spellings {
 	{ "destroy armour", SCR_DESTROY_ARMOR },
 	{ "scroll of enchant armour", SCR_ENCHANT_ARMOR },
 	{ "scroll of destroy armour", SCR_DESTROY_ARMOR },
-	{ "leather armour", LEATHER_ARMOR },
-	{ "studded leather armour", STUDDED_LEATHER_ARMOR },
+	{ "leather scale armour", LEATHER_SCALE_ARMOR },
+	{ "banded armour", BANDED_ARMOR },
+	{ "jack-chain armour", JACK_CHAIN_ARMOR },
 	{ "spellbook of repair armour", SPE_REPAIR_ARMOR },
 	{ "spellbook of polymorph", SPE_POLYMORPH_CREATURE },
 	{ "spellbook of detect food", SPE_OBTAIN_FOOD },
@@ -2219,6 +2222,7 @@ boolean from_user;
 	if (strncmpi(bp, "wizard sta", 10)) /* not the "wizard" monster! */
 	if (strncmpi(bp, "witch's hat", 11)) /* not the "witch" monster! */
 	if (strncmpi(bp, "bardiche", 8)) /* not the "bard" rank */
+	if (strncmpi(bp, "brigandine", 10)) /* not the "brigand" rank */
 	if (strncmpi(bp, "uruk-hai shield", 15)) /* not the "Uruk-hai" monster */
 	if (strncmpi(bp, "ninja-to", 8)) /* not the "ninja" rank */
 	if (strncmpi(bp, "master key", 10)) /* not the "master" rank */
@@ -2273,6 +2277,14 @@ boolean from_user;
 	if(!strcmpi(bp, "scales") &&
 			mntmp >= PM_GRAY_DRAGON && mntmp <= PM_AMETHYST_DRAGON) {
 		typ = GRAY_DRAGON_SCALES + mntmp - PM_GRAY_DRAGON;
+		mntmp = NON_PM;	/* no monster */
+		goto typfnd;
+	}
+	/* dragon scale mail, likewise (there is no plain "scale mail" for the
+	   old special case in the object-creation switch to hang on) */
+	if(!strcmpi(bp, "scale mail") &&
+			mntmp >= PM_GRAY_DRAGON && mntmp <= PM_AMETHYST_DRAGON) {
+		typ = GRAY_DRAGON_SCALE_MAIL + mntmp - PM_GRAY_DRAGON;
 		mntmp = NON_PM;	/* no monster */
 		goto typfnd;
 	}
@@ -2340,8 +2352,9 @@ boolean from_user;
 	   strncmpi(bp, "destroy ", 8) &&
 	   strncmpi(bp, "food detection", 14) &&
 	   strncmpi(bp, "ring mail", 9) &&
-	   strncmpi(bp, "studded leather arm", 19) &&
-	   strncmpi(bp, "leather arm", 11) &&
+	   strncmpi(bp, "banded armor", 12) &&
+	   strncmpi(bp, "leather scale armor", 19) &&
+	   strncmpi(bp, "jack-chain armor", 16) &&
 	   strncmpi(bp, "tooled horn", 11) &&
 	   strncmpi(bp, "food ration", 11) &&
 	   strncmpi(bp, "meat ring", 9) &&
@@ -2796,14 +2809,6 @@ typfnd:
 			if (Has_contents(otmp) && verysmall(&mons[mntmp]))
 			    delete_contents(otmp);	/* no spellbook */
 			otmp->spe = ishistoric ? STATUE_HISTORIC : 0;
-			break;
-		case SCALE_MAIL:
-			/* Dragon mail - depends on the order of objects */
-			/*		 & dragons.			 */
-			if (mntmp >= PM_GRAY_DRAGON &&
-						mntmp <= PM_AMETHYST_DRAGON)
-			    otmp->otyp = GRAY_DRAGON_SCALE_MAIL +
-						    mntmp - PM_GRAY_DRAGON;
 			break;
 		}
 	}

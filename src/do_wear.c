@@ -1876,15 +1876,15 @@ int dex;
 }
 
 /* pieces of worn armor that each soak up one point of damage from a hit
-   (melee or missile): the plate mails, the crystal helmet, boots and
+   (melee or missile): the cuirasses, the crystal helmet, boots and
    shield, and the cloak of protection; dragon scale mail does not count */
 int
 armor_dr()
 {
 	int n = 0;
 
-	if (uarm && (uarm->otyp == PLATE_MAIL || uarm->otyp == CRYSTAL_PLATE_MAIL ||
-		     uarm->otyp == BRONZE_PLATE_MAIL)) n++;
+	if (uarm && (uarm->otyp == STEEL_CUIRASS || uarm->otyp == CRYSTAL_CUIRASS ||
+		     uarm->otyp == BRONZE_CUIRASS)) n++;
 	if (uarmc && uarmc->otyp == CLOAK_OF_PROTECTION) n++;
 	if (uarms && uarms->otyp == CRYSTAL_SHIELD) n++;
 	if (uarmh && uarmh->otyp == HELM_OF_BRILLIANCE) n++;
@@ -1910,8 +1910,8 @@ find_ac()
 
 	if(uarm) {
 		uac -= ARM_BONUS(uarm);
-		if ((Race_if(PM_ORC) && (uarm->otyp == ORCISH_CHAIN_MAIL || uarm->otyp == ORCISH_RING_MAIL ||
-				 uarm->otyp == BRONZE_PLATE_MAIL)) ||
+		if ((Race_if(PM_ORC) && (uarm->otyp == ORCISH_CHAIN_MAIL || uarm->otyp == ORCISH_GAMBESON ||
+				 uarm->otyp == BRONZE_CUIRASS)) ||
 				(Race_if(PM_GNOME) && uarm->otyp == GNOMISH_SUIT) ||
 				(Race_if(PM_HUMAN) && is_human_armor(uarm)) ||
 				(Race_if(PM_ELF) && uarm->otyp == ELVEN_MITHRIL_COAT) ||

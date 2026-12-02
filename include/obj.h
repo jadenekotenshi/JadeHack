@@ -247,7 +247,7 @@ struct obj {
 				|| (otmp)->otyp == ELVEN_BOOTS)
 #define is_orcish_armor(otmp)	((otmp)->otyp == ORCISH_HELM\
 				|| (otmp)->otyp == ORCISH_CHAIN_MAIL\
-				|| (otmp)->otyp == ORCISH_RING_MAIL\
+				|| (otmp)->otyp == ORCISH_GAMBESON\
 				|| (otmp)->otyp == ORCISH_CLOAK\
 				|| (otmp)->otyp == URUK_HAI_SHIELD\
 				|| (otmp)->otyp == ORCISH_SHIELD)
@@ -257,10 +257,10 @@ struct obj {
 				|| (otmp)->otyp == DWARVISH_ROUNDSHIELD)
 #define is_gnomish_armor(otmp)	((otmp)->otyp == CLOAK_OF_CHARISMA)
 /* armor that counts as human racial armor (see find_ac()) */
-#define is_human_armor(otmp)	((otmp)->otyp == RING_MAIL\
-				|| (otmp)->otyp == SCALE_MAIL\
-				|| (otmp)->otyp == PLATE_MAIL\
-				|| (otmp)->otyp == BANDED_MAIL\
+#define is_human_armor(otmp)	((otmp)->otyp == JACK_CHAIN_ARMOR\
+				|| (otmp)->otyp == COAT_OF_PLATES\
+				|| (otmp)->otyp == STEEL_CUIRASS\
+				|| (otmp)->otyp == BANDED_ARMOR\
 				|| (otmp)->otyp == LEATHER_CLOAK\
 				|| (otmp)->otyp == HELMET)
 /* a pair of lenses, plain or of searching */

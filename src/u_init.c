@@ -43,7 +43,7 @@ static struct trobj Barbarian[] = {
 #define B_MINOR	1	/* matched with axe or short sword */
 	{ TWO_HANDED_SWORD, 0, WEAPON_CLASS, 1, UNDEF_BLESS },
 	{ AXE, 0, WEAPON_CLASS, 1, UNDEF_BLESS },
-	{ RING_MAIL, 0, ARMOR_CLASS, 1, UNDEF_BLESS },
+	{ JACK_CHAIN_ARMOR, 0, ARMOR_CLASS, 1, UNDEF_BLESS },
 	{ FOOD_RATION, 0, FOOD_CLASS, 1, 0 },
 	{ 0, 0, 0, 0, 0 }
 };
@@ -75,7 +75,7 @@ static struct trobj Cave_man[] = {
 	{ SLING, 2, WEAPON_CLASS, 1, UNDEF_BLESS },
 	{ FLINT, 0, GEM_CLASS, 15, UNDEF_BLESS },	/* quan is variable */
 	{ ROCK, 0, GEM_CLASS, 3, 0 },			/* yields 18..33 */
-	{ LEATHER_ARMOR, 0, ARMOR_CLASS, 1, UNDEF_BLESS },
+	{ GAMBESON, 0, ARMOR_CLASS, 1, UNDEF_BLESS },
 	{ 0, 0, 0, 0, 0 }
 };
 static struct trobj Healer[] = {
@@ -95,7 +95,7 @@ static struct trobj Healer[] = {
 static struct trobj Knight[] = {
 	{ LONG_SWORD, 1, WEAPON_CLASS, 1, UNDEF_BLESS },
 	{ LANCE, 1, WEAPON_CLASS, 1, UNDEF_BLESS },
-	{ PLATE_MAIL, 0, ARMOR_CLASS, 1, UNDEF_BLESS },
+	{ STEEL_CUIRASS, 0, ARMOR_CLASS, 1, UNDEF_BLESS },
 	{ HELMET, 0, ARMOR_CLASS, 1, UNDEF_BLESS },
 	{ SMALL_SHIELD, 0, ARMOR_CLASS, 1, UNDEF_BLESS },
 	{ LEATHER_GLOVES, 0, ARMOR_CLASS, 1, UNDEF_BLESS },
@@ -177,7 +177,7 @@ static struct trobj Rogue[] = {
 #define R_DAGGERS	1
 	{ STILETTO, 1, WEAPON_CLASS, 1, UNDEF_BLESS },
 	{ DAGGER, 0, WEAPON_CLASS, 10, 0 },	/* quan is variable */
-	{ LEATHER_ARMOR, 1, ARMOR_CLASS, 1, UNDEF_BLESS },
+	{ GAMBESON, 1, ARMOR_CLASS, 1, UNDEF_BLESS },
 	{ POT_SICKNESS, 0, POTION_CLASS, 1, 0 },
 	{ LOCK_PICK, 0, TOOL_CLASS, 1, 0 },	/* enchantment is meaningless */
 	{ SACK, 0, TOOL_CLASS, 1, 0 },
@@ -189,7 +189,7 @@ static struct trobj Samurai[] = {
 	{ SHORT_SWORD, 0, WEAPON_CLASS, 1, UNDEF_BLESS }, /* wakizashi */
 	{ YUMI, 0, WEAPON_CLASS, 1, UNDEF_BLESS },
 	{ YA, 0, WEAPON_CLASS, 25, UNDEF_BLESS }, /* variable quan */
-	{ SPLINT_MAIL, 0, ARMOR_CLASS, 1, UNDEF_BLESS },
+	{ BRIGANDINE, 0, ARMOR_CLASS, 1, UNDEF_BLESS },
 	{ 0, 0, 0, 0, 0 }
 };
 #ifdef TOURIST
@@ -231,7 +231,7 @@ static struct trobj Witch[] = {
 	{ SICKLE, 1, WEAPON_CLASS, 1, 0 },	/* wielded */
 	{ ATHAME, 0, WEAPON_CLASS, 1, 0 },	/* alternate weapon */
 	{ BROOM, 0, TOOL_CLASS, 1, 0 },
-	{ LEATHER_ARMOR, 0, ARMOR_CLASS, 1, 0 },
+	{ GAMBESON, 0, ARMOR_CLASS, 1, 0 },
 	{ ROBE, 0, ARMOR_CLASS, 1, 0 },
 	{ CRAM_RATION, 0, FOOD_CLASS, 2, 0 },
 #define WIT_HERB1	6	/* three random herbs: type and quantity set at start */
@@ -331,7 +331,7 @@ static struct inv_sub { short race_pm, item_otyp, subs_otyp; } inv_subs[] = {
     { PM_ORC,	ARROW,			ORCISH_ARROW	      },
     { PM_ORC,	HELMET,			ORCISH_HELM	      },
     { PM_ORC,	SMALL_SHIELD,		ORCISH_SHIELD	      },
-    { PM_ORC,	RING_MAIL,		ORCISH_RING_MAIL      },
+    { PM_ORC,	JACK_CHAIN_ARMOR,		ORCISH_GAMBESON      },
     { PM_ORC,	CHAIN_MAIL,		ORCISH_CHAIN_MAIL     },
     { PM_DWARF, SPEAR,			DWARVISH_SPEAR	      },
     { PM_DWARF, SHORT_SWORD,		DWARVISH_SHORT_SWORD  },
@@ -344,7 +344,7 @@ static struct inv_sub { short race_pm, item_otyp, subs_otyp; } inv_subs[] = {
 	 { PM_GNOME, HELMET,	GNOMISH_HELM },
 	 { PM_GNOME, LOW_BOOTS, GNOMISH_BOOTS },
 	 { PM_GNOME, HIGH_BOOTS, GNOMISH_BOOTS },
-	 { PM_GNOME, LEATHER_ARMOR, GNOMISH_SUIT },
+	 { PM_GNOME, GAMBESON, GNOMISH_SUIT },
     { NON_PM,	STRANGE_OBJECT,		STRANGE_OBJECT	      }
 };
 
@@ -1164,7 +1164,7 @@ u_init()
 	    knows_object(ORCISH_SPEAR);
 	    knows_object(ORCISH_DAGGER);
 	    knows_object(ORCISH_CHAIN_MAIL);
-	    knows_object(ORCISH_RING_MAIL);
+	    knows_object(ORCISH_GAMBESON);
 	    knows_object(ORCISH_HELM);
 	    knows_object(ORCISH_SHIELD);
 	    knows_object(URUK_HAI_SHIELD);

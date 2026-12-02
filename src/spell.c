@@ -1406,9 +1406,9 @@ int spell;
 	if (uarm && is_metallic(uarm) && !paladin_bonus) {
 	    int armpen = urole.spelarmr;
 
-	    /* bronze plate mail is clumsier than a robe but gets in the
+	    /* a bronze cuirass is clumsier than a robe but gets in the
 	       way of spellcasting half as much as other metal armor */
-	    if (uarm->otyp == BRONZE_PLATE_MAIL) armpen /= 2;
+	    if (uarm->otyp == BRONZE_CUIRASS) armpen /= 2;
 	    if (uarmc && uarmc->otyp == ROBE) armpen /= 2;
 	    splcaster += armpen;
 	} else if (uarmc && uarmc->otyp == ROBE)

@@ -1955,7 +1955,7 @@ boolean in_view;
 		default: /* glass or crystal wand */
 		    if (obj->oclass != WAND_CLASS)
 			impossible("breaking odd object?");
-		case CRYSTAL_PLATE_MAIL:
+		case CRYSTAL_CUIRASS:
 		case LENSES:
 		case LENSES_OF_SEARCHING:
 		case MIRROR:

@@ -55,7 +55,7 @@ DOOR:closed,(50,04)
 DOOR:closed,(50,06)
 # Ken Hayabusa
 MONSTER:('@',"Ken Hayabusa"),(20,04) {
-  OBJECT:('[',"leather armor"),1d4
+  OBJECT:('[',"gambeson"),1d4
   OBJECT:(')',"broadsword"),1d4
   OBJECT:'?'
 }
@@ -63,35 +63,35 @@ MONSTER:('@',"Ken Hayabusa"),(20,04) {
 OBJECT:('(',"chest"),(20,04)
 # roshi guards for the audience chamber
 MONSTER:('@',"roshi"),(18,04) {
-  OBJECT[25%]:('[',"leather armor")
+  OBJECT[25%]:('[',"gambeson")
   OBJECT[25%]:(')',"broadsword")
 }
 MONSTER:('@',"roshi"),(18,05) {
-  OBJECT[25%]:('[',"leather armor")
+  OBJECT[25%]:('[',"gambeson")
   OBJECT[25%]:(')',"broadsword")
 }
 MONSTER:('@',"roshi"),(18,06) {
-  OBJECT[25%]:('[',"leather armor")
+  OBJECT[25%]:('[',"gambeson")
   OBJECT[25%]:(')',"broadsword")
 }
 MONSTER:('@',"roshi"),(18,07) {
-  OBJECT[25%]:('[',"leather armor")
+  OBJECT[25%]:('[',"gambeson")
   OBJECT[25%]:(')',"broadsword")
 }
 MONSTER:('@',"roshi"),(26,04) {
-  OBJECT[25%]:('[',"leather armor")
+  OBJECT[25%]:('[',"gambeson")
   OBJECT[25%]:(')',"broadsword")
 }
 MONSTER:('@',"roshi"),(26,05) {
-  OBJECT[25%]:('[',"leather armor")
+  OBJECT[25%]:('[',"gambeson")
   OBJECT[25%]:(')',"broadsword")
 }
 MONSTER:('@',"roshi"),(26,06) {
-  OBJECT[25%]:('[',"leather armor")
+  OBJECT[25%]:('[',"gambeson")
   OBJECT[25%]:(')',"broadsword")
 }
 MONSTER:('@',"roshi"),(26,07) {
-  OBJECT[25%]:('[',"leather armor")
+  OBJECT[25%]:('[',"gambeson")
   OBJECT[25%]:(')',"broadsword")
 }
 # Non diggable walls
@@ -328,7 +328,7 @@ LOOP [3 + 1d6] {
 # Random monsters.
 MONSTER:('@',"Jaquio"),(22,10) {
   OBJECT:('(', "Bell of Opening"),uncursed
-  OBJECT:('[',"leather armor")
+  OBJECT:('[',"gambeson")
 }
 LOOP [3 + 1d6] {
   MONSTER:random,random,hostile

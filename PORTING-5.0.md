@@ -2085,3 +2085,38 @@ Checked in wizard mode: wishing for a dented pot was refused and a wished-for he
 Base armor class in `objects.c` (the table field is "10 minus the AC given"): the **gnomish helm** ("little red hat") goes from AC 0 to **AC 1**, the **gnomish boots** ("little black boots") from AC 0 to **AC 1**, and the **gnomish suit** ("little blue vest") from AC 1 to **AC 2**. Nothing else about them changed (weights, prices, probabilities, materials). A gnome already gets the racial +2 AC from all three (and from the cloak of charisma): `find_ac()` in `do_wear.c` tests the item types directly, so the `is_gnomish_armor()` macro in `obj.h`, which lists only the cloak and is not used by that code, is irrelevant to it.
 
 Checked in wizard mode with a +0 uncursed set worn one piece at a time by a human: AC 5, then 4 with the helm, 3 with the boots and 1 with the suit. A gnome wearing the same set gained 3, 3 and 4 points in turn (AC 8, 5, 2, -2): the new base AC plus the racial 2. The `items` stress test ran clean (together with Batch 224).
+
+## Batch 226: body armor redesign
+
+The sixteen ordinary suits were renamed and restatted from the user's new table (frequency, AC, MC, weight, cost, material). The new table follows the old one row for row, so each old suit became one new suit (the old constant in the first column, the new in the second):
+
+| Old | New | Freq | AC | MC | Weight | Cost | Material |
+|---|---|---|---|---|---|---|---|
+| plate mail | **steel cuirass** | 44 | 7 | 1 (was 2) | 350 | 300 (600) | iron |
+| crystal plate mail | **crystal cuirass** | 22 (15) | 7 | 3 (2) | 150 | 820 | gemstone |
+| bronze plate mail | **bronze cuirass** | 30 | 6 | 1 (0) | 275 (300) | 250 (400) | copper |
+| splint mail | **brigandine** | 70 (57) | 6 | 1 | 250 (300) | 200 (80) | **leather** (was wood) |
+| banded mail | **banded armor** | 70 (67) | 6 | 0 | 300 (250) | 100 (90) | iron |
+| dwarvish mithril-coat | same | 15 (10) | 6 | 2 (3) | 150 | 240 | mithril |
+| elven mithril-coat | same | 15 | 5 | 2 (3) | 120 (150) | 240 | mithril |
+| gnomish suit | same | 12 | 2 | 1 (0) | 50 | 10 | cloth |
+| chain mail | same | 66 | 5 | 1 | 200 | 75 | iron |
+| orcish chain mail | same | 50 (20) | 4 | 1 | 200 | 75 | iron |
+| scale mail | **coat of plates** | 35 (70) | 4 | 0 | 150 | 45 | **cloth** (was iron) |
+| studded leather armor | **leather scale armor** | 85 (67) | 3 | 1 | 100 (125) | 35 (15) | leather |
+| ring mail | **jack-chain armor** | 20 (70) | 3 | 0 | 100 (150) | 25 (100) | iron |
+| orcish ring mail | **orcish gambeson** | 20 | 2 | 1 | 70 (150) | 10 (80) | **cloth** (was iron) |
+| leather armor | **gambeson** | 85 (76) | 2 | 0 | 75 | 5 | **cloth** (was leather) |
+| leather jacket | same | 10 | 1 | 0 | 30 | 10 | leather |
+
+The brigandine costs more than the banded armor (200 against 100) because it has the better MC, is lighter, resists corrosion better and hampers spellcasting less. The frequencies still total 649, so the armor class still totals 1000.
+
+**Dragon scale mail** (all sixteen colours, and the disabled shimmering one) now gives **AC 7 instead of 9** (the table field goes from 1 to 3); the Guidebook line for it says 3. Dragon *scales* are unchanged (AC 3). Fields the table did not give were kept from the old suit of the same row: the delay (5, except gnomish suit 0, mithril 1, leather scale armor and gambeson 3), whether it is bulky, whether the appearance is known, and the colour (cloth items use the plain cloth colour; the orcish gambeson is black with the unidentified name "crude gambeson", like the other orcish armor). The disabled `#if 0` shimmering dragon scales were left alone (its scale mail row was changed with the others, being the same macro).
+
+**Code that named the old suits** was renamed throughout (`src/*.c`, `obj.h`, `artilist.h`): racial armor (`is_human_armor`, the orcish and gnomish tests in `find_ac()`), the Knight's, Samurai's, Barbarian's, Caveman's, Rogue's and Witch's starting suits and the orc and gnome substitutions in `u_init.c`, monster and soldier equipment in `makemon.c`, ghost armor in `extralev.c`, Arcanos Guard (now a crystal cuirass), "tanko" (the Samurai name for the steel cuirass), the crystal cuirass breaking when thrown, the bronze cuirass half penalty in `spell.c`, the lacquered brigandine for a Samurai, the player-monster armor range in `mplayer.c`, and the quest-home armor in `Ninja.des`, `Ranger.des`, `Samurai.des` and `tower.des`. A Samurai's start is now a fireproof +0 brigandine; an orcish hero's ring-mail start is an orcish gambeson; a gnomish hero's leather-armor start is a gnomish suit.
+
+**Wish parser fixes** (`objnam.c`), found because the new names broke it: `makesingular()` was turning "cuirass" into "cuiras" and "coat of plates" into "coat of plate", so those could not be wished for; names ending in "armor" (banded, leather scale, jack-chain) were being taken for the armor class word (the old "leather arm" and "studded leather arm" exclusions are replaced by exclusions for these three); "brigandine" began with the Barbarian rank title "Brigand"; and the old "scale mail" special case for wishing dragon scale mail by colour hung on the removed suit, so it is now done directly like the dragon scales. British spellings were added for the new names ("leather scale armour", "banded armour", "jack-chain armour"; the old "leather armour" aliases are gone).
+
+**Effects of the material changes** (nothing special-cased, they follow from the material): the coat of plates and orcish gambeson are cloth, so they no longer rust or count as metallic armor for spellcasting, and they can burn or rot; the gambeson likewise is cloth rather than leather; the brigandine is leather instead of wood; the bronze cuirass and the cuirasses keep their old kinds of material. Old names no longer exist for wishing ("plate mail", "ring mail", "leather armor" etc. are refused), and the Guidebook armor tables (`.mn`, `.tex`, `.txt`) were updated to the new names. This replaces objects, so **saves from before this build will not load**.
+
+Checked in wizard mode: every new name could be wished for (after the parser fixes), the old names were refused, "red dragon scale mail" and "silver dragon scales" still work, and the starting suits were right for a Knight (steel cuirass), Samurai (fireproof brigandine), human Barbarian (jack-chain armor), orcish Barbarian (orcish gambeson), human Caveman (gambeson), gnomish Caveman (gnomish suit), Rogue (+1 gambeson), Witch (gambeson and robe) and Pirate (+1 leather jacket). Not checked: the quest levels' armor drops, monsters' use of the new suits, and the erodeproof/rust behaviour of the cloth ones. The `items`, `use` and `corpse` stress tests ran clean on the final build (including the price corrections and the dragon scale mail change below the table). The dragon scale mail was checked in wizard mode: gray dragon scale mail took a human from AC 5 to -2.

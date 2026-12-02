@@ -188,7 +188,7 @@ register boolean special;
 		    	weapon = rn2(2) ? TWO_HANDED_SWORD : BATTLE_AXE;
 		    	shield = STRANGE_OBJECT;
 		    }
-		    if (rn2(2)) armor = rnd_class(PLATE_MAIL, CHAIN_MAIL);
+		    if (rn2(2)) armor = rnd_class(STEEL_CUIRASS, CHAIN_MAIL);
 		    if (helm == HELM_OF_BRILLIANCE) helm = STRANGE_OBJECT;
 		    break;
 		case PM_BARD:
@@ -209,7 +209,7 @@ register boolean special;
 		    break;
 		case PM_KNIGHT:
 		    if (rn2(4)) weapon = LONG_SWORD;
-		    if (rn2(2)) armor = rnd_class(PLATE_MAIL, CHAIN_MAIL);
+		    if (rn2(2)) armor = rnd_class(STEEL_CUIRASS, CHAIN_MAIL);
 		    break;
 		case PM_MONK:
 		    weapon = STRANGE_OBJECT;
@@ -228,7 +228,7 @@ register boolean special;
 		case PM_PRIEST:
 		case PM_PRIESTESS:
 		    if (rn2(2)) weapon = MACE;
-		    if (rn2(2)) armor = rnd_class(PLATE_MAIL, CHAIN_MAIL);
+		    if (rn2(2)) armor = rnd_class(STEEL_CUIRASS, CHAIN_MAIL);
 		    if (rn2(4)) cloak = ROBE;
 		    if (rn2(4)) helm = rn2(2) ? HELM_OF_BRILLIANCE : HELM_OF_TELEPATHY;
 		    if (rn2(2)) shield = STRANGE_OBJECT;
@@ -249,7 +249,7 @@ register boolean special;
 #endif
 		case PM_VALKYRIE:
 		    if (rn2(2)) weapon = WAR_HAMMER;
-		    if (rn2(2)) armor = rnd_class(PLATE_MAIL, CHAIN_MAIL);
+		    if (rn2(2)) armor = rnd_class(STEEL_CUIRASS, CHAIN_MAIL);
 		    break;
 		case PM_WITCH:
 		    if (rn2(4)) weapon = rn2(2) ? SICKLE : ATHAME;

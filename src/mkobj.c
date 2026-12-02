@@ -660,7 +660,7 @@ boolean artif;
 		else if (artif && !otmp->oartifact && !rn2(150))
 		    otmp = create_oprop(otmp, TRUE);
 		/* simulate lacquered armor for samurai */
-		if (Role_if(PM_SAMURAI) && otmp->otyp == SPLINT_MAIL &&
+		if (Role_if(PM_SAMURAI) && otmp->otyp == BRIGANDINE &&
 		    (moves <= 1 || In_quest(&u.uz))) {
 		    set_erodeproof(otmp);
 		    otmp->rknown = 1;
