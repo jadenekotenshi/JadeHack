@@ -2196,3 +2196,14 @@ The number of rerolls is kept in `flags.numrerolls` (`flag.h`, saved with the ga
 Documented in the Guidebook (`.mn`, `.txt`, `.tex`) and `dat/opthelp`.
 
 Tested in wizard mode in a pty: Valkyrie, Wizard (long inventory: the attributes sit above the item list so they stay on the first page), Tourist, Pirate and Healer menus; the character that was started matched the last menu shown (attributes, inventory); the Wizard's discoveries and known spells were only those of the final roll; 14 Barbarian rerolls gave both weapon branches with stable quantities; Escape then `n` starts the game; with the option off the game starts as before and `#conduct` says rerolling was not enabled. Not checked: rerolling with `explore` mode, `$WIZKIT` with `reroll`, and terminals narrower than 80 columns.
+
+## Batch 233: lighter curved swords and the silver cutlass
+
+- **Falchion and cutlass:** damage d8/d8 → **d7/d7**, weight 45 → **20**.
+- **Messer:** weight 35 → **20** (damage unchanged, d6/d6).
+- **New weapon, the silver cutlass** (`objects.c`, after the cutlass): d6/d6, weight 20, cost 60 (three times the cutlass, as the silver saber is to the saber), silver, curved sword skill, always identified. It is a new object, so every later object number moves up by one: **old saves and bones do not load**, and the data files and utilities were rebuilt in full.
+- **Frequencies:** the silver cutlass has probability **8** (between the silver saber's 6 and the silver short sword's 10), taken from the three light curved swords: falchion 12 → 8, cutlass 6 → 4, messer 8 → 6. The weapon class still totals 1000.
+
+The weight of 20 is the two-weapon off-hand limit for **Basic** (`weapon.c`: 20 up to Basic, 30 at Skilled, 50 at Expert), not Skilled's 30, so these swords can be used in the off hand from Basic. A short sword weighs 30, which is the Skilled limit; if these were meant to be exact curved twins of the short swords, set the weights to 30 instead. The crysteel falchion is unchanged (d8/d8, weight 45), and the silver cutlass is not added to the Pirate's random-blade table (`pirate_blade()`) or to the monsters' weapon-preference list.
+
+Checked in wizard mode: all four wish up by name; a Samurai can wield a falchion or silver cutlass with a messer in the off hand, start two-weapon combat and attack with both with no "very unwieldy" message. Not checked: the new weights and damages beyond reading the table, and silver damage against a silver-hating monster with the new sword (it comes from the material, as for the silver saber).
