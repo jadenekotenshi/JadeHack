@@ -181,6 +181,9 @@ gender     Your starting gender (gender:male or gender:female).
            still denote your gender using the "male" and "female"
            options, the "gender" option will take precedence.  [RANDOM]
 horsename  the name of your first horse  [NONE]
+monkeyname the name of a Pirate's first monkey  [NONE]
+parrotname the name of a Pirate's first parrot  [NONE]
+familiarname  the name of a Witch's familiar  [NONE]
 menu_*     create single character accelerators for menu commands.  Below
            is a list of all commands.  Each is followed by a list of window-
            ports that implement them:  'x' is X11, 't' is tty, 'g' is Gem,

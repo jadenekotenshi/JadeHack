@@ -148,7 +148,13 @@ makedog()
 	if (preferred_pet == 'n') return((struct monst *) 0);
 
 	pettype = pet_type();
-	if (pettype == PM_LITTLE_DOG)
+	if (Role_if(PM_WITCH))
+		petname = familiarname;		/* whichever species it is */
+	else if (pettype == PM_MONKEY)
+		petname = monkeyname;
+	else if (pettype == PM_PARROT)
+		petname = parrotname;
+	else if (pettype == PM_LITTLE_DOG)
 		petname = dogname;
 	else if (pettype == PM_PONY) {
 		petname = horsename;

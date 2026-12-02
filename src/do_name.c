@@ -271,7 +271,13 @@ do_mname()
 	(void) distant_monnam(mtmp, ARTICLE_THE, buf);
 	Sprintf(qbuf, "What do you want to call %s?", buf);
 
-	if (mtmp->data->mlet == S_DOG)
+	if (Role_if(PM_WITCH) && mtmp->mtame && is_familiar_species(mtmp->data))
+	    strncpy(buf, familiarname, BUFSZ);
+	else if (mtmp->data == &mons[PM_MONKEY])
+	    strncpy(buf, monkeyname, BUFSZ);
+	else if (mtmp->data == &mons[PM_PARROT])
+	    strncpy(buf, parrotname, BUFSZ);
+	else if (mtmp->data->mlet == S_DOG)
 	    strncpy(buf, dogname, BUFSZ);
 	else if (mtmp->data->mlet == S_FELINE)
 	    strncpy(buf, catname, BUFSZ);

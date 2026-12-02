@@ -2169,3 +2169,16 @@ This was not reproduced on demand, so it is a diagnosis from the evidence rather
 ## Batch 230: potion probability rebalance
 
 Potion generation probabilities in `objects.c` (parts per 1000 of the potion class, still totalling 1000): **hallucination 40 to 20** and **blindness 40 to 20**, with the 40 freed points split evenly, 10 each: **extra healing 47 to 57**, **gain ability 42 to 52**, **restore ability 40 to 50** and **speed 42 to 52**. Harmful potions (booze, sickness, confusion, blindness, hallucination, sleeping, paralysis) fall from 290 to 250 of 1000, so 25% of random potions instead of 29%. Nothing else changed. Not checked in play beyond the game starting; the class total is checked at start-up. The `items` and `use` stress tests ran clean.
+
+## Batch 231: monkeyname, parrotname and familiarname options
+
+New startup options, set like `dogname` and `catname` in the options file or `JADEHACKOPTIONS` (compound options, not settable with `O`; `options.c`, `decl.c`, `decl.h`):
+- **`monkeyname`**: names a Pirate's starting monkey (e.g. `monkeyname:Jack`).
+- **`parrotname`**: names a Pirate's starting parrot (e.g. `parrotname:Polly`).
+- **`familiarname`**: names a Witch's starting familiar, whichever animal it is (owlet, black kitten or fledgling raven; e.g. `familiarname:Hecate`).
+
+`makedog()` (`dog.c`) now picks the name as: a Witch's pet uses `familiarname`; otherwise a monkey `monkeyname`, a parrot `parrotname`, a little dog `dogname`, a pony `horsename`, and anything else `catname`. **`catname` therefore no longer names those three** (before, they all fell through to `catname`); a Witch's black kitten uses `familiarname`, not `catname`, and nothing falls back from the new options to `catname`. Only the first pet is named, as before. The "call" prompt (`do_mname()` in `do_name.c`) also pre-fills the matching name for a Witch's tame familiar, a monkey and a parrot, as it already did for dogs, cats and horses. The option prefixes are at least six letters (`monkey`, `parrot`, `famili`) so they cannot clash with other options.
+
+Documented in the Guidebook (`.mn`, `.txt`, `.tex`, including a note under `catname`) and in `dat/opthelp`; the old sample options files under `sys/` and `win/` were not touched.
+
+Checked in wizard mode with all the name options set: a Pirate's parrot was "Polly" and its monkey "Jack" (two starts each); a Witch's owlet (lawful), black kitten (neutral) and fledgling raven (chaotic) were each "Hecate"; a Valkyrie's kitten was "Tabby" and a Caveman's dog "Fang". Not checked: the "call" prompt's pre-filled name, and the options with the names unset (no change from before). The `items` stress test ran clean. The data files changed (`opthelp`), so they must be rebuilt, and no saves are affected.

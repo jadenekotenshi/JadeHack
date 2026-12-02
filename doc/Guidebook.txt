@@ -2199,7 +2199,8 @@
 
           catname
             Name your starting cat (ex. ``catname:Morris'').  Cannot be set
-            with the `O' command.
+            with the `O' command.  It does not name a Pirate's monkey or
+            parrot or a Witch's familiar: they have options of their own.
 
           character
             Pick your type of character (ex.  ``character:Monk'');  synonym
@@ -2407,6 +2408,18 @@
           horsename
             Name  your  starting horse (ex. ``horsename:Trigger'').  Cannot
             be set with the `O' command.
+
+          monkeyname
+            Name a Pirate's starting monkey (ex. ``monkeyname:Jack'').
+            Cannot be set with the `O' command.
+
+          parrotname
+            Name a Pirate's starting parrot (ex. ``parrotname:Polly'').
+            Cannot be set with the `O' command.
+
+          familiarname
+            Name a Witch's starting familiar, whichever animal it is  (ex.
+            ``familiarname:Hecate'').  Cannot be set with the `O' command.
 
           IBMgraphics
             Use a predefined selection of IBM extended ASCII characters  to

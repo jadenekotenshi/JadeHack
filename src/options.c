@@ -306,6 +306,12 @@ static struct Comp_Opt
 						8, DISP_IN_GAME },
 	{ "horsename", "the name of your (first) horse (e.g., horsename:Silver)",
 						PL_PSIZ, DISP_IN_GAME },
+	{ "monkeyname", "the name of your (first) monkey (e.g., monkeyname:Jack)",
+						PL_PSIZ, DISP_IN_GAME },
+	{ "parrotname", "the name of your (first) parrot (e.g., parrotname:Polly)",
+						PL_PSIZ, DISP_IN_GAME },
+	{ "familiarname", "the name of a witch's familiar (e.g., familiarname:Hecate)",
+						PL_PSIZ, DISP_IN_GAME },
 	{ "map_mode", "map display mode under Windows", 20, DISP_IN_GAME },	/*WC*/
 	{ "menucolor", "set menu colors", PL_PSIZ, SET_IN_FILE },
 	{ "menustyle", "user interface for object selection",
@@ -1459,6 +1465,30 @@ boolean tinitial, tfrom_file;
 		if (negated) bad_negation(fullname, FALSE);
 		else if ((op = string_for_env_opt(fullname, opts, FALSE)) != 0)
 			nmcpy(horsename, op, PL_PSIZ);
+		return;
+	}
+
+	fullname = "monkeyname";
+	if (match_optname(opts, fullname, 6, TRUE)) {
+		if (negated) bad_negation(fullname, FALSE);
+		else if ((op = string_for_env_opt(fullname, opts, FALSE)) != 0)
+			nmcpy(monkeyname, op, PL_PSIZ);
+		return;
+	}
+
+	fullname = "parrotname";
+	if (match_optname(opts, fullname, 6, TRUE)) {
+		if (negated) bad_negation(fullname, FALSE);
+		else if ((op = string_for_env_opt(fullname, opts, FALSE)) != 0)
+			nmcpy(parrotname, op, PL_PSIZ);
+		return;
+	}
+
+	fullname = "familiarname";
+	if (match_optname(opts, fullname, 6, TRUE)) {
+		if (negated) bad_negation(fullname, FALSE);
+		else if ((op = string_for_env_opt(fullname, opts, FALSE)) != 0)
+			nmcpy(familiarname, op, PL_PSIZ);
 		return;
 	}
 
@@ -3539,6 +3569,12 @@ char *buf;
 		Sprintf(buf, "%s", rolestring(flags.initgend, genders, adj));
 	else if (!strcmp(optname, "horsename")) 
 		Sprintf(buf, "%s", horsename[0] ? horsename : none);
+	else if (!strcmp(optname, "monkeyname")) 
+		Sprintf(buf, "%s", monkeyname[0] ? monkeyname : none);
+	else if (!strcmp(optname, "parrotname")) 
+		Sprintf(buf, "%s", parrotname[0] ? parrotname : none);
+	else if (!strcmp(optname, "familiarname")) 
+		Sprintf(buf, "%s", familiarname[0] ? familiarname : none);
 	else if (!strcmp(optname, "map_mode"))
 		Sprintf(buf, "%s",
 			iflags.wc_map_mode == MAP_MODE_TILES      ? "tiles" :

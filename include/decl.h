@@ -203,6 +203,9 @@ E NEARDATA char plname[PL_NSIZ];
 E NEARDATA char dogname[];
 E NEARDATA char catname[];
 E NEARDATA char horsename[];
+E NEARDATA char monkeyname[];
+E NEARDATA char parrotname[];
+E NEARDATA char familiarname[];
 E char preferred_pet;
 E const char *occtxt;			/* defined when occupation != NULL */
 E const char *nomovemsg;
