@@ -2211,3 +2211,7 @@ Checked in wizard mode: all four wish up by name; a Samurai can wield a falchion
 ## Batch 234: falchion, cutlass and messer weigh 30
 
 The falchion, cutlass and messer now weigh **30** (they were set to 20 in Batch 233), the same as a short sword, so they are legal in the two-weapon off hand from **Skilled** (`weapon.c`: 20 up to Basic, 30 at Skilled) and are the curved twins of the short swords. The silver cutlass was not part of this change and still weighs 20 (so it can be used in the off hand from Basic); set it to 30 as well if it should match the silver short sword. Only the weights change, so no object numbers move and saves from the Batch 233 build still load.
+
+## Batch 235: the silver cutlass weighs 30
+
+The silver cutlass now weighs **30** as well (it was 20), so all four light curved swords (falchion, cutlass, messer, silver cutlass) match the short sword and its silver twin: legal in the two-weapon off hand from **Skilled**. Only the weight changes; saves from the Batch 234 build still load.
