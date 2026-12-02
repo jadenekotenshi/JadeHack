@@ -54,6 +54,7 @@ import argparse
 import fcntl
 import os
 import pty
+import re
 import select
 import shutil
 import signal
@@ -85,12 +86,25 @@ def build(tree):
             text = text.replace(marker, marker + "\n#define " + macro, 1)
     with open(cfg, "w") as f:
         f.write(text)
-    r = subprocess.run(["make", "-C", os.path.join(tree, "src")],
+    # make goes by file times, and a tree copied only moments ago can leave
+    # the objects looking newer than the edited config.h: then allmain.o is
+    # not rebuilt, the game has no stress test in it, and the test sits
+    # idle until it times out.  Throw the objects away to force a rebuild.
+    srcdir = os.path.join(tree, "src")
+    for fname in os.listdir(srcdir):
+        if fname.endswith(".o"):
+            os.remove(os.path.join(srcdir, fname))
+    r = subprocess.run(["make", "-C", srcdir],
                        stdout=subprocess.PIPE, stderr=subprocess.STDOUT,
                        universal_newlines=True)
     if r.returncode != 0:
         print(r.stdout[-3000:])
         sys.exit("build failed")
+    with open(os.path.join(srcdir, "jadehack"), "rb") as f:
+        game = f.read()
+    for trigger in ("corpsetest", "itemtest", "usetest"):
+        if trigger.encode() not in game:
+            sys.exit("the game built without the %s hook" % trigger)
 
 
 def playground(tree, top, name, trigger):
@@ -124,25 +138,60 @@ def run(play, home, keys, timeout, logname):
                   [os.path.join(play, "jadehack"), "-D", "-uwizard"], env)
     fcntl.ioctl(fd, termios.TIOCSWINSZ, struct.pack("HHHH", 24, 80, 0, 0))
 
-    def pump(t):
+    tail = bytearray()
+
+    def pump(t, seen=None):
         end = time.time() + t
         while time.time() < end:
             r, _, _ = select.select([fd], [], [], 0.02)
             if r:
                 try:
-                    if not os.read(fd, 65536):
+                    data = os.read(fd, 65536)
+                    if not data:
                         return
+                    if seen is not None:
+                        seen.extend(data)
+                    tail.extend(data)
+                    del tail[:-4000]
                 except OSError:
                     return
 
-    pump(1.5)
+    # wait for the character selection menu before typing into it: on a
+    # cold or busy machine the game can take longer than a fixed delay, the
+    # keys are then lost, and the game waits at the menu until the timeout
+    menu = bytearray()
+    give_up = time.time() + 60
+    while time.time() < give_up and b"Create your character" not in menu:
+        pump(0.2, menu)
+    pump(0.5)
     for k in keys:
         os.write(fd, k.encode())
         pump(0.8)
     start = time.time()
     status = None
+    cwdinfo = ""
     ticks = 0
     while time.time() - start < timeout:
+        if time.time() - start > 120 and read_log(play, logname)[-1] == "":
+            # nothing logged two minutes after the start: the game is
+            # waiting for a key press the harness does not send
+            status = "stuck"
+            try:
+                cwdinfo = subprocess.run(
+                    ["lsof", "-a", "-p", str(pid), "-d", "cwd", "-Fn"],
+                    stdout=subprocess.PIPE,
+                    universal_newlines=True).stdout.replace("\n", " ")
+            except OSError:
+                cwdinfo = "(lsof not available)"
+            # ask the game whether it is in wizard mode, for the report: ^W
+            # opens the wish prompt there and is an unknown command elsewhere
+            del tail[:]
+            try:
+                os.write(fd, b"\x17")
+            except OSError:
+                pass
+            pump(1.5)
+            break
         try:
             os.write(fd, b" ")      # dismiss --More-- and the like
         except OSError:
@@ -163,6 +212,15 @@ def run(play, home, keys, timeout, logname):
         os.waitpid(pid, 0)
     except OSError:
         pass
+    if status == "stuck":
+        print("  playground %s holds: %s" % (play, " ".join(sorted(
+              "%s(%d)" % (n, os.path.getsize(os.path.join(play, n)))
+              for n in os.listdir(play)))))
+        print("  game working directory: %s" % cwdinfo)
+        text = re.sub(r"\x1b\[[0-9;?]*[A-Za-z]|\x1b[()][A-Z0-9]", " ",
+                      tail.decode("latin-1"))
+        text = " ".join(text.split())
+        print("  what the game last showed: %s" % text[-600:])
     return status
 
 
@@ -201,6 +259,9 @@ def main():
             ok = True
             if status == "timeout":
                 print("  TIMED OUT; last step logged: %s" % last)
+                ok = False
+            elif status == "stuck":
+                print("  STUCK: nothing logged after 120 seconds")
                 ok = False
             elif status is not None:
                 if os.WIFSIGNALED(status):
