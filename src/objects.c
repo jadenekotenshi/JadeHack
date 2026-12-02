@@ -214,7 +214,7 @@ WEAPON("saber", (char *)0,
 WEAPON("messer", (char *)0,
 	1, 0, 0,  6, 30,  8,  6,  6, 0, S,   P_CURVED_SWORD, IRON, HI_METAL),
 WEAPON("dao", (char *)0,
-	1, 0, 0, 12, 50, 80,  6,  6, 0, S,   P_CURVED_SWORD, IRON, HI_METAL),
+	1, 0, 0, 12, 40, 80,  6,  6, 0, S,   P_CURVED_SWORD, IRON, HI_METAL),
 						/* +d4 small and large: d6+d4 */
 WEAPON("broadsword", (char *)0,
 	1, 0, 0, 12, 40, 10,  4,  6, 0, S,   P_LONG_SWORD, IRON, HI_METAL),

@@ -2215,3 +2215,7 @@ The falchion, cutlass and messer now weigh **30** (they were set to 20 in Batch 
 ## Batch 235: the silver cutlass weighs 30
 
 The silver cutlass now weighs **30** as well (it was 20), so all four light curved swords (falchion, cutlass, messer, silver cutlass) match the short sword and its silver twin: legal in the two-weapon off hand from **Skilled**. Only the weight changes; saves from the Batch 234 build still load.
+
+## Batch 236: the dao weighs 40
+
+The dao now weighs **40** (it was 50), the same as the saber and the silver saber. That is still above the Skilled off-hand limit of 30, so it stays an Expert off-hand weapon (limit 50). Only the weight changes, so saves from the Batch 235 build still load.
