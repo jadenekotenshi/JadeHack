@@ -1608,10 +1608,10 @@
           protection in NetHack.  Here is an (incomplete) list of the armor
           classes provided by various suits of armor:
 
+                             steel cuirass             2
+                             crystal cuirass           2
                              dragon scale mail         3
-                             steel cuirass             3
-                             crystal cuirass           3
-                             bronze cuirass            4
+                             bronze cuirass            3
                              brigandine                4
                              banded armor              4
                              dwarvish mithril-coat     4

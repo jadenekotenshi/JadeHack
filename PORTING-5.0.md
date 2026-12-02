@@ -2229,3 +2229,14 @@ Consequences of the new material: it no longer rusts (it can burn and rot instea
 No object numbers move, so saves and bones from the previous build still load; an existing jack-chain armor in one simply shows up as a buffcoat. The data files were rebuilt in full anyway because `onames.h` is generated from the names.
 
 Checked in wizard mode: wishes for "buffcoat", "buff coat", "blessed +2 buffcoat" and "2 buffcoats" all give a buffcoat (a very burnt one for the +2 request's random erosion), and "jack-chain armor" no longer does. Not checked: wearing it for the AC and spellcasting effects.
+
+## Batch 238: the three cuirasses give one more point of AC
+
+To give the heavy armors a better reason to be worn, each cuirass now protects one point better (`objects.c`; the table value is 10 minus the AC given):
+- **steel cuirass** AC 7 → **8**,
+- **crystal cuirass** AC 7 → **8**,
+- **bronze cuirass** AC 6 → **7** (both the Tourist and non-Tourist table entries).
+
+Weight, cost, magic cancellation, probability, material and the one point each soaks from damage (`armor_dr()`) are unchanged. Everything that wears one gets the point: the Knight's starting steel cuirass, soldiers' and other monsters' armor, and the Arcanos Guard crystal cuirass. The mercenaries' armor bookkeeping in `m_initweap()` (`makemon.c`) counted a steel or crystal cuirass as 7 points and now counts 8, so a soldier who rolls one is a little less likely to be given a helmet and shield on top. The Guidebook's armor-class table is updated and re-ordered (steel and crystal cuirass 2, dragon scale mail 3, bronze cuirass 3). Only numbers change, so saves and bones from the previous build still load.
+
+Checked in wizard mode with a human Valkyrie: wearing each in turn took AC from 3 to -6 (steel, 8 plus the human's one point for steel armor), -5 (crystal, 8) and -4 (bronze, 7), and taking them off restored 3; a dwarvish mithril-coat still gave 6. Not checked: the effect on monster armor generation beyond reading the code.

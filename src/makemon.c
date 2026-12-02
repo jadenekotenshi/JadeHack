@@ -839,7 +839,7 @@ register struct	monst	*mtmp;
 		    }
 
 		    if (mac < -1 && rn2(5))
-			mac += 7 + mongets(mtmp, (rn2(5)) ?
+			mac += 8 + mongets(mtmp, (rn2(5)) ?
 					   STEEL_CUIRASS : CRYSTAL_CUIRASS);
 		    else if (mac < 3 && rn2(5))
 			mac += 6 + mongets(mtmp, (rn2(3)) ?

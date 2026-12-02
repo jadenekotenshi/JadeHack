@@ -462,15 +462,15 @@ DRGN_ARMR("amethyst dragon scales", 0, HALF_SPDAM,        700, 7, CLR_MAGENTA),
 #undef DRGN_ARMR
 
 ARMOR("steel cuirass", (char *)0,
-	1, 0, 1, 0,	44, 5, 350, 300,  3, 1, ARM_SUIT, IRON, HI_METAL),
+	1, 0, 1, 0,	44, 5, 350, 300,  2, 1, ARM_SUIT, IRON, HI_METAL),
 ARMOR("crystal cuirass", (char *)0,
-	1, 0, 1, 0,	22, 5, 150, 820,  3, 3, ARM_SUIT, GEMSTONE, CLR_WHITE),
+	1, 0, 1, 0,	22, 5, 150, 820,  2, 3, ARM_SUIT, GEMSTONE, CLR_WHITE),
 #ifdef TOURIST
 ARMOR("bronze cuirass", (char *)0,
-	1, 0, 1, 0,	30, 5, 275, 250,  4, 1, ARM_SUIT, COPPER, HI_COPPER),
+	1, 0, 1, 0,	30, 5, 275, 250,  3, 1, ARM_SUIT, COPPER, HI_COPPER),
 #else
 ARMOR("bronze cuirass", (char *)0,
-	1, 0, 1, 0,	40, 5, 275, 250,  4, 1, ARM_SUIT, COPPER, HI_COPPER),
+	1, 0, 1, 0,	40, 5, 275, 250,  3, 1, ARM_SUIT, COPPER, HI_COPPER),
 #endif
 ARMOR("brigandine", (char *)0,
 	1, 0, 1, 0,	70, 5, 250, 200,  4, 1, ARM_SUIT, LEATHER, HI_LEATHER),
