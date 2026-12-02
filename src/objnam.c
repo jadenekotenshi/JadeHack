@@ -41,7 +41,7 @@ STATIC_DCL struct Jitem Japanese_items[];
 STATIC_OVL struct Jitem Japanese_items[] = {
 	{ SHORT_SWORD, "wakizashi" },
 	{ BROADSWORD, "ninja-to" },
-	{ BOOTS_OF_STEALTH, "ninja tabi" },
+	{ ELVEN_BOOTS, "ninja tabi" },
 	{ FLAIL, "nunchaku" },
 	{ GLAIVE, "naginata" },
 	{ LOCK_PICK, "osaku" },

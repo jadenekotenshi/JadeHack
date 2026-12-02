@@ -619,24 +619,21 @@ BOOTS("speed boots", "combat boots",
 BOOTS("boots of molasses", "thigh boots",
 		0, 1,  SLOW,	   4, 2, 20, 50, 9, 0, LEATHER, CLR_BLACK),
 BOOTS("water walking boots", "jungle boots",
-		0, 1,  WWALKING,  12, 2, 20, 50,  9, 0, LEATHER, HI_LEATHER),
+		0, 1,  WWALKING,  13, 2, 20, 50,  9, 0, LEATHER, HI_LEATHER),
 BOOTS("jumping boots", "hiking boots",
-		0, 1,  JUMPING,   10, 2, 20, 50,  9, 0, LEATHER, HI_LEATHER),
+		0, 1,  JUMPING,   11, 2, 20, 50,  9, 0, LEATHER, HI_LEATHER),
 BOOTS("elven boots", "mud boots",
-		0, 1,  STEALTH,   10, 2, 15,  8,  9, 0, LEATHER, HI_LEATHER),
+		0, 1,  STEALTH,   11, 2, 15,  8,  9, 0, LEATHER, HI_LEATHER),
 BOOTS("kicking boots", "buckled boots",
 		0, 1,  0,         13, 2, 15,  8,  9, 0, IRON, CLR_BROWN),
 BOOTS("fumble boots", "riding boots",
 		0, 1,  FUMBLING,   4, 2, 20, 30,  9, 0, LEATHER, HI_LEATHER),
-/* "ninja tabi" to a Samurai or Ninja */
-BOOTS("boots of stealth", "reinforced footwraps",
-		0, 1,  STEALTH,    3, 2, 10,  50,  9, 0, CLOTH, CLR_BLUE),
 BOOTS("levitation boots", "snow boots",
-		0, 1,  LEVITATION,11, 2, 15, 30,  9, 0, LEATHER, HI_LEATHER),
+		0, 1,  LEVITATION, 8, 2, 15, 30,  9, 0, LEATHER, HI_LEATHER),
 /* fixed appearance: immune to bear traps, spear traps, spiked pits and
    wounded legs */
 BOOTS("boots of shielding", "crystal boots",
-		0, 1,  0,		9, 2, 20, 100,  8, 0, GEMSTONE, HI_GLASS),
+		0, 1,  0,		12, 2, 20, 100,  8, 0, GEMSTONE, HI_GLASS),
 #undef HELM
 #undef CLOAK
 #undef SHIELD

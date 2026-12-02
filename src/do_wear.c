@@ -127,7 +127,6 @@ Boots_on()
 		}
 		break;
 	case ELVEN_BOOTS:
-	case BOOTS_OF_STEALTH:
 		if (!oldprop && !HStealth && !BStealth) {
 			makeknown(uarmf->otyp);
 			if (Levitation || Flying)
@@ -187,7 +186,6 @@ Boots_off()
 		}
 		break;
 	case ELVEN_BOOTS:
-	case BOOTS_OF_STEALTH:
 		if (!oldprop && !HStealth && !BStealth && !cancelled_don) {
 			makeknown(otyp);
 			You("sure are noisy.");

@@ -1007,8 +1007,9 @@ u_init()
 		break;
 	case PM_NINJA:
 		Ninja[N_SHURIKEN].trquan = 10 + d(2,6);	/* 12..22 */
-		/* one time in ten, +1 ninja tabi instead of the low boots */
-		if (!rn2(10)) Ninja[N_BOOTS].trotyp = BOOTS_OF_STEALTH;
+		/* one time in ten, +1 ninja tabi (elven boots) instead of the
+		   low boots */
+		if (!rn2(10)) Ninja[N_BOOTS].trotyp = ELVEN_BOOTS;
 		ini_inv(Ninja);
 		skill_init(Skill_N);
 		break;
