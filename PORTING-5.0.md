@@ -2126,3 +2126,42 @@ Checked in wizard mode: every new name could be wished for (after the parser fix
 Magic cancellation in `objects.c`: the **cloak of magic resistance** goes from MC 3 to **MC 2**, and the **cloak of displacement** from MC 2 to **MC 3**, so choosing between the two is a real trade (magic resistance against the better MC and displacement). Nothing else about either changed (AC 1 each, probabilities 2 and 8, weight 10, cost 60 and 50). Also in the same change, two shield probabilities (`objects.c`; the class still totals 1000): the **dwarvish roundshield 3 to 2**, and the **runed bracers 0 to 1**, so they can now (very rarely) be generated at random (1 in 38 of random shields, about 0.01% of random objects). The shields still total 38. Nothing in the code treated the bracers' probability of 0 specially (`is_bracers()` only tests the object type).
 
 Not checked in play beyond the build and a normal game start (the MC value is table data and the game has no readout for it). The `items` stress test ran clean.
+
+## Batch 228: weapon probability rebalance, kriegsmesser skill
+
+Weapon generation probabilities in `objects.c` (parts per 1000 of the weapon class, still totalling 1000):
+
+| Weapon | Before | Now |
+|---|---|---|
+| kriegsmesser | 22 | 12 |
+| dao | 8 | 12 |
+| saber | 6 | 12 |
+| athame (plain) | 1 | 3 |
+| orcish dagger | 12 | 10 |
+| long sword | 34 | 24 |
+| silver long sword | 0 | 2 (it can now be generated at random) |
+| elven broadsword | 8 | 10 |
+| rapier | 6 | 10 |
+| broadsword | 10 | 12 |
+| spear | 38 | 28 |
+| mace | 37 | 27 |
+| short sword | 8 | 12 |
+| elven short sword | 6 | 10 |
+| orcish short sword | 6 | 10 |
+| dwarvish short sword | 6 | 10 |
+| silver short sword | 6 | 10 |
+
+(The swordbreaker stays at 4.) The +20 on the five short swords balances the reductions elsewhere. The silver long sword is the base object of Sunsword and is also given to some monsters in `makemon.c`; nothing in the code depended on its probability being 0.
+
+**The kriegsmesser now uses the two-handed sword skill instead of the curved sword skill** (`P_TWO_HANDED_SWORD` in its table row); it was already a two-handed weapon (the bimanual flag) and its damage, weight and price are unchanged. As a result: **Barbarian, Knight, Samurai and Valkyrie** (to Expert), and **Ninja, Rogue and Tourist** (to Basic) can train it, and **Archeologist, Bard, Healer, Pirate and Ranger**, who had curved sword skill but have no two-handed sword skill, are now restricted with it (-4 to hit, -2 damage, no training). The Pirate's "starts knowing every curved sword" (Batch 203) goes by skill, so a Pirate no longer starts knowing the kriegsmesser (it has no unidentified appearance anyway, so nothing visible changes).
+
+Not checked in play beyond the build and the table total (the skill assignment is table data). The `items` and `use` stress tests ran clean.
+
+## Batch 229: stress test harness fixes
+
+`util/stress_test.py` (committed separately, just before Batch 228) had been timing out now and then with nothing logged, and when it did it waited out the whole 30 minutes. Investigating a stuck run showed the game idle at the map in wizard mode, with no `it.log` in the playground, so the item test had never started. The likely cause: the harness copies the build tree, adds the test macros to `config.h` and runs `make`, and `make` goes by file times; the tree is copied only moments earlier, so objects can look as new as the edited `config.h` and `allmain.o` (which holds the tests) is not rebuilt, giving a normal game with no test in it. Changes:
+- `build()` now deletes the object files first so everything is rebuilt, and checks the finished game contains all three trigger names (`corpsetest`, `itemtest`, `usetest`), stopping with an error if not.
+- `run()` waits for the "Create your character" menu before typing the selection keys (a slow start could drop them).
+- If nothing is logged two minutes after the start, the run stops with **STUCK** instead of waiting for the timeout, and reports what the game last showed, whether it answers `^W` (wizard mode), its working directory and the files in its playground.
+
+This was not reproduced on demand, so it is a diagnosis from the evidence rather than a confirmed fix; with the change, `items` and `use` ran clean on the first try, where `items` had hung on several earlier runs. The earlier "timed out, passed on rerun" notes in this file were most likely this problem.
