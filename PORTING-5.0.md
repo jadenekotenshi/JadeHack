@@ -2165,3 +2165,7 @@ Not checked in play beyond the build and the table total (the skill assignment i
 - If nothing is logged two minutes after the start, the run stops with **STUCK** instead of waiting for the timeout, and reports what the game last showed, whether it answers `^W` (wizard mode), its working directory and the files in its playground.
 
 This was not reproduced on demand, so it is a diagnosis from the evidence rather than a confirmed fix; with the change, `items` and `use` ran clean on the first try, where `items` had hung on several earlier runs. The earlier "timed out, passed on rerun" notes in this file were most likely this problem.
+
+## Batch 230: potion probability rebalance
+
+Potion generation probabilities in `objects.c` (parts per 1000 of the potion class, still totalling 1000): **hallucination 40 to 20** and **blindness 40 to 20**, with the 40 freed points split evenly, 10 each: **extra healing 47 to 57**, **gain ability 42 to 52**, **restore ability 40 to 50** and **speed 42 to 52**. Harmful potions (booze, sickness, confusion, blindness, hallucination, sleeping, paralysis) fall from 290 to 250 of 1000, so 25% of random potions instead of 29%. Nothing else changed. Not checked in play beyond the game starting; the class total is checked at start-up. The `items` and `use` stress tests ran clean.
