@@ -13,10 +13,20 @@ struct trobj {
 };
 
 STATIC_DCL void FDECL(ini_inv, (struct trobj *));
+STATIC_DCL void NDECL(u_init_roll);
+STATIC_DCL void NDECL(u_init_shambler);
+STATIC_DCL void NDECL(fit_inventory);
+STATIC_DCL void FDECL(reroll_state, (BOOLEAN_P));
+STATIC_DCL boolean NDECL(reroll_menu);
 STATIC_DCL void FDECL(knows_object,(int));
 STATIC_DCL void FDECL(knows_class,(CHAR_P));
 STATIC_DCL boolean FDECL(restricted_spell_discipline, (int));
 STATIC_DCL boolean FDECL(witch_book_school, (int));
+
+/* random-item exclusions made while choosing a starting inventory;
+   forgotten again when the character is rerolled */
+static NEARDATA short nocreate = STRANGE_OBJECT, nocreate2 = STRANGE_OBJECT,
+		      nocreate3 = STRANGE_OBJECT, nocreate4 = STRANGE_OBJECT;
 
 #define UNDEF_TYP	0
 #define UNDEF_SPE	'\177'
@@ -699,12 +709,10 @@ register char sym;
 			knows_object(ct);
 }
 
-void
-u_init()
+STATIC_OVL void
+u_init_roll()
 {
 	register int i;
-	struct permonst* shambler = &mons[PM_SHAMBLING_HORROR];
-	struct attack* attkptr;
 
 	flags.female = flags.initgend;
 	flags.beginner = 1;
@@ -1180,7 +1188,9 @@ u_init()
 		ini_inv(Wishing);
 
 #ifdef WIZARD
-	if (wizard)
+	/* with rerolling enabled, u_init() reads the wizkit once the
+	   player has settled on a character */
+	if (wizard && !flags.reroll)
 		read_wizkit();
 #endif
 
@@ -1220,15 +1230,31 @@ u_init()
 		if (ABASE(i) < AMAX(i)) AMAX(i) = ABASE(i);
 	    }
 
-	/* make sure you can carry all you have - especially for Tourists */
+	fit_inventory();
+
+	return;
+}
+
+/* make sure you can carry all you have - especially for Tourists */
+STATIC_OVL void
+fit_inventory()
+{
 	while (inv_weight() > 0) {
 		if (adjattrib(A_STR, 1, TRUE)) continue;
 		if (adjattrib(A_CON, 1, TRUE)) continue;
 		/* only get here when didn't boost strength or constitution */
 		break;
 	}
+}
 
-	/* what a horrible night to have a curse */
+/* what a horrible night to have a curse */
+STATIC_OVL void
+u_init_shambler()
+{
+	register int i;
+	struct permonst* shambler = &mons[PM_SHAMBLING_HORROR];
+	struct attack* attkptr;
+
 	shambler->mlevel += rnd(6)-3;				/* shuffle level */
 	shambler->mmove = rn2(10)+9;				/* slow to very fast */
 	shambler->ac = rn2(21)-10;					/* any AC */
@@ -1303,7 +1329,157 @@ u_init()
 		shambler->mflags4 |= (1 << rn2(4));			/* don't overload it with vulnerabilities */
 	}
 
-	return;
+}
+
+/* Everything a reroll has to put back the way it was before the first
+   character was made: the starting-inventory tables (ini_inv() uses them up
+   and some roles overwrite entries), the object discoveries the role and the
+   items made, and the random-item exclusions.  mode 1 = remember,
+   0 = put back, 2 = forget again. */
+static struct trobj_backup {
+	struct trobj *tab;
+	unsigned size;
+	genericptr_t saved;
+} trobj_tables[] = {
+#define TT(t) { t, (unsigned) sizeof t, (genericptr_t) 0 }
+	TT(Archeologist), TT(Barbarian), TT(Bard), TT(Cave_man), TT(Healer),
+	TT(Knight), TT(Monk), TT(Pirate), TT(Priest), TT(Ranger), TT(Ninja),
+	TT(Rogue), TT(Samurai), TT(Tourist), TT(Valkyrie), TT(Wizard),
+	TT(Witch), TT(Tinopener), TT(Lamp), TT(Marker), TT(Blindfold),
+	TT(Instrument), TT(Xtra_food), TT(Poison), TT(Pickaxe), TT(Leash),
+	TT(Towel), TT(Wishing), TT(Money),
+#undef TT
+	{ (struct trobj *) 0, 0, (genericptr_t) 0 }
+};
+STATIC_OVL void
+reroll_state(mode)
+int mode;
+{
+	struct trobj_backup *t;
+
+	for (t = trobj_tables; t->tab; t++) {
+	    if (mode == 1) {
+		t->saved = alloc(t->size);
+		(void) memcpy(t->saved, (genericptr_t) t->tab, t->size);
+	    } else if (mode == 0) {
+		(void) memcpy((genericptr_t) t->tab, t->saved, t->size);
+	    } else if (t->saved) {
+		free(t->saved);
+		t->saved = (genericptr_t) 0;
+	    }
+	}
+	/* object discoveries, then the random-item exclusions */
+	remember_discoveries(mode);
+	if (mode == 0)
+	    nocreate = nocreate2 = nocreate3 = nocreate4 = STRANGE_OBJECT;
+}
+
+/* The menu for rerolling attributes and inventory (NetHack 5.0 option
+   "reroll").  Returns TRUE, and counts the reroll, if the player asked for
+   another character. */
+STATIC_OVL boolean
+reroll_menu()
+{
+	winid win;
+	anything any;
+	menu_item *pick_list = (menu_item *) 0;
+	struct obj *otmp;
+	char buf[BUFSZ];
+	int choice = 0;
+
+	if (program_state.done_hup) return FALSE;
+
+	win = create_nhwindow(NHW_MENU);
+	start_menu(win);
+	any.a_void = 0;
+
+	Sprintf(buf, "%s %s %s %s", aligns[flags.initalign].adj,
+		genders[flags.initgend].adj, urace.adj,
+		(flags.female && urole.name.f) ? urole.name.f : urole.name.m);
+	*buf = highc(*buf);
+	add_menu(win, NO_GLYPH, &any, 0, 0, ATR_BOLD, buf, MENU_UNSELECTED);
+
+	/* the attributes go above the inventory so they stay on the first
+	   page when a long inventory (Wizard, Tourist) needs more than one;
+	   attributes (Dex) were rolled after the first find_ac() */
+	find_ac();
+	if (ACURR(A_STR) > 18) {
+	    if (ACURR(A_STR) > STR18(100))
+		Sprintf(buf, "St:%2d", ACURR(A_STR) - 100);
+	    else if (ACURR(A_STR) < STR18(100))
+		Sprintf(buf, "St:18/%02d", ACURR(A_STR) - 18);
+	    else
+		Strcpy(buf, "St:18/**");
+	} else
+	    Sprintf(buf, "St:%-1d", ACURR(A_STR));
+	Sprintf(eos(buf), " Dx:%-1d Co:%-1d In:%-1d Wi:%-1d Ch:%-1d  HP:%d Pw:%d AC:%d",
+		ACURR(A_DEX), ACURR(A_CON), ACURR(A_INT), ACURR(A_WIS),
+		ACURR(A_CHA), u.uhp, u.uen, u.uac);
+	add_menu(win, NO_GLYPH, &any, 0, 0, ATR_NONE, buf, MENU_UNSELECTED);
+
+	any.a_int = 1;
+	add_menu(win, NO_GLYPH, &any, 'p', 0, ATR_NONE,
+		 "start the game with this character", MENU_UNSELECTED);
+	any.a_int = 2;
+	add_menu(win, NO_GLYPH, &any, 'r', 0, ATR_NONE,
+		 "reroll another character", MENU_UNSELECTED);
+	any.a_void = 0;
+	add_menu(win, NO_GLYPH, &any, 0, 0, ATR_NONE, "", MENU_UNSELECTED);
+
+	for (otmp = invent; otmp; otmp = otmp->nobj)
+	    add_menu(win, obj_to_glyph(otmp), &any, 0, 0, ATR_NONE,
+		     doname(otmp), MENU_UNSELECTED);
+
+	/* the status lines belong to a game that has not begun; keep the
+	   window system from drawing them under the menu */
+	flags.botl = flags.botlx = 0;
+	clear_nhwindow(WIN_STATUS);
+	end_menu(win, "Reroll this character?");
+	if (select_menu(win, PICK_ONE, &pick_list) > 0) {
+	    choice = pick_list[0].item.a_int;
+	    free((genericptr_t) pick_list);
+	} else {
+	    /* menu closed without choosing: ask again, but a second
+	       cancel (or a hangup) means stop asking */
+	    destroy_nhwindow(win);
+	    clear_nhwindow(WIN_STATUS);
+	    return (boolean) (yn("Reroll this character?") == 'y' &&
+			      ++flags.numrerolls);
+	}
+	destroy_nhwindow(win);
+	clear_nhwindow(WIN_STATUS);
+
+	if (choice == 2) {
+	    ++flags.numrerolls;
+	    return TRUE;
+	}
+	return FALSE;
+}
+
+void
+u_init()
+{
+	boolean rr = flags.reroll;
+
+	flags.numrerolls = 0L;
+	if (rr) reroll_state(1);
+	u_init_roll();
+	while (rr && reroll_menu()) {
+	    while (invent) useupall(invent);
+	    reroll_state(0);
+	    u_init_roll();
+	}
+	if (rr) {
+	    reroll_state(2);
+#ifdef WIZARD
+	    if (wizard) {
+		read_wizkit();
+		find_ac();
+		fit_inventory();
+	    }
+#endif
+	}
+	u_init_shambler();
 }
 
 /* a witch's random starting spellbook: clerical, divination or healing */
@@ -1376,10 +1552,6 @@ register struct trobj *trop;
 			}
 			obj = mksobj(otyp, TRUE, FALSE);
 		} else {	/* UNDEF_TYP */
-			static NEARDATA short nocreate = STRANGE_OBJECT;
-			static NEARDATA short nocreate2 = STRANGE_OBJECT;
-			static NEARDATA short nocreate3 = STRANGE_OBJECT;
-			static NEARDATA short nocreate4 = STRANGE_OBJECT;
 		/*
 		 * For random objects, do not create certain overly powerful
 		 * items: wand of wishing, ring of levitation, or the

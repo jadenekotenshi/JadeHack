@@ -149,6 +149,8 @@ struct flag {
 	int	 initalign;	/* starting alignment (index into aligns[])  */
 	int	 randomall;	/* randomly assign everything not specified */
 	int	 pantheon;	/* deity selection for priest character */
+	boolean  reroll;	/* allow rerolling the starting inventory and attributes */
+	long	 numrerolls;	/* number of rerolls used this game */
 };
 
 /*

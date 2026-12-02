@@ -327,6 +327,35 @@ boolean credit_hero;
     }
 }
 
+/* Remember (mode 1), put back (mode 0) or forget (mode 2) what the hero
+   knows about the objects, so that rerolling the starting character
+   (the "reroll" option) doesn't carry over what an earlier roll's
+   items and role taught it. */
+void
+remember_discoveries(mode)
+int mode;
+{
+	static genericptr_t saved_objects = (genericptr_t) 0,
+			    saved_disco = (genericptr_t) 0;
+
+	if (mode == 1) {
+	    saved_objects = alloc((NUM_OBJECTS * sizeof (struct objclass)));
+	    (void) memcpy(saved_objects, (genericptr_t) objects,
+			  (NUM_OBJECTS * sizeof (struct objclass)));
+	    saved_disco = alloc(sizeof disco);
+	    (void) memcpy(saved_disco, (genericptr_t) disco, sizeof disco);
+	} else if (mode == 0) {
+	    if (!saved_objects || !saved_disco) return;
+	    (void) memcpy((genericptr_t) objects, saved_objects,
+			  (NUM_OBJECTS * sizeof (struct objclass)));
+	    (void) memcpy((genericptr_t) disco, saved_disco, sizeof disco);
+	} else {
+	    if (saved_objects) free(saved_objects);
+	    if (saved_disco) free(saved_disco);
+	    saved_objects = saved_disco = (genericptr_t) 0;
+	}
+}
+
 /* if a class name has been cleared, we may need to purge it from disco[] */
 void
 undiscover_object(oindx)

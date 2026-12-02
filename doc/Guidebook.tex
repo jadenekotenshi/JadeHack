@@ -2542,6 +2542,22 @@ something pushes the old item into your alternate weapon slot (default off).
 Selects your race (for example, ``{\tt race:human}'').  Default is random.
 Cannot be set with the `{\tt O}' command.
 %.lp
+\item[\ib{reroll}]
+Allows rerolling your character's starting inventory and attributes
+(default off).
+When on, once your character has been created you are shown the starting
+inventory and attributes and asked whether to start the game or to reroll
+another character, as many times as you like.
+Each reroll makes a whole new character of the same race, role, gender and
+alignment (so hit points and power are rerolled too), and nothing learned
+from an earlier roll is kept.
+The number of rerolls used is shown by the {\tt \#conduct} command.
+Rerolling is not a recommended way to play if you aim merely to win, but
+it exists for those who will insist on doing so anyway, and because it can
+be needed for certain kinds of challenge games.
+Can only be set in the configuration file (or the {\tt JADEHACKOPTIONS}
+environment variable).
+%.lp
 \item[\ib{rest\_on\_space}]
 Make the space bar a synonym for the `{\tt .}' (rest) command (default off).
 %.lp

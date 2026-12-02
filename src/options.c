@@ -194,6 +194,7 @@ static struct Bool_Opt
 #else
 	{"rawio", (boolean *)0, FALSE, SET_IN_FILE},
 #endif
+	{"reroll", &flags.reroll, FALSE, SET_IN_FILE},
 	{"rest_on_space", &flags.rest_on_space, FALSE, SET_IN_GAME},
 	{"safe_pet", &flags.safe_dog, TRUE, SET_IN_GAME},
 #ifdef WIZARD

@@ -1795,6 +1795,19 @@ int final;
 	putstr(en_win, 0, "Voluntary challenges:");
 	putstr(en_win, 0, "");
 
+	/* rerolling is about the player rather than the character, so it is
+	   not phrased as "You ..."; past tense since the chance to reroll is
+	   gone by the time this can be asked for */
+	if (!flags.reroll)
+	    putstr(en_win, 0, "Character rerolling was not enabled.");
+	else if (!flags.numrerolls)
+	    putstr(en_win, 0, "Your character was not rerolled.");
+	else {
+	    Sprintf(buf, "Your character was rerolled %ld time%s.",
+		    flags.numrerolls, plur(flags.numrerolls));
+	    putstr(en_win, 0, buf);
+	}
+
 	if (!u.uconduct.food)
 	    enl_msg(You_, "have gone", "went", " without food");
 	    /* But beverages are okay */

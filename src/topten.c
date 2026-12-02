@@ -339,6 +339,8 @@ struct toptenentry *tt;
 
   (void)fprintf(rfile, SEP "elbereths=%ld", u.uconduct.elbereths);
 
+  (void)fprintf(rfile, SEP "rerolls=%ld", flags.numrerolls);
+
   (void)fprintf(rfile, "\n");
 
 }

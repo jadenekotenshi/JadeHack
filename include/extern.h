@@ -1446,6 +1446,7 @@ E void FDECL(savenames, (int,int));
 E void FDECL(restnames, (int));
 E void FDECL(discover_object, (int,BOOLEAN_P,BOOLEAN_P));
 E void FDECL(undiscover_object, (int));
+E void FDECL(remember_discoveries, (int));
 E int NDECL(dodiscovered);
 
 /* ### objects.c ### */
