@@ -2219,3 +2219,13 @@ The silver cutlass now weighs **30** as well (it was 20), so all four light curv
 ## Batch 236: the dao weighs 40
 
 The dao now weighs **40** (it was 50), the same as the saber and the silver saber. That is still above the Skilled off-hand limit of 30, so it stays an Expert off-hand weapon (limit 50). Only the weight changes, so saves from the Batch 235 build still load.
+
+## Batch 237: jack-chain armor becomes the buffcoat
+
+The **jack-chain armor** is renamed **buffcoat** and is now **leather** (it was iron), drawn in leather colour instead of metal. Everything else is as before: AC 3 (table value 7), no magic cancellation, weight 100, cost 25, probability 20, always identified, human racial armor. The internal name `JACK_CHAIN_ARMOR` is now `BUFFCOAT` (`objects.c`, `obj.h`, `u_init.c`, `makemon.c`, `extralev.c`), the Guidebook armor tables are updated, and the wish alias for the old British spelling "jack-chain armour" is replaced by "buff coat". Wishing for "jack-chain armor" now gives a random armor item (the name is gone), and the extra wish-parser exclusion that kept the old name from parsing as an armor class was dropped because "buffcoat" needs none.
+
+Consequences of the new material: it no longer rusts (it can burn and rot instead, as the brigandine and leather scale armor do), and it no longer counts as metallic body armor, so it carries **no spellcasting penalty** (`spell.c` tests `is_metallic()`). The orcish gambeson substitution for orcs, the human soldiers' body armor choice and the ghost's armor in the bones-like levels follow the rename.
+
+No object numbers move, so saves and bones from the previous build still load; an existing jack-chain armor in one simply shows up as a buffcoat. The data files were rebuilt in full anyway because `onames.h` is generated from the names.
+
+Checked in wizard mode: wishes for "buffcoat", "buff coat", "blessed +2 buffcoat" and "2 buffcoats" all give a buffcoat (a very burnt one for the +2 request's random erosion), and "jack-chain armor" no longer does. Not checked: wearing it for the AC and spellcasting effects.

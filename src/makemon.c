@@ -846,7 +846,7 @@ register struct	monst	*mtmp;
 					   BRIGANDINE : BANDED_ARMOR);
 		    else if (rn2(5))
 			mac += 3 + mongets(mtmp, (rn2(3)) ?
-					   JACK_CHAIN_ARMOR : LEATHER_SCALE_ARMOR);
+					   BUFFCOAT : LEATHER_SCALE_ARMOR);
 		    else
 			mac += 2 + mongets(mtmp, GAMBESON);
 

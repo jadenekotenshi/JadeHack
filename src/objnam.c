@@ -1906,7 +1906,7 @@ struct alt_spellings {
 	{ "scroll of destroy armour", SCR_DESTROY_ARMOR },
 	{ "leather scale armour", LEATHER_SCALE_ARMOR },
 	{ "banded armour", BANDED_ARMOR },
-	{ "jack-chain armour", JACK_CHAIN_ARMOR },
+	{ "buff coat", BUFFCOAT },
 	{ "spellbook of repair armour", SPE_REPAIR_ARMOR },
 	{ "spellbook of polymorph", SPE_POLYMORPH_CREATURE },
 	{ "spellbook of detect food", SPE_OBTAIN_FOOD },
@@ -2354,7 +2354,6 @@ boolean from_user;
 	   strncmpi(bp, "ring mail", 9) &&
 	   strncmpi(bp, "banded armor", 12) &&
 	   strncmpi(bp, "leather scale armor", 19) &&
-	   strncmpi(bp, "jack-chain armor", 16) &&
 	   strncmpi(bp, "tooled horn", 11) &&
 	   strncmpi(bp, "food ration", 11) &&
 	   strncmpi(bp, "meat ring", 9) &&

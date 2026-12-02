@@ -53,7 +53,7 @@ static struct trobj Barbarian[] = {
 #define B_MINOR	1	/* matched with axe or short sword */
 	{ TWO_HANDED_SWORD, 0, WEAPON_CLASS, 1, UNDEF_BLESS },
 	{ AXE, 0, WEAPON_CLASS, 1, UNDEF_BLESS },
-	{ JACK_CHAIN_ARMOR, 0, ARMOR_CLASS, 1, UNDEF_BLESS },
+	{ BUFFCOAT, 0, ARMOR_CLASS, 1, UNDEF_BLESS },
 	{ FOOD_RATION, 0, FOOD_CLASS, 1, 0 },
 	{ 0, 0, 0, 0, 0 }
 };
@@ -341,7 +341,7 @@ static struct inv_sub { short race_pm, item_otyp, subs_otyp; } inv_subs[] = {
     { PM_ORC,	ARROW,			ORCISH_ARROW	      },
     { PM_ORC,	HELMET,			ORCISH_HELM	      },
     { PM_ORC,	SMALL_SHIELD,		ORCISH_SHIELD	      },
-    { PM_ORC,	JACK_CHAIN_ARMOR,		ORCISH_GAMBESON      },
+    { PM_ORC,	BUFFCOAT,		ORCISH_GAMBESON      },
     { PM_ORC,	CHAIN_MAIL,		ORCISH_CHAIN_MAIL     },
     { PM_DWARF, SPEAR,			DWARVISH_SPEAR	      },
     { PM_DWARF, SHORT_SWORD,		DWARVISH_SHORT_SWORD  },
