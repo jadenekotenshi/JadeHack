@@ -852,8 +852,6 @@ register struct	monst	*mtmp;
 
 		    if (mac < 10 && rn2(3))
 			mac += 1 + mongets(mtmp, HELMET);
-		    else if (mac < 10 && rn2(2))
-			mac += 1 + mongets(mtmp, DENTED_POT);
 		    if (mac < 10 && rn2(3))
 			mac += 1 + mongets(mtmp, SMALL_SHIELD);
 		    else if (mac < 10 && rn2(2))

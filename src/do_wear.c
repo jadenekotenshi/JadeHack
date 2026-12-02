@@ -348,7 +348,6 @@ Helmet_on()
     switch(uarmh->otyp) {
 	case FEDORA:
 	case HELMET:
-	case DENTED_POT:
 	case ELVEN_LEATHER_HELM:
 	case DWARVISH_IRON_HELM:
 	case GNOMISH_HELM:
@@ -424,7 +423,6 @@ Helmet_off()
     switch(uarmh->otyp) {
 	case FEDORA:
 	case HELMET:
-	case DENTED_POT:
 	case ELVEN_LEATHER_HELM:
 	case DWARVISH_IRON_HELM:
 	case GNOMISH_HELM:
