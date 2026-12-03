@@ -14,6 +14,7 @@ struct trobj {
 
 STATIC_DCL void FDECL(ini_inv, (struct trobj *));
 STATIC_DCL void NDECL(u_init_roll);
+STATIC_DCL boolean NDECL(pirate_legend);
 STATIC_DCL void NDECL(u_init_shambler);
 STATIC_DCL void NDECL(fit_inventory);
 STATIC_DCL void FDECL(reroll_state, (BOOLEAN_P));
@@ -127,6 +128,11 @@ static struct trobj Monk[] = {
 	 * invented by George Jung in Los Angeles, California, USA in 1916.
 	 */
 	{ FORTUNE_COOKIE, 0, FOOD_CLASS, 3, UNDEF_BLESS },
+	{ 0, 0, 0, 0, 0 }
+};
+/* the second cutlass of a Pirate who goes by a famous name */
+static struct trobj Cutlass[] = {
+	{ CUTLASS, 0, WEAPON_CLASS, 1, 0 },
 	{ 0, 0, 0, 0, 0 }
 };
 static struct trobj Pirate[] = {
@@ -709,6 +715,23 @@ register char sym;
 			knows_object(ct);
 }
 
+/* Easter egg: a male Pirate named Edward Teach (Blackbeard), or a female
+   one named Grainne Mhaol (Grace O'Malley), starts with a second cutlass.
+   Case doesn't matter, and an underscore counts as a space. */
+STATIC_OVL boolean
+pirate_legend()
+{
+	char nm[PL_NSIZ];
+	char *p;
+
+	(void) strncpy(nm, plname, sizeof nm - 1);
+	nm[sizeof nm - 1] = '\0';
+	for (p = nm; *p; p++)
+	    if (*p == '_') *p = ' ';
+	return (boolean) (flags.female ? !strcmpi(nm, "Grainne Mhaol")
+				       : !strcmpi(nm, "Edward Teach"));
+}
+
 STATIC_OVL void
 u_init_roll()
 {
@@ -836,6 +859,7 @@ u_init_roll()
 		    static const short snacks[] = { BANANA, ORANGE, JERKY,
 						    GRAPEFRUIT };
 		    struct obj *otmp;
+		    boolean legend;
 
 		    /* a little plunder: 100 + 5d10, so 105..150 */
 #ifndef GOLDOBJ
@@ -853,6 +877,8 @@ u_init_roll()
 			Pirate[PIR_ARMOR].trspe = 0;
 		    }
 		    ini_inv(Pirate);
+		    legend = pirate_legend();
+		    if (legend) ini_inv(Cutlass);
 		    /* the cutlass, knives and pick-axe are rustproof */
 		    for (otmp = invent; otmp; otmp = otmp->nobj)
 			if (otmp->otyp == CUTLASS || otmp->otyp == KNIFE ||
@@ -861,6 +887,16 @@ u_init_roll()
 			    otmp->oerodeproof = 1;
 			    otmp->rknown = 1;
 			}
+		    /* the second cutlass is the off-hand one, ahead of the
+		       pick-axe that would otherwise have the slot */
+		    if (legend) {
+			struct obj *second = (struct obj *) 0;
+
+			for (otmp = invent; otmp; otmp = otmp->nobj)
+			    if (otmp->otyp == CUTLASS && otmp != uwep)
+				second = otmp;
+			if (second) setuswapwep(second);
+		    }
 		    knows_object(OILSKIN_CLOAK);
 		    knows_object(OILSKIN_SACK);
 		    /* a Pirate knows every curved sword on sight */
@@ -1347,7 +1383,7 @@ static struct trobj_backup {
 	TT(Rogue), TT(Samurai), TT(Tourist), TT(Valkyrie), TT(Wizard),
 	TT(Witch), TT(Tinopener), TT(Lamp), TT(Marker), TT(Blindfold),
 	TT(Instrument), TT(Xtra_food), TT(Poison), TT(Pickaxe), TT(Leash),
-	TT(Towel), TT(Wishing), TT(Money),
+	TT(Towel), TT(Wishing), TT(Money), TT(Cutlass),
 #undef TT
 	{ (struct trobj *) 0, 0, (genericptr_t) 0 }
 };
