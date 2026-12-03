@@ -2248,3 +2248,9 @@ A **male Pirate named Edward Teach** (Blackbeard), or a **female Pirate named Gr
 Not documented in the Guidebook, being an easter egg. **Wizard mode (`-D`) forces the character name "wizard", so the egg cannot be reached there**; it needs a normal or explore-mode start.
 
 Checked by starting Pirates in a pty without wizard mode: "Edward Teach" (male) and "edward teach", "Grainne Mhaol" and "Grainne_Mhaol" (female) each got the second cutlass as the alternate weapon; a female Edward Teach, a male Grainne Mhaol and a plain "Jade" got only the one cutlass, with the pick-axe as the alternate weapon. Not checked: the egg together with the `reroll` option.
+
+## Batch 240: leather golems leave leather scale armor
+
+A destroyed leather golem used to leave **gambesons**: when the old leather armor was renamed and replaced by the new body armors, this drop kept pointing at the gambeson. It now leaves **leather scale armor** (`mon.c`, `make_corpse()`), the same 2 to 8 pieces (`d(2,4)`), made the usual random way (so some may be cursed or enchanted). Only the drop changes, so saves still load.
+
+Checked in wizard mode by creating leather golems and killing them with a wand of cold: three kills each left leather scale armor (picked up automatically on the way). Not checked: the count over many kills.
