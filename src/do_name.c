@@ -1074,7 +1074,9 @@ static NEARDATA const char * const hcolors[] = {
 	"cabernet", "sangria", "fuchsia", "wisteria",
 	"lemon-lime", "strawberry-banana", "peppermint",
 	"romantic", "incandescent", "donut seeds", "yellow spiders",
-	"purplish-blue pickle color"
+	"purplish-blue pickle color",
+	"crystal raspberry", "razzbuzzy", "owl-flavored", "ninja paper",
+	"attack glue", "staple-flavored"
 };
 
 const char *

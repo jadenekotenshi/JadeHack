@@ -2258,3 +2258,7 @@ Checked in wizard mode by creating leather golems and killing them with a wand o
 ## Batch 241: more hallucinatory monsters
 
 Seven names are added to the list of monsters you see while hallucinating (`bogusmons[]` in `do_name.c`): fred-fly, goggle bee, froglin, skunklin, goober-fly, gaag keeper and fingertips glow. "freppit" was also asked for but has been in the list since Batch 78, so it is not added a second time. Only the binary changes; saves stay loadable.
+
+## Batch 242: more hallucinatory colors
+
+Six names are added to the list of colors you see while hallucinating (`hcolors[]` in `do_name.c`): crystal raspberry, razzbuzzy, owl-flavored, ninja paper, attack glue and staple-flavored. Only the binary changes; saves stay loadable.
