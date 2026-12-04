@@ -673,6 +673,15 @@ boolean polyspot;
 
 	if (breakarm(mdat)) {
 	    if ((otmp = which_armor(mon, W_ARM)) != 0) {
+		if (otmp->oartifact) {
+		    /* an artifact suit (Arcanos Guard) is not destroyed */
+		    if (vis)
+			pline("%s armor falls off!", s_suffix(Monnam(mon)));
+		    else
+			You_hear("a thud.");
+		    if (polyspot) bypass_obj(otmp);
+		    m_lose_armor(mon, otmp);
+		} else {
 		if ((Is_dragon_scales(otmp) &&
 			mdat == Dragon_scales_to_pm(otmp)) ||
 		    (Is_dragon_mail(otmp) && mdat == Dragon_mail_to_pm(otmp)))
@@ -684,6 +693,7 @@ boolean polyspot;
 		else
 		    You_hear("a cracking sound.");
 		m_useup(mon, otmp);
+		}
 	    }
 	    if ((otmp = which_armor(mon, W_ARMC)) != 0) {
 		if (otmp->oartifact) {

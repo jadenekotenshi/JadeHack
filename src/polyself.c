@@ -580,11 +580,19 @@ break_armor()
 
     if (breakarm(youmonst.data)) {
 	if ((otmp = uarm) != 0) {
-		if (donning(otmp)) cancel_don();
+	    if (donning(otmp)) cancel_don();
+	    if (otmp->oartifact) {
+		/* an artifact suit (Arcanos Guard) is not destroyed */
+		Your("armor falls off!");
+		exercise(A_STR, FALSE);
+		(void) Armor_gone();
+		dropx(otmp);
+	    } else {
 		You("break out of your armor!");
 		exercise(A_STR, FALSE);
 		(void) Armor_gone();
 		useup(otmp);
+	    }
 	}
 	if ((otmp = uarmc) != 0) {
 	    if(otmp->oartifact) {

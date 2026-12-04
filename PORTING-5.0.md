@@ -2262,3 +2262,9 @@ Seven names are added to the list of monsters you see while hallucinating (`bogu
 ## Batch 242: more hallucinatory colors
 
 Six names are added to the list of colors you see while hallucinating (`hcolors[]` in `do_name.c`): crystal raspberry, razzbuzzy, owl-flavored, ninja paper, attack glue and staple-flavored. Only the binary changes; saves stay loadable.
+
+## Batch 243: Arcanos Guard survives polymorph
+
+A polymorph that would have destroyed the **Arcanos Guard** ("You break out of your armor!", for a form big enough to burst a suit) now makes it **fall off and drop to the ground** instead, as a cloak that is an artifact already did. This covers the hero (`break_armor()` in `polyself.c`: "Your armor falls off!", with the usual strength-exercise penalty as before) and monsters (`mon_break_armor()` in `worn.c`: "The ogre's armor falls off!", or a thud if unseen; a monster that polymorphed by a zap cannot pick it straight back up). The test is "is it an artifact", and the Arcanos Guard is the only artifact suit. Forms that slip out of armor already dropped it, and dragon-scale merging is unchanged. Only the binary changes; saves stay loadable.
+
+Checked in wizard mode: a human Wizard wearing it polymorphed (with polymorph control) into an ogre and it fell to the floor, not into pieces. A hobbit given it (using a temporary test hook in the build tree only, since a hobbit did not put the suit on by itself) and zapped into an ogre dropped it ("The ogre's armor falls off!", on the floor, none carried).
