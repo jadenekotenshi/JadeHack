@@ -163,6 +163,15 @@ boolean self;
 	}
 }
 
+/* dungeon sound: a monster out of sight teleports itself away */
+STATIC_OVL void
+unseen_tele_sound(vismon)
+boolean vismon;
+{
+	if (!vismon && flags.soundok && !rn2(2))
+	    pline("You hear a distant \"bamf!\"");
+}
+
 STATIC_OVL void
 mreadmsg(mtmp, otmp)
 struct monst *mtmp;
@@ -594,6 +603,7 @@ mon_tele:
 		    return 2;
 		}
 		if (oseen && how) makeknown(how);
+		unseen_tele_sound(vismon);
 		(void) rloc(mtmp, FALSE);
 		return 2;
 	case MUSE_WAN_TELEPORTATION:
@@ -634,6 +644,7 @@ mon_tele:
 			    return 2;
 			}
 			get_level(&flev, nlev);
+			unseen_tele_sound(vismon);
 			migrate_to_level(mtmp, ledger_no(&flev), MIGR_RANDOM,
 				(coord *)0);
 			if (oseen) makeknown(SCR_TELEPORTATION);
