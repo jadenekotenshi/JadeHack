@@ -167,7 +167,7 @@ the off hand only with certain partners (Batch 43).
 
 ## Armor
 
-- **Body armor was renamed and rebalanced** (Batch 226, 238): plate mail is now **steel cuirass**, crystal and bronze plate mail are **crystal cuirass** and **bronze cuirass**; splint mail is **brigandine**; banded mail is **banded armor**; scale mail is **coat of plates**; studded leather is **leather scale armor**; ring mail is the cloth **buffcoat**; leather armor is the **gambeson**, with an **orcish gambeson**.  Cuirasses give 8/8/7 AC.
+- **Body armor was renamed and rebalanced** (Batch 226, 238): plate mail is now **steel cuirass**, crystal and bronze plate mail are **crystal cuirass** and **bronze cuirass**; splint mail is **brigandine**; banded mail is **banded armor**; scale mail is **scale armor** (iron); studded leather is **leather scale armor**; ring mail is the cloth **buffcoat**; leather armor is the **gambeson**, with an **orcish gambeson**.  Cuirasses give 8/8/7 AC.
 - **Dragon scale mail** gives AC 7 and there are six new gem-dragon scales and scale mails.
 - **Cloaks, helms, gloves, boots, shields:** cloak of charisma, witch's hat, helm of caution, helm of brilliance (now "crystal helmet", glass), gauntlets of haste, gauntlets of protection, **gloves of expertise** (skills count one rank higher; shown in `#enhance` and enlightenment), boots of shielding (immune to bear traps, spear traps and wounded legs), crystal shield, shield of drain resistance, plain, runed and dwarvish **bracers** (Batch 19, 25, 31, 37, 174, 195).
 - **Amulets:** amulet of flying, amulet of guarding.

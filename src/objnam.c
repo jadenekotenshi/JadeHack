@@ -1778,8 +1778,7 @@ const char *oldstr;
 			if (!BSTRCMP(bp, p-6, "gloves") ||
 			    !BSTRCMP(bp, p-6, "lenses") ||
 			    !BSTRCMP(bp, p-5, "shoes") ||
-			    !BSTRCMP(bp, p-6, "scales") ||
-			    !BSTRCMP(bp, p-9, "of plates"))	/* coat of plates */
+			    !BSTRCMP(bp, p-6, "scales"))
 				return bp;
 
 		} else if (!BSTRCMP(bp, p-5, "boots") ||
@@ -1905,6 +1904,7 @@ struct alt_spellings {
 	{ "scroll of enchant armour", SCR_ENCHANT_ARMOR },
 	{ "scroll of destroy armour", SCR_DESTROY_ARMOR },
 	{ "leather scale armour", LEATHER_SCALE_ARMOR },
+	{ "scale armour", SCALE_ARMOR },
 	{ "banded armour", BANDED_ARMOR },
 	{ "buff coat", BUFFCOAT },
 	{ "spellbook of repair armour", SPE_REPAIR_ARMOR },
@@ -2354,6 +2354,7 @@ boolean from_user;
 	   strncmpi(bp, "ring mail", 9) &&
 	   strncmpi(bp, "banded armor", 12) &&
 	   strncmpi(bp, "leather scale armor", 19) &&
+	   strncmpi(bp, "scale armor", 11) &&
 	   strncmpi(bp, "tooled horn", 11) &&
 	   strncmpi(bp, "food ration", 11) &&
 	   strncmpi(bp, "meat ring", 9) &&

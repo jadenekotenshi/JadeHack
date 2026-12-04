@@ -1642,7 +1642,7 @@
                              elven mithril-coat        5
                              chain mail                5
                              orcish chain mail         6
-                             coat of plates            6
+                             scale armor               6
                              leather scale armor       7
                              buffcoat                  7
                              orcish gambeson           8
