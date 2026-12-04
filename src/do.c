@@ -489,7 +489,9 @@ giveback:
 	    trycall(obj);
 	else
 	    You_hear("the ring bouncing down the drainpipe.");
-	if (!rn2(20)) {
+	/* the three Elven rings are never lost down the drain */
+	if (!rn2(20) || obj->oartifact == ART_NARYA ||
+	    obj->oartifact == ART_NENYA || obj->oartifact == ART_VILYA) {
 		pline_The("sink backs up, leaving %s.", doname(obj));
 		obj->in_use = FALSE;
 		dropx(obj);

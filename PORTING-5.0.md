@@ -2321,3 +2321,9 @@ Checked in wizard mode with a temporary hook in the build tree that gave newts a
 The passive shock you take when you hit a monster whose passive attack is an electric one with no fixed dice (in practice the **energy vortex**) now does **d(level / 2 + 1, 4)** instead of d(level + 1, 4) (`passive()` in `uhitm.c`). A level-6 vortex went from 7d4 (average 17.5) to 4d4 (average 10); a level-5 one from 6d4 to 3d4. The chance of being jolted (two in three while it lives), the reduction by shock resistance and the wand and ring checks are unchanged. Passive attacks of other kinds (acid, cold, fire and so on) keep their old dice. Only the binary changes; saves stay loadable.
 
 Checked in wizard mode with a temporary print in the build tree (not in the repo): hitting level-5 energy vortices gave jolts of 7 and 7, from the new 3d4. The items and corpse stress tests survived.
+
+## Batch 251: the Elven rings are never lost down a sink
+
+**Narya, Nenya and Vilya** can no longer be lost when dropped down a kitchen sink (`dosinkring()` in `do.c`). An ordinary ring is lost 19 times in 20 and comes back ("The sink backs up, leaving ...") 1 time in 20; these three always come back. The ring still goes through its usual sink test first, so its base ring's message and the chance of identifying it (and the "Call" prompt) are as before; a ring of teleportation gets "The sink momentarily vanishes" and then comes back. Only the binary changes; saves stay loadable.
+
+Checked in wizard mode with a temporary hook in the build tree (a wizard can drop a ring "down a sink" anywhere; not in the repo): each of the three rings was dropped and picked up twelve times and came back every time, while an ordinary ring of teleportation was swallowed. The items stress test survived.
