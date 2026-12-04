@@ -2342,3 +2342,14 @@ JadeHack already had a 3.6-style `#annotate` (name the current level, shown by `
 Not ported: 5.0's other `#name` menu entries (JadeHack's `#name` is the old yes/no/quit one, so there is no "annotate" entry in it), the end-of-game overview listing every level, and 5.0's change that makes amnesia keep levels in the overview (here forgetting a level's map still erases its note, as before). Saved notes keep the old format (length including the terminating NUL), so saves from the previous build still load.
 
 Checked in wizard mode with a Valkyrie, after recreating the test harness: `#annotate` asked for a name for the level; teleporting to level 3 and back printed the reminder; `#overview` showed `Level 1: "home sweet home" <- You are here`; annotating again offered to replace the old note and a spaces-only answer removed it; `m#annotate` and `m#overview` gave the level menu (levels 1 and 3, the visited ones), picking level 3 asked "What do you want to call level 3?" and the note then showed; `M-A` (the 0xC1 byte) and `m` followed by `M-A` worked; saving and restoring on an annotated level printed the reminder. The items and use stress tests survived.
+
+## Batch 253: mimic shop hints
+
+Two small additions on entering a mimic shop (Batch 118), both in `u_entered_shop()` (`shk.c`):
+
+- **A hint for the perceptive.** A hero with **searching**, **telepathy** (intrinsic, extrinsic or from a polymorph form) or **warning** gets "There is something distinctly eerie about this shop." on every entry, as soon as the shop is entered and before any greeting. It does not depend on the shopkeeper being awake, so it also shows if he is asleep, paralyzed or following you. Other heroes get nothing.
+- **A slip of the tongue.** After the ordinary welcome, the shopkeeper of a mimic shop says "Heh heh heh, enjoy the selection..." one time in five, whatever you can sense. It is only said with the friendly welcome, not when he is angry or you have robbed him, and not when you are invisible and turned away.
+
+Only the binary changes; saves stay loadable.
+
+Checked in wizard mode with a temporary hook in the build tree (a mimic shop made on the level and the hero teleported in and out of it forty times per run; not in the repo): with searching, telepathy and warning the eerie message appeared on all 40 entries; with none of them it never did. The shopkeeper's remark came up 7, 5, 6 and 7 times in the four runs of 40 (about one in five). The items and use stress tests survived.

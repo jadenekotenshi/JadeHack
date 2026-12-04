@@ -60,7 +60,7 @@ the Luck Blade (Tourist) and Reaver (Pirate).
 Other level changes: Vlad's Tower gains Kuei-jin and better-equipped Vlad;
 Mephistopheles lives in the Sanctum (Batch 26); themed rooms (ice, spider
 nest, statuary, three altars, garden, ghost, trap room, and more, Batch 17);
-**mimic shops** (a "general store" at least half full of mimics, Batch 118);
+**mimic shops** (a "general store" at least half full of mimics; heroes with searching, telepathy or warning sense something eerie, and the shopkeeper sometimes lets slip "Heh heh heh", Batch 118, 253);
 acid pools and shallow water in level files; new random graves.
 
 ## Monsters

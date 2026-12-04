@@ -551,6 +551,13 @@ register char *enterstring;
 	    pacify_shk(shkp);
 	}
 
+	/* a hero who senses the mimics' nature (searching, telepathy or
+	   warning) feels that something is wrong whether or not the
+	   shopkeeper is awake to greet the customer */
+	if (rooms[*enterstring - ROOMOFFSET].rtype == MIMICSHOP &&
+	    (Searching || Blind_telepat || Warning))
+	    pline("There is something distinctly eerie about this shop.");
+
 	if (shkp->msleeping || !shkp->mcanmove || eshkp->following)
 	    return;	/* no dialog */
 
@@ -575,6 +582,9 @@ register char *enterstring;
 		      eshkp->visitct++ ? " again" : "",
 		      s_suffix(shkname(shkp)),
 		      shtypes[rt - SHOPBASE].name);
+	    /* the shopkeeper of a mimic shop sometimes gives the game away */
+	    if (rt == MIMICSHOP && !rn2(5))
+		verbalize("Heh heh heh, enjoy the selection...");
 	}
 	/* can't do anything about blocking if teleported in */
 	if (!inside_shop(u.ux, u.uy)) {
