@@ -1,0 +1,213 @@
+# JadeHack: what is new
+
+JadeHack is SporkHack (itself a NetHack 3.4.3 variant) with a large amount of
+material ported from NetHack 5.0 and other variants (SLASH'EM, SlashTHEM,
+EvilHack, dNetHack, Hack'EM, UnNetHack, GnollHack) plus original additions.
+This file summarizes what is new compared with the last SporkHack commit
+(`901f793`).  It is a map, not a spoiler sheet: numbers are the ones in the
+source at the time of writing, and `PORTING-5.0.md` has the full design notes
+for every change ("Batch N" below refers to its sections).
+
+Counts against the SporkHack baseline: monsters 404 to 554 (about 150 new),
+artifacts 38 to 73, objects 426 to 498, six new dungeon branches, and four new
+roles (Bard, Pirate, Ninja, Witch) with their quests.
+
+**Save compatibility:** the monster, object and artifact tables changed many
+times, so saves and bones from SporkHack or from older JadeHack builds do not
+load.
+
+Contents: [Roles](#roles) | [Dungeon](#dungeon-branches-and-levels) |
+[Monsters](#monsters) | [Artifacts](#artifacts) | [Weapons](#weapons) |
+[Armor](#armor) | [Other items](#other-items) | [Spells](#spells-and-spellbooks) |
+[Rules and balance](#rules-and-balance-changes) |
+[Interface](#interface-commands-and-options) |
+[Easter eggs and flavor](#easter-eggs-and-flavor)
+
+---
+
+## Roles
+
+Four new roles, selectable on the character menu (which now lays out its
+classes in two columns so it fits a short terminal).
+
+| Role | Key | Races / alignments | Notes |
+|---|---|---|---|
+| **Bard** (Batch 24, 25, 33, 104, 132, 178, 180) | `B` | human, elf, gnome, orc; neutral or chaotic | Casts every spell with Charisma. Starts with a +1 rapier (or short sword or messer), spellbook of sleep, an instrument, 100-350 gold. Plays songs by applying a tonal instrument, powered by the **Musicalize** spell skill (lullaby, cacophony, drowsiness, despair, friendship, inspire courage). Gods St. Cuthbert / Fharlanghn / Olidammara. Quest: the Conservatorium, Pindar, rhymers, the Island of Anthemoessa, nemesis **Aglaope**, artifact **The Lyre of Orpheus**. First gift: **Luck Blade**. |
+| **Pirate** (Batch 47, 91, 121, 134, 173, 175, 200, 203, 239) | `P` | human, elf, orc; neutral or chaotic | Starts with a rustproof cutlass, knives and a skeleton key, with a parrot or monkey as pet. Casts with Charisma, disarms traps like a Rogue, may rob shops without alignment penalty, sneak-attacks fleeing or helpless foes, knows every curved sword, finds more artifacts. Crowned "the Pirate King" with **Reaver**. Quest: Tortuga, Shipwreck Island and a flooded level, nemesis Blackbeard's Ghost, artifact **The Treasury of Proteus**. |
+| **Ninja** (Batch 103, 126, 173) | `n` | human, elf, gnome, orc; neutral or chaotic | After SlashTHEM. Starts with a ninja-to, 12-22 shuriken, potions of sickness and invisibility, an osaku and a kaginawa. Stealth, searching, speed, swimming and warning as intrinsics; martial arts to Master; sneak attacks. Quest from Ken Hayabusa against Jaquio for **Fuma-itto no Ken**. First gift: **Ichigeki**. Japanese item names like the Samurai. |
+| **Witch** (Batch 135-145, 150, 170, 172, 202) | `W` | human, elf, gnome, orc, dwarf; any alignment the race allows | Casts with Wisdom, cheap casting like the Wizard. Starts with a sickle, athame, broom, scrolls, herbs, potions. Never welded to cursed weapons or armor. A **familiar** (owlet / black kitten / fledgling raven by alignment) grows with her; its death costs Pw. Commands `#hex` and `#familiar`; a **cauldron** for brewing, stewing and scrying. Quest: Medea's grove and the Witchwood against **Baba Yaga**, artifact **The Besom of Hecate**. First gift: **The Boline of Cerridwen**. |
+
+Existing roles were also adjusted: the Valkyrie starts with a spear (and
+reaches Expert in it), Knights and Rogues get better skills and daggers, the
+weakest roles (Tourist, Healer, Archeologist) were lifted, Samurai get
+Kusanagi/Katana of Masamune changes, hit-point dice were retuned, and Healers
+may learn attack spells (Batch 46, 99, 160-164, 171, 207, 208).
+Crowning gifts now include Kiku-Ichimonji (lawful), Dirge (chaotic Knight),
+the Luck Blade (Tourist) and Reaver (Pirate).
+
+## Dungeon branches and levels
+
+| Branch | Where | What |
+|---|---|---|
+| **The Mall** and **Rat Sewers** | stairs down on levels 7-14 | A lit concourse of eight shops (three general stores) with a fountain, and a dark sewer full of rodents, lemming zombies and ghost rats (Batch 26, 119). |
+| **The Merozalghi Realm** | down stairs on a level between 12 and the Castle | Seven levels: acid-river caves, the cave town **Skunj** (shops, chaotic temple, cages of soldiers), and the **Citadel of Miralt** at the bottom (Batch 112, 176). |
+| **Vecna's Domain** | magic portal below the Valley | Three levels after EvilHack: a withered forest of graveyards, a lava stronghold, and Vecna's lair (Batch 58). |
+| **The Spider Caves** | Gehennom, levels 2-4 | One cave level: Shelob, Girtab, giant spiders, werespiders (SLASH'EM). |
+| **The Sunless Sea** | Gehennom, levels 3-5 | A flooded level with a treasure island and giant crabs. |
+| **The Giant Caverns** | Gehennom, levels 6-9 | A giant fortress; Hrungnir sits on the throne. |
+| Quest levels | per role | Full quests and text for the Bard, Pirate, Ninja and Witch. |
+
+Other level changes: Vlad's Tower gains Kuei-jin and better-equipped Vlad;
+Mephistopheles lives in the Sanctum (Batch 26); themed rooms (ice, spider
+nest, statuary, three altars, garden, ghost, trap room, and more, Batch 17);
+**mimic shops** (a "general store" at least half full of mimics, Batch 118);
+acid pools and shallow water in level files; new random graves.
+
+## Monsters
+
+About 150 new monster types, grouped by class.  Level, speed and AC are in
+parentheses where useful.
+
+**Insects and arachnids (`a`, `x`, `s`)**
+- `a`: giant wasp, antaloon, iron ant, snow ant, acid ant, thunder ant.
+- `x`: **zap bug** (L1), **spark bug** (L2), **arc bug** (L3), all shocking, in small groups; **buzz fly** (L1, large groups) and **thunder fly** (L5, a flying thunder ant) (Batch 245).
+- `s`: megapede, impede (blocks sight and rays), giant solifuge, drider, werespider, giant crab, snipion, Shelob, Girtab.
+
+**Animals and birds**
+- `B`: keese (L3, speed 22), parrot, macaw, fledgling raven, giant raven, owlet, owl, giant owl, wereraven. Parrots and the Witch's familiars can be tamed with food.
+- `c`: chicken, cryolisk (cold gaze), electrolisk (shock gaze).
+- `d`: weredemon hound, hound of Tindalos, Kerberos.
+- `f`: black kitten, black cat, large black cat, lightning kitten, lightning cat; werelynx, werepanther, weretiger.
+- `r`: lemming, ghost mouse, ghost rat, demighost (all wall-walking cold touch), rabite, silktail, stinkbite, devil bunny.
+- `:`: frost gator, phytosaur, acrocanthasaurus, tyrannosaurus. `;`: venomous crab, wereshark.
+- `J`: bandersnatch (plural *bandersnatchim*).
+
+**Lycanthropes** (Batch 53, 58): werelynx, werepanther, weretiger, werebear, wereshark, wereraven, werespider and the Gehennom-only weredemon, each with a human form and a beast form that can give you lycanthropy.
+
+**Dragons** (Batch 60): six gem dragons with babies, scales and scale mail: **emerald** (gale, magical breathing), **topaz** (stilled time, free action), **sapphire** (psychic blast, stoning resistance), **ruby** (hellfire, regeneration), **crystal** (dazzling light, half physical damage), **amethyst** (force, half spell damage).  Their breath is new beams rather than ordinary rays.
+
+**Eyes, lights, blobs, jellies and mimics**
+- `e`: beholder, odorous orb. `y`: green light, blue light, orange light. `j`: wire jelly. `m`: toxic mimic.
+- `P`: shoggoth, giant shoggoth, gibbering mouther. `'`: glue golem.
+- `Q`: genetic engineer (polymorphing claw).
+
+**Humanoids, giants and orcs**
+- `h`: alhoon, deep one, deeper one. `H`: jotunn, **Hrungnir**, elder minotaur, deepest one.
+- `o`: orc warrior, orc warlock. `O`: ogre devourer. `@`: drow warrior, drow mage, drow cleric (drow can run shops).
+- `g`: gargoyle knight.
+
+**Undead and vampires**
+- `Z`: lemming zombie, zuvembie, skeletal pirate, revenant. `V`: fire vampire, Kuei-jin, star vampire (always invisible), **Kas**. `L`: **Vecna**, **Koshchei the Deathless**. `z`: ghast.
+
+**Cosmic and "bizarre" monsters (`z`)**
+nightgaunt, byakhee, gug, and the **merozalghi**: lesser merozalghu, lesser merozalghu soldier, merozalghu, merozalghu captain, merozalghu warlock, shaman, necromancer, cultist, accursed merozalghu, and the unique **Miralt** (L52, spellcaster, gates in merozalghi).  They breathe acid, rend with tentacles, are vulnerable to cold, and are treated as a family by Pernicimordax.
+
+**Demons and imps**
+- `&`: chain devil, yochlol, piscoloth, marraenoloth, ultroloth, ferroloth, tar demodand, damned pirate, weredemon, and the demon prince **Mephistopheles** (L115).
+- `i`: nupperibo, dretch, rutterkin, redcap.
+
+**Player-monster and unique humans**
+bard, pirate, witch; quest figures Pindar, Aglaope, Mayor Cummerbund, Blackbeard's Ghost, Ken Hayabusa, Jaquio, Medea, Baba Yaga, plus rhymers, pirate brothers, coven sisters and witch-hunters.
+
+## Artifacts
+
+Thirty-five new artifacts (38 to 73 in total).  Two were renamed:
+Snickersnee became **Kiku-Ichimonji**, and the Tsurugi of Muramasa became
+**The Katana of Masamune**.
+
+| Artifact | Base | Align | Highlights |
+|---|---|---|---|
+| Kiku-Ichimonji | katana | lawful (Samurai) | +d5 to hit, +2d6 damage; crowning gift. |
+| Katana of Masamune | katana | unaligned (Samurai quest) | Self-willed, beheads, Luck. |
+| Kusanagi | broadsword | neutral | +d10 damage, double against snakes, nagas and dragons; fire and poison resistance; `#invoke` blasts wind; cuts webs. |
+| Ichigeki | dagger | neutral (Ninja) | +d3 to hit, +d6 damage; one hit in 20 kills outright. |
+| Fuma-itto no Ken | broadsword | chaotic (Ninja quest) | +5 to hit, +2d8 damage; drain resistance; `#invoke` makes shuriken. |
+| Claiomh Solais | falchion | lawful | Light source, +d10 damage, polymorph control. |
+| Durandal | broadsword | lawful (Knight) | +d5 / +d10 against non-lawful foes. |
+| Luck Blade | short sword | neutral | Acts as a luckstone; +4 damage; deep strikes. |
+| Quicksilver | silver short sword | neutral | Super-fast while wielded. Pairs with the Luck Blade. |
+| Ravenbrand | scimitar | neutral | Slow, lacerate, blind; blindness resistance. |
+| Pernicimordax | crysteel falchion | neutral | 4d4 cold damage; doubled against merozalghi. |
+| Mouser's Scalpel | rapier | neutral | Extra blows that can chain. |
+| Spineseeker | stiletto | chaotic (Rogue) | Double damage to fleeing foes. |
+| Gungnir | spear | neutral | Flat +5 to hit and +10 damage; returns when thrown. |
+| Lancea Longini | silver spear | lawful | +d12 against non-lawful; half its enchantment helps AC; may destroy angels. |
+| Reaver | cutlass | chaotic (Pirate) | +2d8 damage; steals items. |
+| Vampire Killer | bullwhip | lawful | Strong against undead, demons, werecreatures and vampires; `#invoke` uncurses. |
+| Dramborleg | dwarvish bearded axe | lawful | +d8 to hit and damage, warns of demons, kills balrogs. |
+| Sword of Kas | two-handed sword | chaotic | Poisoned, +d10 to hit; triple damage to Vecna. |
+| Hand of Vecna / Eye of Vecna | gloves / lenses | chaotic | Vecna's relics (ESP, searching and hallucination resistance on the Eye). |
+| Yoichi no Yumi | yumi | lawful | Ya fired from it are enhanced; `#invoke` makes ya. |
+| Plague | orcish bow | chaotic | Poisoned arrows. |
+| Heartseeker | elven bow | neutral | Arrows count as blessed and silver. |
+| Frostbite | crossbow | neutral | Cold resistance; strong bolts. |
+| Mirrorbright | shield of reflection | neutral | Reflection plus hallucination resistance. |
+| Aegis | dwarvish roundshield | lawful | Reflection and petrification resistance. |
+| Arcanos Guard | crystal cuirass | neutral (Healer) | Energy regeneration, easier spellcasting, `#invoke` arcane burst. Survives polymorph and destroy armor. |
+| Narya / Nenya / Vilya | rings | unaligned | The Elven rings: fire, cold, and shock plus warning, with spells and Charisma bonuses.  Never lost down a sink. |
+| The Wallet of Perseus | bag of holding | unaligned | Contents weigh a third. |
+| The Marauder's Map | scroll | chaotic (Pirate) | A magic mapping scroll that is never used up. |
+| The Treasury of Proteus | chest | chaotic (Pirate quest) | Magic resistance and Luck; light contents. |
+| The Lyre of Orpheus | wooden harp | neutral (Bard quest) | Magic resistance; `#invoke` tames. |
+| The Boline of Cerridwen | sickle | neutral (Witch) | Spell bonuses; `#invoke` brews potions. |
+| The Besom of Hecate | broom | neutral (Witch quest) | Flies, boosts every spell school, restores Pw. |
+
+Existing artifacts also changed: Grayswandir, Frost Brand (now a broadsword),
+Fire Brand (broadsword), Keolewa, Vorpal Blade, Sunsword, Werebane and
+Grimtooth (Batch 24, 38, 48, 52, 61, 88, 198).  Artifacts can be wielded in
+the off hand only with certain partners (Batch 43).
+
+## Weapons
+
+- **Curved swords:** falchion (d7), cutlass (d7), silver cutlass, saber, messer, dao (d6+d4), kriegsmesser (two-handed 2d8), orcish scimitar, crysteel falchion. The Pirate and Bard use them (Batch 20, 106, 199, 200, 233-236).
+- **Daggers and knives:** parrying dagger, main gauche and swordbreaker (+1 AC and enchantment while wielded), silver knife, rapier, **athames of divination, healing, holiness, matter, escape, battle and enchantment**, which boost one spell school (Batch 25, 146, 149).
+- **Other melee:** sickle, dwarvish bearded axe (hooks weapons away), broom, staff of enchantment, wizard staff; tridents, spears and quarterstaffs hit harder (Batch 135, 147, 148, 162, 163).
+- **Ammunition:** lucky arrow (rolls to hit twice), burst arrow (area damage), sleep arrow, silver crossbow bolt (Batch 45).
+- **Skills:** spear absorbs trident and javelin, mace absorbs club and morning star, long sword absorbs broadsword, dart absorbs shuriken; new **Shield**, **Broomstick** and **Musicalize** skills; two-weapon combat to-hit and damage retuned (Batch 24, 27, 211-213).
+
+## Armor
+
+- **Body armor was renamed and rebalanced** (Batch 226, 238): plate mail is now **steel cuirass**, crystal and bronze plate mail are **crystal cuirass** and **bronze cuirass**; splint mail is **brigandine**; banded mail is **banded armor**; scale mail is **coat of plates**; studded leather is **leather scale armor**; ring mail is the cloth **buffcoat**; leather armor is the **gambeson**, with an **orcish gambeson**.  Cuirasses give 8/8/7 AC.
+- **Dragon scale mail** gives AC 7 and there are six new gem-dragon scales and scale mails.
+- **Cloaks, helms, gloves, boots, shields:** cloak of charisma, witch's hat, helm of caution, helm of brilliance (now "crystal helmet", glass), gauntlets of haste, gauntlets of protection, **gloves of expertise** (skills count one rank higher; shown in `#enhance` and enlightenment), boots of shielding (immune to bear traps, spear traps and wounded legs), crystal shield, shield of drain resistance, plain, runed and dwarvish **bracers** (Batch 19, 25, 31, 37, 174, 195).
+- **Amulets:** amulet of flying, amulet of guarding.
+- Armor now soaks damage: some pieces take a point off every melee hit (Batch 167, 168); Dexterity affects AC.
+
+## Other items
+
+- **Food:** jerky, grapefruit, roast chicken (a chicken killed or cooked by fire or lightning), charred newt (Batch 22, 92, 157). Old non-corpse food only rots when it really is old.
+- **Tools and containers:** **cauldron** (brew, stew, scry), **scroll case** (holds scrolls only; they weigh 1 each), broom (a ridden weapon-tool), lenses of searching (Batch 139, 195, 204).
+- **Scrolls:** **ice** (aimed frost blast), **flood**, **antimagic**, **shocking grasp**, **repair**; scrolls of fire are now aimed (Batch 20, 95-96, 107, 184, 214). Destroy armor works as in NetHack 5.0 and is rarer (Batch 166, 189).
+- **Wands:** **stasis** (freezes monsters on the level), **stinking fog**, **acid** (Batch 19, 20, 94).
+- **Object properties** after EvilHack: weapons and armor may carry properties such as flaming, freezing, shocking, venomous, draining, thundering, and ESP/searching/warning/excellence/fumbling/hunger (Batch 26).
+- Many extra potion, ring, scroll and spellbook appearances; potion, scroll, glove, boot and weapon generation odds were rebalanced.
+
+## Spells and spellbooks
+
+- Renamed: fireball is now **flame**, cone of cold is **ice strike**.
+- New attack spells: **lightning bolt**, **acid blast**, **chain lightning** (forking bolts), **poison blast** (replaces stench), **shocking grasp** (charges your melee hits).
+- Other new spells: **superior healing**, **tempest** (a wand-of-wind blast).
+- Spellbooks that are not cursed announce themselves before you commit to reading (Batch 188). The Bard, Tourist, Pirate, Witch and Priest each have tailored casting rules.
+
+## Rules and balance changes
+
+- **Races** get racial launcher and melee bonuses, new stat maximums, and racial armor (humans too) (Batch 127, 193, 195).
+- **Shops:** mimic shops exist, drow can keep scroll and spellbook shops, and Tourists are overcharged only until level 8 (Batch 118, 164, 216, 217).
+- **Combat:** bare-handed hits can double (Batch 16), blessed weapons hurt every `i`, `V` and `z` monster too (Batch 189), Sunsword and Werebane actually apply their bonuses (Batch 52), silver does 2d6 (Batch 101).
+- **Monster changes:** Mephistopheles is a demon prince, slower and no longer covetous; the energy vortex's passive shock was reduced (Batch 250); glue golems, giant solifuges and merozalghi breath were toned down.
+- **From NetHack 5.0:** blessed teleportation gives control, curing legs, burning oil cures sliming, vomiting on an altar angers the god, ring of stealth leaves no tracks, pyrolisk eggs explode, potions break on hot ground (Batch 16).
+- **Bug fixes** from NetHack 3.6.x and 5.0 (shop fixes, `mons[-1]` fixes, ray bounds, lamp messages, and more) are in Batches 1-14.
+
+## Interface, commands and options
+
+- **Commands:** `#vanquished`, `#genocided`, `#toggle` (flip a boolean option), `#annotate` / `M-A` (level notes as in NetHack 5.0, with the overview menu and `m#overview`), `#hex` and `#familiar` for Witches, an item-actions menu (`i`, then an item), farlook shows asleep/can't move/meditating, monster size in probing (Batch 15, 17, 18, 252).
+- **Options:** `swimconfirm`, `trapconfirm`, `name:value` booleans with change feedback, **`reroll`** (reroll the whole starting character, Batch 232), and the `monkeyname`, `parrotname` and `familiarname` options (Batch 231).
+- **Debug and testing:** `util/stress_test.py` runs corpse, item and item-use stress tests against a build (Batch 74-76, 229).
+
+## Easter eggs and flavor
+
+- **Hallucination:** dozens of extra monster names (for example *FDIV bug*, *SPARC bug*, *gaag keeper*, *bunnit*), extra colors, and a new glow color; a hallucinating gain-ability potion that raises Intelligence gives two points and "One fart smeller, they smelled fart!".
+- Breaking a wand of wind while hallucinating, reading create monster while confused and hallucinating ("BEEEEEEEEEEEEEEEEES!"), "Splork!" for thrown fruit, bandersnatchim, graves reading "Apres moi, le deluge", a failed spell may say "The air around you crackles as you goof up."
+- A hero hears a distant "bamf!" when an unseen monster teleports away (Batch 249).
+- A male Pirate named Edward Teach, or a female one named Grainne Mhaol, starts with a second cutlass (Batch 239).
+- A new true rumor about mimics (Batch 152).
