@@ -2710,6 +2710,11 @@ uchar aatyp;
 					break;
 				} 
 				You("are jolted with electricity!");
+				/* a monster-level-scaled passive shock (the
+				   energy vortex) does half as many dice */
+				if (!ptr->mattk[i].damn && ptr->mattk[i].damd)
+				    tmp = d((int)mon->m_lev / 2 + 1,
+					    (int)ptr->mattk[i].damd);
 				tmp = resist_reduce(tmp,SHOCK_RES);
 				mdamageu(mon, tmp);
 				break;

@@ -2315,3 +2315,9 @@ Checked in wizard mode with a human Valkyrie: a blessed potion of gain ability r
 When a monster **you cannot see** teleports itself away by reading a scroll of teleportation or zapping itself with a wand of teleportation, you get the message `You hear a distant "bamf!"` half the time (`unseen_tele_sound()` in `muse.c`). It needs working hearing (not deaf) and is given for every successful teleport: a normal in-level teleport, and the level teleport of a cursed or confused scroll. It is not given when the monster is in view, when the teleport fails (a no-teleport level, the Wizard's Tower, a shopkeeper, guard or priest), or for a wand zapped at something else. The existing "You hear a nearby/distant zap" and "You hear a newt reading a scroll" lines still come first. Only the binary changes; saves stay loadable.
 
 Checked in wizard mode with a temporary hook in the build tree that gave newts a scroll or wand of teleportation (not in the repo): blindfolded, the sound came up after many of the zaps and readings; in view, no sound followed any of the four visible readings and zaps. The items and use stress tests survived.
+
+## Batch 250: gentler passive shock
+
+The passive shock you take when you hit a monster whose passive attack is an electric one with no fixed dice (in practice the **energy vortex**) now does **d(level / 2 + 1, 4)** instead of d(level + 1, 4) (`passive()` in `uhitm.c`). A level-6 vortex went from 7d4 (average 17.5) to 4d4 (average 10); a level-5 one from 6d4 to 3d4. The chance of being jolted (two in three while it lives), the reduction by shock resistance and the wand and ring checks are unchanged. Passive attacks of other kinds (acid, cold, fire and so on) keep their old dice. Only the binary changes; saves stay loadable.
+
+Checked in wizard mode with a temporary print in the build tree (not in the repo): hitting level-5 energy vortices gave jolts of 7 and 7, from the new 3d4. The items and corpse stress tests survived.
