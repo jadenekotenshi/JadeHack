@@ -1622,7 +1622,10 @@ register struct trobj *trop;
 				/* uncontrolled polymorph and teleportation are
 				   a hazard to a starting hero: these rings
 				   only come with the matching control ring,
-				   which must already be in the inventory */
+				   which must already be in the inventory.
+				   (A starting ring of polymorph control rules
+				   out a ring of polymorph, so in practice only
+				   teleportation can get through.) */
 				|| (otyp == RIN_POLYMORPH &&
 				    !carrying(RIN_POLYMORPH_CONTROL))
 				|| (otyp == RIN_TELEPORTATION &&
@@ -1674,8 +1677,9 @@ register struct trobj *trop;
 				nocreate = RIN_POLYMORPH_CONTROL;
 				break;
 			    case RIN_POLYMORPH_CONTROL:
-				/* a following ring of polymorph is now
-				   allowed (see above) */
+				/* no ring of polymorph alongside it either
+				   (so none is ever created: see above) */
+				nocreate = RIN_POLYMORPH;
 				nocreate2 = SPE_POLYMORPH_CREATURE;
 				nocreate3 = POT_POLYMORPH;
 			}
