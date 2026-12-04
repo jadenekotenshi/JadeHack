@@ -2303,3 +2303,9 @@ Checked in wizard mode (human Valkyrie at experience level 1): each was created 
 - **Enlightenment** (`^X` and the end-of-game dump, `cmd.c`): while wielding a weapon whose skill the gloves are raising, it says e.g. "You are Skilled at spear (Basic without your gloves of expertise)". This also covers a restricted skill ("Basic at ... (restricted without ...)"), which is the one place such a skill is shown. Nothing is shown for a weapon the gloves do not affect, or when you do not wear them. There was no skill line in enlightenment before, so this is a new line, not a change to one.
 
 Checked in wizard mode with a Valkyrie: before wearing the gloves #enhance showed dagger and spear Basic and the rest Unskilled; wearing them it showed Skilled+ and Basic+ with the legend, and ^X had the spear line. The items and use stress tests survived. Only the binary changes; saves stay loadable.
+
+## Batch 248: gain ability easter egg
+
+When a potion of gain ability raises your **intelligence while you are hallucinating**, it raises it by **2 points instead of 1** and prints "One fart smeller, they smelled fart!" in place of "You feel smart!" (`potion.c`). It applies to blessed potions (which raise every attribute) and to the uncursed one that happens to pick intelligence; it is checked each time the potion tries an attribute, so a cursed potion or a hero with Fixed_abil is unaffected, and if the increase cannot happen (intelligence already maxed, or a dunce cap) the usual message appears instead. The jump is capped at the attribute maximum like any other. Not documented in the Guidebook, being an easter egg. Only the binary changes; saves stay loadable.
+
+Checked in wizard mode with a human Valkyrie: a blessed potion of gain ability raised Int from 7 to 8 when not hallucinating, and from 8 to 10 with the message after drinking a potion of hallucination. The items and use stress tests survived (21,618 and 13,595 log lines).

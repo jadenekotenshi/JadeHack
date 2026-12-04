@@ -808,7 +808,13 @@ peffects(otmp)
 				/* only give "your X is already as high as it can get"
 					message on last attempt (except blessed potions) */
 				itmp = (otmp->blessed || ii == 1) ? 0 : -1;
-				if (adjattrib(i, 1, itmp) && !otmp->blessed)
+				if (i == A_INT && Hallucination &&
+				    adjattrib(A_INT, 2, 1)) {
+					/* easter egg: a hallucinating hero gains
+					   two points of intelligence */
+					pline("One fart smeller, they smelled fart!");
+					if (!otmp->blessed) break;
+				} else if (adjattrib(i, 1, itmp) && !otmp->blessed)
 					break;
 		    }
 		}
