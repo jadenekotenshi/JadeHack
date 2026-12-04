@@ -124,13 +124,13 @@ Snickersnee became **Kiku-Ichimonji**, and the Tsurugi of Muramasa became
 | Fuma-itto no Ken | broadsword | chaotic (Ninja quest) | +5 to hit, +2d8 damage; drain resistance; `#invoke` makes shuriken. |
 | Claiomh Solais | falchion | lawful | Light source, +d10 damage, polymorph control. |
 | Durandal | broadsword | lawful (Knight) | +d5 / +d10 against non-lawful foes. |
-| Luck Blade | short sword | neutral | Acts as a luckstone; +4 damage; deep strikes. |
+| Luck Blade | short sword | neutral | Acts as a luckstone; +d5 to hit, +d6 damage; deep strikes. |
 | Quicksilver | silver short sword | neutral | Super-fast while wielded. Pairs with the Luck Blade. |
 | Ravenbrand | scimitar | neutral | Slow, lacerate, blind; blindness resistance. |
 | Pernicimordax | crysteel falchion | neutral | 4d4 cold damage; doubled against merozalghi. |
 | Mouser's Scalpel | rapier | neutral | Extra blows that can chain. |
 | Spineseeker | stiletto | chaotic (Rogue) | Double damage to fleeing foes. |
-| Gungnir | spear | neutral | Flat +5 to hit and +10 damage; returns when thrown. |
+| Gungnir | spear | neutral | +2d6 to hit and +2d8 damage; returns when thrown. |
 | Lancea Longini | silver spear | lawful | +d12 against non-lawful; half its enchantment helps AC; may destroy angels. |
 | Reaver | cutlass | chaotic (Pirate) | +2d8 damage; steals items. |
 | Vampire Killer | bullwhip | lawful | Strong against undead, demons, werecreatures and vampires; `#invoke` uncurses. |

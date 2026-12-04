@@ -2353,3 +2353,14 @@ Two small additions on entering a mimic shop (Batch 118), both in `u_entered_sho
 Only the binary changes; saves stay loadable.
 
 Checked in wizard mode with a temporary hook in the build tree (a mimic shop made on the level and the hero teleported in and out of it forty times per run; not in the repo): with searching, telepathy and warning the eerie message appeared on all 40 entries; with none of them it never did. The shopkeeper's remark came up 7, 5, 6 and 7 times in the four runs of 40 (about one in five). The items and use stress tests survived.
+
+## Batch 254: Luck Blade and Gungnir lose their flat bonuses
+
+Flat bonuses were thought of as a wart, so these two now roll dice instead (`spec_dbon()` and `spec_abon()` in `artifact.c`):
+
+- **Luck Blade:** +4 damage becomes **+1d6** (average 3.5). Its +d5 to hit, the luckstone effect and the deep strike (2d8 on 1 hit in 14 - Luck) are unchanged.
+- **Gungnir:** to hit goes from a flat +5 to **+2d6** (average 7, so its accuracy is still the best of the spears), and damage from a flat +10 to **+2d8** (average 9). It still returns to your hand when thrown.
+
+At +7 and Strength 18 against a small monster, the Luck Blade now averages 16.0 per hit before deep strikes (it was 16.5). Quicksilver, Spineseeker, the Mouser's Scalpel and Fuma-itto no Ken's to-hit bonus are still flat; only the two named were changed.
+
+Only the binary changes; saves stay loadable. Checked in wizard mode with a temporary hook in the build tree (not in the repo) that rolled the two functions 100,000 times for each artifact: Luck Blade damage averaged 3.51 (range 1 to 6), Gungnir damage 8.99 (2 to 16) and to-hit 7.00 (2 to 12), and Quicksilver stayed at a flat 4. The items and use stress tests survived.

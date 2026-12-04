@@ -1142,7 +1142,7 @@ struct monst *mon;
 	if (weap && otmp->oartifact == ART_DRAMBORLEG)
 	    return rnd(8);		/* +d8 to hit against everything */
 	if (weap && otmp->oartifact == ART_GUNGNIR)
-	    return 5;			/* flat +5 to hit against everything */
+	    return d(2,6);		/* +2d6 to hit against everything */
 	if (weap && otmp->oartifact == ART_FUMA_ITTO_NO_KEN)
 	    return 5;			/* flat +5 to hit against everything */
 	if (weap && otmp->oartifact == ART_VAMPIRE_KILLER)
@@ -1197,10 +1197,10 @@ int tmp;
 	if (spec_dbon_applies && otmp->oartifact) {
 	    /* flat damage bonuses */
 	    switch (otmp->oartifact) {
-		case ART_LUCK_BLADE:
+		case ART_LUCK_BLADE:	return rnd(6);
 		case ART_QUICKSILVER:
 		case ART_SPINESEEKER:	return 4;
-		case ART_GUNGNIR:	return 10;
+		case ART_GUNGNIR:	return d(2,8);
 		case ART_PERNICIMORDAX:	return d(4,4);
 		case ART_KIKU_ICHIMONJI: return d(2,6);
 		case ART_VAMPIRE_KILLER:
