@@ -107,21 +107,21 @@ fix_lotr_rings()
 }
 
 /* extra damage from Narya (non fire resistant foes) and Nenya (non cold
-   resistant foes) while worn; applies to melee, thrown and fired attacks */
+   resistant foes) while worn; applies to melee, thrown and fired attacks.
+   The two rings do not stack: wearing both still adds just one d10, which
+   applies if either ring's condition is met */
 int
 lotr_ring_damage(mon)
 struct monst *mon;
 {
-	int dmg = 0;
-
 	if (!mon) return 0;
 	if (((uleft && uleft->oartifact == ART_NARYA) ||
 	     (uright && uright->oartifact == ART_NARYA)) && !resists_fire(mon))
-	    dmg += rnd(10);
+	    return rnd(10);
 	if (((uleft && uleft->oartifact == ART_NENYA) ||
 	     (uright && uright->oartifact == ART_NENYA)) && !resists_cold(mon))
-	    dmg += rnd(10);
-	return dmg;
+	    return rnd(10);
+	return 0;
 }
 
 /* is Vilya being worn? */

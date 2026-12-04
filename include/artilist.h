@@ -259,7 +259,8 @@ A("Ichigeki",			DAGGER,
  *	otyp given here is only the fallback.  Their spell, damage and
  *	Charisma effects are in spell.c and uhitm.c via ring_spell_free(),
  *	lotr_ring_damage() and lotr_cha_bonus(); the resistance comes from the
- *	defn field (skipped when the base ring already confers it).
+ *	defn field (skipped when the base ring already confers it).  The
+ *	damage bonus is one d10 however many of the two rings are worn.
  */
 A("Narya",			RIN_FIRE_RESISTANCE,
 	SPFX_RESTR, 0, 0,

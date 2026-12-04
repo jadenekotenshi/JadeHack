@@ -144,7 +144,7 @@ Snickersnee became **Kiku-Ichimonji**, and the Tsurugi of Muramasa became
 | Mirrorbright | shield of reflection | neutral | Reflection plus hallucination resistance. |
 | Aegis | dwarvish roundshield | lawful | Reflection and petrification resistance. |
 | Arcanos Guard | crystal cuirass | neutral (Healer) | Energy regeneration, easier spellcasting, `#invoke` arcane burst. Survives polymorph and destroy armor. |
-| Narya / Nenya / Vilya | rings | unaligned | The Elven rings: fire, cold, and shock plus warning, with spells and Charisma bonuses.  Never lost down a sink. |
+| Narya / Nenya / Vilya | rings | unaligned | The Elven rings: fire, cold, and shock plus warning, with spells and Charisma bonuses.  Narya and Nenya add one d10 to hits (not stacking with each other); Vilya is the defensive ring.  Never lost down a sink. |
 | The Wallet of Perseus | bag of holding | unaligned | Contents weigh a third. |
 | The Marauder's Map | scroll | chaotic (Pirate) | A magic mapping scroll that is never used up. |
 | The Treasury of Proteus | chest | chaotic (Pirate quest) | Magic resistance and Luck; light contents. |
