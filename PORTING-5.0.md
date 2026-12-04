@@ -2292,3 +2292,7 @@ Five new `x` monsters (`monst.c`, after the grid bug). Monster numbers from the 
 The three bugs are modelled on the grid bug (shock and poison resistant, tiny, leave no corpse, buzz) but do not share its cannot-move-diagonally rule, which is coded for the grid bug alone. The thunder fly copies the thunder ant's stats (and its shock resistance, which a corpse can pass on; the thunder ant itself is level 5 and rare too), so it is a flying thunder ant that comes in groups. The buzz fly is the weakest of the lot. Shock bites can destroy wands and rings as for any electric attack. The numbers beyond the ones you gave are my choices. No data.base entries.
 
 Checked in wizard mode (human Valkyrie at experience level 1): each was created and bit with the right message ("You get zapped!" for the shock ones); a thunder fly killed the fresh hero in a few turns, as a thunder ant would. Group generation was not observed (created singly, small groups mostly shrink to one at low level). The corpse stress test (every monster killed, 6,609 log lines) and the items test (21,618) survived.
+
+## Batch 246: two more hallucinatory monsters
+
+"FDIV bug" and "SPARC bug" are added to the list of monsters you see while hallucinating (`bogusmons[]` in `do_name.c`). Only the binary changes; saves stay loadable.

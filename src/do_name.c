@@ -1018,7 +1018,8 @@ static const char * const bogusmons[] = {
 	"rabtail", "silkbite",
 	"werefox", "fops", "fopsen", "assfly",
 	"fred-fly", "goggle bee", "froglin", "skunklin", "goober-fly",
-	"gaag keeper", "fingertips glow"
+	"gaag keeper", "fingertips glow",
+	"FDIV bug", "SPARC bug"
 };
 
 
