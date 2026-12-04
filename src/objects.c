@@ -384,10 +384,10 @@ HELM("dunce cap", "conical hat",
  * witch a further point of AC (see find_ac()) */
 HELM("witch's hat", "broad-brimmed conical hat",
 		0, 1,  0,			2, 1,  4,  80, 9, 2, CLOTH, CLR_BLACK),
-/* the crystal helmet is glass, so it does not hamper spellcasting, and its
+/* the crystal helmet is gemstone, so it does not hamper spellcasting, and its
  * appearance is fixed (NetHack 5.0) */
 HELM("helm of brilliance", "crystal helmet", 
-		0, 1, 0,				3, 1, 50,  50, 9, 0, GLASS, CLR_WHITE),
+		0, 1, 0,				3, 1, 50,  50, 9, 0, GEMSTONE, CLR_WHITE),
 /* With shuffled appearances... */
 HELM("helmet", "plumed helmet", 
 		0, 0, 0,				7, 1, 30,  10, 9, 0, IRON, HI_METAL),
@@ -552,7 +552,7 @@ SHIELD("large shield", (char *)0,
 SHIELD("dwarvish roundshield", "large round shield",
 		0, 0, 0, 0,	     2, 0,100, 10,  8, 0, IRON, HI_METAL),
 SHIELD("crystal shield", (char *)0,
-		1, 0, 0, 0,	     2, 0, 80, 10,  8, 0, CRYSTAL, CLR_BRIGHT_CYAN),
+		1, 0, 0, 0,	     2, 0, 80, 10,  8, 0, GEMSTONE, CLR_BRIGHT_CYAN),
 SHIELD("shield of reflection", "polished silver shield",
 		0, 1, 0, REFLECTING, 2, 0, 50, 50,  8, 0, SILVER, HI_SILVER),
 /* These still may change, but we can at least generate them randomly now */
