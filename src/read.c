@@ -1163,10 +1163,14 @@ register struct obj	*sobj;
 			free((genericptr_t)sel);
 		    }
 		    /* (nothing chosen: the random piece above) */
-		    if (!destroy_arm(otmp))
+		    if (arcanos_buzz(otmp)) {
+			/* nothing else happens */
+		    } else if (!destroy_arm(otmp))
 			pline("%s is untouched.", Yname2(otmp));
 		} else if (sobj->cursed) {
-		    if (otmp->cursed) {	/* armor and scroll both cursed */
+		    if (arcanos_buzz(otmp)) {
+			/* nothing else happens */
+		    } else if (otmp->cursed) {	/* armor and scroll both cursed */
 			Your("%s %s.", xname(otmp), otense(otmp, "vibrate"));
 			if (otmp->spe >= -6) {
 			    otmp->spe--;
@@ -1184,6 +1188,7 @@ register struct obj	*sobj;
 		       that ends it */
 		    for (hits = rn1(3, 2); hits > 0; hits--) {
 			otmp = worn[rn2(nworn)];
+			if (arcanos_buzz(otmp)) continue;
 			if (otmp->oerodeproof) {
 			    pline("%s is not affected.", Yname2(otmp));
 			    continue;

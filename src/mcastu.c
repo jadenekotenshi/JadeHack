@@ -556,7 +556,9 @@ int spellnum;
 			if (Antimagic) return;
 		}
 		if (greatest_erosion(oatmp) == MAX_ERODE) {
-			destroy_arm(oatmp);
+			/* already as eroded as it gets: the Arcanos Guard
+			   survives, anything else is destroyed */
+			if (!arcanos_buzz(oatmp)) destroy_arm(oatmp);
 		} else {
 			while (erodelvl-- > 0) {
 				_erode_obj(oatmp, AD_MAGM);

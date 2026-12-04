@@ -438,6 +438,7 @@ E struct obj *NDECL(unchanger);
 E void NDECL(reset_remarm);
 E int NDECL(doddoremarm);
 E int FDECL(destroy_arm, (struct obj *));
+E boolean FDECL(arcanos_buzz, (struct obj *));
 E void FDECL(adj_abon, (struct obj *,SCHAR_P));
 
 /* ### dog.c ### */

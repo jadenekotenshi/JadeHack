@@ -2495,6 +2495,18 @@ int retry;
     return 0;
 }
 
+/* the Arcanos Guard cannot be damaged or destroyed by a scroll of destroy
+   armor (nor destroyed outright by the monster spell); returns TRUE, after
+   saying so, if obj is it */
+boolean
+arcanos_buzz(obj)
+struct obj *obj;
+{
+	if (!obj || obj->oartifact != ART_ARCANOS_GUARD) return FALSE;
+	pline("Arcanos Guard buzzes violently!");
+	return TRUE;
+}
+
 /* hit by destroy armor scroll/black dragon breath/monster spell */
 int
 destroy_arm(atmp)
