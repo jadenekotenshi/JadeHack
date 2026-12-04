@@ -2254,3 +2254,7 @@ Checked by starting Pirates in a pty without wizard mode: "Edward Teach" (male) 
 A destroyed leather golem used to leave **gambesons**: when the old leather armor was renamed and replaced by the new body armors, this drop kept pointing at the gambeson. It now leaves **leather scale armor** (`mon.c`, `make_corpse()`), the same 2 to 8 pieces (`d(2,4)`), made the usual random way (so some may be cursed or enchanted). Only the drop changes, so saves still load.
 
 Checked in wizard mode by creating leather golems and killing them with a wand of cold: three kills each left leather scale armor (picked up automatically on the way). Not checked: the count over many kills.
+
+## Batch 241: more hallucinatory monsters
+
+Seven names are added to the list of monsters you see while hallucinating (`bogusmons[]` in `do_name.c`): fred-fly, goggle bee, froglin, skunklin, goober-fly, gaag keeper and fingertips glow. "freppit" was also asked for but has been in the list since Batch 78, so it is not added a second time. Only the binary changes; saves stay loadable.
