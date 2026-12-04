@@ -2276,3 +2276,19 @@ The **Arcanos Guard** cannot be damaged or destroyed by a **scroll of destroy ar
 The monster spell **destroy armor** can still erode it like any other armor, and strips erodeproofing as before, but when it is already as eroded as it can get the spell no longer destroys it: it buzzes violently the same way (`mcastu.c`). Gods' wrath and black dragon breath, which also call `destroy_arm()`, are unchanged. Only the binary changes; saves stay loadable.
 
 Checked in wizard mode with only the Arcanos Guard worn: an uncursed scroll printed the buzz two or three times and a cursed one printed it once, and the suit was untouched; with the cloak also worn, a blessed scroll's menu choice of the Arcanos Guard printed the buzz. The monster spell was checked by reading the code only.
+
+## Batch 245: zap bug, spark bug, arc bug, buzz fly, thunder fly
+
+Five new `x` monsters (`monst.c`, after the grid bug). Monster numbers from the zap bug on move up, so old saves and bones are not compatible and the data files and utilities must be rebuilt as for Batch 79.
+
+| monster | color | level / speed / AC | attack | generation |
+|---|---|---|---|---|
+| zap bug | bright blue | 1 / 12 / 8 | bite 1d3 shock | uncommon (frequency 2), small groups |
+| spark bug | bright cyan | 2 / 12 / 7 | bite 1d4 shock | rare, small groups |
+| arc bug | white | 3 / 12 / 6 | bite 1d6 shock | rare, alone |
+| buzz fly | brown | 1 / 14 / 7 | bite 1d3 | rare, large groups; flies |
+| thunder fly | yellow | 5 / 18 / 3 | bite 2d4, shock sting 3d4 | rare, small groups; flies |
+
+The three bugs are modelled on the grid bug (shock and poison resistant, tiny, leave no corpse, buzz) but do not share its cannot-move-diagonally rule, which is coded for the grid bug alone. The thunder fly copies the thunder ant's stats (and its shock resistance, which a corpse can pass on; the thunder ant itself is level 5 and rare too), so it is a flying thunder ant that comes in groups. The buzz fly is the weakest of the lot. Shock bites can destroy wands and rings as for any electric attack. The numbers beyond the ones you gave are my choices. No data.base entries.
+
+Checked in wizard mode (human Valkyrie at experience level 1): each was created and bit with the right message ("You get zapped!" for the shock ones); a thunder fly killed the fresh hero in a few turns, as a thunder ant would. Group generation was not observed (created singly, small groups mostly shrink to one at low level). The corpse stress test (every monster killed, 6,609 log lines) and the items test (21,618) survived.
