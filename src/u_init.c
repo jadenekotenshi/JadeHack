@@ -1619,6 +1619,14 @@ register struct trobj *trop;
 				|| otyp == SPE_BLANK_PAPER
 				|| otyp == RIN_AGGRAVATE_MONSTER
 				|| otyp == RIN_HUNGER
+				/* uncontrolled polymorph and teleportation are
+				   a hazard to a starting hero: these rings
+				   only come with the matching control ring,
+				   which must already be in the inventory */
+				|| (otyp == RIN_POLYMORPH &&
+				    !carrying(RIN_POLYMORPH_CONTROL))
+				|| (otyp == RIN_TELEPORTATION &&
+				    !carrying(RIN_TELEPORT_CONTROL))
 				/* orcs are already poison resistant
 				   (NetHack 3.6.1 fix) */
 				|| (otyp == RIN_POISON_RESISTANCE &&
@@ -1666,7 +1674,8 @@ register struct trobj *trop;
 				nocreate = RIN_POLYMORPH_CONTROL;
 				break;
 			    case RIN_POLYMORPH_CONTROL:
-				nocreate = RIN_POLYMORPH;
+				/* a following ring of polymorph is now
+				   allowed (see above) */
 				nocreate2 = SPE_POLYMORPH_CREATURE;
 				nocreate3 = POT_POLYMORPH;
 			}
