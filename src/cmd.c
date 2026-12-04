@@ -2048,6 +2048,7 @@ static const struct func_tab cmdlist[] = {
 	{'a', FALSE, doapply},
 	{'A', FALSE, doddoremarm},
 	{M('a'), TRUE, doorganize},
+	{M('A'), TRUE, donamelevel},
 /*	'b', 'B' : go sw */
 	{'c', FALSE, doclose},
 	{'C', TRUE, do_mname},
@@ -2627,6 +2628,13 @@ register char *cmd;
 	/* some special prefix handling */
 	/* overload 'm' prefix for ',' to mean "request a menu" */
 	if (prefix_seen && cmd[1] == ',') {
+		iflags.menu_requested = TRUE;
+		++cmd;
+	}
+	/* ...and for #annotate and #overview, typed out or by key, to mean
+	   the menu form of #overview */
+	else if (prefix_seen && *cmd == 'm' && (cmd[1] == '#' ||
+		 cmd[1] == M('A') || cmd[1] == C('n') || cmd[1] == C('o'))) {
 		iflags.menu_requested = TRUE;
 		++cmd;
 	}

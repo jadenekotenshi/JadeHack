@@ -1414,6 +1414,9 @@ boolean at_stairs, falling, portal;
 	 *  Move all plines beyond the screen reset.
 	 */
 
+	/* remind the hero of the level's annotation, if it has one */
+	print_level_annotation();
+
 	/* give room entrance message, if any */
 	check_special_room(FALSE);
 

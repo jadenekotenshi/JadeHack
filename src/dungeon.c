@@ -62,7 +62,9 @@ STATIC_DCL void FDECL(free_mapseen, (mapseen *));
 STATIC_DCL mapseen *FDECL(load_mapseen, (int));
 STATIC_DCL void FDECL(save_mapseen, (int, mapseen *));
 STATIC_DCL mapseen *FDECL(find_mapseen, (d_level *));
-STATIC_DCL void FDECL(print_mapseen, (winid,mapseen *,boolean));
+STATIC_DCL void FDECL(print_mapseen, (winid,mapseen *,boolean,boolean));
+STATIC_DCL void FDECL(query_annotation, (d_level *));
+STATIC_DCL void FDECL(ovl_put, (winid,int,const char *,int,boolean));
 STATIC_DCL boolean FDECL(interest_mapseen, (mapseen *));
 STATIC_DCL char *FDECL(seen_string, (xchar x, const char *));
 STATIC_DCL const char *FDECL(br_string2, (branch *));
@@ -1844,35 +1846,105 @@ recbranch_mapseen(source, dest)
 	}
 }
 
-/* add a custom name to the current level */
-int
-donamelevel()
+/* the annotation for a level, or a null pointer */
+STATIC_OVL char *
+get_annotation(lev)
+d_level *lev;
 {
 	mapseen *mptr;
-	char qbuf[QBUFSZ];	/* Buffer for query text */
+
+	if ((mptr = find_mapseen(lev)) != 0) return mptr->custom;
+	return (char *)0;
+}
+
+/* remind the hero of the current level's annotation, if it has one */
+void
+print_level_annotation()
+{
+	const char *annotation;
+
+	if ((annotation = get_annotation(&u.uz)) != 0)
+		You("remember this level as %s.", annotation);
+}
+
+/* how to refer to a level in the annotation prompt */
+STATIC_OVL void
+annotate_levdesc(lev, buf)
+d_level *lev;
+char *buf;
+{
+	int dnum, depthstart, i;
+
+	if (!lev || on_level(&u.uz, lev)) {
+		Strcpy(buf, "this dungeon level");
+		return;
+	}
+	dnum = lev->dnum;
+	if (dnum == quest_dnum || dnum == knox_level.dnum)
+		depthstart = 1;
+	else
+		depthstart = dungeons[dnum].depth_start;
+	i = depthstart + lev->dlevel - 1;
+	if (Is_astralevel(lev)) Strcpy(buf, "the Astral Plane");
+	else if (In_endgame(lev)) Sprintf(buf, "plane %d", -i);
+	else Sprintf(buf, "level %d", i);
+	if (dnum != u.uz.dnum)
+		Sprintf(eos(buf), " in %s", dungeons[dnum].dname);
+}
+
+/* ask the hero to annotate level lev (the current level if lev is null);
+   an empty answer or ESC leaves the annotation alone, a blank answer
+   removes it */
+STATIC_OVL void
+query_annotation(lev)
+d_level *lev;
+{
+	mapseen *mptr;
 	char nbuf[BUFSZ];	/* Buffer for response */
-	int len;
 
-	if (!(mptr = find_mapseen(&u.uz))) return 0;
+	if (!(mptr = find_mapseen(lev ? lev : &u.uz))) return;
 
-	Sprintf(qbuf,"What do you want to call this dungeon level? ");
-	getlin(qbuf, nbuf);
+	nbuf[0] = '\0';
+	if (mptr->custom) {
+		char tmpbuf[BUFSZ];
 
-	if (index(nbuf, '\033')) return 0;
+		Sprintf(tmpbuf, "Replace annotation \"%.30s%s\" with?",
+			mptr->custom,
+			(strlen(mptr->custom) > 30) ? "..." : "");
+		getlin(tmpbuf, nbuf);
+	} else {
+		char qbuf[QBUFSZ], lbuf[QBUFSZ];
 
-	len = strlen(nbuf) + 1;
+		annotate_levdesc(lev, lbuf);
+		Sprintf(qbuf, "What do you want to call %s?", lbuf);
+		getlin(qbuf, nbuf);
+	}
+
+	if (!*nbuf || *nbuf == '\033') return;
+	/* strip leading and trailing spaces, compress out consecutive ones */
+	(void) mungspaces(nbuf);
+
+	/* discard the old annotation, if any */
 	if (mptr->custom) {
 		free((genericptr_t)mptr->custom);
 		mptr->custom = (char *)0;
 		mptr->custom_lth = 0;
 	}
-
-	if (*nbuf) {
-		mptr->custom = (char *) alloc(sizeof(char) * len);
-		mptr->custom_lth = len;
-		strcpy(mptr->custom, nbuf);
+	/* add the new one, unless the answer was only spaces */
+	if (*nbuf && strcmp(nbuf, " ")) {
+		mptr->custom_lth = strlen(nbuf) + 1;
+		mptr->custom = (char *) alloc(sizeof(char) * mptr->custom_lth);
+		Strcpy(mptr->custom, nbuf);
 	}
+}
 
+/* #annotate: add a custom name to the current level; with the 'm' prefix
+   it is the same as #overview with the prefix */
+int
+donamelevel()
+{
+	if (iflags.menu_requested) return dooverview();
+	query_annotation((d_level *)0);
 	return 0;
 }
 
@@ -2183,22 +2255,28 @@ dooverview()
 	mapseen *mptr;
 	boolean first;
 	boolean printdun;
-	int lastdun;
+	boolean menumode = iflags.menu_requested;
+	int lastdun = -1;
+	menu_item *selected = (menu_item *)0;
+	int n;
 
 	first = TRUE;
+	iflags.menu_requested = FALSE;
 
 	/* lazy intialization */
 	(void) recalc_mapseen();
 
 	win = create_nhwindow(NHW_MENU);
+	if (menumode) start_menu(win);
 
 	for (mptr = mapseenchn; mptr; mptr = mptr->next) {
 
-		/* only print out info for a level or a dungeon if interest */
-		if (interest_mapseen(mptr)) {
+		/* only print out info for a level or a dungeon if interest;
+		   the menu form lists every level that has been visited */
+		if (menumode || interest_mapseen(mptr)) {
 			printdun = (first || lastdun != mptr->lev.dnum);
 			/* if (!first) putstr(win, 0, ""); */
-			print_mapseen(win, mptr, printdun);
+			print_mapseen(win, mptr, printdun, menumode);
 
 			if (printdun) {
 				first = FALSE;
@@ -2207,7 +2285,22 @@ dooverview()
 		}
 	}
 
-	display_nhwindow(win, TRUE);
+	if (menumode) {
+		end_menu(win, "Pick a level to add or remove an annotation:");
+		n = select_menu(win, PICK_ONE, &selected);
+		if (n > 0) {
+			int ledger = selected[0].item.a_int - 1;
+			d_level lev;
+
+			lev.dnum = ledger_to_dnum((xchar)ledger);
+			lev.dlevel = ledger_to_dlev((xchar)ledger);
+			free((genericptr_t)selected);
+			destroy_nhwindow(win);
+			query_annotation(&lev);
+			return 0;
+		}
+	} else
+		display_nhwindow(win, TRUE);
 	destroy_nhwindow(win);
 
 	return 0;
@@ -2296,11 +2389,32 @@ int rtype;
 	((var) != 1 ? "s" : "")); }
 #define ADDTOBUF(nam, var) { if (var) Sprintf(eos(buf), "%s " nam, COMMA); }
 
+/* one line of the overview: plain text, or a menu line that can be picked
+   if id is not zero */
 STATIC_OVL void
-print_mapseen(win, mptr, printdun)
+ovl_put(win, attr, str, id, menu)
+winid win;
+int attr;
+const char *str;
+int id;
+boolean menu;
+{
+	anything any;
+
+	if (menu) {
+		any.a_void = 0;
+		any.a_int = id;
+		add_menu(win, NO_GLYPH, &any, 0, 0, attr, str, MENU_UNSELECTED);
+	} else
+		putstr(win, attr, str);
+}
+
+STATIC_OVL void
+print_mapseen(win, mptr, printdun, menu)
 winid win;
 mapseen *mptr;
 boolean printdun;
+boolean menu;	/* a menu in which a level can be picked, not plain text */
 {
 	char buf[BUFSZ];
 	int i, depthstart;
@@ -2326,13 +2440,13 @@ boolean printdun;
 				dungeons[mptr->lev.dnum].dname,
 				depthstart, depthstart +
 				dungeons[mptr->lev.dnum].dunlev_ureached - 1);
-		putstr(win, ATR_INVERSE, buf);
+		ovl_put(win, ATR_INVERSE, buf, 0, menu);
 	}
 
 	/* calculate level number */
 	i = depthstart + mptr->lev.dlevel - 1;
 	if (Is_astralevel(&mptr->lev))
-		Sprintf(buf, TAB "Astral Plane:");
+		Sprintf(buf, "%sAstral Plane:", menu ? "" : TAB);
 	else if (In_endgame(&mptr->lev))
 		/* Negative numbers are mildly confusing, since they are never
 		 * shown to the player, except in wizard mode.  We could show
@@ -2341,9 +2455,9 @@ boolean printdun;
 		 * level 1.  There's not much to show, but maybe the player
 		 * wants to #annotate them for some bizarre reason.
 		 */
-		Sprintf(buf, TAB "Plane %i:", -i);
+		Sprintf(buf, "%sPlane %i:", menu ? "" : TAB, -i);
 	else
-		Sprintf(buf, TAB "Level %d:", i);
+		Sprintf(buf, "%sLevel %d:", menu ? "" : TAB, i);
 
 #ifdef WIZARD
 	/* wizmode prints out proto dungeon names for clarity */
@@ -2355,12 +2469,12 @@ boolean printdun;
 #endif
 
 	if (mptr->custom)
-		Sprintf(eos(buf), " (%s)", mptr->custom);
+		Sprintf(eos(buf), " \"%s\"", mptr->custom);
 
 	/* print out glyph or something more interesting? */
 	Sprintf(eos(buf), "%s", on_level(&u.uz, &mptr->lev) ?
 		" <- You are here" : "");
-	putstr(win, ATR_BOLD, buf);
+	ovl_put(win, ATR_BOLD, buf, menu ? ledger_no(&mptr->lev) + 1 : 0, menu);
 
 	if (mptr->feat.forgot) return;
 
@@ -2402,7 +2516,7 @@ boolean printdun;
 		i = strlen(PREFIX);
 		buf[i] = toupper(buf[i]);
 
-		putstr(win, 0, buf);
+		ovl_put(win, 0, buf, 0, menu);
 	}
 
 	/* print out branches */
@@ -2416,7 +2530,7 @@ boolean printdun;
 		 */
 		if (mptr->br->end1_up && !In_endgame(&(mptr->br->end2)))
 			Sprintf(eos(buf), ", level %d", depth(&(mptr->br->end2)));
-		putstr(win, 0, buf);
+		ovl_put(win, 0, buf, 0, menu);
 	}
 }
 

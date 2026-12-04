@@ -676,6 +676,16 @@ compiled with.
 Adjust inventory letters (most useful when the
 .op fixinv
 option is ``on'').
+.lp #annotate
+Attach one line of text to the current dungeon level; the text is shown
+by #overview and you are reminded of it each time you arrive on the level
+(and when you restore a saved game).
+If the level already has an annotation you are asked what to replace it
+with; answer with just spaces to remove it, or with nothing (or ESC) to
+leave it alone.
+Autocompletes.
+Preceding #annotate with the `m' prefix is the same as #overview
+with the prefix.
 .lp #chat
 Talk to someone.
 .lp #conduct
@@ -700,6 +710,17 @@ Use a monster's special ability (when polymorphed into monster form).
 Name an item or type of object.
 .lp #offer
 Offer a sacrifice to the gods.
+.lp #overview
+Display information you've discovered about the dungeon.
+Any visited level with an annotation is included, and so are levels with
+things such as altars, thrones, fountains and shops, and levels with
+extra stairs leading to another dungeon branch.
+Precede #overview with the `m' prefix to display the dungeon overview
+as a menu where you can pick any visited level to add or remove an
+annotation without needing to return to that level; this also lists every
+visited level, not only the interesting ones.
+Autocompletes.
+Default key is ^O.
 .lp #pray
 Pray to the gods for help.
 .lp #quit
@@ -740,6 +761,8 @@ can be used in this fashion.
 #twoweapon (unless the number_pad option is enabled)
 .lp M-a
 #adjust
+.lp M-A
+#annotate
 .lp M-c
 #chat
 .lp M-d

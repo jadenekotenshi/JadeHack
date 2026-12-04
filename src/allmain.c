@@ -1583,6 +1583,8 @@ boolean new_game;	/* false => restoring an old game */
 		   : "%s %s, the%s %s %s, welcome back to JadeHack!",
 	  Hello((struct monst *) 0), plname, buf, urace.adj,
 	  (currentgend && urole.name.f) ? urole.name.f : urole.name.m);
+    /* remind the hero of the level's annotation, as on arrival */
+    if (!new_game) print_level_annotation();
 }
 
 #ifdef POSITIONBAR

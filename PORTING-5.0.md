@@ -2327,3 +2327,18 @@ Checked in wizard mode with a temporary print in the build tree (not in the repo
 **Narya, Nenya and Vilya** can no longer be lost when dropped down a kitchen sink (`dosinkring()` in `do.c`). An ordinary ring is lost 19 times in 20 and comes back ("The sink backs up, leaving ...") 1 time in 20; these three always come back. The ring still goes through its usual sink test first, so its base ring's message and the chance of identifying it (and the "Call" prompt) are as before; a ring of teleportation gets "The sink momentarily vanishes" and then comes back. Only the binary changes; saves stay loadable.
 
 Checked in wizard mode with a temporary hook in the build tree (a wizard can drop a ring "down a sink" anywhere; not in the repo): each of the three rings was dropped and picked up twelve times and came back every time, while an ordinary ring of teleportation was swallowed. The items stress test survived.
+
+## Batch 252: #annotate as in NetHack 5.0
+
+JadeHack already had a 3.6-style `#annotate` (name the current level, shown by `#overview`). This brings it up to NetHack 5.0's behavior (`dungeon.c`, `cmd.c`, `do.c`, `allmain.c`):
+
+- **Reminder:** arriving on a level that has an annotation prints "You remember this level as <note>." (`print_level_annotation()`, called from `goto_level()`), and so does restoring a saved game onto an annotated level, after the welcome-back message.
+- **Editing:** on a level that already has a note, `#annotate` asks `Replace annotation "<note>" with?` (the note cut to 30 characters). Answering with nothing, or ESC, leaves it alone; answering with only spaces removes it. Before, an empty answer erased the note. Spaces are trimmed and squeezed, as 5.0 does.
+- **Overview format:** a note shows in `#overview` as `Level 3: "note"` (it was `(note)`).
+- **The `m` prefix:** `m#annotate` is the same as `m#overview`: the overview as a menu listing **every visited level** (not only the interesting ones), where picking a level asks for its note (`What do you want to call level 3?`; the prompt names a level in another dungeon branch as "in <dungeon>"), so a note can be added, replaced or removed without going back. `m` before the `#overview` key (^O) and `m` before the annotate keys work too (`m` then `#`, `m` then `M-A` or `^N`). The `m` prefix handling is in `rhack()`.
+- **Keys:** `M-A` is now bound to `#annotate` (5.0's default), alongside the `^N` that was already there.
+- The Guidebook (`.mn`, `.txt`, `.tex`) gets entries for `#annotate`, `#overview` and `M-A`; it had none for either command.
+
+Not ported: 5.0's other `#name` menu entries (JadeHack's `#name` is the old yes/no/quit one, so there is no "annotate" entry in it), the end-of-game overview listing every level, and 5.0's change that makes amnesia keep levels in the overview (here forgetting a level's map still erases its note, as before). Saved notes keep the old format (length including the terminating NUL), so saves from the previous build still load.
+
+Checked in wizard mode with a Valkyrie, after recreating the test harness: `#annotate` asked for a name for the level; teleporting to level 3 and back printed the reminder; `#overview` showed `Level 1: "home sweet home" <- You are here`; annotating again offered to replace the old note and a spaces-only answer removed it; `m#annotate` and `m#overview` gave the level menu (levels 1 and 3, the visited ones), picking level 3 asked "What do you want to call level 3?" and the note then showed; `M-A` (the 0xC1 byte) and `m` followed by `M-A` worked; saving and restoring on an annotated level printed the reminder. The items and use stress tests survived.

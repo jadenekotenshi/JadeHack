@@ -872,6 +872,16 @@
                Adjust inventory letters (most useful when the fixinv option
                is ``on'').
 
+          #annotate
+               Attach one line of text to the current dungeon  level;  the
+               text  is  shown  by #overview and you are reminded of it
+               each time you arrive on the level (and  when  you  restore
+               a  saved  game).  If the level already has an annotation
+               you are asked what to replace it with; answer  with  just
+               spaces to remove it, or with nothing (or ESC) to leave it
+               alone.  Autocompletes.  Preceding #annotate with  the  `m'
+               prefix is the same as #overview with the prefix.
+
           #chat
                Talk to someone.
 
@@ -906,6 +916,18 @@
 
           #offer
                Offer a sacrifice to the gods.
+
+          #overview
+               Display information you've discovered about the  dungeon.
+               Any  visited level with an annotation is included, and so
+               are levels with things such as altars, thrones, fountains
+               and  shops,  and levels with extra stairs leading to
+               another dungeon branch.  Precede #overview with the  `m'
+               prefix  to  display the dungeon overview as a menu where
+               you can pick any visited level to add or  remove  an
+               annotation  without  needing to return to that level;
+               this also lists every visited level, not only the
+               interesting ones.  Autocompletes.  Default key is ^O.
 
           #pray
                Pray to the gods for help.
@@ -962,6 +984,8 @@
           M-2  #twoweapon (unless the number_pad option is enabled)
 
           M-a  #adjust
+
+          M-A  #annotate
 
           M-c  #chat
 

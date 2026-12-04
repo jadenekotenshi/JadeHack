@@ -895,6 +895,17 @@ Adjust inventory letters (most useful when the
 {\it fixinv\/}
 option is ``on'').
 %.lp
+\item[\tb{\#annotate}]
+Attach one line of text to the current dungeon level; the text is shown
+by {\tt\#overview} and you are reminded of it each time you arrive on the
+level (and when you restore a saved game).
+If the level already has an annotation you are asked what to replace it
+with; answer with just spaces to remove it, or with nothing (or ESC) to
+leave it alone.
+Autocompletes.
+Preceding {\tt\#annotate} with the `m' prefix is the same as {\tt\#overview}
+with the prefix.
+%.lp
 \item[\tb{\#chat}]
 Talk to someone.
 %.lp
@@ -929,6 +940,18 @@ Name an item or type of object.
 %.lp
 \item[\tb{\#offer}]
 Offer a sacrifice to the gods.
+%.lp
+\item[\tb{\#overview}]
+Display information you've discovered about the dungeon.
+Any visited level with an annotation is included, and so are levels with
+things such as altars, thrones, fountains and shops, and levels with
+extra stairs leading to another dungeon branch.
+Precede {\tt\#overview} with the `m' prefix to display the dungeon overview
+as a menu where you can pick any visited level to add or remove an
+annotation without needing to return to that level; this also lists every
+visited level, not only the interesting ones.
+Autocompletes.
+Default key is \^{}O.
 %.lp
 \item[\tb{\#pray}]
 Pray to the gods for help.
@@ -986,6 +1009,9 @@ the `Alt' key can be used in this fashion.
 %.lp
 \item[\tb{M-a}]
 {\tt\#adjust}
+%.lp
+\item[\tb{M-A}]
+{\tt\#annotate}
 %.lp
 \item[\tb{M-c}]
 {\tt\#chat}
