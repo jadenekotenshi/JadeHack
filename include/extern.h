@@ -2381,6 +2381,7 @@ E int FDECL(mon_wield_item, (struct monst *));
 E int NDECL(abon);
 E int NDECL(dbon);
 E int NDECL(enhance_weapon_skill);
+E char *FDECL(glove_skill_text, (char *));
 #ifdef DUMP_LOG
 E void NDECL(dump_weapon_skill);
 #endif

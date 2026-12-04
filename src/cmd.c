@@ -1242,6 +1242,10 @@ int final;	/* 0 => still in progress; 1 => over, survived; 2 => dead */
 	if (Lifesaved)
 		enl_msg("Your life ", "will be", "would have been", " saved");
 	if (u.twoweap) you_are("wielding two weapons at once");
+	{
+	    char sbuf[BUFSZ];
+	    if (glove_skill_text(sbuf)) you_are(sbuf);
+	}
 
 	/*** Miscellany ***/
 	if (Luck) {
@@ -1576,6 +1580,10 @@ int final;
 	if (Lifesaved)
 		dump("  ", "Your life would have been saved");
 	if (u.twoweap) dump(youwere, "wielding two weapons at once");
+	{
+	    char sbuf[BUFSZ];
+	    if (glove_skill_text(sbuf)) dump(youwere, sbuf);
+	}
 
 	/*** Miscellany ***/
 	if (Luck) {

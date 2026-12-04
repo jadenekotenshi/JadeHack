@@ -114,6 +114,9 @@ STATIC_DCL int FDECL(slots_required, (int));
 #ifdef OVL1
 
 STATIC_DCL char *FDECL(skill_level_name, (int,char *));
+STATIC_DCL int FDECL(eff_wskill, (int));
+STATIC_DCL boolean FDECL(glove_boosted, (int));
+STATIC_DCL char *FDECL(eff_level_name, (int,char *));
 STATIC_DCL void FDECL(skill_advance, (int));
 
 #endif	/* OVL1 */
@@ -789,14 +792,13 @@ dbon()		/* damage bonus for strength */
 
 
 /* copy the skill level name into the given buffer */
-STATIC_OVL char *
-skill_level_name(skill, buf)
-int skill;
-char *buf;
+static const char *
+rank_name(sk)
+int sk;
 {
     const char *ptr;
 
-    switch (P_SKILL(skill)) {
+    switch (sk) {
 	case P_UNSKILLED:    ptr = "Unskilled"; break;
 	case P_BASIC:	     ptr = "Basic";     break;
 	case P_SKILLED:	     ptr = "Skilled";   break;
@@ -806,7 +808,53 @@ char *buf;
 	case P_GRAND_MASTER: ptr = "Grand Master"; break;
 	default:	     ptr = "Unknown";	break;
     }
-    Strcpy(buf, ptr);
+    return ptr;
+}
+
+STATIC_OVL char *
+skill_level_name(skill, buf)
+int skill;
+char *buf;
+{
+    Strcpy(buf, rank_name(P_SKILL(skill)));
+    return buf;
+}
+
+/* has the hero's gloves of expertise raised this skill a rank? */
+STATIC_OVL boolean
+glove_boosted(skill)
+int skill;
+{
+    return (boolean) (eff_wskill(skill) != P_SKILL(skill));
+}
+
+/* the skill level name as it is in effect now: one rank up, flagged with a
+   "+", when gloves of expertise are raising it */
+STATIC_OVL char *
+eff_level_name(skill, buf)
+int skill;
+char *buf;
+{
+    Strcpy(buf, rank_name(eff_wskill(skill)));
+    if (glove_boosted(skill)) Strcat(buf, "+");
+    return buf;
+}
+
+/* for enlightenment: text describing the wielded weapon's skill when gloves
+   of expertise are raising it, or null if they are not */
+char *
+glove_skill_text(buf)
+char *buf;
+{
+    int type;
+
+    if (!uwep) return (char *)0;
+    type = weapon_type(uwep);
+    if (type <= P_NONE || type > P_LAST_WEAPON || !glove_boosted(type))
+	return (char *)0;
+    Sprintf(buf, "%s at %s (%s without your gloves of expertise)",
+	    rank_name(eff_wskill(type)), P_NAME(type),
+	    P_RESTRICTED(type) ? "restricted" : rank_name(P_SKILL(type)));
     return buf;
 }
 
@@ -928,7 +976,7 @@ int enhance_skill(boolean want_dump)
 #endif
 {
     int pass, i, n, len, longest,
-	to_advance, eventually_advance, maxxed_cnt;
+	to_advance, eventually_advance, maxxed_cnt, boosted_cnt;
     char buf[BUFSZ], sklnambuf[BUFSZ];
     const char *prefix;
     menu_item *selected;
@@ -950,9 +998,10 @@ int enhance_skill(boolean want_dump)
 
 	do {
 	    /* find longest available skill name, count those that can advance */
-	    to_advance = eventually_advance = maxxed_cnt = 0;
+	    to_advance = eventually_advance = maxxed_cnt = boosted_cnt = 0;
 	    for (longest = 0, i = 0; i < P_NUM_SKILLS; i++) {
 		if (P_RESTRICTED(i)) continue;
+		if (glove_boosted(i)) boosted_cnt++;
 		if ((len = strlen(P_NAME(i))) > longest)
 		    longest = len;
 		if (can_advance(i, speedy)) to_advance++;
@@ -970,8 +1019,13 @@ int enhance_skill(boolean want_dump)
 
 	    /* start with a legend if any entries will be annotated
 	       with "*" or "#" below */
-	    if (eventually_advance > 0 || maxxed_cnt > 0) {
+	    if (eventually_advance > 0 || maxxed_cnt > 0 || boosted_cnt > 0) {
 		any.a_void = 0;
+		if (boosted_cnt > 0) {
+		    add_menu(win, NO_GLYPH, &any, 0, 0, ATR_NONE,
+	"(Skills flagged by \"+\" are raised a rank by your gloves of expertise.)",
+			     MENU_UNSELECTED);
+		}
 		if (eventually_advance > 0) {
 		    Sprintf(buf,
 			    "(Skill%s flagged by \"*\" may be enhanced %s.)",
@@ -1018,7 +1072,7 @@ int enhance_skill(boolean want_dump)
 		if (want_dump) {
 		    if (P_SKILL(i) > P_UNSKILLED) {
 		 	Sprintf(buf2,"%-*s [%s]",
-			    longest, P_NAME(i),skill_level_name(i, buf));
+			    longest, P_NAME(i),eff_level_name(i, buf));
 			dump("    ",buf2);
 			logged=TRUE;
 		    } else if (i == skill_ranges[pass].last && !logged) {
@@ -1044,7 +1098,7 @@ int enhance_skill(boolean want_dump)
 		else
 		    prefix = (to_advance + eventually_advance +
 				maxxed_cnt > 0) ? "    " : "";
-		(void) skill_level_name(i, sklnambuf);
+		(void) eff_level_name(i, sklnambuf);
 #ifdef WIZARD
 		if (wizard) {
 		    if (!iflags.menu_tab_sep)

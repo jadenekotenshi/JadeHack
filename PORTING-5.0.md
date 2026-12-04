@@ -2296,3 +2296,10 @@ Checked in wizard mode (human Valkyrie at experience level 1): each was created 
 ## Batch 246: two more hallucinatory monsters
 
 "FDIV bug" and "SPARC bug" are added to the list of monsters you see while hallucinating (`bogusmons[]` in `do_name.c`). Only the binary changes; saves stay loadable.
+
+## Batch 247: gloves of expertise show in #enhance and enlightenment
+
+- **#enhance** (`weapon.c`) lists each weapon skill at the level it is in effect now: with gloves of expertise on, a skill reads one rank higher and carries a "+" ("Skilled+" for a Basic dagger), and a legend line says so at the top of the menu. Spell and other non-weapon skills are not raised by the gloves, so they read as before. The real level still decides what you can advance: the "advance", "*" and "#" markings, the wizard-mode practice numbers and the skill dump are unchanged in meaning (the end-of-game dump shows the same boosted levels). Skills you are restricted in are still left out of the menu, although the gloves make them count as Basic.
+- **Enlightenment** (`^X` and the end-of-game dump, `cmd.c`): while wielding a weapon whose skill the gloves are raising, it says e.g. "You are Skilled at spear (Basic without your gloves of expertise)". This also covers a restricted skill ("Basic at ... (restricted without ...)"), which is the one place such a skill is shown. Nothing is shown for a weapon the gloves do not affect, or when you do not wear them. There was no skill line in enlightenment before, so this is a new line, not a change to one.
+
+Checked in wizard mode with a Valkyrie: before wearing the gloves #enhance showed dagger and spear Basic and the rest Unskilled; wearing them it showed Skilled+ and Basic+ with the legend, and ^X had the spear line. The items and use stress tests survived. Only the binary changes; saves stay loadable.
