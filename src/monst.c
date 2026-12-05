@@ -363,6 +363,14 @@ NEARDATA struct permonst mons[] = {
 	M1_ANIMAL|M1_NOHANDS|M1_CARNIVORE,
 	M2_HOSTILE|M2_STRONG, 0, 
 	M4_VULNERABLE_FIRE, CLR_CYAN),
+    MON("winter warg", S_DOG,
+	LVL(9, 12, 3, 20, 0), (G_NOHELL|G_GENO|1),
+	A(ATTK(AT_BITE, AD_PHYS, 2, 8), ATTK(AT_BREA, AD_COLD, 3, 6),
+	  NO_ATTK, NO_ATTK, NO_ATTK, NO_ATTK),
+	SIZ(850, 350, 0, MS_BARK, MZ_LARGE), MR_COLD, MR_COLD,
+	M1_ANIMAL|M1_NOHANDS|M1_CARNIVORE,
+	M2_HOSTILE|M2_STRONG, 0,
+	M4_VULNERABLE_FIRE, CLR_BRIGHT_CYAN),
     MON("hell hound pup", S_DOG,
 	LVL(7, 12, 4, 20, -5), (G_HELL|G_GENO|G_SGROUP|1),
 	A(ATTK(AT_BITE, AD_PHYS, 2, 6), ATTK(AT_BREA, AD_FIRE, 2, 6),
@@ -771,6 +779,15 @@ NEARDATA struct permonst mons[] = {
 	SIZ(300, 200, 0, MS_SQAWK, MZ_SMALL), MR_POISON, MR_POISON,
 	M1_TPORT|M1_TPORT_CNTRL, M2_STALK, M3_INFRAVISIBLE|M3_INFRAVISION,
 	0, CLR_CYAN),
+    /* a fiery imp that fights alone, often with javelins and sometimes
+       in fireproof armor (makemon.c, m_initweap) */
+    MON("ukobach", S_IMP,
+	LVL(7, 12, 2, 20, -5), (G_GENO|1),
+	A(ATTK(AT_WEAP, AD_FIRE, 2, 4), ATTK(AT_CLAW, AD_FIRE, 2, 4),
+	  NO_ATTK, NO_ATTK, NO_ATTK, NO_ATTK),
+	SIZ(400, 200, 0, MS_CUSS, MZ_SMALL), MR_FIRE|MR_POISON, MR_FIRE,
+	M1_HUMANOID, M2_HOSTILE|M2_STALK|M2_COLLECT,
+	M3_INFRAVISIBLE|M3_INFRAVISION, 0, CLR_ORANGE),
 /*
  * jellies
  */
@@ -2934,6 +2951,15 @@ struct permonst _mons2[] = {
 	  NO_ATTK, NO_ATTK),
 	SIZ(1200, 500, 0, MS_SILENT, MZ_LARGE), 0, 0,
 	M1_TUNNEL|M1_CARNIVORE, M2_STRONG, M3_INFRAVISIBLE, 0, CLR_BROWN),
+    /* an umber hulk that has been in a thunderstorm */
+    MON("thunder hulk", S_UMBER,
+	LVL(12, 6, 1, 35, 0), (G_GENO|1),
+	A(ATTK(AT_CLAW, AD_PHYS, 3, 6), ATTK(AT_CLAW, AD_PHYS, 3, 6),
+	  ATTK(AT_BITE, AD_PHYS, 2, 6), ATTK(AT_GAZE, AD_ELEC, 2, 10),
+	  NO_ATTK, NO_ATTK),
+	SIZ(1400, 600, 0, MS_SILENT, MZ_LARGE), MR_ELEC, MR_ELEC,
+	M1_TUNNEL|M1_CARNIVORE, M2_STRONG, M3_INFRAVISIBLE, 0,
+	CLR_BRIGHT_BLUE),
 /*
  * Placeholder for the random creature...
  *
@@ -3104,6 +3130,14 @@ struct permonst _mons2[] = {
 	SIZ(1250, 550, 0, MS_GROWL, MZ_LARGE), 0, 0,
 	M1_ANIMAL|M1_HUMANOID|M1_CARNIVORE, M2_HOSTILE|M2_STRONG,
 	M3_INFRAVISIBLE, 0, CLR_BLACK),
+    /* a white ape with a venomous bite: tougher than a carnivorous ape */
+    MON("mugato", S_YETI,
+	LVL(7, 12, 5, 0, 0), (G_GENO|1),
+	A(ATTK(AT_CLAW, AD_PHYS, 1, 4), ATTK(AT_CLAW, AD_PHYS, 1, 4),
+	  ATTK(AT_BITE, AD_DRST, 1, 6), NO_ATTK, NO_ATTK, NO_ATTK),
+	SIZ(1250, 550, 0, MS_GROWL, MZ_LARGE), MR_POISON, MR_POISON,
+	M1_ANIMAL|M1_HUMANOID|M1_POIS|M1_CARNIVORE, M2_HOSTILE|M2_STRONG,
+	M3_INFRAVISIBLE, 0, CLR_WHITE),
     MON("sasquatch", S_YETI,
 	LVL(7, 15, 6, 0, 2), (G_GENO|1),
 	A(ATTK(AT_CLAW, AD_PHYS, 1, 6), ATTK(AT_CLAW, AD_PHYS, 1, 6),
@@ -3301,6 +3335,17 @@ struct permonst _mons2[] = {
 	SIZ(1550, 0, 0, MS_SILENT, MZ_LARGE), MR_SLEEP|MR_POISON, 0,
 	M1_BREATHLESS|M1_MINDLESS|M1_HUMANOID|M1_THICK_HIDE,
 	M2_HOSTILE|M2_STRONG, 0, M4_VULNERABLE_ACID, CLR_BROWN),
+    /* a lesser iron golem that breathes frost, and melts in fire and shatters
+       in lightning; may leave water behind (mon.c, make_corpse) */
+    MON("ice golem", S_GOLEM,
+	LVL(12, 6, 5, 40, 0), (G_NOCORPSE|1),
+	A(ATTK(AT_WEAP, AD_PHYS, 3,10), ATTK(AT_BREA, AD_COLD, 3, 6),
+	  NO_ATTK, NO_ATTK, NO_ATTK, NO_ATTK),
+	SIZ(1600, 0, 0, MS_SILENT, MZ_LARGE),
+	MR_COLD|MR_SLEEP|MR_POISON, 0,
+	M1_BREATHLESS|M1_MINDLESS|M1_HUMANOID|M1_THICK_HIDE,
+	M2_HOSTILE|M2_STRONG|M2_COLLECT, 0,
+	M4_VULNERABLE_FIRE|M4_VULNERABLE_ELEC, CLR_WHITE),
     MON("stone golem", S_GOLEM,
 	LVL(14, 6, 5, 50, 0), (G_NOCORPSE|1),
 	A(ATTK(AT_CLAW, AD_PHYS, 3, 8),
@@ -4066,6 +4111,16 @@ struct permonst _mons2[] = {
 	M1_SWIM|M1_AMPHIBIOUS|M1_ANIMAL|M1_SLITHY|M1_NOLIMBS|
 	  M1_CARNIVORE|M1_OVIPAROUS|M1_THICK_HIDE|M1_NOTAKE,
 	M2_HOSTILE, 0, M4_VULNERABLE_ELEC, CLR_GRAY),
+    /* its toothed snout saws through flesh: a heavy hitter that is easy to
+       hit, with plenty of hit dice behind it */
+    MON("sawfish", S_EEL,
+	LVL(10, 12, 7, 0, 0), (G_GENO|G_NOGEN),
+	A(ATTK(AT_BUTT, AD_PHYS, 3, 12), NO_ATTK,
+	  NO_ATTK, NO_ATTK, NO_ATTK, NO_ATTK),
+	SIZ(800, 400, 0, MS_SILENT, MZ_LARGE), 0, 0,
+	M1_SWIM|M1_AMPHIBIOUS|M1_ANIMAL|M1_SLITHY|M1_NOLIMBS|
+	  M1_CARNIVORE|M1_OVIPAROUS|M1_NOTAKE,
+	M2_HOSTILE|M2_STRONG, 0, M4_VULNERABLE_ELEC, CLR_BROWN),
     MON("wereshark", S_EEL,
 	LVL(13, 12, 2, 30, -7), (G_NOGEN|G_NOCORPSE),
 	A(ATTK(AT_BITE, AD_WERE, 4, 6), NO_ATTK, NO_ATTK, NO_ATTK, NO_ATTK, NO_ATTK),

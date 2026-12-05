@@ -274,6 +274,17 @@ register struct monst *mtmp;
 			obj = mksobj_at(IRON_CHAIN, x, y, TRUE, FALSE);
 		mtmp->mnamelth = 0;
 		break;
+	    case PM_ICE_GOLEM:
+		/* it melts: sometimes 1 to 3 flasks of water are left */
+		if (rn2(2)) {
+		    num = rnd(3);
+		    while (num--) {
+			obj = mksobj_at(POT_WATER, x, y, TRUE, FALSE);
+			obj->blessed = obj->cursed = 0;
+		    }
+		}
+		mtmp->mnamelth = 0;
+		break;
 	    case PM_GLASS_GOLEM:
 		num = d(2,4);   /* very low chance of creating all glass gems */
 		while (num--)

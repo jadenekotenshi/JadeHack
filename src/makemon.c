@@ -585,6 +585,25 @@ register struct monst *mtmp;
 		    if (rn2(4)) (void)mongets(mtmp, VOULGE);
 		    if (!rn2(2)) (void)mongets(mtmp, PICK_AXE);
 		}
+		/* ukobachs often carry javelins, and sometimes wear
+		   fireproof body armor */
+		if (mm == PM_UKOBACH) {
+		    if (rn2(3)) m_initthrow(mtmp, JAVELIN, 6);
+		    if (!rn2(3)) {
+			static const short ukoarm[] = {
+			    BRIGANDINE, LEATHER_SCALE_ARMOR, BUFFCOAT
+			};
+			struct obj *armr = mksobj(ukoarm[rn2(3)], TRUE, FALSE);
+
+			if (armr) {
+			    armr->cursed = 0;
+			    if (armr->spe < 0) armr->spe = 0;
+			    armr->oerodeproof = 1;	/* fireproof */
+			    armr->oeroded = armr->oeroded2 = 0;
+			    (void) mpickobj(mtmp, armr);
+			}
+		    }
+		}
 		break;
 	    case S_VAMPIRE:
 		if (mm == PM_KAS) {
@@ -2023,6 +2042,7 @@ int type;
 		case PM_WOOD_GOLEM: return 60;
 		case PM_FLESH_GOLEM: return 40;
 		case PM_CLAY_GOLEM: return 60;
+		case PM_ICE_GOLEM: return 100;		/* a block of ice */
 		case PM_STONE_GOLEM: return 150;		/* it's a rock */
 		case PM_GLASS_GOLEM: return 80;
 		case PM_IRON_GOLEM: return 150;		/* it's solid iron */

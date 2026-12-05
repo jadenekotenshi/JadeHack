@@ -65,7 +65,10 @@ register struct attack *mattk;
 			pline("%s stings!", Monnam(mtmp));
 			break;
 		case AT_BUTT:
-			pline("%s butts!", Monnam(mtmp));
+			if (mtmp->data == &mons[PM_SAWFISH])
+			    pline("%s saws into you!", Monnam(mtmp));
+			else
+			    pline("%s butts!", Monnam(mtmp));
 			break;
 		case AT_TUCH:
 			pline("%s touches you!", Monnam(mtmp));

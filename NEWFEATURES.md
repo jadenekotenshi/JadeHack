@@ -8,7 +8,7 @@ This file summarizes what is new compared with the last SporkHack commit
 source at the time of writing, and `PORTING-5.0.md` has the full design notes
 for every change ("Batch N" below refers to its sections).
 
-Counts against the SporkHack baseline: monsters 404 to 556 (about 150 new),
+Counts against the SporkHack baseline: monsters 404 to 562 (about 150 new),
 artifacts 38 to 73, objects 426 to 498, six new dungeon branches, and four new
 roles (Bard, Pirate, Ninja, Witch) with their quests.
 
@@ -76,11 +76,12 @@ parentheses where useful.
 **Animals and birds**
 - `B`: keese (L3, speed 22), parrot, macaw, fledgling raven, giant raven, owlet, owl, giant owl, wereraven. Parrots and the Witch's familiars can be tamed with food.
 - `c`: chicken, cryolisk (cold gaze), electrolisk (shock gaze).
-- `d`: weredemon hound, hound of Tindalos, Kerberos.
+- `d`: weredemon hound, hound of Tindalos, Kerberos, **winter warg** (L9, a stronger winter wolf with a 3d6 frost breath).
 - `f`: black kitten, black cat, large black cat, lightning kitten, lightning cat; werelynx, werepanther, weretiger.
 - `r`: lemming, ghost mouse, ghost rat, demighost (all wall-walking cold touch), rabite, silktail, stinkbite, devil bunny.
-- `:`: frost gator, phytosaur, acrocanthasaurus, tyrannosaurus. `;`: venomous crab, wereshark.
+- `:`: frost gator, phytosaur, acrocanthasaurus, tyrannosaurus. `;`: venomous crab, wereshark, **sawfish** (L10, 3d12 saw, easy to hit; found in swamps).
 - `q`: **catoblepas** (L6, speed 6; from Slash'EM, but its gaze drains a level instead of killing, and a hero drained at level 1 rises as a wraith, Batch 263).
+- `Y`: **mugato** (L7, a carnivorous ape with a poisonous bite and better AC).
 - `J`: jubjub bird (flies, steals like a monkey, bites hard), bandersnatch (plural *bandersnatchim*).
 
 **Lycanthropes** (Batch 53, 58): werelynx, werepanther, weretiger, werebear, wereshark, wereraven, werespider and the Gehennom-only weredemon, each with a human form and a beast form that can give you lycanthropy.
@@ -89,13 +90,13 @@ parentheses where useful.
 
 **Eyes, lights, blobs, jellies and mimics**
 - `e`: beholder, odorous orb. `y`: green light, blue light, orange light. `j`: wire jelly. `m`: toxic mimic.
-- `P`: shoggoth, giant shoggoth, gibbering mouther. `'`: glue golem.
+- `P`: shoggoth, giant shoggoth, gibbering mouther. `'`: glue golem, **ice golem** (L12, frost breath 3d6, cold resistant but vulnerable to fire and lightning, sometimes leaves 1-3 potions of water).
 - `Q`: genetic engineer (polymorphing claw).
 
 **Humanoids, giants and orcs**
 - `h`: alhoon, deep one, deeper one. `H`: jotunn, **Hrungnir**, elder minotaur, deepest one.
 - `o`: orc warrior, orc warlock. `O`: ogre devourer. `@`: drow warrior, drow mage, drow cleric (drow can run shops).
-- `g`: gargoyle knight.
+- `g`: gargoyle knight. `U`: **thunder hulk** (L12, a tougher umber hulk with a 2d10 shocking gaze).
 
 **Undead and vampires**
 - `Z`: lemming zombie, zuvembie, skeletal pirate, revenant. `V`: fire vampire, Kuei-jin, star vampire (always invisible), **Kas**. `L`: **Vecna**, **Koshchei the Deathless**. `z`: ghast.
@@ -105,7 +106,7 @@ nightgaunt, byakhee, gug, and the **merozalghi**: lesser merozalghu, lesser mero
 
 **Demons and imps**
 - `&`: chain devil, yochlol, piscoloth, marraenoloth, ultroloth, ferroloth, tar demodand, damned pirate, weredemon, and the demon prince **Mephistopheles** (L115).
-- `i`: nupperibo, dretch, rutterkin, redcap.
+- `i`: nupperibo, dretch, rutterkin, redcap, **ukobach** (L7, AC 2, fiery attacks, appears alone, often with javelins and sometimes fireproof body armor).
 
 **Player-monster and unique humans**
 bard, pirate, witch; quest figures Pindar, Aglaope, Mayor Cummerbund, Blackbeard's Ghost, Ken Hayabusa, Jaquio, Medea, Baba Yaga, plus rhymers, pirate brothers, coven sisters and witch-hunters.
@@ -207,7 +208,7 @@ the off hand only with certain partners (Batch 43).
 
 ## Easter eggs and flavor
 
-- **Hallucination:** dozens of extra monster names (for example *FDIV bug*, *SPARC bug*, *gaag keeper*, *bunnit*), extra colors, and a new glow color; a hallucinating gain-ability potion that raises Intelligence gives two points and "One fart smeller, they smelled fart!".
+- **Hallucination:** dozens of extra monster names (for example *FDIV bug*, *SPARC bug*, *sewer mouse*, *metabble*, *mad onion*, *gaag keeper*, *bunnit*), extra colors, and a new glow color; a hallucinating gain-ability potion that raises Intelligence gives two points and "One fart smeller, they smelled fart!".
 - Breaking a wand of wind while hallucinating, reading create monster while confused and hallucinating ("BEEEEEEEEEEEEEEEEES!"), "Splork!" for thrown fruit, bandersnatchim, graves reading "Apres moi, le deluge", a failed spell may say "The air around you crackles as you goof up."
 - A hero hears a distant "bamf!" when an unseen monster teleports away (Batch 249).
 - A male Pirate named Edward Teach, or a female one named Grainne Mhaol, starts with a second cutlass (Batch 239).
