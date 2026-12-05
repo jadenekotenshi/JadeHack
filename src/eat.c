@@ -715,7 +715,7 @@ register struct permonst *ptr;
 {
 	const char *adj;
 	register int chance;
-	long percentincrease;
+	long percentincrease, baseincrease;
 
 #ifdef DEBUG
 	debugpline("Attempting to give intrinsic %d", type);
@@ -741,18 +741,22 @@ register struct permonst *ptr;
 	if (ptr->mlevel <= rn2(chance))
 		return;		/* failed die roll */
 
-	percentincrease = (ptr->cwt / 90);
-	if (percentincrease < 5) { percentincrease = 5; }
+	/* the base gain is one percent per 90 weight units (at least 5); the
+	   hero gets twice that, but the message still describes the base
+	   gain so that it reads the same for the same corpse */
+	baseincrease = (ptr->cwt / 90);
+	if (baseincrease < 5) { baseincrease = 5; }
+	percentincrease = 2 * baseincrease;
 
-        if (percentincrease > 32) {
+        if (baseincrease > 32) {
             adj = "much";
-        } else if (percentincrease > 20) {
+        } else if (baseincrease > 20) {
             adj = "significantly";
-        } else if (percentincrease > 15) {
+        } else if (baseincrease > 15) {
             adj = "considerably";
-        } else if (percentincrease > 8) {
+        } else if (baseincrease > 8) {
             adj = "somewhat";
-        } else if (percentincrease > 5) {
+        } else if (baseincrease > 5) {
             adj = "a bit";
         } else {
             adj = "slightly";
