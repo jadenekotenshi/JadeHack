@@ -1041,6 +1041,15 @@ NEARDATA struct permonst mons[] = {
 	SIZ(1200, 500, 0, MS_IMITATE, MZ_LARGE), 0, 0,
 	M1_ANIMAL|M1_NOHANDS|M1_OMNIVORE, M2_HOSTILE|M2_STRONG,
 	M3_INFRAVISIBLE, 0, CLR_RED),
+    /* from Slash'EM, but its gaze drains levels instead of killing; a hero
+       drained below level 1 rises as a wraith (mhitu.c, gazemu()) */
+    MON("catoblepas", S_QUADRUPED,
+	LVL(6, 6, 7, 10, 0), (G_GENO|1),
+	A(ATTK(AT_GAZE, AD_DRLI, 0, 0), ATTK(AT_BITE, AD_PHYS, 1, 3),
+	  NO_ATTK, NO_ATTK, NO_ATTK, NO_ATTK),
+	SIZ(1200, 500, 0, MS_SILENT, MZ_LARGE), 0, 0,
+	M1_ANIMAL|M1_NOHANDS|M1_HERBIVORE,
+	M2_HOSTILE|M2_STRONG|M2_NASTY, M3_INFRAVISIBLE, 0, CLR_GREEN),
     MON("wumpus", S_QUADRUPED,
 	LVL(8, 3, 2, 10, 0), (G_GENO|1),
 	A(ATTK(AT_BITE, AD_PHYS, 3, 6),

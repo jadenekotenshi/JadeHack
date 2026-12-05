@@ -2149,6 +2149,60 @@ gazemu(mtmp, mattk)	/* monster gazes at you */
 		    done(STONING);
 		}
 		break;
+	    case AD_DRLI:	/* the catoblepas' draining gaze */
+		if (mtmp->mcan || !mtmp->mcansee || !canseemon(mtmp) ||
+			!couldsee(mtmp->mx, mtmp->my) || !m_canseeu(mtmp) ||
+			rn2(4))		/* one gaze in four takes hold */
+		    break;
+		if (Reflecting) {
+		    boolean useeit = canseemon(mtmp);
+
+		    if (useeit)
+			(void) ureflects("%s gaze is reflected by your %s.",
+					 s_suffix(Monnam(mtmp)));
+		    if (mon_reflects(mtmp, !useeit ? (char *)0 :
+				     "The gaze is reflected away by %s %s!"))
+			break;
+		    /* it is drained by its own gaze */
+		    if (!resists_drli(mtmp)) {
+			int drain = d(2,6);
+
+			if (useeit)
+			    pline("%s suddenly seems weaker!", Monnam(mtmp));
+			mtmp->mhpmax -= drain;
+			if ((mtmp->mhp -= drain) < 1 || !mtmp->m_lev) {
+			    if (useeit)
+				pline("%s is drained to death!", Monnam(mtmp));
+			    killed(mtmp);
+			    if (mtmp->mhp > 0) break;
+			    return 2;
+			}
+			mtmp->m_lev--;
+			if (mtmp->mhpmax < 1) mtmp->mhpmax = 1;
+		    }
+		    break;
+		}
+		if (Drain_resistance) {
+		    You_feel("a chill, but nothing is drained.");
+		    break;
+		}
+		You("meet %s gaze.", s_suffix(mon_nam(mtmp)));
+		stop_occupation();
+		if (u.ulevel == 1 && !Unchanging &&
+			youmonst.data != &mons[PM_WRAITH]) {
+		    /* drained to death: you rise as a wraith instead, and are
+		       a wraith until the form wears off or is killed */
+		    pline("%s drains the last of your life force!",
+			  Monnam(mtmp));
+		    You("die...");
+		    u.uexp = 0;
+		    if (polymon(PM_WRAITH)) {
+			You("rise as a wraith!");
+			break;
+		    }
+		}
+		losexp("the gaze of a catoblepas");
+		break;
 	    case AD_CONF:
 		if(!mtmp->mcan && canseemon(mtmp) &&
 		   couldsee(mtmp->mx, mtmp->my) &&
