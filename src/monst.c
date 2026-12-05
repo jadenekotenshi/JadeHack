@@ -2403,6 +2403,15 @@ struct permonst _mons2[] = {
 /*
  * Jabberwocks (and Carroll-ish fictional monsters)
  */
+    /* the jubjub bird of the poem: a ravenous bird that snatches things
+       from you like a monkey and bites hard */
+    MON("jubjub bird", S_JABBERWOCK,
+	LVL(6, 18, 5, 0, 0), (G_GENO|2),
+	A(ATTK(AT_CLAW, AD_SITM, 0, 0), ATTK(AT_BITE, AD_PHYS, 2, 8),
+	  NO_ATTK, NO_ATTK, NO_ATTK, NO_ATTK),
+	SIZ(300, 150, 0, MS_SQAWK, MZ_MEDIUM), 0, 0,
+	M1_ANIMAL|M1_FLY|M1_NOHANDS|M1_CARNIVORE,
+	M2_HOSTILE, M3_INFRAVISIBLE, 0, CLR_BRIGHT_GREEN),
 	 MON("snark", S_JABBERWOCK,
 	LVL(12, 18, 0, 30, 0), (G_GENO|2),
 	A(ATTK(AT_BITE, AD_PHYS, 2,6), ATTK(AT_BITE, AD_PHYS, 2,6),

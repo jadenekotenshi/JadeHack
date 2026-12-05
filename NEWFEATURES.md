@@ -8,7 +8,7 @@ This file summarizes what is new compared with the last SporkHack commit
 source at the time of writing, and `PORTING-5.0.md` has the full design notes
 for every change ("Batch N" below refers to its sections).
 
-Counts against the SporkHack baseline: monsters 404 to 554 (about 150 new),
+Counts against the SporkHack baseline: monsters 404 to 555 (about 150 new),
 artifacts 38 to 73, objects 426 to 498, six new dungeon branches, and four new
 roles (Bard, Pirate, Ninja, Witch) with their quests.
 
@@ -80,7 +80,7 @@ parentheses where useful.
 - `f`: black kitten, black cat, large black cat, lightning kitten, lightning cat; werelynx, werepanther, weretiger.
 - `r`: lemming, ghost mouse, ghost rat, demighost (all wall-walking cold touch), rabite, silktail, stinkbite, devil bunny.
 - `:`: frost gator, phytosaur, acrocanthasaurus, tyrannosaurus. `;`: venomous crab, wereshark.
-- `J`: bandersnatch (plural *bandersnatchim*).
+- `J`: jubjub bird (flies, steals like a monkey, bites hard), bandersnatch (plural *bandersnatchim*).
 
 **Lycanthropes** (Batch 53, 58): werelynx, werepanther, weretiger, werebear, wereshark, wereraven, werespider and the Gehennom-only weredemon, each with a human form and a beast form that can give you lycanthropy.
 
