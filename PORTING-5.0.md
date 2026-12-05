@@ -2405,3 +2405,9 @@ A random starting ring is no longer a **ring of polymorph** unless a **ring of p
 The old rule stays: a starting ring of polymorph control rules out a ring of polymorph (the polymorph/polymorph control combination is too strong), and a starting wand or potion of polymorph rules out a control ring. So in practice no role starts with a ring of polymorph at all, and the only controlled pair that can occur is teleportation with teleport control, which needs two starting rings, so only a Wizard (or a future role with two rings) can have it. Starting spellbooks and potions of polymorph are still ruled out after a control ring.
 
 Only the binary changes; saves stay loadable. Checked in wizard mode with a temporary hook in the build tree (not in the repo) that built a Wizard's two starting rings 40,000 times: no ring of polymorph appeared, no ring of teleportation appeared without its control ring, and teleportation with teleport control came up 88 times (about 0.2%). The items and use stress tests survived.
+
+## Batch 260: Ninja spell skill caps
+
+The Ninja's spell skill caps (`Skill_N` in `u_init.c`) change: **escape** goes from Expert to **Skilled**, **attack** goes from restricted to **Basic**, and **enchantment** (Skilled) and **matter** (Skilled) stay as they were. The Ninja still cannot advance healing, divination, clerical or musical spells. The two-weapon, martial arts and weapon caps are unchanged.
+
+Only the binary changes; saves stay loadable. Skill caps are set when a character is created and stored in the save, so a new Ninja gets the new caps while an existing Ninja keeps the ones it was created with. Checked in wizard mode with a temporary hook in the build tree (not in the repo) that printed the spell skill caps of a new Ninja: attack 2 (Basic), enchantment 3, escape 3, matter 3 (Skilled), healing, divination, clerical and musical 0 (restricted). The items and use stress tests survived.
