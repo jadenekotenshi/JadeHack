@@ -2504,3 +2504,17 @@ Checked in wizard mode with a temporary hook in the build tree (removed afterwar
 I did not add runed bracers to the `is_elven_armor` macro in `include/obj.h` (unlike the dwarvish bracers in Batch 269, whose macro has no users). That macro is used by enchant armor, where elven armor vibrates at +5 rather than +3, and by the rule that lets hobbits wear elven armor. Listing the bracers there would have changed both, which was not asked for.
 
 Checked in wizard mode with a temporary hook in the build tree (removed afterwards): the same +0 runed bracers gave a human AC 7 and an elf AC 6; plain and dwarvish bracers gave an elf AC 8. Also ran the `use` and `items` stress tests.
+
+## Batch 271: knife and dagger are one skill; silver knife and parrying dagger removed
+
+**One skill.** `P_KNIFE` is gone from `skills.h` and every skill after it moved down one number (axe is now 2, `P_NUM_SKILLS` 35 instead of 36 with steeds). Everything that was knife skill (knife, stiletto, scalpel, main gauche, sickle, worm tooth, crysknife) is now dagger skill in `objects.c`. In each role's skill table in `u_init.c` the two entries became one dagger entry at the higher of the two limits: Archeologist and Knight Basic; Bard, Caveman and Samurai Skilled; Healer, Ninja, Pirate, Rogue, Ranger, Tourist, Witch and Wizard Expert (the Healer's was dagger Skilled, knife Expert; the Samurai's dagger Basic, knife Skilled). The Caveman had a knife entry only, so dagger skill is no longer restricted for cavemen. The skill list no longer shows "knife".
+
+**Gameplay consequences of merging, all deliberate:**
+- Thrown knives and the rest now get the dagger multishot (skilled/expert volleys, Rogue bonus) and the dagger rules in `dothrow.c` and `mthrowu.c`, and are chosen as the first thing to throw like daggers.
+- The sneaky-throw and stealthy-melee quiet rule in `uhitm.c` (thrown knives wake nothing, stealthy knife attacks are silent) now applies to the whole dagger skill, so daggers get it too.
+- Iron bars: a thrown knife used to pass through them and a dagger bounced; both now bounce.
+- Pirate and Ninja sneak attacks lose their separate knife test (dagger covers it).
+
+**Two objects removed.** The silver knife (generation 4) is gone and the silver dagger rises from 4 to 8. The parrying dagger (generation 6) is gone and the main gauche rises from 5 to 11. `is_parry_wep` lists the main gauche and swordbreaker only; the monster weapon lists in `weapon.c` lose both. Weapon probabilities still add up to 1000. Objects after them in `objects.c` renumber, so **this breaks saves and bones**; do not install over a game in progress.
+
+Checked in wizard mode (temporary hook in the build tree, removed afterwards): weapon probabilities sum to 1000; main gauche 11; silver dagger 8; a Healer starts with dagger skill Basic and can reach Expert, and the scalpel counts as dagger skill. Also ran the `use` and `items` stress tests.

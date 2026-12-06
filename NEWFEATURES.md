@@ -162,7 +162,7 @@ the off hand only with certain partners (Batch 43).
 ## Weapons
 
 - **Curved swords:** falchion (d7), cutlass (d7), silver cutlass, saber, messer, dao (d6+d4), kriegsmesser (two-handed 2d8), orcish scimitar, crysteel falchion. The Pirate and Bard use them (Batch 20, 106, 199, 200, 233-236).
-- **Daggers and knives:** parrying dagger, main gauche and swordbreaker (+1 AC and enchantment while wielded), silver knife, rapier, **athames of divination, healing, holiness, matter, escape, battle and enchantment**, which boost one spell school (Batch 25, 146, 149).
+- **Daggers and knives** (one **dagger** skill covers both since Batch 271): main gauche and swordbreaker (+1 AC and enchantment while wielded), rapier, **athames of divination, healing, holiness, matter, escape, battle and enchantment**, which boost one spell school (Batch 25, 146, 149).
 - **Other melee:** sickle, dwarvish bearded axe (hooks weapons away), broom, staff of enchantment, wizard staff; tridents, spears and quarterstaffs hit harder (Batch 135, 147, 148, 162, 163).
 - **Ammunition:** lucky arrow (rolls to hit twice), burst arrow (area damage), sleep arrow, silver crossbow bolt (Batch 45).
 - **Skills:** spear absorbs trident and javelin, mace absorbs club and morning star, long sword absorbs broadsword, dart absorbs shuriken; new **Shield**, **Broomstick** and **Musicalize** skills; two-weapon combat to-hit and damage retuned (Batch 24, 27, 211-213).

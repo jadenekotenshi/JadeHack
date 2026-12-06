@@ -752,7 +752,7 @@ int dieroll;
 			(mon->mflee || mon->msleeping || !mon->mcanmove ||
 			 mon->mfrozen) &&
 			((wtype = weapon_type(obj)) == P_DAGGER ||
-			 wtype == P_KNIFE || wtype == P_SHORT_SWORD ||
+			 wtype == P_SHORT_SWORD ||
 			 wtype == P_LONG_SWORD || wtype == P_CURVED_SWORD) &&
 			rn2(2)) {
 			int sl = u.ulevel;
@@ -1384,16 +1384,16 @@ int thrown;
 	}
 
 	/* properly fired missiles shouldn't make much noise on impact,
-	 * and thrown darts, shuriken, and knives are by definition sneaky */
+	 * and thrown darts, shuriken, and daggers and knives are by definition sneaky */
 	if (otmp && thrown) {
 		if ((ammo_and_launcher(otmp,uwep) && rn2(3)) || 
-				otmp->otyp == DART || otmp->otyp == SHURIKEN || skilltype == P_KNIFE) {
+				otmp->otyp == DART || otmp->otyp == SHURIKEN || skilltype == P_DAGGER) {
 			return;
 		}
 	}
 
-	/* If you're stealthy, you can slit throats with knives */
-	if (otmp && Stealth && skilltype == P_KNIFE) {
+	/* If you're stealthy, you can slit throats with knives and daggers */
+	if (otmp && Stealth && skilltype == P_DAGGER) {
 		return;
 	}
 

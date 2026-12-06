@@ -178,7 +178,6 @@ struct obj {
 		  ((objects[otmp->otyp].oc_skill >= P_DART && \
 			 objects[otmp->otyp].oc_skill <= P_BOOMERANG) || \
 			 objects[otmp->otyp].oc_skill == P_DAGGER || \
-			 objects[otmp->otyp].oc_skill == P_KNIFE || \
 			objects[otmp->otyp].oc_skill == P_SPEAR))
 #define is_weptool(o)	((o)->oclass == TOOL_CLASS && \
 			 objects[(o)->otyp].oc_skill != P_NONE)
@@ -199,8 +198,7 @@ struct obj {
 			 (o)->otyp == RUNED_BRACERS || \
 			 (o)->otyp == DWARVISH_BRACERS))
 #define wearing_shield()	(uarms && !is_bracers(uarms))
-#define is_parry_wep(o)	((o) && ((o)->otyp == PARRYING_DAGGER || \
-			 (o)->otyp == MAIN_GAUCHE || \
+#define is_parry_wep(o)	((o) && ((o)->otyp == MAIN_GAUCHE || \
 			 (o)->otyp == SWORDBREAKER))
 /* Object properties (after EvilHack): magical properties that can show up
    on ordinary weapons and armor.  Weapons gain elemental damage; armor
