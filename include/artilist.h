@@ -515,12 +515,15 @@ A("The Treasury of Proteus",	CHEST,
 /*
  *	Fuma-itto no Ken, the Ninja's quest artifact: a broadsword (ninja-to).
  *	A flat +5 to hit and +2d8 damage against everything (spec_abon() and
- *	spec_dbon()), drain resistance while carried, and #invoke makes
- *	shuriken.  Self-willed.  It may be wielded in the main hand with
- *	Kusanagi or Ichigeki in the off hand (artifact_offhand_ok()).
+ *	spec_dbon()), and the +2d8 is tripled against a foe that is asleep,
+ *	held, blind, fleeing or cannot see you (shadow_strike_foe() in
+ *	artifact_hit()).  Half physical damage while wielded, drain resistance
+ *	while carried, and #invoke makes shuriken or throws a smoke bomb.
+ *	Self-willed.  It may be wielded in the main hand with Kusanagi or
+ *	Ichigeki in the off hand (artifact_offhand_ok()).
  */
 A("Fuma-itto no Ken",		BROADSWORD,
-	(SPFX_NOGEN|SPFX_RESTR|SPFX_INTEL), 0, 0,
+	(SPFX_NOGEN|SPFX_RESTR|SPFX_INTEL|SPFX_HPHDAM), 0, 0,
 	PHYS(5,16),	SPDF_NONE,	CARY(AD_DRLI),
 	CREATE_SHURIKEN,	A_CHAOTIC, PM_NINJA, NON_PM, 4000L ),
 

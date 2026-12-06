@@ -57,6 +57,8 @@ STATIC_DCL void FDECL(reaver_steal, (struct monst *));
 STATIC_DCL int FDECL(sea_change, (struct obj *));
 STATIC_DCL void FDECL(detect_artifacts, (struct obj *));
 STATIC_DCL int NDECL(arcane_burst);
+STATIC_DCL void NDECL(smoke_bomb);
+STATIC_DCL boolean FDECL(shadow_strike_foe, (struct monst *));
 
 /* Narya and Nenya: find the real ring type that currently has a given
    appearance (the ring appearances are shuffled for each game) */
@@ -1480,6 +1482,17 @@ char *hittee;			/* target's name: "you" or mon_nam(mdef) */
     return result;
 }
   
+/* Fuma-itto no Ken: a foe that is asleep, held, blind, fleeing or unable to
+   see you is open to a shadow strike */
+STATIC_OVL boolean
+shadow_strike_foe(mon)
+struct monst *mon;
+{
+	if (mon == &youmonst) return FALSE;
+	return (boolean)(mon->msleeping || !mon->mcanmove || !mon->mcansee ||
+			 mon->mflee || (Invis && !perceives(mon->data)));
+}
+
 /* Function used when someone attacks someone else with an artifact
  * weapon.  Only adds the special (artifact) damage, and returns a 1 if it
  * did something special (in which case the caller won't print the normal
@@ -1515,6 +1528,14 @@ int dieroll; /* needed for Magicbane and vorpal blades */
 	 * handled.  Messages are done in this function, however.
 	 */
 	*dmgptr += spec_dbon(otmp, mdef, *dmgptr);
+
+	/* Fuma-itto no Ken: triple its +2d8 (two more rolls of it) against a
+	   foe that cannot defend itself properly */
+	if (otmp->oartifact == ART_FUMA_ITTO_NO_KEN && youattack &&
+		shadow_strike_foe(mdef)) {
+	    *dmgptr += d(4,8);
+	    You("strike from the shadows!");
+	}
 
 	/* Kusanagi does double damage to snakes, dragons and other serpents */
 	if (otmp->oartifact == ART_KUSANAGI && !youdefend &&
@@ -2156,6 +2177,39 @@ doinvoke()
     return arti_invoke(obj);
 }
 
+/* Fuma-itto no Ken's smoke bomb: everything next to you is blinded for a
+   while (unless it has no eyes or resists), and you vanish from sight for a
+   short time */
+STATIC_OVL void
+smoke_bomb()
+{
+	struct monst *mtmp;
+	int x, y, nblind = 0;
+
+	You("hurl a smoke bomb at your %s!", makeplural(body_part(FOOT)));
+	for (x = u.ux - 1; x <= u.ux + 1; x++)
+	    for (y = u.uy - 1; y <= u.uy + 1; y++) {
+		if (!isok(x, y) || (x == u.ux && y == u.uy)) continue;
+		mtmp = m_at(x, y);
+		if (!mtmp || mtmp->mpeaceful || !haseyes(mtmp->data) ||
+		    resists_blnd(mtmp))
+		    continue;
+		mtmp->mcansee = 0;
+		mtmp->mblinded = (mtmp->mblinded > 127 - 40) ? 127 :
+				  mtmp->mblinded + 20 + rn2(21);
+		if (!Blind && canspotmon(mtmp))
+		    pline("%s is blinded by the smoke!", Monnam(mtmp));
+		wakeup(mtmp);
+		nblind++;
+	    }
+	if (!Blind) {
+	    pline("Thick smoke billows around you.");
+	    if (!Invis && !BInvis) self_invis_message();
+	}
+	incr_itimeout(&HInvis, d(2,6) + 8);
+	newsym(u.ux, u.uy);
+}
+
 /* Arcanos Guard: a burst of arcane force around you.  Every hostile monster
    next to you takes 4d8 force damage (half if it resists magic), is stunned
    unless it resists, and runs away for a few turns.  Pets and peaceful
@@ -2371,8 +2425,19 @@ arti_invoke(obj)
 	    }
 	    break;
 	case CREATE_SHURIKEN: {
-	    struct obj *otmp = mksobj(SHURIKEN, FALSE, FALSE);
+	    struct obj *otmp;
+	    char choice = yn_function("Make shuriken or throw a smoke bomb?",
+				      "sbq", 'q');
 
+	    if (choice == 'b') {
+		smoke_bomb();
+		break;
+	    } else if (choice != 's') {
+		pline("%s", Never_mind);
+		obj->age = monstermoves;
+		return 0;
+	    }
+	    otmp = mksobj(SHURIKEN, FALSE, FALSE);
 	    if (!otmp) goto nothing_special;
 	    otmp->quan = (long) d(2,12);
 	    otmp->blessed = obj->blessed;

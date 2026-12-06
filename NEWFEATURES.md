@@ -123,7 +123,7 @@ Snickersnee became **Kiku-Ichimonji**, and the Tsurugi of Muramasa became
 | Katana of Masamune | katana | unaligned (Samurai quest) | Self-willed, beheads, Luck. |
 | Kusanagi | broadsword | neutral | +d10 damage, double against snakes, nagas and dragons; fire and poison resistance; `#invoke` blasts wind; cuts webs. |
 | Ichigeki | dagger | neutral (Ninja) | +d3 to hit, +d6 damage; one hit in 20 kills outright. |
-| Fuma-itto no Ken | broadsword | chaotic (Ninja quest) | +5 to hit, +2d8 damage; drain resistance; `#invoke` makes shuriken. |
+| Fuma-itto no Ken | broadsword | chaotic (Ninja quest) | +5 to hit, +2d8 damage, tripled against sleeping, held, blind, fleeing foes or foes that cannot see you; half physical damage while wielded; drain resistance; `#invoke` makes shuriken or throws a smoke bomb (blinds adjacent hostiles, briefly invisible). |
 | Claiomh Solais | falchion | lawful | Light source, +d10 damage, polymorph control. |
 | Durandal | broadsword | lawful (Knight) | +d5 / +d10 against non-lawful foes. |
 | Luck Blade | short sword | neutral | Acts as a luckstone; +d5 to hit, +d6 damage; deep strikes. |
