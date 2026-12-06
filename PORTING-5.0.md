@@ -2538,3 +2538,13 @@ Checked in wizard mode with a temporary hook in the build tree (removed afterwar
 `objects.c` gets one more unnamed scroll appearance, **WILBA WUNKA WAIN** (supplied by the player), after ABRA CA POCUS and before the "must come last" entries (stamped, unlabeled). Like the other spare labels it has no scroll behind it (probability 0); it only makes the pool of labels larger than the number of scrolls, so which labels turn up in a given game varies a little more. A new scroll later can take this label or any other spare one. Every object after it (mail, blank paper and the rest) moves up by one, so **old saves and bones are not compatible**; the data files and utilities were rebuilt as in Batch 79.
 
 Checked by a full rebuild and the `use` and `items` stress tests (which start games and shuffle the appearances).
+
+## Batch 275: Sokoban's three treasure closets
+
+**What changed** (`dat/sokoban.des`, both top levels `soko1-1` and `soko1-2`): "Elbereth" is burned into the floor of all three closets, not only the prize's. As before, one closet (shuffled by `$place`) holds the real prize, an amulet of reflection or a bag of holding at 50% each. The other two now each hold **one decoy**: a random weapon, armor, ring, scroll or potion, one class chosen with equal chance, so never an amulet, a bag or any other class. Each decoy is made with a class-only `OBJECT:` line, so it is an ordinary random object of that class.
+
+The class is picked with `SWITCH [5]`, one switch per decoy. Note that `SWITCH [n]` draws `rn2(n)`, so its cases are 0 to n-1 (an earlier draft used `[1d5]` with cases 1 to 5, which gave empty closets and skewed classes; the Merozalghi Realm shop switches in `realm.des` use `[1d9]` in the same way, so some of those rooms get no shop type at all, a quirk left as it is). Nested `IF [..%]` chains were tried first and gave uneven classes, so they were dropped. The 20-case limit of `lev_comp` rules out one switch for both closets.
+
+The new levels apply to Sokoban levels made from now on; a top level you have already entered keeps its old contents. No change to saves otherwise (only `nhdat` changes).
+
+Checked in wizard mode with a temporary hook in the build tree (removed afterwards) that jumped to the top level 60 times: every level had three Elbereth engravings and exactly one prize; the 120 decoys came out as 32 armor, 26 rings, 26 potions, 21 scrolls and 15 weapons, with no amulets or bags. A few closets looked empty or held an extra random loot item in that sample: the hook's arrival spot is random, so the hero sometimes landed on a closet and autopickup took the item, and the level's ordinary random food, ring and wand can land in closets (as before). Also ran the `use` and `items` stress tests.

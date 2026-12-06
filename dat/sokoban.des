@@ -524,6 +524,45 @@ REGION:(18,10,22,16),lit,"zoo",filled,irregular
     OBJECT:('(',"bag of holding"),$place[0]
   }
   ENGRAVING:$place[0],burn,"Elbereth"
+  ENGRAVING:$place[1],burn,"Elbereth"
+  ENGRAVING:$place[2],burn,"Elbereth"
+  # the two decoys: one random weapon, armor, ring, scroll or potion each
+  # (never an amulet or a bag), every class equally likely.  (SWITCH [n]
+  # picks rn2(n), so the cases are 0 to n-1.)
+  SWITCH [5] {
+    CASE 0:
+      OBJECT:')',$place[1]
+      BREAK
+    CASE 1:
+      OBJECT:'[',$place[1]
+      BREAK
+    CASE 2:
+      OBJECT:'=',$place[1]
+      BREAK
+    CASE 3:
+      OBJECT:'?',$place[1]
+      BREAK
+    CASE 4:
+      OBJECT:'!',$place[1]
+      BREAK
+  }
+  SWITCH [5] {
+    CASE 0:
+      OBJECT:')',$place[2]
+      BREAK
+    CASE 1:
+      OBJECT:'[',$place[2]
+      BREAK
+    CASE 2:
+      OBJECT:'=',$place[2]
+      BREAK
+    CASE 3:
+      OBJECT:'?',$place[2]
+      BREAK
+    CASE 4:
+      OBJECT:'!',$place[2]
+      BREAK
+  }
 
 
 LEVEL:"soko1-2"
@@ -619,3 +658,42 @@ REGION:(18,09,22,15),lit,"zoo",filled,irregular
     OBJECT:('(',"bag of holding"),$place[0]
   }
   ENGRAVING:$place[0],burn,"Elbereth"
+  ENGRAVING:$place[1],burn,"Elbereth"
+  ENGRAVING:$place[2],burn,"Elbereth"
+  # the two decoys: one random weapon, armor, ring, scroll or potion each
+  # (never an amulet or a bag), every class equally likely.  (SWITCH [n]
+  # picks rn2(n), so the cases are 0 to n-1.)
+  SWITCH [5] {
+    CASE 0:
+      OBJECT:')',$place[1]
+      BREAK
+    CASE 1:
+      OBJECT:'[',$place[1]
+      BREAK
+    CASE 2:
+      OBJECT:'=',$place[1]
+      BREAK
+    CASE 3:
+      OBJECT:'?',$place[1]
+      BREAK
+    CASE 4:
+      OBJECT:'!',$place[1]
+      BREAK
+  }
+  SWITCH [5] {
+    CASE 0:
+      OBJECT:')',$place[2]
+      BREAK
+    CASE 1:
+      OBJECT:'[',$place[2]
+      BREAK
+    CASE 2:
+      OBJECT:'=',$place[2]
+      BREAK
+    CASE 3:
+      OBJECT:'?',$place[2]
+      BREAK
+    CASE 4:
+      OBJECT:'!',$place[2]
+      BREAK
+  }
