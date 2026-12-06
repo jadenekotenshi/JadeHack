@@ -189,6 +189,7 @@ the off hand only with certain partners (Batch 43).
 - Renamed: fireball is now **flame**, cone of cold is **ice strike**.
 - New attack spells: **lightning bolt**, **acid blast**, **chain lightning** (forking bolts), **poison blast** (replaces stench), **shocking grasp** (charges your melee hits).
 - Other new spells: **superior healing**, **tempest** (a wand-of-wind blast).
+- **Healing a pet trains it:** casting healing, extra healing or superior healing at your pet raises its apport (its willingness to fetch) by 1, 2 or 3, but only if the spell actually restores some of its HP (Batch 268).
 - Spellbooks that are not cursed announce themselves before you commit to reading (Batch 188). The Bard, Tourist, Pirate, Witch and Priest each have tailored casting rules.
 
 ## Rules and balance changes

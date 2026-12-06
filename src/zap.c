@@ -3,6 +3,7 @@
 /* NetHack may be freely redistributed.  See license for details. */
 
 #include "hack.h"
+#include "edog.h"
 
 /* Disintegration rays have special treatment; corpses are never left.
  * But the routine which calculates the damage is separate from the routine
@@ -274,11 +275,17 @@ struct obj *otmp;
 	case SPE_SUPERIOR_HEALING:
 		reveal_invis = TRUE;
 	    if (mtmp->data != &mons[PM_PESTILENCE]) {
+		int oldhp = mtmp->mhp;
 		wake = FALSE;		/* wakeup() makes the target angry */
 		mtmp->mhp += d(6, otyp == SPE_SUPERIOR_HEALING ? 12 :
 			       otyp == SPE_EXTRA_HEALING ? 8 : 4);
 		if (mtmp->mhp > mtmp->mhpmax)
 		    mtmp->mhp = mtmp->mhpmax;
+		/* healing a pet is a kind of training: any HP actually
+		   restored makes it a bit more willing to fetch */
+		if (mtmp->mtame && !mtmp->isminion && mtmp->mhp > oldhp)
+		    EDOG(mtmp)->apport += (otyp == SPE_SUPERIOR_HEALING ? 3 :
+					   otyp == SPE_EXTRA_HEALING ? 2 : 1);
 		if (mtmp->mblinded) {
 		    mtmp->mblinded = 0;
 		    mtmp->mcansee = 1;
