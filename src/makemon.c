@@ -21,6 +21,7 @@ STATIC_VAR NEARDATA struct monst zeromonst;
 
 #ifdef OVL0
 STATIC_DCL boolean FDECL(uncommon, (int));
+STATIC_DCL boolean FDECL(no_devil_bunny_here, (int));
 STATIC_DCL int FDECL(align_shift, (struct permonst *));
 #endif /* OVL0 */
 STATIC_DCL boolean FDECL(wrong_elem_type, (struct permonst *));
@@ -1732,6 +1733,7 @@ rndmonst()
 #endif
 		if (elemlevel && wrong_elem_type(ptr)) continue;
 		if (uncommon(mndx)) continue;
+		if (no_devil_bunny_here(mndx)) continue;
 		if (Inhell && (ptr->geno & G_NOHELL)) continue;
 		ct = (int)(ptr->geno & G_FREQ) + align_shift(ptr);
 		if (ct < 0 || ct > 127)
@@ -1800,6 +1802,15 @@ int mndx;	/* particular species that can no longer be created */
  *	in that class can be made.
  */
 
+/* the Rat Sewers (level 2 of the Mall) never get devil bunnies */
+STATIC_OVL boolean
+no_devil_bunny_here(mndx)
+int mndx;
+{
+	return (boolean)(mndx == PM_DEVIL_BUNNY && u.uz.dlevel == 2 &&
+			 strcmp(dungeons[u.uz.dnum].dname, "The Mall") == 0);
+}
+
 struct permonst *
 mkclass(class,spc)
 char	class;
@@ -1823,7 +1834,8 @@ int	spc;
 	for (last = first;
 		last < SPECIAL_PM && mons[last].mlet == class; last++)
 	    if (!(mvitals[last].mvflags & G_GONE) && !(mons[last].geno & mask)
-					&& !is_placeholder(&mons[last])) {
+					&& !is_placeholder(&mons[last]) &&
+					!no_devil_bunny_here(last)) {
 		/* consider it */
 		if(num && toostrong(last, maxmlev) &&
 		   monstr[last] != monstr[last-1] && rn2(2)) break;
@@ -1837,7 +1849,8 @@ int	spc;
  */
 	for(num = rnd(num); num > 0; first++)
 	    if (!(mvitals[first].mvflags & G_GONE) && !(mons[first].geno & mask)
-					&& !is_placeholder(&mons[first])) {
+					&& !is_placeholder(&mons[first]) &&
+					!no_devil_bunny_here(first)) {
 		/* skew towards lower value monsters at lower exp. levels */
 		num -= mons[first].geno & G_FREQ;
 		if (num && adj_lev(&mons[first]) > (u.ulevel*2)) {

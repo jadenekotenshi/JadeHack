@@ -66,7 +66,7 @@ INIT_MAP: mines, '.' , ' ', true, true, unlit, true
 NOMAP
 STAIR: random, up
 # guaranteed treasures, scattered about the cavern
-LOOP [3] {
+LOOP [7] {
   OBJECT: '?', random
 }
 LOOP [2] {
@@ -76,6 +76,10 @@ LOOP [2] {
   OBJECT: ')', random
 }
 OBJECT: '/', random
+# an altar of each alignment
+ALTAR: random, law, altar
+ALTAR: random, neutral, altar
+ALTAR: random, chaos, altar
 LOOP [6] {
   OBJECT: random, random
 }
@@ -114,9 +118,6 @@ LOOP [4 + 2d4] {
 }
 LOOP [5 + 2d4] {
   MONSTER: ('r', "stinkbite"), random, hostile
-}
-LOOP [2 + 2d4] {
-  MONSTER: ('r', "devil bunny"), random, hostile
 }
 LOOP [30 + 2d10] {
   MONSTER: 'r', random, hostile
