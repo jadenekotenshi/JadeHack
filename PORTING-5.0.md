@@ -2532,3 +2532,9 @@ Checked in wizard mode with a temporary hook in the build tree (removed afterwar
 It is a new object, which **breaks saves and bones** (every object after it renumbers).
 
 Checked in wizard mode with a temporary hook in the build tree (removed afterwards): armor chances sum to 1000; the doublet gives 1 AC when worn as a shirt, weighs 30, costs 125, has chance 1, is in the shirt slot, and can be wished for by name. Also ran the `use` and `items` stress tests.
+
+## Batch 274: another spare scroll label, WILBA WUNKA WAIN
+
+`objects.c` gets one more unnamed scroll appearance, **WILBA WUNKA WAIN** (supplied by the player), after ABRA CA POCUS and before the "must come last" entries (stamped, unlabeled). Like the other spare labels it has no scroll behind it (probability 0); it only makes the pool of labels larger than the number of scrolls, so which labels turn up in a given game varies a little more. A new scroll later can take this label or any other spare one. Every object after it (mail, blank paper and the rest) moves up by one, so **old saves and bones are not compatible**; the data files and utilities were rebuilt as in Batch 79.
+
+Checked by a full rebuild and the `use` and `items` stress tests (which start games and shuffle the appearances).

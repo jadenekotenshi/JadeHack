@@ -996,6 +996,7 @@ POTION("water", "clear",                0, 0,          92, 100, CLR_CYAN),
 	SCROLL((char *)0,		"HOCUS POCUS",          1,   0, 100),
 	SCROLL("tempest",		"HOCUS CADABRA",        1,  20, 100),
 	SCROLL((char *)0,		"ABRA CA POCUS",        1,   0, 100),
+	SCROLL((char *)0,		"WILBA WUNKA WAIN",     1,   0, 100),
 	/* these must come last because they have special descriptions */
 #ifdef MAIL
 	SCROLL("mail",                  "stamped",          0,   0,   0),
