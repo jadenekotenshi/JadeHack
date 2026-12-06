@@ -298,6 +298,32 @@ make_artif: if (by_align) otmp = mksobj((int)a->otyp, TRUE, FALSE);
 }
 
 
+/* A random artifact weapon of any alignment (or none) that has not been made
+   yet, for the chest in Miralt's throne room; null if there are none left. */
+struct obj *
+mk_random_weapon_artifact()
+{
+	const struct artifact *a;
+	int n, m;
+	short eligible[NROFARTIFACTS];
+	struct obj *otmp;
+
+	for (n = 0, a = artilist+1, m = 1; a->otyp; a++, m++)
+	    if (!(a->spfx & SPFX_NOGEN) && !artiexist[m] &&
+		(objects[a->otyp].oc_class == WEAPON_CLASS ||
+		 (objects[a->otyp].oc_class == TOOL_CLASS &&
+		  objects[a->otyp].oc_skill != P_NONE)))
+		eligible[n++] = m;
+	if (!n) return (struct obj *)0;
+	m = eligible[rn2(n)];
+	a = &artilist[m];
+	otmp = mksobj((int)a->otyp, TRUE, FALSE);
+	otmp = oname(otmp, a->name);
+	otmp->oartifact = m;
+	artiexist[m] = TRUE;
+	return otmp;
+}
+
 /* A random neutral or chaotic artifact weapon that has not been made yet, for
    Miralt; null if there are none left. */
 struct obj *

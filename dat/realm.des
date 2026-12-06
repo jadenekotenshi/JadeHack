@@ -540,6 +540,14 @@ CONTAINER:('(',"chest"),(38,08),locked {
   OBJECT[50%]: (')', "silver arrow"), blessed, 1, quantity:1d20
 }
 
+# the treasure chest behind the throne: a blessed magic lamp and a random
+# weapon artifact (the blessed +7 crysteel falchion is only what you get when
+# no artifact weapon can be made; see create_object() in sp_lev.c)
+CONTAINER:('(',"chest"),(23,08),locked {
+  OBJECT: ('(', "magic lamp"), blessed
+  OBJECT: (')', "crysteel falchion"), blessed, 7
+}
+
 #
 LOOP [3] {
   OBJECT: ')', random

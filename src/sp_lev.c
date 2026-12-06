@@ -1719,6 +1719,7 @@ struct mkroom	*croom;
     schar x, y;
     char c;
     boolean named;	/* has a name been supplied in level description? */
+    boolean artsub = FALSE;	/* a random weapon artifact stands in? */
 
 	named = o->name.str ? TRUE : FALSE;
 
@@ -1739,7 +1740,16 @@ struct mkroom	*croom;
 	       messer, saber or silver saber */
 	    if (id == SCIMITAR && Role_if(PM_PIRATE) && In_quest(&u.uz))
 		id = pirate_blade();
-	    otmp = mksobj_at(id, x, y, TRUE, !named);
+	    /* the chest behind Miralt's throne holds a random weapon artifact;
+	       the crysteel falchion written there (blessed and +7) is only
+	       what you get when none is left to make */
+	    if (id == CRYSTEEL_FALCHION && In_realm(&u.uz) &&
+		    u.uz.dlevel == dunlevs_in_dungeon(&u.uz) &&
+		    (otmp = mk_random_weapon_artifact()) != 0) {
+		place_object(otmp, x, y);
+		artsub = TRUE;
+	    } else
+		otmp = mksobj_at(id, x, y, TRUE, !named);
 	}
 	else {
 	    /*
@@ -1758,8 +1768,9 @@ struct mkroom	*croom;
 		otmp = mkobj_at(oclass, x, y, !named);
 	}
 
-	if (o->spe != -127)	/* That means NOT RANDOM! */
+	if (o->spe != -127 && !artsub)	/* That means NOT RANDOM! */
 	    otmp->spe = (schar)o->spe;
+	if (artsub && otmp->spe < 0) otmp->spe = 0;	/* a prize, not a curse */
 
 	switch (o->curse_state) {
 	      case 1:	bless(otmp); break; /* BLESSED */

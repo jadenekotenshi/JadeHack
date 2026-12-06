@@ -60,6 +60,7 @@ E void FDECL(restore_artifacts, (int));
 E const char *FDECL(artiname, (int));
 E struct obj *FDECL(mk_artifact, (struct obj *,ALIGNTYP_P));
 E struct obj *NDECL(mk_miralt_artifact);
+E struct obj *NDECL(mk_random_weapon_artifact);
 E const char *FDECL(artifact_name, (const char *,short *));
 E boolean FDECL(exist_artifact, (int,const char *));
 E struct obj *NDECL(carried_treasury);

@@ -50,7 +50,7 @@ the Luck Blade (Tourist) and Reaver (Pirate).
 | Branch | Where | What |
 |---|---|---|
 | **The Mall** and **Rat Sewers** | stairs down on levels 7-14 | A lit concourse of eight shops (three general stores) with a fountain, and a dark sewer full of rodents, lemming zombies and ghost rats, with seven scrolls lying about, an altar of each alignment, and no devil bunnies (Batch 26, 119, 265). |
-| **The Merozalghi Realm** | down stairs on a level between 12 and the Castle | Seven levels: acid-river caves, the cave town **Skunj** (shops, chaotic temple, cages of soldiers), and the **Citadel of Miralt** at the bottom (Batch 112, 176). |
+| **The Merozalghi Realm** | down stairs on a level between 12 and the Castle | Seven levels: acid-river caves, the cave town **Skunj** (shops, chaotic temple, cages of soldiers), and the **Citadel of Miralt** at the bottom, with a locked chest behind his throne holding a blessed magic lamp and a random weapon artifact (Batch 112, 176, 267). |
 | **Vecna's Domain** | magic portal below the Valley | Three levels after EvilHack: a withered forest of graveyards, a lava stronghold, and Vecna's lair (Batch 58). |
 | **The Spider Caves** | Gehennom, levels 2-4 | One cave level: Shelob, Girtab, giant spiders, werespiders (SLASH'EM). |
 | **The Sunless Sea** | Gehennom, levels 3-5 | A flooded level with a treasure island and giant crabs. |
@@ -90,7 +90,7 @@ parentheses where useful.
 
 **Eyes, lights, blobs, jellies and mimics**
 - `e`: beholder, odorous orb. `y`: green light, blue light, orange light. `j`: wire jelly. `m`: toxic mimic.
-- `P`: shoggoth, giant shoggoth, gibbering mouther. `'`: glue golem, **ice golem** (L12, frost breath 3d6, cold resistant but vulnerable to fire and lightning, sometimes leaves 1-3 potions of water).
+- `P`: shoggoth, giant shoggoth (on a level with one you sometimes hear a distant "Tekeli-li!"), gibbering mouther. `'`: glue golem, **ice golem** (L12, frost breath 3d6, cold resistant but vulnerable to fire and lightning, sometimes leaves 1-3 potions of water).
 - `Q`: genetic engineer (polymorphing claw).
 
 **Humanoids, giants and orcs**

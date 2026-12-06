@@ -60,6 +60,20 @@ dosounds()
 
     hallu = Hallucination ? 1 : 0;
 
+    /* a shoggoth somewhere on the level (out of your sight) sometimes cries
+       out */
+    if (!rn2(200)) {
+	for (mtmp = fmon; mtmp; mtmp = mtmp->nmon) {
+	    if (DEADMONSTER(mtmp)) continue;
+	    if ((mtmp->data == &mons[PM_SHOGGOTH] ||
+		 mtmp->data == &mons[PM_GIANT_SHOGGOTH]) &&
+		!canspotmon(mtmp)) {
+		You_hear("a distant cry of \"Tekeli-li!\"");
+		break;
+	    }
+	}
+    }
+
     if (level.flags.nfountains && !rn2(400)) {
 	static const char * const fountain_msg[4] = {
 		"bubbling water.",
