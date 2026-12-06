@@ -254,7 +254,8 @@ struct obj {
 #define is_dwarvish_armor(otmp)	((otmp)->otyp == DWARVISH_IRON_HELM\
 				|| (otmp)->otyp == DWARVISH_MITHRIL_COAT\
 				|| (otmp)->otyp == DWARVISH_CLOAK\
-				|| (otmp)->otyp == DWARVISH_ROUNDSHIELD)
+				|| (otmp)->otyp == DWARVISH_ROUNDSHIELD\
+				|| (otmp)->otyp == DWARVISH_BRACERS)
 #define is_gnomish_armor(otmp)	((otmp)->otyp == CLOAK_OF_CHARISMA)
 /* armor that counts as human racial armor (see find_ac()) */
 #define is_human_armor(otmp)	((otmp)->otyp == BUFFCOAT\

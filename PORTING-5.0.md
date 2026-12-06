@@ -2490,3 +2490,9 @@ While setting this up I copied the repo's headers over the build tree and so res
 **What changed** (`bhitm()` in `zap.c`, the `SPE_HEALING` / `SPE_EXTRA_HEALING` / `SPE_SUPERIOR_HEALING` case; `zap.c` now includes `edog.h`): when one of these spells hits a tame monster that is not a minion and its hit points actually go up, its `apport` goes up by 1 (healing), 2 (extra healing) or 3 (superior healing). A pet already at full HP, a pet that is not tame, and Pestilence are unaffected. There are no healing wands in this game, so the spells are the only way to do this. Apport is otherwise raised only by treats the pet eats after you drop or throw them (`200 / (distance + turns)`, so a few points at most) and lowered by 1 each time it fetches, so 1 to 3 per spell is meaningful but not huge.
 
 Checked in wizard mode with a temporary hook in the build tree (removed afterwards): a pet at 1 HP and apport 10 ended at 11, 12 and 13 after the three spells; at full HP it stayed at 10; with `mtame` cleared it stayed at 10. Also ran the `use` and `items` stress tests.
+
+## Batch 269: dwarvish bracers are dwarvish armor
+
+**What changed:** `find_ac()` in `do_wear.c` gave a dwarf the racial armor bonus (+1) on the shield slot for the dwarvish roundshield only. Dwarvish bracers, worn in the same slot, now get it too, and `is_dwarvish_armor` in `include/obj.h` lists them (that macro has no other users yet). Plain and runed bracers are not racial armor for anyone. Dwarves already got the bonus on the dwarvish iron helm, mithril-coat, cloak and iron shoes.
+
+Checked in wizard mode with a temporary hook in the build tree (removed afterwards): the same +0 dwarvish bracers worn by a human gave AC 8 and by a dwarf AC 7; plain bracers gave a dwarf AC 8 (no bonus); a dwarvish roundshield gave a dwarf AC 6. Also ran the `use` and `items` stress tests.
