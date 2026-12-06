@@ -290,6 +290,12 @@ make_artif: if (by_align) otmp = mksobj((int)a->otyp, TRUE, FALSE);
 	    otmp = oname(otmp, a->name);
 	    otmp->oartifact = m;
 	    artiexist[m] = TRUE;
+	    /* a randomly made artifact weapon or armor may be cursed, but is
+	       never worse than +0 */
+	    if (otmp->spe < 0 && (otmp->oclass == WEAPON_CLASS ||
+				  otmp->oclass == ARMOR_CLASS ||
+				  is_weptool(otmp)))
+		otmp->spe = 0;
 	} else {
 	    /* nothing appropriate could be found; return the original object */
 	    if (by_align) otmp = 0;	/* (there was no original object) */

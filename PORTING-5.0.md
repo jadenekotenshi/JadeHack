@@ -2518,3 +2518,9 @@ Checked in wizard mode with a temporary hook in the build tree (removed afterwar
 **Two objects removed.** The silver knife (generation 4) is gone and the silver dagger rises from 4 to 8. The parrying dagger (generation 6) is gone and the main gauche rises from 5 to 11. `is_parry_wep` lists the main gauche and swordbreaker only; the monster weapon lists in `weapon.c` lose both. Weapon probabilities still add up to 1000. Objects after them in `objects.c` renumber, so **this breaks saves and bones**; do not install over a game in progress.
 
 Checked in wizard mode (temporary hook in the build tree, removed afterwards): weapon probabilities sum to 1000; main gauche 11; silver dagger 8; a Healer starts with dagger skill Basic and can reach Expert, and the scalpel counts as dagger skill. Also ran the `use` and `items` stress tests.
+
+## Batch 272: random artifacts are never below +0
+
+**What changed:** at the end of `mk_artifact()` in `artifact.c`, a weapon, armor or weapon-tool that has just become an artifact and has a negative enchantment gets `spe = 0`. Its curse is left alone, so it can still be cursed. `mk_artifact()` is what `mksobj()` calls for every randomly made artifact (floor, containers, shop stock) and what monster gear and the player-monster code use, so all of those are covered; the ordinary `spe` roll (`-rne(3)` when the object came out cursed) happens before it, so the artifact only loses the negative. Artifacts made by a des-file or by `mk_random_weapon_artifact()` / `mk_miralt_artifact()` are unaffected, and a non-artifact keeps its negative enchantment. Rings, tools and other classes are untouched.
+
+Checked in wizard mode with a temporary hook in the build tree (removed afterwards): 36 artifacts made from -3 cursed weapons and armor all came out +0 and still cursed; 188 objects with no artifact available kept their -3. Also ran the `use` and `items` stress tests.

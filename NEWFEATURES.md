@@ -117,6 +117,8 @@ Thirty-five new artifacts (38 to 73 in total).  Two were renamed:
 Snickersnee became **Kiku-Ichimonji**, and the Tsurugi of Muramasa became
 **The Katana of Masamune**.
 
+Artifact weapons and armor made at random (on the floor, in containers or on monsters) are never negatively enchanted: they may still be cursed, but are never worse than +0 (Batch 272).
+
 | Artifact | Base | Align | Highlights |
 |---|---|---|---|
 | Kiku-Ichimonji | katana | lawful (Samurai) | +d5 to hit, +2d6 damage; crowning gift. |
