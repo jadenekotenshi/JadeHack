@@ -174,6 +174,7 @@ the off hand only with certain partners (Batch 43).
 - **Body armor was renamed and rebalanced** (Batch 226, 238): plate mail is now **steel cuirass**, crystal and bronze plate mail are **crystal cuirass** and **bronze cuirass**; splint mail is **brigandine**; banded mail is **banded armor**; scale mail is **scale armor** (iron); studded leather is **leather scale armor**; ring mail is the cloth **buffcoat**; leather armor is the **gambeson**, with an **orcish gambeson**.  Cuirasses give 8/8/7 AC.
 - **Dragon scale mail** gives AC 7 and there are six new gem-dragon scales and scale mails.
 - **Cloaks, helms, gloves, boots, shields:** cloak of charisma, witch's hat, helm of caution, helm of brilliance (now "crystal helmet", gemstone), gauntlets of haste, gauntlets of protection, **gloves of expertise** (skills count one rank higher; shown in `#enhance` and enlightenment), boots of shielding (immune to bear traps, spear traps and wounded legs), crystal shield, shield of drain resistance, plain, runed and dwarvish **bracers** (Batch 19, 25, 31, 37, 174, 195).
+- **Shirts:** the **arming doublet**, a padded cloth shirt worn under body armor (AC 1, weight 30, price 125 zm, as rare as the T-shirt) (Batch 273).
 - **Amulets:** amulet of flying, amulet of guarding.
 - Armor now soaks damage: some pieces take a point off every melee hit (Batch 167, 168); Dexterity affects AC.
 

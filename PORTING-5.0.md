@@ -2524,3 +2524,11 @@ Checked in wizard mode (temporary hook in the build tree, removed afterwards): w
 **What changed:** at the end of `mk_artifact()` in `artifact.c`, a weapon, armor or weapon-tool that has just become an artifact and has a negative enchantment gets `spe = 0`. Its curse is left alone, so it can still be cursed. `mk_artifact()` is what `mksobj()` calls for every randomly made artifact (floor, containers, shop stock) and what monster gear and the player-monster code use, so all of those are covered; the ordinary `spe` roll (`-rne(3)` when the object came out cursed) happens before it, so the artifact only loses the negative. Artifacts made by a des-file or by `mk_random_weapon_artifact()` / `mk_miralt_artifact()` are unaffected, and a non-artifact keeps its negative enchantment. Rings, tools and other classes are untouched.
 
 Checked in wizard mode with a temporary hook in the build tree (removed afterwards): 36 artifacts made from -3 cursed weapons and armor all came out +0 and still cursed; 188 objects with no artifact available kept their -3. Also ran the `use` and `items` stress tests.
+
+## Batch 273: arming doublet
+
+**What changed:** a new shirt-slot armor, the **arming doublet** (`objects.c`, in the shirt section after the T-shirt, so inside `#ifdef TOURIST` like the other shirts): AC 1, weight 30, price 125 zm, cloth, no magic cancellation, no delay, generation chance 1. The T-shirt dropped from 2 to 1 so armor chances still add up to 1000 and the shirts as a group stay as common as before (Hawaiian 8, T-shirt 1, doublet 1). `objnam.c`'s generic "shirt" wish range now ends at the doublet.
+
+It is a new object, which **breaks saves and bones** (every object after it renumbers).
+
+Checked in wizard mode with a temporary hook in the build tree (removed afterwards): armor chances sum to 1000; the doublet gives 1 AC when worn as a shirt, weighs 30, costs 125, has chance 1, is in the shirt slot, and can be wished for by name. Also ran the `use` and `items` stress tests.

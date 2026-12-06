@@ -500,7 +500,11 @@ ARMOR("leather jacket", (char *)0,
 ARMOR("Hawaiian shirt", (char *)0,
 	1, 0, 0, 0,	 8, 0,	 5,   3, 10, 0, ARM_SHIRT, CLOTH, CLR_MAGENTA),
 ARMOR("T-shirt", (char *)0,
-	1, 0, 0, 0,	 2, 0,	 5,   2, 10, 0, ARM_SHIRT, CLOTH, CLR_WHITE),
+	1, 0, 0, 0,	 1, 0,	 5,   2, 10, 0, ARM_SHIRT, CLOTH, CLR_WHITE),
+/* a quilted, padded jacket worn under armor (the T-shirt gave it a point of
+   generation so the shirts as a group stay as common as before) */
+ARMOR("arming doublet", (char *)0,
+	1, 0, 0, 0,	 1, 0,	30, 125,  9, 0, ARM_SHIRT, CLOTH, HI_CLOTH),
 #endif
 
 /* cloaks */
