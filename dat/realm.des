@@ -120,26 +120,26 @@ DOOR:closed,(32,06)
 
 # and a shop of some other kind
 DOOR:closed,(06,10)
-SWITCH [1d9] {
-  CASE 1:
+SWITCH [7] {
+  CASE 0:
     REGION:(03,11,09,14),lit,"tool shop"
     BREAK
-  CASE 2:
+  CASE 1:
     REGION:(03,11,09,14),lit,"candle shop"
     BREAK
-  CASE 3:
+  CASE 2:
     REGION:(03,11,09,14),lit,"food shop"
     BREAK
-  CASE 4:
+  CASE 3:
     REGION:(03,11,09,14),lit,"weapon shop"
     BREAK
-  CASE 5:
+  CASE 4:
     REGION:(03,11,09,14),lit,"armor shop"
     BREAK
-  CASE 6:
+  CASE 5:
     REGION:(03,11,09,14),lit,"scroll shop"
     BREAK
-  CASE 7:
+  CASE 6:
     REGION:(03,11,09,14),lit,"wand shop"
     BREAK
 }
@@ -253,235 +253,235 @@ OBJECT:('\',"throne"),(23,09)
 MONSTER:('z',"Miralt"),(23,09),hostile
 
 # the guard of honor
-SWITCH [1d9] {
-  CASE 1:
+SWITCH [9] {
+  CASE 0:
     MONSTER: ('z', "lesser merozalghu"), (20,08), hostile
     BREAK
-  CASE 2:
+  CASE 1:
     MONSTER: ('z', "lesser merozalghu soldier"), (20,08), hostile
     BREAK
-  CASE 3:
+  CASE 2:
     MONSTER: ('z', "merozalghu"), (20,08), hostile
     BREAK
-  CASE 4:
+  CASE 3:
     MONSTER: ('z', "merozalghu captain"), (20,08), hostile
     BREAK
-  CASE 5:
+  CASE 4:
     MONSTER: ('z', "merozalghu warlock"), (20,08), hostile
     BREAK
-  CASE 6:
+  CASE 5:
     MONSTER: ('z', "merozalghu shaman"), (20,08), hostile
     BREAK
-  CASE 7:
+  CASE 6:
     MONSTER: ('z', "merozalghu necromancer"), (20,08), hostile
     BREAK
-  CASE 8:
+  CASE 7:
     MONSTER: ('z', "merozalghu cultist"), (20,08), hostile
     BREAK
-  CASE 9:
+  CASE 8:
     MONSTER: ('z', "accursed merozalghu"), (20,08), hostile
     BREAK
 }
-SWITCH [1d9] {
-  CASE 1:
+SWITCH [9] {
+  CASE 0:
     MONSTER: ('z', "lesser merozalghu"), (20,10), hostile
     BREAK
-  CASE 2:
+  CASE 1:
     MONSTER: ('z', "lesser merozalghu soldier"), (20,10), hostile
     BREAK
-  CASE 3:
+  CASE 2:
     MONSTER: ('z', "merozalghu"), (20,10), hostile
     BREAK
-  CASE 4:
+  CASE 3:
     MONSTER: ('z', "merozalghu captain"), (20,10), hostile
     BREAK
-  CASE 5:
+  CASE 4:
     MONSTER: ('z', "merozalghu warlock"), (20,10), hostile
     BREAK
-  CASE 6:
+  CASE 5:
     MONSTER: ('z', "merozalghu shaman"), (20,10), hostile
     BREAK
-  CASE 7:
+  CASE 6:
     MONSTER: ('z', "merozalghu necromancer"), (20,10), hostile
     BREAK
-  CASE 8:
+  CASE 7:
     MONSTER: ('z', "merozalghu cultist"), (20,10), hostile
     BREAK
-  CASE 9:
+  CASE 8:
     MONSTER: ('z', "accursed merozalghu"), (20,10), hostile
     BREAK
 }
-SWITCH [1d9] {
-  CASE 1:
+SWITCH [9] {
+  CASE 0:
     MONSTER: ('z', "lesser merozalghu"), (22,06), hostile
     BREAK
-  CASE 2:
+  CASE 1:
     MONSTER: ('z', "lesser merozalghu soldier"), (22,06), hostile
     BREAK
-  CASE 3:
+  CASE 2:
     MONSTER: ('z', "merozalghu"), (22,06), hostile
     BREAK
-  CASE 4:
+  CASE 3:
     MONSTER: ('z', "merozalghu captain"), (22,06), hostile
     BREAK
-  CASE 5:
+  CASE 4:
     MONSTER: ('z', "merozalghu warlock"), (22,06), hostile
     BREAK
-  CASE 6:
+  CASE 5:
     MONSTER: ('z', "merozalghu shaman"), (22,06), hostile
     BREAK
-  CASE 7:
+  CASE 6:
     MONSTER: ('z', "merozalghu necromancer"), (22,06), hostile
     BREAK
-  CASE 8:
+  CASE 7:
     MONSTER: ('z', "merozalghu cultist"), (22,06), hostile
     BREAK
-  CASE 9:
+  CASE 8:
     MONSTER: ('z', "accursed merozalghu"), (22,06), hostile
     BREAK
 }
-SWITCH [1d9] {
-  CASE 1:
+SWITCH [9] {
+  CASE 0:
     MONSTER: ('z', "lesser merozalghu"), (24,06), hostile
     BREAK
-  CASE 2:
+  CASE 1:
     MONSTER: ('z', "lesser merozalghu soldier"), (24,06), hostile
     BREAK
-  CASE 3:
+  CASE 2:
     MONSTER: ('z', "merozalghu"), (24,06), hostile
     BREAK
-  CASE 4:
+  CASE 3:
     MONSTER: ('z', "merozalghu captain"), (24,06), hostile
     BREAK
-  CASE 5:
+  CASE 4:
     MONSTER: ('z', "merozalghu warlock"), (24,06), hostile
     BREAK
-  CASE 6:
+  CASE 5:
     MONSTER: ('z', "merozalghu shaman"), (24,06), hostile
     BREAK
-  CASE 7:
+  CASE 6:
     MONSTER: ('z', "merozalghu necromancer"), (24,06), hostile
     BREAK
-  CASE 8:
+  CASE 7:
     MONSTER: ('z', "merozalghu cultist"), (24,06), hostile
     BREAK
-  CASE 9:
+  CASE 8:
     MONSTER: ('z', "accursed merozalghu"), (24,06), hostile
     BREAK
 }
-SWITCH [1d9] {
-  CASE 1:
+SWITCH [9] {
+  CASE 0:
     MONSTER: ('z', "lesser merozalghu"), (26,08), hostile
     BREAK
-  CASE 2:
+  CASE 1:
     MONSTER: ('z', "lesser merozalghu soldier"), (26,08), hostile
     BREAK
-  CASE 3:
+  CASE 2:
     MONSTER: ('z', "merozalghu"), (26,08), hostile
     BREAK
-  CASE 4:
+  CASE 3:
     MONSTER: ('z', "merozalghu captain"), (26,08), hostile
     BREAK
-  CASE 5:
+  CASE 4:
     MONSTER: ('z', "merozalghu warlock"), (26,08), hostile
     BREAK
-  CASE 6:
+  CASE 5:
     MONSTER: ('z', "merozalghu shaman"), (26,08), hostile
     BREAK
-  CASE 7:
+  CASE 6:
     MONSTER: ('z', "merozalghu necromancer"), (26,08), hostile
     BREAK
-  CASE 8:
+  CASE 7:
     MONSTER: ('z', "merozalghu cultist"), (26,08), hostile
     BREAK
-  CASE 9:
+  CASE 8:
     MONSTER: ('z', "accursed merozalghu"), (26,08), hostile
     BREAK
 }
-SWITCH [1d9] {
-  CASE 1:
+SWITCH [9] {
+  CASE 0:
     MONSTER: ('z', "lesser merozalghu"), (26,10), hostile
     BREAK
-  CASE 2:
+  CASE 1:
     MONSTER: ('z', "lesser merozalghu soldier"), (26,10), hostile
     BREAK
-  CASE 3:
+  CASE 2:
     MONSTER: ('z', "merozalghu"), (26,10), hostile
     BREAK
-  CASE 4:
+  CASE 3:
     MONSTER: ('z', "merozalghu captain"), (26,10), hostile
     BREAK
-  CASE 5:
+  CASE 4:
     MONSTER: ('z', "merozalghu warlock"), (26,10), hostile
     BREAK
-  CASE 6:
+  CASE 5:
     MONSTER: ('z', "merozalghu shaman"), (26,10), hostile
     BREAK
-  CASE 7:
+  CASE 6:
     MONSTER: ('z', "merozalghu necromancer"), (26,10), hostile
     BREAK
-  CASE 8:
+  CASE 7:
     MONSTER: ('z', "merozalghu cultist"), (26,10), hostile
     BREAK
-  CASE 9:
+  CASE 8:
     MONSTER: ('z', "accursed merozalghu"), (26,10), hostile
     BREAK
 }
-SWITCH [1d9] {
-  CASE 1:
+SWITCH [9] {
+  CASE 0:
     MONSTER: ('z', "lesser merozalghu"), (22,12), hostile
     BREAK
-  CASE 2:
+  CASE 1:
     MONSTER: ('z', "lesser merozalghu soldier"), (22,12), hostile
     BREAK
-  CASE 3:
+  CASE 2:
     MONSTER: ('z', "merozalghu"), (22,12), hostile
     BREAK
-  CASE 4:
+  CASE 3:
     MONSTER: ('z', "merozalghu captain"), (22,12), hostile
     BREAK
-  CASE 5:
+  CASE 4:
     MONSTER: ('z', "merozalghu warlock"), (22,12), hostile
     BREAK
-  CASE 6:
+  CASE 5:
     MONSTER: ('z', "merozalghu shaman"), (22,12), hostile
     BREAK
-  CASE 7:
+  CASE 6:
     MONSTER: ('z', "merozalghu necromancer"), (22,12), hostile
     BREAK
-  CASE 8:
+  CASE 7:
     MONSTER: ('z', "merozalghu cultist"), (22,12), hostile
     BREAK
-  CASE 9:
+  CASE 8:
     MONSTER: ('z', "accursed merozalghu"), (22,12), hostile
     BREAK
 }
-SWITCH [1d9] {
-  CASE 1:
+SWITCH [9] {
+  CASE 0:
     MONSTER: ('z', "lesser merozalghu"), (24,12), hostile
     BREAK
-  CASE 2:
+  CASE 1:
     MONSTER: ('z', "lesser merozalghu soldier"), (24,12), hostile
     BREAK
-  CASE 3:
+  CASE 2:
     MONSTER: ('z', "merozalghu"), (24,12), hostile
     BREAK
-  CASE 4:
+  CASE 3:
     MONSTER: ('z', "merozalghu captain"), (24,12), hostile
     BREAK
-  CASE 5:
+  CASE 4:
     MONSTER: ('z', "merozalghu warlock"), (24,12), hostile
     BREAK
-  CASE 6:
+  CASE 5:
     MONSTER: ('z', "merozalghu shaman"), (24,12), hostile
     BREAK
-  CASE 7:
+  CASE 6:
     MONSTER: ('z', "merozalghu necromancer"), (24,12), hostile
     BREAK
-  CASE 8:
+  CASE 7:
     MONSTER: ('z', "merozalghu cultist"), (24,12), hostile
     BREAK
-  CASE 9:
+  CASE 8:
     MONSTER: ('z', "accursed merozalghu"), (24,12), hostile
     BREAK
 }
@@ -489,32 +489,32 @@ SWITCH [1d9] {
 # a dozen more about the citadel
 $inside = selection: fillrect(13,05,33,13) & fillrect(06,03,40,03) & fillrect(06,15,40,15) & fillrect(11,03,11,15) & fillrect(35,03,35,15)
 LOOP [12] {
-  SWITCH [1d9] {
-    CASE 1:
+  SWITCH [9] {
+    CASE 0:
       MONSTER: ('z', "lesser merozalghu"), rndcoord($inside), hostile
       BREAK
-    CASE 2:
+    CASE 1:
       MONSTER: ('z', "lesser merozalghu soldier"), rndcoord($inside), hostile
       BREAK
-    CASE 3:
+    CASE 2:
       MONSTER: ('z', "merozalghu"), rndcoord($inside), hostile
       BREAK
-    CASE 4:
+    CASE 3:
       MONSTER: ('z', "merozalghu captain"), rndcoord($inside), hostile
       BREAK
-    CASE 5:
+    CASE 4:
       MONSTER: ('z', "merozalghu warlock"), rndcoord($inside), hostile
       BREAK
-    CASE 6:
+    CASE 5:
       MONSTER: ('z', "merozalghu shaman"), rndcoord($inside), hostile
       BREAK
-    CASE 7:
+    CASE 6:
       MONSTER: ('z', "merozalghu necromancer"), rndcoord($inside), hostile
       BREAK
-    CASE 8:
+    CASE 7:
       MONSTER: ('z', "merozalghu cultist"), rndcoord($inside), hostile
       BREAK
-    CASE 9:
+    CASE 8:
       MONSTER: ('z', "accursed merozalghu"), rndcoord($inside), hostile
       BREAK
   }
