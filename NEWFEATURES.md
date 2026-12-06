@@ -194,7 +194,7 @@ the off hand only with certain partners (Batch 43).
 
 ## Rules and balance changes
 
-- **Races** get racial launcher and melee bonuses, new stat maximums, and racial armor (humans too) (Batch 127, 193, 195); dwarvish bracers count as dwarvish armor for dwarves (Batch 269).
+- **Races** get racial launcher and melee bonuses, new stat maximums, and racial armor (humans too) (Batch 127, 193, 195); dwarvish bracers count as dwarvish armor for dwarves, and runed bracers as elven armor for elves (Batch 269, 270).
 - **Shops:** mimic shops exist, drow can keep scroll and spellbook shops, and Tourists are overcharged only until level 8 (Batch 118, 164, 216, 217).
 - **Combat:** bare-handed hits can double (Batch 16), blessed weapons hurt every `i`, `V` and `z` monster too (Batch 189), Sunsword and Werebane actually apply their bonuses (Batch 52), silver does 2d6 (Batch 101).
 - **Monster changes:** Mephistopheles is a demon prince, slower and no longer covetous; the energy vortex's passive shock was reduced (Batch 250); glue golems, giant solifuges and merozalghi breath were toned down.

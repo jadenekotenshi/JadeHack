@@ -2496,3 +2496,11 @@ Checked in wizard mode with a temporary hook in the build tree (removed afterwar
 **What changed:** `find_ac()` in `do_wear.c` gave a dwarf the racial armor bonus (+1) on the shield slot for the dwarvish roundshield only. Dwarvish bracers, worn in the same slot, now get it too, and `is_dwarvish_armor` in `include/obj.h` lists them (that macro has no other users yet). Plain and runed bracers are not racial armor for anyone. Dwarves already got the bonus on the dwarvish iron helm, mithril-coat, cloak and iron shoes.
 
 Checked in wizard mode with a temporary hook in the build tree (removed afterwards): the same +0 dwarvish bracers worn by a human gave AC 8 and by a dwarf AC 7; plain bracers gave a dwarf AC 8 (no bonus); a dwarvish roundshield gave a dwarf AC 6. Also ran the `use` and `items` stress tests.
+
+## Batch 270: runed bracers are elven armor for elves
+
+**What changed:** `find_ac()` in `do_wear.c` gave an elf the racial armor bonus (+1) on the shield slot for the elven shield only. Runed bracers, worn in the same slot, now get it too. Plain and dwarvish bracers do not for an elf.
+
+I did not add runed bracers to the `is_elven_armor` macro in `include/obj.h` (unlike the dwarvish bracers in Batch 269, whose macro has no users). That macro is used by enchant armor, where elven armor vibrates at +5 rather than +3, and by the rule that lets hobbits wear elven armor. Listing the bracers there would have changed both, which was not asked for.
+
+Checked in wizard mode with a temporary hook in the build tree (removed afterwards): the same +0 runed bracers gave a human AC 7 and an elf AC 6; plain and dwarvish bracers gave an elf AC 8. Also ran the `use` and `items` stress tests.
