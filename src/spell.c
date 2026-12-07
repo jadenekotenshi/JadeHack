@@ -847,6 +847,27 @@ int otyp;
 	return FALSE;
 }
 
+/* the shields that do not count as heavy for casting (they still add the
+   role's shield penalty): the small shield and the magic shields of free
+   action (mobility), venom, ice, fire (flame), shock (lightning) and
+   drain resistance */
+STATIC_OVL boolean
+light_casting_shield(obj)
+struct obj *obj;
+{
+	switch (obj->otyp) {
+	    case SMALL_SHIELD:
+	    case SHIELD_OF_MOBILITY:
+	    case VENOM_SHIELD:
+	    case ICE_SHIELD:
+	    case FLAME_SHIELD:
+	    case LIGHTNING_SHIELD:
+	    case SHIELD_OF_DRAIN_RESISTANCE:
+		return TRUE;
+	}
+	return FALSE;
+}
+
 /* an athame, a quarterstaff or a school staff is a caster's tool: even
    welded to your hands it still lets you cast */
 STATIC_OVL boolean
@@ -1432,8 +1453,9 @@ int spell;
 	    splcaster += armpen;
 	} else if (uarmc && uarmc->otyp == ROBE)
 	    splcaster -= urole.spelarmr/2;
-	/* (Priests are not bothered by a shield at all) */
-	if (uarms && !Role_if(PM_PRIEST) && uarms->otyp != CRYSTAL_SHIELD &&
+	/* (Priests are not bothered by a shield at all, nor is anyone by bracers
+	   or a crystal shield) */
+	if (wearing_shield() && !Role_if(PM_PRIEST) && uarms->otyp != CRYSTAL_SHIELD &&
 	    uarms->oartifact != ART_AEGIS && uarms->oartifact != ART_MIRRORBRIGHT)
 	    splcaster += urole.spelshld;
 
@@ -1508,8 +1530,9 @@ int spell;
 	 * to cast a spell.  The penalty is not quite so bad for the
 	 * player's role-specific spell.
 	 */
-	if (uarms && !Role_if(PM_PRIEST) && uarms->otyp != CRYSTAL_SHIELD &&
+	if (wearing_shield() && !Role_if(PM_PRIEST) && uarms->otyp != CRYSTAL_SHIELD &&
 	    uarms->oartifact != ART_AEGIS && uarms->oartifact != ART_MIRRORBRIGHT &&
+	    !light_casting_shield(uarms) &&
 	    weight(uarms) > (int) objects[SMALL_SHIELD].oc_weight) {
 		if (spellid(spell) == urole.spelspec) {
 			chance /= 2;

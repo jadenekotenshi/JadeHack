@@ -2775,3 +2775,12 @@ Checked in wizard mode with a Wizard wielding (welded) a cursed two-handed sword
 `src/spell.c` (`study_book()`). The "This spellbook is (very) difficult to comprehend. Continue?" question was asked only of Wizards and Witches. It is now also asked of a **Healer for healing-school books, a Priest for clerical books and a Ninja for escape books** (not for books of any other school). The rule for when it appears is unchanged (the read ability below 20, and not while confused).
 
 Checked in wizard mode: a Healer reading uncursed books of extra healing and superior healing got the question, and force bolt did not; a Priest got it for create monster and remove curse but not force bolt; a Ninja got it for jumping and haste self but not force bolt. Also ran the `use` and `items` stress tests.
+
+## Batch 301: shields and bracers in spellcasting
+
+`src/spell.c` (`percent_success()`). Two rules about shields and casting:
+
+- **No impediment at all:** a **crystal shield** (as the Priest, Aegis and Mirrorbright already were), and now also **bracers** of every kind. Before this, bracers counted as a shield for the role's shield penalty and for the heavy-shield test. They use `wearing_shield()` (which already excludes bracers) in both places.
+- **Not "heavy":** the **small shield, shield of mobility (free action), venom shield, ice shield, flame shield, lightning shield and shield of drain resistance** skip the heavy-shield division of the success chance (a quarter, or a half for the role's special spell) through the new `light_casting_shield()`. They still add the role's ordinary shield penalty to the base. Large, elven, orcish, Uruk-hai and dwarvish shields, and the shield of light, remain heavy by weight.
+
+Checked in wizard mode with a Wizard casting a level-2 matter spell that failed 62% bare-handed: crystal shield and plain, runed and dwarvish bracers all stayed at 62%; small shield, shield of mobility and the flame, lightning, venom, ice and drain resistance shields gave 71% (the role penalty only); large and elven shields gave 97% (heavy). Also ran the `use` and `items` stress tests.
