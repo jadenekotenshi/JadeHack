@@ -164,8 +164,11 @@ WEAPON("crysknife", (char *)0,
 WEAPON("sickle", (char *)0,
 	1, 0, 0,  8, 20,  6,  6,  3, 0, S,   P_DAGGER, IRON, HI_METAL),
 
-WEAPON("axe", (char *)0,
-	1, 0, 0, 32, 60,  8,  6,  4, 0, S,   P_AXE, IRON, HI_METAL),
+/* the small axes get a to-hit bonus: their heads bite through armor */
+WEAPON("hatchet", (char *)0,
+	1, 0, 0, 16, 30,  8,  6,  4, 1, S,   P_AXE, IRON, HI_METAL),
+WEAPON("fighting axe", (char *)0,
+	1, 0, 0, 16, 50, 15,  8,  8, 2, S,   P_AXE, IRON, HI_METAL),
 WEAPON("dwarvish bearded axe", "broad bearded axe",
 	0, 0, 0,  3, 70, 25,  8, 10, 0, S,   P_AXE, IRON, HI_METAL),
 WEAPON("battle-axe", "double-headed axe",
@@ -292,7 +295,7 @@ WEAPON("silver mace", (char *)0,
 						/* +1 small */
 
 WEAPON("morning star", (char *)0,
-	1, 0, 0, 15,120, 10,  4,  6, 0, B,   P_MACE, IRON, HI_METAL),
+	1, 0, 0, 15, 60, 10,  4,  6, 0, B,   P_MACE, IRON, HI_METAL),
 						/* +d4 small, +1 large */
 WEAPON("war hammer", (char *)0,
 	1, 0, 0, 15, 50,  5,  4,  4, 0, B,   P_HAMMER, IRON, HI_METAL),

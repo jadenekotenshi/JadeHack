@@ -326,7 +326,7 @@ LOOP [8] {
 LOOP [12] {
   TRAP:random,random
 }
-OBJECT:(')',"axe"),random
+OBJECT:(')',"hatchet"),random
 OBJECT:('%',"corpse"),random,montype:"archeologist"
 OBJECT:('%',"corpse"),random,montype:"barbarian"
 OBJECT:('%',"corpse"),random,montype:"bard"

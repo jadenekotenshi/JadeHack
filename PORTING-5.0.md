@@ -2638,3 +2638,15 @@ Checked in wizard mode with a temporary hook (removed afterwards) that put the h
 - Unchanged: the 75% to-hit cap for an unskilled weapon (`find_roll_to_hit()` in `uhitm.c`) and lance jousting still use the real skills, as they did for the gloves and single weapons.
 
 Checked in wizard mode with a temporary hook (removed afterwards) that wielded two daggers, set `u.twoweap`, and printed `weapon_hit_bonus()` and `weapon_dam_bonus()` for the main and off hand for every combination of Basic, Skilled and Expert in both skills, with and without the gloves: without them nothing changed from the old table; with them every rank counted one higher, Basic with Basic gave -2/+1, Skilled with Skilled 0/+2, and Expert with Expert **+2/+3**, with the same values in both hands. Also ran the `use` and `items` stress tests.
+
+## Batch 285: the axe becomes a hatchet, a fighting axe is added, the morning star is lighter
+
+**Save-breaking**: a new object type is inserted after the old axe in `objects.c`, so every later object number shifts (full rebuild; old saves and bones are not compatible).
+
+- **Hatchet** (the old `AXE`, renamed; the constant is now `HATCHET`): weight 60 -> **30**, damage still d6 small / d4 large, **+1 to hit** (new), generation probability 32 -> **16**, cost 8.
+- **Fighting axe** (new, `FIGHTING_AXE`, directly after the hatchet): weight **50**, damage **d8 / d8**, **+2 to hit**, probability **16** (so the two together are the old axe's 32 and the weapon class still sums to 1000), cost 15, iron, axe skill, always identified like the old axe. The to-hit bonuses stand for the small axes' ability to bite through armor.
+- **Morning star** weight 120 -> **60** (damage unchanged, 2d4 / d6+1).
+- The **skill** is still "axe": the skill name used to be taken from the first axe object's name, so a new `PN_AXE` entry in `weapon.c` supplies it instead of showing "hatchet". "axe" is added to the wish alternate spellings and gives a hatchet.
+- Everything that used `AXE` is updated: the Barbarian's starting axe is now a hatchet (so lighter, otherwise the same, plus the to-hit bonus); dwarves with a shield get a hatchet or a fighting axe (half each) instead of an axe, apart from the one in five bearded axes; monsters wield and chop trees with either, preferring a fighting axe in `hwep[]` (right after the morning star); the tin opener table in `eat.c` accepts both; `Barb.des` and `vecna.des` name "hatchet". The fighting axe's weight (50) lets it be used in the off hand at Expert or Master two-weapon skill; the hatchet fits at Skilled.
+
+Checked in a full rebuild and in wizard mode: wishing for "hatchet", "fighting axe" and "axe" gave a hatchet, a fighting axe and a hatchet; `#enhance` still lists "axe"; a temporary hook (removed afterwards) printed weights 30, 50, 60 for hatchet, fighting axe and morning star, probabilities 16 and 16, damage 6/4 and 8/8, and `hitval()` +1 and +2 against a newt (0 for the morning star, battle-axe and bearded axe). Also ran the `use` and `items` stress tests.

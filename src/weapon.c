@@ -33,6 +33,7 @@ STATIC_DCL int FDECL(enhance_skill, (boolean));
 #define PN_MUSICAL_SPELL		(-15)
 #define PN_SHIELD			(-16)
 #define PN_BROOMSTICK			(-17)
+#define PN_AXE				(-18)
 
 STATIC_DCL void FDECL(give_may_advance_msg, (int));
 
@@ -45,7 +46,7 @@ STATIC_DCL NEARDATA const char *barehands_or_martial[];
 #else	/* OVLB */
 
 STATIC_VAR NEARDATA const short skill_names_indices[P_NUM_SKILLS] = {
-	0,                DAGGER,         AXE,
+	0,                DAGGER,         PN_AXE,
 	PICK_AXE,         SHORT_SWORD,    LONG_SWORD,
 	TWO_HANDED_SWORD, PN_CURVED_SWORD,
 	MACE,             FLAIL,
@@ -84,6 +85,7 @@ STATIC_VAR NEARDATA const char * const odd_skill_names[] = {
     "musicalize spell",
     "shield",
     "broomstick",
+    "axe",			/* the skill; its weapons are hatchet, fighting axe, ... */
 };
 /* indexed vis `is_martial() */
 STATIC_VAR NEARDATA const char * const barehands_or_martial[] = {
@@ -515,8 +517,8 @@ static const NEARDATA short hwep[] = {
 	  TSURUGI, RUNESWORD, DWARVISH_MATTOCK, TWO_HANDED_SWORD, BATTLE_AXE,
 	  KATANA, UNICORN_HORN, CRYSKNIFE, TRIDENT, LONG_SWORD, RAPIER, DAO,
 	  ELVEN_BROADSWORD, BROADSWORD, SCIMITAR, SILVER_SABER,
-	  MORNING_STAR, ELVEN_SHORT_SWORD, DWARVISH_SHORT_SWORD, SHORT_SWORD, SWORDBREAKER,
-	  ORCISH_SHORT_SWORD, MACE, AXE, DWARVISH_SPEAR, SILVER_SPEAR,
+	  MORNING_STAR, FIGHTING_AXE, ELVEN_SHORT_SWORD, DWARVISH_SHORT_SWORD, SHORT_SWORD, SWORDBREAKER,
+	  ORCISH_SHORT_SWORD, MACE, HATCHET, DWARVISH_SPEAR, SILVER_SPEAR,
 	  ELVEN_SPEAR, SPEAR, ORCISH_SPEAR, FLAIL, BULLWHIP, QUARTERSTAFF,
 	  JAVELIN, AKLYS, CLUB, PICK_AXE,
 #ifdef KOPS
@@ -648,10 +650,12 @@ register struct monst *mon;
 			    obj = m_carrying(mon, DWARVISH_MATTOCK);
 			break;
 		case NEED_AXE:
-			/* currently, only 2 types of axe */
+			/* currently, only 4 types of axe */
 			obj = m_carrying(mon, BATTLE_AXE);
-			if (!obj || which_armor(mon, W_ARMS))
-			    obj = m_carrying(mon, AXE);
+			if (!obj || which_armor(mon, W_ARMS)) {
+			    obj = m_carrying(mon, FIGHTING_AXE);
+			    if (!obj) obj = m_carrying(mon, HATCHET);
+			}
 			break;
 		case NEED_PICK_OR_AXE:
 			/* prefer pick for fewer switches on most levels */
@@ -659,7 +663,8 @@ register struct monst *mon;
 			if (!obj) obj = m_carrying(mon, BATTLE_AXE);
 			if (!obj || which_armor(mon, W_ARMS)) {
 			    obj = m_carrying(mon, PICK_AXE);
-			    if (!obj) obj = m_carrying(mon, AXE);
+			    if (!obj) obj = m_carrying(mon, FIGHTING_AXE);
+			    if (!obj) obj = m_carrying(mon, HATCHET);
 			}
 			break;
 		default: impossible("weapon_check %d for %s?",

@@ -169,6 +169,7 @@ the off hand only with certain partners (Batch 43); Orcrist and Sting are the ex
 
 - **Curved swords:** falchion (d7), cutlass (d7), silver cutlass, saber, messer, dao (d6+d4), kriegsmesser (two-handed 2d8), orcish scimitar, crysteel falchion. The Pirate and Bard use them (Batch 20, 106, 199, 200, 233-236).
 - **Daggers and knives** (one **dagger** skill covers both since Batch 271): main gauche and swordbreaker (+1 AC and enchantment while wielded), rapier, **athames of divination, healing, holiness, matter, escape, battle and enchantment**, which boost one spell school (Batch 25, 146, 149).
+- **Axes:** the plain axe is now two weapons, the **hatchet** (d6/d4, weight 30, +1 to hit) and the **fighting axe** (d8/d8, weight 50, +2 to hit), each half as common as the old axe; the skill is still called axe, and "axe" still works as a wish for a hatchet. The morning star weighs 60 (Batch 285).
 - **Other melee:** sickle, dwarvish bearded axe (hooks weapons away), broom, staff of enchantment, wizard staff; tridents, spears and quarterstaffs hit harder (Batch 135, 147, 148, 162, 163).
 - **Ammunition:** lucky arrow (rolls to hit twice), burst arrow (area damage), sleep arrow, silver crossbow bolt (Batch 45).
 - **Skills:** spear absorbs trident and javelin, mace absorbs club and morning star, long sword absorbs broadsword, dart absorbs shuriken; new **Shield**, **Broomstick** and **Musicalize** skills; two-weapon combat to-hit and damage retuned (Batch 24, 27, 211-213).

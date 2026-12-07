@@ -53,7 +53,7 @@ static struct trobj Barbarian[] = {
 #define B_MAJOR	0	/* two-handed sword or battle-axe  */
 #define B_MINOR	1	/* matched with axe or short sword */
 	{ TWO_HANDED_SWORD, 0, WEAPON_CLASS, 1, UNDEF_BLESS },
-	{ AXE, 0, WEAPON_CLASS, 1, UNDEF_BLESS },
+	{ HATCHET, 0, WEAPON_CLASS, 1, UNDEF_BLESS },
 	{ BUFFCOAT, 0, ARMOR_CLASS, 1, UNDEF_BLESS },
 	{ FOOD_RATION, 0, FOOD_CLASS, 1, 0 },
 	{ 0, 0, 0, 0, 0 }

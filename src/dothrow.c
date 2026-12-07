@@ -939,7 +939,7 @@ struct obj *obj;
 		/* daggers and knife (excludes scalpel) */
 		(is_blade(obj) && !is_sword(obj) &&
 		 (objects[obj->otyp].oc_dir & PIERCE)) ||
-		/* special cases [might want to add AXE] */
+		/* special cases [might want to add HATCHET] */
 		obj->otyp == WAR_HAMMER || obj->otyp == AKLYS);
 }
 

@@ -1297,7 +1297,8 @@ start_tin(otmp)		/* called when starting to open a tin */
 			tmp = 3;
 			break;
 		case PICK_AXE:
-		case AXE:
+		case HATCHET:
+		case FIGHTING_AXE:
 			tmp = 6;
 			break;
 		default:

@@ -125,7 +125,7 @@ REGION:(40,0,50,19),lit,"ordinary",unfilled {
 }
 
 # to cut down the trees
-OBJECT:"axe",random,eroded:1d3
+OBJECT:"hatchet",random,eroded:1d3
 
 #
 #	The "locate" level for the quest.

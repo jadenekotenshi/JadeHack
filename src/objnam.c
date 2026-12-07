@@ -1893,6 +1893,7 @@ struct alt_spellings {
 	int ob;
 } spellings[] = {
 	{ "pickax", PICK_AXE },
+	{ "axe", HATCHET },
 	{ "whip", BULLWHIP },
 	{ "sabre", SABER },
 	{ "silver sabre", SILVER_SABER },

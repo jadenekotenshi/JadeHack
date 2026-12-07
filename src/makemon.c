@@ -463,7 +463,8 @@ register struct monst *mtmp;
 			/* note: you can't use a mattock with a shield */
 			if (rn2(2)) (void)mongets(mtmp, DWARVISH_MATTOCK);
 			else {
-				(void)mongets(mtmp, !rn2(5) ? DWARVISH_BEARDED_AXE : AXE);
+				(void)mongets(mtmp, !rn2(5) ? DWARVISH_BEARDED_AXE :
+						rn2(2) ? HATCHET : FIGHTING_AXE);
 				(void)mongets(mtmp, DWARVISH_ROUNDSHIELD);
 			}
 			(void)mongets(mtmp, DWARVISH_IRON_HELM);
