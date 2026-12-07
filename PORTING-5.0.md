@@ -2784,3 +2784,9 @@ Checked in wizard mode: a Healer reading uncursed books of extra healing and sup
 - **Not "heavy":** the **small shield, shield of mobility (free action), venom shield, ice shield, flame shield, lightning shield and shield of drain resistance** skip the heavy-shield division of the success chance (a quarter, or a half for the role's special spell) through the new `light_casting_shield()`. They still add the role's ordinary shield penalty to the base. Large, elven, orcish, Uruk-hai and dwarvish shields, and the shield of light, remain heavy by weight.
 
 Checked in wizard mode with a Wizard casting a level-2 matter spell that failed 62% bare-handed: crystal shield and plain, runed and dwarvish bracers all stayed at 62%; small shield, shield of mobility and the flame, lightning, venom, ice and drain resistance shields gave 71% (the role penalty only); large and elven shields gave 97% (heavy). Also ran the `use` and `items` stress tests.
+
+## Batch 302: Bard and Tourist emergency spell penalty
+
+`src/role.c`. The **Bard** and the **Tourist** had a +1 penalty on emergency (healing) spells, apparently a slip. Both are now **-1**, a bonus like the other healing-minded roles. Nothing else in their spell columns changed, and the other roles are untouched.
+
+Checked in wizard mode with a Bard (Cha 18, experience level 1) who learned healing, extra healing, cure blindness and remove curse: cure blindness went from 71% to 65% failure, and extra healing and remove curse from 96% to 93%, while sleep and healing stayed at 0%. The Tourist uses the same field. Also ran the `use` and `items` stress tests.
