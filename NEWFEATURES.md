@@ -64,6 +64,8 @@ nest, statuary, three altars, garden, ghost, trap room, and more, Batch 17);
 acid pools and shallow water in level files; new random graves.
 The top level of **Sokoban** has "Elbereth" burned into the floor of all three treasure closets, but only one holds the real prize (an amulet of reflection, a bag of holding or a ring of free action, one in three each). The other two hold a single decoy: a random weapon, armor, spellbook, wand, stack of 2-4 scrolls (never amnesia, punishment or flood) or stack of 2-4 potions (healing, extra healing, full healing, gain energy, gain ability, restore ability, gain level, levitation, water, see invisible or invisibility), never cursed and never worse than +0, and never a ring, amulet or bag (Batch 275, 281).
 
+**Mines' End** (all three variants) has "Elbereth" burned into the floor where the luckstone lies (in the Mimic of the Mines and the Catacombs, in every closet, so the engraving does not give the real one away; in the Gnome King's Wine Cellar, on the four squares of the hoard), and an **uncursed scroll of remove curse** lies with the luckstone (Batch 282).
+
 ## Monsters
 
 About 150 new monster types, grouped by class.  Level, speed and AC are in

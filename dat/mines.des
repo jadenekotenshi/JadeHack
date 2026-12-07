@@ -1099,6 +1099,16 @@ OBJECT:('*',"loadstone"),$place[4]
 OBJECT:('*',"ruby"),$place[5]
 OBJECT:('*',"worthless piece of red glass"),$place[5]
 OBJECT:('*',"luckstone"),$place[5]
+# Mines' End bonus: an uncursed scroll of remove curse with the real luckstone,
+# and Elbereth burned in every niche (so the engraving gives nothing away)
+OBJECT:('?',"remove curse"),$place[5],uncursed
+ENGRAVING:$place[0],burn,"Elbereth"
+ENGRAVING:$place[1],burn,"Elbereth"
+ENGRAVING:$place[2],burn,"Elbereth"
+ENGRAVING:$place[3],burn,"Elbereth"
+ENGRAVING:$place[4],burn,"Elbereth"
+ENGRAVING:$place[5],burn,"Elbereth"
+ENGRAVING:$place[6],burn,"Elbereth"
 # Random objects
 OBJECT:'*',random
 OBJECT:'*',random
@@ -1246,6 +1256,13 @@ OBJECT:('*',"amethyst"),(70,05)
 OBJECT:'*',(70,05)
 OBJECT:('*',"amethyst"),(70,05)
 OBJECT:('*',"luckstone"),(70,05)
+# Mines' End bonus: an uncursed scroll of remove curse in the hoard, and
+# Elbereth burned on its four squares
+OBJECT:('?',"remove curse"),(70,05),uncursed
+ENGRAVING:(69,04),burn,"Elbereth"
+ENGRAVING:(70,04),burn,"Elbereth"
+ENGRAVING:(69,05),burn,"Elbereth"
+ENGRAVING:(70,05),burn,"Elbereth"
 # Scattered gems...
 LOOP [2 + 1d8] {
   OBJECT:'*',random
@@ -1340,6 +1357,12 @@ OBJECT:('*',"amethyst"),random
 OBJECT:'*',random
 OBJECT:('*',"amethyst"),random
 OBJECT:('*',"luckstone"),$place[0]
+# Mines' End bonus: an uncursed scroll of remove curse with the luckstone,
+# and Elbereth burned in all three closets
+OBJECT:('?',"remove curse"),$place[0],uncursed
+ENGRAVING:$place[0],burn,"Elbereth"
+ENGRAVING:$place[1],burn,"Elbereth"
+ENGRAVING:$place[2],burn,"Elbereth"
 OBJECT:('*',"flint"),$place[1]
 LOOP [3d3] {
   OBJECT:'?',random
