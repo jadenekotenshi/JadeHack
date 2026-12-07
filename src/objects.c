@@ -206,8 +206,8 @@ WEAPON("silver cutlass", (char *)0,
 WEAPON("crysteel falchion", "crystal falchion",
 	0, 0, 0,  1, 45,150,  8,  8, 1, S,   P_CURVED_SWORD, GEMSTONE, CLR_BRIGHT_CYAN),
 WEAPON("kriegsmesser", (char *)0,
-	1, 0, 1, 12,120, 45,  8,  8, 0, S,   P_TWO_HANDED_SWORD, IRON, HI_METAL),
-						/* +d6 small and large: 2d6 */
+	1, 0, 1, 12,120, 45,  8,  6, 0, S,   P_TWO_HANDED_SWORD, IRON, HI_METAL),
+						/* +d8 small (2d8), +2d6 large (3d6) */
 WEAPON("saber", (char *)0,
 	1, 0, 0, 12, 40, 25, 10, 10, 0, S,   P_CURVED_SWORD, IRON, HI_METAL),
 WEAPON("messer", (char *)0,
@@ -245,22 +245,23 @@ WEAPON("runesword", "runed broadsword",
 /* polearms */
 /* spear-type */
 WEAPON("partisan", "vulgar polearm",
-	0, 0, 1,  0, 80, 10,  6,  6, 0, P,   P_POLEARMS, IRON, HI_METAL),
-						/* +1 large */
+	0, 0, 1,  0, 80, 10,  8,  8, 0, P,   P_POLEARMS, IRON, HI_METAL),
+						/* +d8 both (2d8) */
 WEAPON("ranseur", "hilted polearm",
 	0, 0, 1,  0, 50,  6,  8,  8, 0, P,   P_POLEARMS, IRON, HI_METAL),
 						/* +d8 both (2d8) */
 WEAPON("spetum", "forked polearm",
-	0, 0, 1,  0, 50,  5,  6,  6, 0, P,   P_POLEARMS, IRON, HI_METAL),
-						/* +1 small, +d6 large */
+	0, 0, 1,  0, 70,  5,  8,  8, 0, P,   P_POLEARMS, IRON, HI_METAL),
+						/* +d8 both (2d8) */
 WEAPON("glaive", "single-edged polearm",
-	0, 0, 1,  0, 75,  6,  6, 10, 0, S,   P_POLEARMS, IRON, HI_METAL),
+	0, 0, 1,  0, 75,  6,  8,  8, 0, S,   P_POLEARMS, IRON, HI_METAL),
+						/* +d8 both (2d8) */
 WEAPON("lance", (char *)0,
 	1, 0, 0,  8,100, 10,  6,  8, 0, P,   P_LANCE, IRON, HI_METAL),
 /* axe-type */
 WEAPON("halberd", "angled poleaxe",
-	0, 0, 1,  8,150, 10, 10,  6, 0, P|S, P_POLEARMS, IRON, HI_METAL),
-						/* +1d6 large */
+	0, 0, 1,  8, 85, 10,  8,  8, 0, P|S, P_POLEARMS, IRON, HI_METAL),
+						/* +d8 both (2d8) */
 WEAPON("bardiche", "long poleaxe",
 	0, 0, 1,  0,120,  7,  8,  8, 0, S,   P_POLEARMS, IRON, HI_METAL),
 						/* +d8 both (2d8) */
@@ -272,7 +273,8 @@ WEAPON("dwarvish mattock", "broad pick",
 
 /* curved/hooked */
 WEAPON("fauchard", "pole sickle",
-	0, 0, 1,  0, 60,  5,  6,  8, 0, P|S, P_POLEARMS, IRON, HI_METAL),
+	0, 0, 1,  0, 65,  5,  8,  8, 0, P|S, P_POLEARMS, IRON, HI_METAL),
+						/* +d8 both (2d8) */
 WEAPON("guisarme", "pruning hook",
 	0, 0, 1,  0, 80,  5,  8,  8, 0, S,   P_POLEARMS, IRON, HI_METAL),
 						/* +d8 small (2d8) */
@@ -284,7 +286,8 @@ WEAPON("lucern hammer", "pronged polearm",
 	0, 0, 1,  0,150,  7,  8,  6, 0, B|P, P_POLEARMS, IRON, HI_METAL),
 						/* +d8 small (2d8) */
 WEAPON("bec de corbin", "beaked polearm",
-	0, 0, 1,  0,100,  8,  8,  6, 0, B|P, P_POLEARMS, IRON, HI_METAL),
+	0, 0, 1,  0, 80,  8,  8,  8, 0, B|P, P_POLEARMS, IRON, HI_METAL),
+						/* +d8 both (2d8) */
 
 /* bludgeons */
 WEAPON("mace", (char *)0,

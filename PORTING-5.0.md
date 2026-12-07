@@ -2685,3 +2685,13 @@ Checked with a temporary hook (removed afterwards): 5000 `dmgval()` rolls gave m
 - The three polearms whose damage was d4 against small monsters only now do **2d8** against small ones: the small die goes d4 -> **d8** in `objects.c`, plus an extra `rnd(8)` in the small-monster part of `dmgval()` (next to the ranseur, bardiche and voulge); their old +d4 small extra is removed. **Large-monster damage is unchanged** (guisarme d8, bill-guisarme d10, lucern hammer d6), so these three now hit small monsters harder than large ones.
 
 Checked with a temporary hook (removed afterwards): 20000 `dmgval()` rolls per weapon gave 2 to 16, average 9.0, against a newt for all three, and against a titan the old 1 to 8 (avg 4.5), 1 to 10 (avg 5.5) and 1 to 6 (avg 3.5). Also ran the `use` and `items` stress tests.
+
+## Batch 290: all polearms 2d8, similar weights; kriegsmesser 3d6 against large
+
+`src/objects.c` and `src/weapon.c` (`dmgval()`); no object numbers change, so saves load.
+
+- The six weaker polearms, **partisan, spetum, glaive, halberd, fauchard and bec de corbin**, now do **2d8 against any size** like the ranseur, bardiche and voulge: base d8/d8 plus `rnd(8)` in both halves of `dmgval()`; their old extras (+1 large, +1 small / +d6 large, +d6 large) are removed. The guisarme, bill-guisarme and lucern hammer keep 2d8 against small only (large d8, d10, d6).
+- **Weights** (historically most polearms were alike): partisan 80, spetum 50 -> **70**, glaive 75, halberd 150 -> **85**, fauchard 60 -> **65**, bec de corbin 100 -> **80**. Ranseur 50, guisarme 80, bill-guisarme 120, lucern hammer 150, bardiche 120 and voulge 125 are unchanged.
+- **Kriegsmesser**: against large monsters it is now d6 (was d8) plus `d(2,6)`, i.e. **3d6** like the two-handed sword; against small ones it is still 2d8. Its comment in `objects.c` (which said "2d6") is corrected.
+
+Checked with a temporary hook (removed afterwards): 20000 `dmgval()` rolls per weapon against a newt and a titan gave every polearm except the guisarme family 2 to 16 (average 9.0) both ways; the guisarme, bill-guisarme and lucern hammer 2 to 16 against the newt and 1 to 8, 1 to 10, 1 to 6 against the titan; kriegsmesser 2 to 16 (avg 9.0) small, 3 to 18 (avg 10.5) large, equal to the two-handed sword's 3 to 18 (avg 10.5) large; battle-axe 7.0 / 8.5 and tsurugi 8.5 / 11.5 unchanged. Also ran the `use` and `items` stress tests.

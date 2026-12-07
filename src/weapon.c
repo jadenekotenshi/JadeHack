@@ -242,29 +242,32 @@ struct monst *mon;
 		case IRON_CHAIN:
 		case CROSSBOW_BOLT:
 		case SILVER_CROSSBOW_BOLT:
-		case MORNING_STAR:
-		case PARTISAN:		tmp++; break;
+		case MORNING_STAR:	tmp++; break;
 
 		case FLAIL:
 		case BROADSWORD:	/* d6+d4 */
 		case RUNESWORD:		/* d6+d4 */
 					tmp += rnd(4); break;
 
-		case ACID_VENOM:
-		case HALBERD:
-		case SPETUM:		tmp += rnd(6); break;
+		case ACID_VENOM:	tmp += rnd(6); break;
 
 		case BATTLE_AXE:
 		case TRIDENT:		tmp += d(2,4); break;
 
 		case TSURUGI:
 		case DWARVISH_MATTOCK:
+		case KRIEGSMESSER:	/* d6+2d6 */
 		case TWO_HANDED_SWORD:	tmp += d(2,6); break;
 
 		case RANSEUR:		/* 2d8 */
 		case BARDICHE:		/* 2d8 */
 		case VOULGE:		/* 2d8 */
-		case KRIEGSMESSER:	tmp += rnd(8); break;	/* 2d8 */
+		case PARTISAN:		/* 2d8 */
+		case SPETUM:		/* 2d8 */
+		case GLAIVE:		/* 2d8 */
+		case HALBERD:		/* 2d8 */
+		case FAUCHARD:		/* 2d8 */
+		case BEC_DE_CORBIN:	tmp += rnd(8); break;	/* 2d8 */
 		case ELVEN_BROADSWORD:	tmp += rnd(6); break;	/* 2d6 */
 		case DAO:		tmp += rnd(4); break;	/* d6+d4 */
 		case CRYSTEEL_FALCHION:	tmp++; break;
@@ -278,7 +281,6 @@ struct monst *mon;
 		case SILVER_CROSSBOW_BOLT:
 		case MACE:
 		case FLAIL:
-		case SPETUM:
 		case TRIDENT:		tmp++; break;
 
 		case BATTLE_AXE:
@@ -292,6 +294,12 @@ struct monst *mon;
 		case RANSEUR:		/* 2d8 */
 		case BARDICHE:		/* 2d8 */
 		case VOULGE:		/* 2d8 */
+		case PARTISAN:		/* 2d8 */
+		case SPETUM:		/* 2d8 */
+		case GLAIVE:		/* 2d8 */
+		case HALBERD:		/* 2d8 */
+		case FAUCHARD:		/* 2d8 */
+		case BEC_DE_CORBIN:	/* 2d8 */
 		case GUISARME:		/* 2d8 (small only) */
 		case BILL_GUISARME:	/* 2d8 (small only) */
 		case LUCERN_HAMMER:	/* 2d8 (small only) */
