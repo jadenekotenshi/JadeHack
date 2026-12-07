@@ -1777,7 +1777,8 @@ register struct obj	*sobj;
 		    nfix++;
 		}
 		if (nfix) known = TRUE;
-		else Your("skin burns!");
+		else if (sobj->cursed) Your("skin burns!");
+		else Your("skin burns for a moment.");	/* nothing to mend */
 		break;
 	    }
 	case SCR_TEMPEST:

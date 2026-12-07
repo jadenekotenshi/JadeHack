@@ -2558,3 +2558,9 @@ Checked in wizard mode with a temporary hook in the build tree (removed afterwar
 **Effect on play:** the realm is harder than before. The citadel and the other levels have far fewer lesser Merozalghu and far more of the dangerous ones (warlocks, necromancers, cultists, accursed), because the old file fed most spots from the weakest kinds.
 
 Only level files change (no save change); a realm level already entered keeps its old monsters. Checked in wizard mode with a temporary hook in the build tree (removed afterwards) that visited every realm level 12 times, old file against new. Also ran the `use` and `items` stress tests.
+
+## Batch 277: scroll of repair, nothing to mend
+
+An uncursed or blessed scroll of repair that finds no eroded item now says "Your skin burns for a moment." A cursed one (which never mends anything) still says "Your skin burns!", so the two cases can be told apart. Only the message in `src/read.c` changes (no save change).
+
+Checked in wizard mode: an uncursed scroll read with nothing eroded gave "for a moment", a cursed one gave "burns!". Not rerun: blessed (same branch as uncursed) or the stress tests (a message change only).
