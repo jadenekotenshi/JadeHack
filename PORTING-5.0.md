@@ -2757,3 +2757,9 @@ Checked in a full rebuild: a temporary hook (removed afterwards) made 20000 bags
 `src/spell.c` (`percent_success()`). Batch 296's -3 for a wielded athame becomes **-4 on the casting penalty `splcaster` for a wielded athame or a quarterstaff** (the plain one; the school staves, the wizard staff, brooms and the other staff-like items keep their own bonuses to the success chance). Before this a quarterstaff had no effect on casting at all. The school athame's in-school extra (`abonus - 10`) is unchanged.
 
 Checked in wizard mode with a Wizard's level-2 spell: 62% failure bare-handed, 50% with the quarterstaff and 50% with an athame. Also ran the `use` and `items` stress tests.
+
+## Batch 298: the witch's hat helps every caster by 10
+
+`src/spell.c` (`percent_success()`). The witch's hat added 10 to the success chance for a Witch or Wizard and only 5 for anyone else; it is now a flat **+10 for everyone**, i.e. 10 points off the failure rate of any spell.
+
+Checked in wizard mode with a Priest (not a Witch or Wizard): a level-2 healing spell failed 47% without the hat and 37% wearing it. Also ran the `use` and `items` stress tests.
