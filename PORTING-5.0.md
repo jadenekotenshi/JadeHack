@@ -2650,3 +2650,12 @@ Checked in wizard mode with a temporary hook (removed afterwards) that wielded t
 - Everything that used `AXE` is updated: the Barbarian's starting axe is now a hatchet (so lighter, otherwise the same, plus the to-hit bonus); dwarves with a shield get a hatchet or a fighting axe (half each) instead of an axe, apart from the one in five bearded axes; monsters wield and chop trees with either, preferring a fighting axe in `hwep[]` (right after the morning star); the tin opener table in `eat.c` accepts both; `Barb.des` and `vecna.des` name "hatchet". The fighting axe's weight (50) lets it be used in the off hand at Expert or Master two-weapon skill; the hatchet fits at Skilled.
 
 Checked in a full rebuild and in wizard mode: wishing for "hatchet", "fighting axe" and "axe" gave a hatchet, a fighting axe and a hatchet; `#enhance` still lists "axe"; a temporary hook (removed afterwards) printed weights 30, 50, 60 for hatchet, fighting axe and morning star, probabilities 16 and 16, damage 6/4 and 8/8, and `hitval()` +1 and +2 against a newt (0 for the morning star, battle-axe and bearded axe). Also ran the `use` and `items` stress tests.
+
+## Batch 286: war hammer buffed
+
+`src/objects.c` and `src/weapon.c`. No object numbers change, so saves load; war hammers already in a save keep their old stored weight of 50 until something recomputes it.
+
+- **War hammer**: weight 50 -> **30**, damage d4+1 small / d4 large -> **d8 small / d6 large**, **+1 to hit** (new). The "+1 small" bonus in `dmgval()` (the `WAR_HAMMER` case next to the mace and flail) is removed, since d8 is the whole small-monster damage now. It was weaker than the mace, and only Mjollnir (a war hammer) made it worth wielding; real war hammers were light and handy, like a mace. Mjollnir weighs 30 too, being a war hammer.
+- At weight 30 it fits the off hand at Skilled two-weapon skill (limit 30).
+
+Checked with a temporary hook (removed afterwards): 4000 `dmgval()` rolls against a newt gave 1 to 8 and against a titan 1 to 6, weight 30, `hitval()` +1. Also ran the `use` and `items` stress tests.

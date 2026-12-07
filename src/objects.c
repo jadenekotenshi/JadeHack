@@ -298,8 +298,7 @@ WEAPON("morning star", (char *)0,
 	1, 0, 0, 15, 60, 10,  4,  6, 0, B,   P_MACE, IRON, HI_METAL),
 						/* +d4 small, +1 large */
 WEAPON("war hammer", (char *)0,
-	1, 0, 0, 15, 50,  5,  4,  4, 0, B,   P_HAMMER, IRON, HI_METAL),
-						/* +1 small */
+	1, 0, 0, 15, 30,  5,  8,  6, 1, B,   P_HAMMER, IRON, HI_METAL),
 WEAPON("club", (char *)0,
 	1, 0, 0, 15, 30,  3,  6,  3, 0, B,   P_MACE, WOOD, HI_WOOD),
 #ifdef KOPS

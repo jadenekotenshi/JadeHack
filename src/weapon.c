@@ -276,7 +276,6 @@ struct monst *mon;
 		case CROSSBOW_BOLT:
 		case SILVER_CROSSBOW_BOLT:
 		case MACE:
-		case WAR_HAMMER:
 		case FLAIL:
 		case SPETUM:
 		case TRIDENT:		tmp++; break;
