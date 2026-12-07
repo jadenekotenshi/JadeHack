@@ -98,7 +98,7 @@ const struct Role roles[] = {
 	/* Init   Lower  Higher */
 	{ 10, 0,  0,10,  1, 0 },	/* Hit points */
 	{  1, 4,  0, 1,  0, 2 },10,	/* Energy */
-	10, 3, 1, 2, 10, A_CHA, SPE_SLEEP,   -4
+	10, 3, 1, 2,  6, A_CHA, SPE_SLEEP,   -4
 },
 {	{"Caveman", "Cavewoman"}, {
 	{"Troglodyte",  0},
@@ -225,7 +225,7 @@ const struct Role roles[] = {
 	/* Init   Lower  Higher */
 	{ 11, 0,  0,10,  1, 0 },	/* Hit points */
 	{  1, 0,  0, 1,  0, 1 },12,	/* Energy */
-	10, 6, 0, 2,  9, A_INT, SPE_TELEPORT_AWAY,   -4
+	10, 6, 0, 1,  9, A_INT, SPE_TELEPORT_AWAY,   -4
 },
 {	{"Priest", "Priestess"}, {
 	{"Aspirant",    0},
@@ -275,7 +275,7 @@ const struct Role roles[] = {
 	/* Init   Lower  Higher */
 	{ 11, 0,  0,10,  1, 0 },	/* Hit points */
 	{  1, 0,  0, 1,  0, 1 },12,	/* Energy */
-	10, 6, 0, 2,  9, A_CHA, SPE_CAUSE_FEAR,   -4
+	10, 6, 0, 1,  9, A_CHA, SPE_CAUSE_FEAR,   -4
 },
   /* Note:  Rogue precedes Ranger so that use of `-R' on the command line
      retains its traditional meaning. */
@@ -442,7 +442,7 @@ const struct Role roles[] = {
 	/* Init   Lower  Higher */
 	{ 12, 0,  0, 8,  1, 0 },	/* Hit points */
 	{  4, 3,  0, 2,  0, 2 },10,	/* Energy */
-	0, 2,-2, 2, 10, A_WIS, SPE_CHARM_MONSTER,   -4
+	0, 2,-2, 3, 10, A_WIS, SPE_CHARM_MONSTER,   -4
 },
 {	{"Wizard", 0}, {
 	{"Evoker",      0},

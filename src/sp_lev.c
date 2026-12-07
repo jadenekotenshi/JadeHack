@@ -1808,14 +1808,6 @@ struct mkroom	*croom;
 	if (named)
 	    otmp = oname(otmp, o->name.str);
 
-	/* Perseus's statue on Medusa's level may hold a bag of holding; like
-	   a weapon, such a bag has the usual one in twenty chance of being
-	   the Wallet of Perseus (bags of holding are never artifacts
-	   elsewhere) */
-	if (otmp->otyp == BAG_OF_HOLDING && Is_medusa_level(&u.uz) &&
-		!named && !otmp->oartifact && !rn2(artifact_chance(20)))
-	    otmp = mk_artifact(otmp, (aligntyp)A_NONE);
-
 	if (o->eroded) {
 	    if (o->eroded < 0) otmp->oerodeproof = 1;
 	    else {

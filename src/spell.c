@@ -1440,6 +1440,9 @@ int spell;
 	    spellid(spell) == SPE_RESTORE_ABILITY ||
 	    spellid(spell) == SPE_REMOVE_CURSE) splcaster += special;
 
+	/* an athame, like a staff, makes casting come easier */
+	if (uwep && is_athame(uwep)) splcaster -= 3;
+
 	if (splcaster > 20) splcaster = 20;
 
 	/* Calculate learned ability */
@@ -1556,11 +1559,11 @@ int spell;
 		}
 	}
 
-	/* Any athame, and the wizard staff, give a small bonus to every school.
-	 * A school athame does the same and, in its own school, helps like the
-	 * matching staff does: fully for a witch or a bard, a bit less for
-	 * anyone else. */
-	if (uwep && (is_athame(uwep) || uwep->otyp == WIZARD_STAFF))
+	/* The wizard staff gives a small bonus to every school (an athame's
+	 * is -3 on the casting penalty above).  A school athame, in its own
+	 * school, helps like the matching staff does: fully for a witch or a
+	 * bard, a bit less for anyone else. */
+	if (uwep && uwep->otyp == WIZARD_STAFF)
 		chance += 10;
 	/* a witch's hat is worth half an athame to most and a whole one to
 	 * a witch or wizard */
@@ -1585,7 +1588,7 @@ int spell;
 		       fight better than they cast, do not */
 		    if (Role_if(PM_WITCH) || Role_if(PM_HEALER))
 			abonus = abonus * 3 / 2;
-		    chance += abonus - 10;	/* the plain athame's 10 is in */
+		    chance += abonus - 10;	/* less what a plain athame's -3 is worth */
 		}
 	}
 

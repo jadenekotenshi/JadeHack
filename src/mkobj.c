@@ -582,6 +582,12 @@ boolean artif;
 		case OILSKIN_SACK:
 		case SCROLL_CASE:
 		case BAG_OF_HOLDING:	mkbox_cnts(otmp);
+					/* a bag of holding may be the Wallet of
+					   Perseus, at a weapon's artifact odds */
+					if (otmp->otyp == BAG_OF_HOLDING &&
+					    artif && !rn2(artifact_chance(20)))
+					    otmp = mk_artifact(otmp,
+							(aligntyp)A_NONE);
 					break;
 #ifdef TOURIST
 		case EXPENSIVE_CAMERA:

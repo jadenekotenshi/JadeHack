@@ -283,9 +283,10 @@ A("Nenya",			RIN_COLD_RESISTANCE,
 
 /*
  *	The Wallet of Perseus (as in SLASH'EM): an unaligned bag of holding
- *	that shrinks its contents even more (see bag_contents_weight()).  It
- *	is never generated at random, only as a sacrifice gift (never the
- *	first one), by wishing, or from bones.
+ *	that shrinks its contents even more (see bag_contents_weight()).  A
+ *	random or level-file bag of holding (Sokoban's, Perseus's on
+ *	Medusa's level) becomes it one time in twenty (mksobj()); it is
+ *	also a sacrifice gift (never the first one), a wish, or from bones.
  */
 A("The Wallet of Perseus",	BAG_OF_HOLDING,
 	SPFX_RESTR, 0, 0,
