@@ -190,6 +190,7 @@ the off hand only with certain partners (Batch 43); Orcrist and Sting are the ex
 - **Food:** jerky, grapefruit, roast chicken (a chicken killed or cooked by fire or lightning), charred newt (Batch 22, 92, 157). Old non-corpse food only rots when it really is old.
 - **Tools and containers:** **cauldron** (brew, stew, scry), **scroll case** (holds scrolls only; they weigh 1 each), broom (a ridden weapon-tool), lenses of searching (Batch 139, 195, 204).
 - **Scrolls:** **ice** (aimed frost blast), **flood**, **antimagic**, **shocking grasp**, **repair**; scrolls of fire are now aimed (Batch 20, 95-96, 107, 184, 214). Destroy armor works as in NetHack 5.0 and is rarer (Batch 166, 189).
+- **Wand of wishing:** can now be generated at random, with probability 1 in 1000 among wands (taken from sleep), always (1:1d3), and with a base price of 12500 zm so a shop's one is out of an early player's reach and takes some cleverness to get (Batch 294).
 - **Wands:** **stasis** (freezes monsters on the level), **stinking fog**, **acid** (Batch 19, 20, 94); monsters now carry and zap stinking fog too (Batch 278).
 - **Object properties** after EvilHack: weapons and armor may carry properties such as flaming, freezing, shocking, venomous, draining, thundering, and ESP/searching/warning/excellence/fumbling/hunger (Batch 26).
 - Many extra potion, ring, scroll and spellbook appearances; potion, scroll, glove, boot and weapon generation odds were rebalanced.

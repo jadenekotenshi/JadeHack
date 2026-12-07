@@ -2721,3 +2721,13 @@ Checked with a temporary hook (removed afterwards): 5000 `dmgval()` rolls gave t
 - **Multishot** (`throw_obj()`): a **human** firing an ordinary **arrow** from an ordinary **bow** (`ARROW` from `BOW`) now has the same +1 to the shot limit that an elf gets with elven arrows from an elven bow and an orc gets with orcish arrows from an orcish bow, so `rnd(multishot)` can give two shots even at no skill. It stacks with the skill and role bonuses (a Ranger's, for instance). Gnomes have no such bonus in this code (there is none for crossbows either); the case was added next to the elf and orc ones.
 
 Checked in wizard mode: a temporary hook (removed afterwards) printed dart 1..4 both sizes, shuriken 1..6 +1 to hit, sickle weight 30; and a human Valkyrie (bow skill restricted, so no skill bonus) wielded a bow and fired 20 volleys from a stack of 60 arrows with `f`: 27 arrows were used, where one shot per volley would have used exactly 20. Also ran the `use` and `items` stress tests.
+
+## Batch 294: random wands of wishing
+
+`src/objects.c` only; no object numbers change.
+
+- **Generation probability** of the wand of wishing 0 -> **1** (in 1000 among wands, so about one random wand in a thousand), taken from the wand of sleep, 41 -> **40**.
+- **Base price** 500 -> **12500 zm** (`oc_cost` is a `short`, which holds it; the shop code uses `long`), so a wand of wishing that turns up in an early wand shop is out of reach and getting it needs some cleverness. Selling it brings in correspondingly more.
+- **Charges**: no change was needed. `mksobj()` already gives a wand of wishing 1d3 charges (`rnd(3)`) and sets it as recharged once (`recharged = 1`, so recharging it again makes it explode), except that the wand generated on the Castle level gets `recharged = 0` (it can be recharged once, to 3 charges, safely); that exception is unchanged.
+
+Checked with a temporary hook (removed afterwards): 40000 random wands gave 40 of wishing (and 1594 of sleep), every wishing wand with `recharged` 1 and 1, 2 or 3 charges (13, 12 and 15), and the hook read price 12500, probability 1 and sleep probability 40. Also ran the `use` and `items` stress tests.
