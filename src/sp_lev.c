@@ -1779,6 +1779,14 @@ struct mkroom	*croom;
 	      default:	break;	/* Otherwise it's random and we're happy
 				 * with what mkobj gave us! */
 	}
+	/* a random weapon or armor that a level file makes blessed or uncursed
+	   is never worse than +0 (it would be a curse's enchantment on an
+	   uncursed object); an enchantment the level file gives is kept */
+	if (o->spe == -127 && !artsub && otmp->spe < 0 &&
+		(o->curse_state == 1 || o->curse_state == 2) &&
+		(otmp->oclass == WEAPON_CLASS || otmp->oclass == ARMOR_CLASS ||
+		 is_weptool(otmp)))
+	    otmp->spe = 0;
 
 	/*	corpsenm is "empty" if -1, random if -2, otherwise specific */
 	if (o->corpsenm == NON_PM - 1) otmp->corpsenm = rndmonnum();

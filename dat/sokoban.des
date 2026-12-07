@@ -518,49 +518,102 @@ DOOR:closed,(17,15)
 REGION:(18,10,22,16),lit,"zoo",filled,irregular
 
 #soko_prize()
-  IF [50%] {
-    OBJECT:('"',"amulet of reflection"),$place[0]
-  } ELSE {
-    OBJECT:('(',"bag of holding"),$place[0]
+  # the real prize: an amulet of reflection, a bag of holding or a ring of
+  # free action, one in three each (SWITCH [n] picks rn2(n), so the cases
+  # are 0 to n-1)
+  SWITCH [3] {
+    CASE 0:
+      OBJECT:('"',"amulet of reflection"),$place[0]
+      BREAK
+    CASE 1:
+      OBJECT:('(',"bag of holding"),$place[0]
+      BREAK
+    CASE 2:
+      OBJECT:('=',"free action"),$place[0]
+      BREAK
   }
   ENGRAVING:$place[0],burn,"Elbereth"
   ENGRAVING:$place[1],burn,"Elbereth"
   ENGRAVING:$place[2],burn,"Elbereth"
-  # the two decoys: one random weapon, armor, ring, scroll or potion each
-  # (never an amulet or a bag), every class equally likely.  (SWITCH [n]
-  # picks rn2(n), so the cases are 0 to n-1.)
-  SWITCH [5] {
+  # the two decoys: one random weapon, armor, stack of 2-4 scrolls,
+  # spellbook, stack of 2-4 potions or wand each (never a ring, an amulet
+  # or a bag), every kind equally likely.  Never cursed, and (sp_lev.c)
+  # never worse than +0, so a decoy is a gamble but not garbage.  The
+  # potions are always one of the eleven in $pots.  The scrolls are drawn
+  # from $scrolls, which lists every scroll except amnesia, punishment,
+  # flood (and mail) about as often as they are found at random (one entry
+  # per ten points of generation chance, at least one).  Each array is
+  # shuffled and its first entry taken.
+  $pots = OBJECT:{ ('!',"healing"), ('!',"extra healing"), ('!',"full healing"), ('!',"gain energy"), ('!',"gain ability"), ('!',"restore ability"), ('!',"gain level"), ('!',"levitation"), ('!',"water"), ('!',"see invisible"), ('!',"invisibility") }
+  $scrolls = OBJECT:{
+    ('?',"enchant armor"), ('?',"enchant armor"), ('?',"enchant armor"), ('?',"enchant armor"),
+    ('?',"enchant armor"), ('?',"enchant armor"), ('?',"enchant armor"), ('?',"enchant armor"),
+    ('?',"destroy armor"), ('?',"destroy armor"), ('?',"destroy armor"), ('?',"destroy armor"),
+    ('?',"confuse monster"), ('?',"confuse monster"), ('?',"confuse monster"),
+    ('?',"confuse monster"), ('?',"scare monster"), ('?',"scare monster"),
+    ('?',"scare monster"), ('?',"scare monster"), ('?',"remove curse"), ('?',"remove curse"),
+    ('?',"remove curse"), ('?',"remove curse"), ('?',"remove curse"), ('?',"remove curse"),
+    ('?',"remove curse"), ('?',"remove curse"), ('?',"enchant weapon"), ('?',"enchant weapon"),
+    ('?',"enchant weapon"), ('?',"enchant weapon"), ('?',"enchant weapon"),
+    ('?',"enchant weapon"), ('?',"enchant weapon"), ('?',"enchant weapon"),
+    ('?',"create monster"), ('?',"create monster"), ('?',"create monster"),
+    ('?',"create monster"), ('?',"taming"), ('?',"taming"), ('?',"genocide"), ('?',"light"),
+    ('?',"light"), ('?',"light"), ('?',"light"), ('?',"light"), ('?',"light"), ('?',"light"),
+    ('?',"light"), ('?',"teleportation"), ('?',"teleportation"), ('?',"teleportation"),
+    ('?',"teleportation"), ('?',"teleportation"), ('?',"teleportation"),
+    ('?',"gold detection"), ('?',"gold detection"), ('?',"gold detection"),
+    ('?',"food detection"), ('?',"food detection"), ('?',"identify"), ('?',"identify"),
+    ('?',"identify"), ('?',"identify"), ('?',"identify"), ('?',"identify"), ('?',"identify"),
+    ('?',"identify"), ('?',"identify"), ('?',"magic mapping"), ('?',"magic mapping"),
+    ('?',"magic mapping"), ('?',"magic mapping"), ('?',"fire"), ('?',"fire"), ('?',"fire"),
+    ('?',"earth"), ('?',"charging"), ('?',"charging"), ('?',"stinking cloud"),
+    ('?',"stinking cloud"), ('?',"ice"), ('?',"ice"), ('?',"antimagic"), ('?',"antimagic"),
+    ('?',"shocking grasp"), ('?',"shocking grasp"), ('?',"shocking grasp"), ('?',"repair"),
+    ('?',"repair"), ('?',"repair"), ('?',"tempest"), ('?',"tempest"), ('?',"blank paper"),
+    ('?',"blank paper"), ('?',"blank paper")
+  }
+  SHUFFLE:$pots
+  SHUFFLE:$scrolls
+  SWITCH [6] {
     CASE 0:
-      OBJECT:')',$place[1]
+      OBJECT:')',$place[1],uncursed
       BREAK
     CASE 1:
-      OBJECT:'[',$place[1]
+      OBJECT:'[',$place[1],uncursed
       BREAK
     CASE 2:
-      OBJECT:'=',$place[1]
+      OBJECT:$scrolls[0],$place[1],uncursed,quantity:1d3 + 1
       BREAK
     CASE 3:
-      OBJECT:'?',$place[1]
+      OBJECT:'+',$place[1],uncursed
       BREAK
     CASE 4:
-      OBJECT:'!',$place[1]
+      OBJECT:$pots[0],$place[1],uncursed,quantity:1d3 + 1
+      BREAK
+    CASE 5:
+      OBJECT:'/',$place[1],uncursed
       BREAK
   }
-  SWITCH [5] {
+  SHUFFLE:$pots
+  SHUFFLE:$scrolls
+  SWITCH [6] {
     CASE 0:
-      OBJECT:')',$place[2]
+      OBJECT:')',$place[2],uncursed
       BREAK
     CASE 1:
-      OBJECT:'[',$place[2]
+      OBJECT:'[',$place[2],uncursed
       BREAK
     CASE 2:
-      OBJECT:'=',$place[2]
+      OBJECT:$scrolls[0],$place[2],uncursed,quantity:1d3 + 1
       BREAK
     CASE 3:
-      OBJECT:'?',$place[2]
+      OBJECT:'+',$place[2],uncursed
       BREAK
     CASE 4:
-      OBJECT:'!',$place[2]
+      OBJECT:$pots[0],$place[2],uncursed,quantity:1d3 + 1
+      BREAK
+    CASE 5:
+      OBJECT:'/',$place[2],uncursed
       BREAK
   }
 
@@ -652,48 +705,101 @@ DOOR:closed,(17,12)
 DOOR:closed,(17,14)
 REGION:(18,09,22,15),lit,"zoo",filled,irregular
 #soko_prize()
-  IF [50%] {
-    OBJECT:('"',"amulet of reflection"),$place[0]
-  } ELSE {
-    OBJECT:('(',"bag of holding"),$place[0]
+  # the real prize: an amulet of reflection, a bag of holding or a ring of
+  # free action, one in three each (SWITCH [n] picks rn2(n), so the cases
+  # are 0 to n-1)
+  SWITCH [3] {
+    CASE 0:
+      OBJECT:('"',"amulet of reflection"),$place[0]
+      BREAK
+    CASE 1:
+      OBJECT:('(',"bag of holding"),$place[0]
+      BREAK
+    CASE 2:
+      OBJECT:('=',"free action"),$place[0]
+      BREAK
   }
   ENGRAVING:$place[0],burn,"Elbereth"
   ENGRAVING:$place[1],burn,"Elbereth"
   ENGRAVING:$place[2],burn,"Elbereth"
-  # the two decoys: one random weapon, armor, ring, scroll or potion each
-  # (never an amulet or a bag), every class equally likely.  (SWITCH [n]
-  # picks rn2(n), so the cases are 0 to n-1.)
-  SWITCH [5] {
+  # the two decoys: one random weapon, armor, stack of 2-4 scrolls,
+  # spellbook, stack of 2-4 potions or wand each (never a ring, an amulet
+  # or a bag), every kind equally likely.  Never cursed, and (sp_lev.c)
+  # never worse than +0, so a decoy is a gamble but not garbage.  The
+  # potions are always one of the eleven in $pots.  The scrolls are drawn
+  # from $scrolls, which lists every scroll except amnesia, punishment,
+  # flood (and mail) about as often as they are found at random (one entry
+  # per ten points of generation chance, at least one).  Each array is
+  # shuffled and its first entry taken.
+  $pots = OBJECT:{ ('!',"healing"), ('!',"extra healing"), ('!',"full healing"), ('!',"gain energy"), ('!',"gain ability"), ('!',"restore ability"), ('!',"gain level"), ('!',"levitation"), ('!',"water"), ('!',"see invisible"), ('!',"invisibility") }
+  $scrolls = OBJECT:{
+    ('?',"enchant armor"), ('?',"enchant armor"), ('?',"enchant armor"), ('?',"enchant armor"),
+    ('?',"enchant armor"), ('?',"enchant armor"), ('?',"enchant armor"), ('?',"enchant armor"),
+    ('?',"destroy armor"), ('?',"destroy armor"), ('?',"destroy armor"), ('?',"destroy armor"),
+    ('?',"confuse monster"), ('?',"confuse monster"), ('?',"confuse monster"),
+    ('?',"confuse monster"), ('?',"scare monster"), ('?',"scare monster"),
+    ('?',"scare monster"), ('?',"scare monster"), ('?',"remove curse"), ('?',"remove curse"),
+    ('?',"remove curse"), ('?',"remove curse"), ('?',"remove curse"), ('?',"remove curse"),
+    ('?',"remove curse"), ('?',"remove curse"), ('?',"enchant weapon"), ('?',"enchant weapon"),
+    ('?',"enchant weapon"), ('?',"enchant weapon"), ('?',"enchant weapon"),
+    ('?',"enchant weapon"), ('?',"enchant weapon"), ('?',"enchant weapon"),
+    ('?',"create monster"), ('?',"create monster"), ('?',"create monster"),
+    ('?',"create monster"), ('?',"taming"), ('?',"taming"), ('?',"genocide"), ('?',"light"),
+    ('?',"light"), ('?',"light"), ('?',"light"), ('?',"light"), ('?',"light"), ('?',"light"),
+    ('?',"light"), ('?',"teleportation"), ('?',"teleportation"), ('?',"teleportation"),
+    ('?',"teleportation"), ('?',"teleportation"), ('?',"teleportation"),
+    ('?',"gold detection"), ('?',"gold detection"), ('?',"gold detection"),
+    ('?',"food detection"), ('?',"food detection"), ('?',"identify"), ('?',"identify"),
+    ('?',"identify"), ('?',"identify"), ('?',"identify"), ('?',"identify"), ('?',"identify"),
+    ('?',"identify"), ('?',"identify"), ('?',"magic mapping"), ('?',"magic mapping"),
+    ('?',"magic mapping"), ('?',"magic mapping"), ('?',"fire"), ('?',"fire"), ('?',"fire"),
+    ('?',"earth"), ('?',"charging"), ('?',"charging"), ('?',"stinking cloud"),
+    ('?',"stinking cloud"), ('?',"ice"), ('?',"ice"), ('?',"antimagic"), ('?',"antimagic"),
+    ('?',"shocking grasp"), ('?',"shocking grasp"), ('?',"shocking grasp"), ('?',"repair"),
+    ('?',"repair"), ('?',"repair"), ('?',"tempest"), ('?',"tempest"), ('?',"blank paper"),
+    ('?',"blank paper"), ('?',"blank paper")
+  }
+  SHUFFLE:$pots
+  SHUFFLE:$scrolls
+  SWITCH [6] {
     CASE 0:
-      OBJECT:')',$place[1]
+      OBJECT:')',$place[1],uncursed
       BREAK
     CASE 1:
-      OBJECT:'[',$place[1]
+      OBJECT:'[',$place[1],uncursed
       BREAK
     CASE 2:
-      OBJECT:'=',$place[1]
+      OBJECT:$scrolls[0],$place[1],uncursed,quantity:1d3 + 1
       BREAK
     CASE 3:
-      OBJECT:'?',$place[1]
+      OBJECT:'+',$place[1],uncursed
       BREAK
     CASE 4:
-      OBJECT:'!',$place[1]
+      OBJECT:$pots[0],$place[1],uncursed,quantity:1d3 + 1
+      BREAK
+    CASE 5:
+      OBJECT:'/',$place[1],uncursed
       BREAK
   }
-  SWITCH [5] {
+  SHUFFLE:$pots
+  SHUFFLE:$scrolls
+  SWITCH [6] {
     CASE 0:
-      OBJECT:')',$place[2]
+      OBJECT:')',$place[2],uncursed
       BREAK
     CASE 1:
-      OBJECT:'[',$place[2]
+      OBJECT:'[',$place[2],uncursed
       BREAK
     CASE 2:
-      OBJECT:'=',$place[2]
+      OBJECT:$scrolls[0],$place[2],uncursed,quantity:1d3 + 1
       BREAK
     CASE 3:
-      OBJECT:'?',$place[2]
+      OBJECT:'+',$place[2],uncursed
       BREAK
     CASE 4:
-      OBJECT:'!',$place[2]
+      OBJECT:$pots[0],$place[2],uncursed,quantity:1d3 + 1
+      BREAK
+    CASE 5:
+      OBJECT:'/',$place[2],uncursed
       BREAK
   }

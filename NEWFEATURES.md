@@ -62,7 +62,7 @@ Mephistopheles lives in the Sanctum (Batch 26); themed rooms (ice, spider
 nest, statuary, three altars, garden, ghost, trap room, and more, Batch 17);
 **mimic shops** (a "general store" at least half full of mimics; heroes with searching, telepathy or warning sense something eerie, and the shopkeeper sometimes lets slip "Heh heh heh", Batch 118, 253);
 acid pools and shallow water in level files; new random graves.
-The top level of **Sokoban** has "Elbereth" burned into the floor of all three treasure closets, but only one holds the real prize (an amulet of reflection or a bag of holding). The other two hold a single decoy: a random weapon, armor, ring, scroll or potion, never an amulet or a bag (Batch 275).
+The top level of **Sokoban** has "Elbereth" burned into the floor of all three treasure closets, but only one holds the real prize (an amulet of reflection, a bag of holding or a ring of free action, one in three each). The other two hold a single decoy: a random weapon, armor, spellbook, wand, stack of 2-4 scrolls (never amnesia, punishment or flood) or stack of 2-4 potions (healing, extra healing, full healing, gain energy, gain ability, restore ability, gain level, levitation, water, see invisible or invisibility), never cursed and never worse than +0, and never a ring, amulet or bag (Batch 275, 281).
 
 ## Monsters
 
