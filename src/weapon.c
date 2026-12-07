@@ -282,9 +282,6 @@ struct monst *mon;
 		case TRIDENT:		tmp++; break;
 
 		case BATTLE_AXE:
-		case BILL_GUISARME:
-		case GUISARME:
-		case LUCERN_HAMMER:
 		case MORNING_STAR:
 		case BROADSWORD:
 		case ELVEN_BROADSWORD:
@@ -295,6 +292,9 @@ struct monst *mon;
 		case RANSEUR:		/* 2d8 */
 		case BARDICHE:		/* 2d8 */
 		case VOULGE:		/* 2d8 */
+		case GUISARME:		/* 2d8 (small only) */
+		case BILL_GUISARME:	/* 2d8 (small only) */
+		case LUCERN_HAMMER:	/* 2d8 (small only) */
 		case KRIEGSMESSER:	tmp += rnd(8); break;	/* 2d8 */
 		case ACID_VENOM:	tmp += rnd(6); break;
 	    }

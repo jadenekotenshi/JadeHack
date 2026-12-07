@@ -2677,3 +2677,11 @@ Checked with a temporary hook (removed afterwards): 20000 `dmgval()` rolls per w
 `src/objects.c` only; no object numbers change. **Main gauche**: d6/d4 -> **d4/d3**, the same as the dagger. Its to-hit (+0, against the dagger's +2), weight 10 and everything else are unchanged.
 
 Checked with a temporary hook (removed afterwards): 5000 `dmgval()` rolls gave main gauche 1 to 4 against a newt and 1 to 3 against a titan, identical to a dagger's. Also ran the `use` and `items` stress tests.
+
+## Batch 289: guisarme, bill-guisarme and lucern hammer: 2d8 against small monsters
+
+`src/objects.c` and `src/weapon.c` (`dmgval()`); no object numbers change.
+
+- The three polearms whose damage was d4 against small monsters only now do **2d8** against small ones: the small die goes d4 -> **d8** in `objects.c`, plus an extra `rnd(8)` in the small-monster part of `dmgval()` (next to the ranseur, bardiche and voulge); their old +d4 small extra is removed. **Large-monster damage is unchanged** (guisarme d8, bill-guisarme d10, lucern hammer d6), so these three now hit small monsters harder than large ones.
+
+Checked with a temporary hook (removed afterwards): 20000 `dmgval()` rolls per weapon gave 2 to 16, average 9.0, against a newt for all three, and against a titan the old 1 to 8 (avg 4.5), 1 to 10 (avg 5.5) and 1 to 6 (avg 3.5). Also ran the `use` and `items` stress tests.

@@ -274,15 +274,15 @@ WEAPON("dwarvish mattock", "broad pick",
 WEAPON("fauchard", "pole sickle",
 	0, 0, 1,  0, 60,  5,  6,  8, 0, P|S, P_POLEARMS, IRON, HI_METAL),
 WEAPON("guisarme", "pruning hook",
-	0, 0, 1,  0, 80,  5,  4,  8, 0, S,   P_POLEARMS, IRON, HI_METAL),
-						/* +1d4 small */
+	0, 0, 1,  0, 80,  5,  8,  8, 0, S,   P_POLEARMS, IRON, HI_METAL),
+						/* +d8 small (2d8) */
 WEAPON("bill-guisarme", "hooked polearm",
-	0, 0, 1,  0,120,  7,  4, 10, 0, P|S, P_POLEARMS, IRON, HI_METAL),
-						/* +1d4 small */
+	0, 0, 1,  0,120,  7,  8, 10, 0, P|S, P_POLEARMS, IRON, HI_METAL),
+						/* +d8 small (2d8) */
 /* other */
 WEAPON("lucern hammer", "pronged polearm",
-	0, 0, 1,  0,150,  7,  4,  6, 0, B|P, P_POLEARMS, IRON, HI_METAL),
-						/* +1d4 small */
+	0, 0, 1,  0,150,  7,  8,  6, 0, B|P, P_POLEARMS, IRON, HI_METAL),
+						/* +d8 small (2d8) */
 WEAPON("bec de corbin", "beaked polearm",
 	0, 0, 1,  0,100,  8,  8,  6, 0, B|P, P_POLEARMS, IRON, HI_METAL),
 
