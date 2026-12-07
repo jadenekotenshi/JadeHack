@@ -267,6 +267,9 @@ struct monst *mon;
 		case GLAIVE:		/* 2d8 */
 		case HALBERD:		/* 2d8 */
 		case FAUCHARD:		/* 2d8 */
+		case GUISARME:		/* 2d8 */
+		case BILL_GUISARME:	/* 2d8 */
+		case LUCERN_HAMMER:	/* 2d8 */
 		case BEC_DE_CORBIN:	tmp += rnd(8); break;	/* 2d8 */
 		case ELVEN_BROADSWORD:	tmp += rnd(6); break;	/* 2d6 */
 		case DAO:		tmp += rnd(4); break;	/* d6+d4 */
@@ -300,9 +303,9 @@ struct monst *mon;
 		case HALBERD:		/* 2d8 */
 		case FAUCHARD:		/* 2d8 */
 		case BEC_DE_CORBIN:	/* 2d8 */
-		case GUISARME:		/* 2d8 (small only) */
-		case BILL_GUISARME:	/* 2d8 (small only) */
-		case LUCERN_HAMMER:	/* 2d8 (small only) */
+		case GUISARME:		/* 2d8 */
+		case BILL_GUISARME:	/* 2d8 */
+		case LUCERN_HAMMER:	/* 2d8 */
 		case KRIEGSMESSER:	tmp += rnd(8); break;	/* 2d8 */
 		case ACID_VENOM:	tmp += rnd(6); break;
 	    }

@@ -2695,3 +2695,13 @@ Checked with a temporary hook (removed afterwards): 20000 `dmgval()` rolls per w
 - **Kriegsmesser**: against large monsters it is now d6 (was d8) plus `d(2,6)`, i.e. **3d6** like the two-handed sword; against small ones it is still 2d8. Its comment in `objects.c` (which said "2d6") is corrected.
 
 Checked with a temporary hook (removed afterwards): 20000 `dmgval()` rolls per weapon against a newt and a titan gave every polearm except the guisarme family 2 to 16 (average 9.0) both ways; the guisarme, bill-guisarme and lucern hammer 2 to 16 against the newt and 1 to 8, 1 to 10, 1 to 6 against the titan; kriegsmesser 2 to 16 (avg 9.0) small, 3 to 18 (avg 10.5) large, equal to the two-handed sword's 3 to 18 (avg 10.5) large; battle-axe 7.0 / 8.5 and tsurugi 8.5 / 11.5 unchanged. Also ran the `use` and `items` stress tests.
+
+## Batch 291: the remaining polearms made to match
+
+`src/objects.c` and `src/weapon.c` (`dmgval()`); no object numbers change. The historical polearms were hard to tell apart, so they are now all nearly the same (Batch 290 did the six weaker ones).
+
+- **Ranseur, bardiche, voulge, guisarme, bill-guisarme and lucern hammer** are 2d8 against **both** sizes now (the last three were 2d8 against small monsters only; their large-monster dice, d8, d10 and d6, are now d8 plus an `rnd(8)` like the rest).
+- **Weights**: ranseur 50 -> **65**, bardiche 120 -> **85**, voulge 125 -> **70**, guisarme 80 -> **75**, bill-guisarme 120 -> **85**, lucern hammer 150 -> **85**. With Batch 290's (partisan 80, spetum 70, glaive 75, halberd 85, fauchard 65, bec de corbin 80) every polearm weighs **65 to 85**.
+- The **halberd** is still the only polearm generated at random (probability 8; the rest stay 0, their historical confusion being the reason); to-hit stays +0 for all.
+
+Checked with a temporary hook (removed afterwards): 20000 `dmgval()` rolls per polearm against a newt and a titan gave 2 to 16, average 9.0, for all twelve in both sizes, and the weights and probabilities above. Also ran the `use` and `items` stress tests.

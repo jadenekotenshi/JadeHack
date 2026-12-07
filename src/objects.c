@@ -248,7 +248,7 @@ WEAPON("partisan", "vulgar polearm",
 	0, 0, 1,  0, 80, 10,  8,  8, 0, P,   P_POLEARMS, IRON, HI_METAL),
 						/* +d8 both (2d8) */
 WEAPON("ranseur", "hilted polearm",
-	0, 0, 1,  0, 50,  6,  8,  8, 0, P,   P_POLEARMS, IRON, HI_METAL),
+	0, 0, 1,  0, 65,  6,  8,  8, 0, P,   P_POLEARMS, IRON, HI_METAL),
 						/* +d8 both (2d8) */
 WEAPON("spetum", "forked polearm",
 	0, 0, 1,  0, 70,  5,  8,  8, 0, P,   P_POLEARMS, IRON, HI_METAL),
@@ -263,10 +263,10 @@ WEAPON("halberd", "angled poleaxe",
 	0, 0, 1,  8, 85, 10,  8,  8, 0, P|S, P_POLEARMS, IRON, HI_METAL),
 						/* +d8 both (2d8) */
 WEAPON("bardiche", "long poleaxe",
-	0, 0, 1,  0,120,  7,  8,  8, 0, S,   P_POLEARMS, IRON, HI_METAL),
+	0, 0, 1,  0, 85,  7,  8,  8, 0, S,   P_POLEARMS, IRON, HI_METAL),
 						/* +d8 both (2d8) */
 WEAPON("voulge", "pole cleaver",
-	0, 0, 1,  0,125,  5,  8,  8, 0, S,   P_POLEARMS, IRON, HI_METAL),
+	0, 0, 1,  0, 70,  5,  8,  8, 0, S,   P_POLEARMS, IRON, HI_METAL),
 						/* +d8 both (2d8) */
 WEAPON("dwarvish mattock", "broad pick",
 	0, 0, 1, 13,120, 50, 12,  8,-1, B,   P_PICK_AXE, IRON, HI_METAL),
@@ -276,15 +276,15 @@ WEAPON("fauchard", "pole sickle",
 	0, 0, 1,  0, 65,  5,  8,  8, 0, P|S, P_POLEARMS, IRON, HI_METAL),
 						/* +d8 both (2d8) */
 WEAPON("guisarme", "pruning hook",
-	0, 0, 1,  0, 80,  5,  8,  8, 0, S,   P_POLEARMS, IRON, HI_METAL),
-						/* +d8 small (2d8) */
+	0, 0, 1,  0, 75,  5,  8,  8, 0, S,   P_POLEARMS, IRON, HI_METAL),
+						/* +d8 both (2d8) */
 WEAPON("bill-guisarme", "hooked polearm",
-	0, 0, 1,  0,120,  7,  8, 10, 0, P|S, P_POLEARMS, IRON, HI_METAL),
-						/* +d8 small (2d8) */
+	0, 0, 1,  0, 85,  7,  8,  8, 0, P|S, P_POLEARMS, IRON, HI_METAL),
+						/* +d8 both (2d8) */
 /* other */
 WEAPON("lucern hammer", "pronged polearm",
-	0, 0, 1,  0,150,  7,  8,  6, 0, B|P, P_POLEARMS, IRON, HI_METAL),
-						/* +d8 small (2d8) */
+	0, 0, 1,  0, 85,  7,  8,  8, 0, B|P, P_POLEARMS, IRON, HI_METAL),
+						/* +d8 both (2d8) */
 WEAPON("bec de corbin", "beaked polearm",
 	0, 0, 1,  0, 80,  8,  8,  8, 0, B|P, P_POLEARMS, IRON, HI_METAL),
 						/* +d8 both (2d8) */
