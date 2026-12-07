@@ -2564,3 +2564,14 @@ Only level files change (no save change); a realm level already entered keeps it
 An uncursed or blessed scroll of repair that finds no eroded item now says "Your skin burns for a moment." A cursed one (which never mends anything) still says "Your skin burns!", so the two cases can be told apart. Only the message in `src/read.c` changes (no save change).
 
 Checked in wizard mode: an uncursed scroll read with nothing eroded gave "for a moment", a cursed one gave "burns!". Not rerun: blessed (same branch as uncursed) or the stress tests (a message change only).
+
+## Batch 278: monsters get and use wands of stinking fog
+
+Monsters already knew how to zap a wand of stinking fog (`find_offensive()` and `use_offensive()` in `src/muse.c`: from a distance, at a hero who is lined up and not poison resistant, a line of gas clouds), but nothing ever gave them one. Two gaps closed:
+
+- `rnd_offensive_item()`: a monster of difficulty above 6 can now be generated with a wand of stinking fog (one more entry in the same list as the wands of fire, cold, lightning and acid, so about 1 in 15 of their offensive items).
+- `searches_for_item()`: monsters now pick up a wand of stinking fog from the floor, like the other attack wands.
+
+Only code changes (no save change; monsters already on a level keep what they have).
+
+Checked in wizard mode with a temporary hook in the build tree (removed afterwards): an ogre king asked for an offensive item 3000 times gave stinking fog 193 times and acid 211; an ogre king given a charged wand zapped it at the hero from four squares away in all three runs ("The ogre king zaps a balsa wand!"), the clouds killed a chicken and a little dog and made the hero cough and spit blood. Also ran the `use` and `items` stress tests.

@@ -1615,7 +1615,7 @@ struct monst *mtmp;
 # endif
 		) return 0;
 	if (difficulty > 7 && !rn2(35)) return WAN_DEATH;
-	switch (rn2(9 - (difficulty < 4) + 5 * (difficulty > 6))) {
+	switch (rn2(9 - (difficulty < 4) + 6 * (difficulty > 6))) {
 		case 0: {
 		    struct obj *helmet = which_armor(mtmp, W_ARMH);
 
@@ -1635,6 +1635,7 @@ struct monst *mtmp;
 		case 11: return WAN_COLD;
 		case 12: return WAN_LIGHTNING;
 		case 13: return WAN_ACID;
+		case 14: return WAN_STINKING_FOG;
 	}
 	/*NOTREACHED*/
 	return 0;
@@ -2058,6 +2059,7 @@ struct obj *obj;
 	    if (objects[typ].oc_dir == RAY ||
 		    typ == WAN_STRIKING ||
 		    typ == WAN_TELEPORTATION ||
+		    typ == WAN_STINKING_FOG ||
 		    typ == WAN_CREATE_MONSTER)
 		return TRUE;
 	    break;
