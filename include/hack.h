@@ -104,7 +104,10 @@ NEARDATA extern coord bhitpos;	/* place where throw or zap hits or stops */
 #define MATCH_WARN_OF_MON(mon)	 (Warn_of_mon && flags.warntype && \
 		   		 ((flags.warntype == (unsigned long)(mon)->data->mlet) || \
 						(flags.warntype == S_WERE && (mon)->data->mflags2 & M2_WERE) || \
-					   (flags.warntype == S_UNDEAD && (mon)->data->mflags2 & M2_UNDEAD)))
+					   (flags.warntype == S_UNDEAD && (mon)->data->mflags2 & M2_UNDEAD) || \
+					   (flags.warntype == S_ORCDEMON && \
+					    ((mon)->data->mlet == S_ORC || (mon)->data->mlet == S_IMP || \
+					     (mon)->data->mlet == S_DEMON || ((mon)->data->mflags2 & M2_ORC)))))
 
 #include "trap.h"
 #include "flag.h"

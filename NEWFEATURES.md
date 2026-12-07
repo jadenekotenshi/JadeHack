@@ -156,6 +156,7 @@ Artifact weapons and armor made at random (on the floor, in containers or on mon
 | The Lyre of Orpheus | wooden harp | neutral (Bard quest) | Magic resistance; `#invoke` tames. |
 | The Boline of Cerridwen | sickle | neutral (Witch) | Spell bonuses; `#invoke` brews potions. |
 | The Besom of Hecate | broom | neutral (Witch quest) | Flies, boosts every spell school, restores Pw. |
+| Glamdring | elven broadsword | lawful | +d5 to hit and +d6 damage against chaotic monsters (not neutrals); warns of orcs, imps and demons while wielded. Not self-willed; can be made by naming an elven broadsword "Glamdring". Orcrist now does +d8 against orcs (Batch 280). |
 
 Existing artifacts also changed: Grayswandir, Frost Brand (now a broadsword),
 Fire Brand (broadsword), Keolewa, Vorpal Blade, Sunsword, Werebane and

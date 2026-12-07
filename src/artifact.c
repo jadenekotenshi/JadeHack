@@ -923,15 +923,15 @@ long wp_mask;
 		 * are wielded artifacts.  this may change in the future but for now
 		 * this is probably the smallest change to clean things up without
 		 * screwing around adding more M2 flags */
-		if (spfx & (SPFX_DCLAS | SPFX_DFLAG2)) {
+		if (spfx & (SPFX_DCLAS | SPFX_DFLAG2 | SPFX_DCHAOS)) {
 			if (on) {
-				if (spfx & SPFX_DCLAS)
+				if (spfx & (SPFX_DCLAS | SPFX_DCHAOS))
 					flags.warntype = oart->mtype;
 				else
 					flags.warntype |= spec_m2(otmp);
 				EWarn_of_mon |= wp_mask;
 			} else {
-				if (spfx & SPFX_DCLAS)
+				if (spfx & (SPFX_DCLAS | SPFX_DCHAOS))
 					flags.warntype = 0L;
 				else
 					flags.warntype &= ~spec_m2(otmp);
@@ -1088,7 +1088,11 @@ struct monst *mtmp;
 	yours = (mtmp == &youmonst);
 	ptr = mtmp->data;
 
-	if (weap->spfx & SPFX_DMONS) {
+	if (weap->spfx & SPFX_DCHAOS) {
+	    /* chaotic only: neutrals and the unaligned don't count */
+	    return yours ? (u.ualign.type == A_CHAOTIC) :
+			   (ptr->maligntyp < 0 && ptr->maligntyp != A_NONE);
+	} else if (weap->spfx & SPFX_DMONS) {
 	    return (ptr == &mons[(int)weap->mtype]);
 	} else if (weap->spfx & SPFX_DCLAS) {
 	    /* S_UNDEAD and S_WERE are not real monster classes: they stand for

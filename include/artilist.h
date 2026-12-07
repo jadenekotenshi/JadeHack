@@ -96,11 +96,22 @@ A("Grimtooth",			ORCISH_DAGGER,
  */
 A("Orcrist",			ELVEN_BROADSWORD,
 	(SPFX_WARN|SPFX_DCLAS), 0, S_ORC,
-	PHYS(5,4),	SPDF_NONE,	NO_CARY,	0, A_CHAOTIC, NON_PM, PM_ELF, 2000L ),
+	PHYS(5,8),	SPDF_NONE,	NO_CARY,	0, A_CHAOTIC, NON_PM, PM_ELF, 2000L ),
 
 A("Sting",			ELVEN_DAGGER,
 	(SPFX_WARN|SPFX_DCLAS), 0, S_SPIDER,
 	PHYS(5,3),	SPDF_NONE,	NO_CARY,	0, A_CHAOTIC, NON_PM, PM_ELF, 800L ),
+/*
+ *	Glamdring, the other elven blade of Gondolin: a lawful elven broadsword
+ *	(not self-willed, not restricted, so anyone may use it and it can be
+ *	made by naming an elven broadsword).  +d5 to hit and +d6 damage against
+ *	chaotic monsters (spec_applies(): not neutral, not unaligned), and it
+ *	warns of orcs, imps and demons while wielded (S_ORCDEMON, hack.h).
+ *	Orcrist hits harder (d8) but only orcs.
+ */
+A("Glamdring",			ELVEN_BROADSWORD,
+	(SPFX_WARN|SPFX_DCHAOS), 0, S_ORCDEMON,
+	PHYS(5,6),	SPDF_NONE,	NO_CARY,	0, A_LAWFUL, NON_PM, NON_PM, 2000L ),
 /*
  *	Magicbane is a bit different!  Its magic fanfare
  *	unbalances victims in addition to doing some damage.

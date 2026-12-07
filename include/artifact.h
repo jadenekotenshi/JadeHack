@@ -31,7 +31,8 @@
 #define SPFX_DFLAG1 0x0400000L	/* attack bonus on monsters w/ mflags1 flag */
 #define SPFX_DFLAG2 0x0800000L	/* attack bonus on monsters w/ mflags2 flag */
 #define SPFX_DALIGN 0x1000000L	/* attack bonus on non-aligned monsters  */
-#define SPFX_DBONUS 0x1F00000L	/* attack bonus mask */
+#define SPFX_DCHAOS 0x80000000L	/* attack bonus on chaotic monsters (not neutral, not unaligned) */
+#define SPFX_DBONUS 0x81F00000L	/* attack bonus mask */
 #define SPFX_XRAY   0x2000000L	/* gives X-RAY vision to player */
 #define SPFX_REFLECT 0x4000000L  /* Reflection */
 #define SPFX_STR	  0x8000000L   /* item bestows STR 18(**) */

@@ -2358,6 +2358,7 @@ boolean from_user;
 	   strncmpi(bp, "tooled horn", 11) &&
 	   strncmpi(bp, "food ration", 11) &&
 	   strncmpi(bp, "meat ring", 9) &&
+	   strncmpi(bp, "glamdring", 9) &&	/* not a "ring" (the Glamdring sword) */
 	   strncmpi(bp, "scroll case", 11)
 	)
 	for (i = 0; i < (int)(sizeof wrpsym); i++) {
