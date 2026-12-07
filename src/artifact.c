@@ -2642,6 +2642,11 @@ struct obj *pri, *sec;
     if (!sec || !sec->oartifact) return TRUE;
     /* only artifact weapons are restricted; other artifacts never matter */
     if (sec->oclass != WEAPON_CLASS && !is_weptool(sec)) return TRUE;
+    /* Orcrist and Sting go in the off hand beside any weapon, artifact or
+       not, whatever that weapon's own rules (even Grayswandir's); only
+       the feud with Grimtooth keeps them apart */
+    if (sec->oartifact == ART_STING || sec->oartifact == ART_ORCRIST)
+	return (boolean)(p != ART_GRIMTOOTH);
     /* Grayswandir, Frost Brand and Pernicimordax will not accept any
        off-hand artifact (and none of them is accepted in the off hand) */
     if (p == ART_GRAYSWANDIR || p == ART_FROST_BRAND ||
@@ -2650,9 +2655,6 @@ struct obj *pri, *sec;
     switch (sec->oartifact) {
 	case ART_GRIMTOOTH:
 	    return (boolean)(p != ART_STING && p != ART_ORCRIST);
-	case ART_STING:
-	case ART_ORCRIST:
-	    return (boolean)(p != ART_GRIMTOOTH);
 	/* Durandal is accepted in the off hand only beside Excalibur */
 	case ART_DURANDAL:
 	    return (boolean)(p == ART_EXCALIBUR);

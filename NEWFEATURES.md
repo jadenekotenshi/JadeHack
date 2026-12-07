@@ -160,7 +160,7 @@ Artifact weapons and armor made at random (on the floor, in containers or on mon
 Existing artifacts also changed: Grayswandir, Frost Brand (now a broadsword),
 Fire Brand (broadsword), Keolewa, Vorpal Blade, Sunsword, Werebane and
 Grimtooth (Batch 24, 38, 48, 52, 61, 88, 198).  Artifacts can be wielded in
-the off hand only with certain partners (Batch 43).
+the off hand only with certain partners (Batch 43); Orcrist and Sting are the exception and go in the off hand beside any weapon (except Grimtooth) (Batch 279).
 
 ## Weapons
 
