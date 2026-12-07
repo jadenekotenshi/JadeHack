@@ -195,6 +195,11 @@ int shotlimit;
 		if (obj->otyp == ORCISH_ARROW && uwep &&
 				uwep->otyp == ORCISH_BOW) multishot++;
 		break;
+	    case PM_HUMAN:
+		/* ordinary arrows from an ordinary bow */
+		if (obj->otyp == ARROW && uwep && uwep->otyp == BOW)
+		    multishot++;
+		break;
 	    default:
 		break;	/* No bonus */
 	    }

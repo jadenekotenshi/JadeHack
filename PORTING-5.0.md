@@ -2711,3 +2711,13 @@ Checked with a temporary hook (removed afterwards): 20000 `dmgval()` rolls per p
 `src/objects.c` only; no object numbers change. **Knife**: d3/d2 -> **d4/d3**, the same as the dagger; its to-hit stays +0 (the dagger has +2). The **sickle** (d6/d3, +0 to hit, weight 20) is left as it is, more damage than a plain dagger in exchange for worse accuracy; the scalpel and stiletto are unchanged.
 
 Checked with a temporary hook (removed afterwards): 5000 `dmgval()` rolls gave the knife 1 to 4 against a newt and 1 to 3 against a titan, the same as the dagger (sickle 1 to 6 and 1 to 3). Also ran the `use` and `items` stress tests.
+
+## Batch 293: darts, shuriken, sickle weight, and humans with bows
+
+`src/objects.c` and `src/dothrow.c`; no object numbers change.
+
+- **Dart**: d3/d2 -> **d4/d4**. **Shuriken**: d8/d6, +2 to hit -> **d6/d6, +1 to hit** (a smaller gap between the two, which share the dart skill).
+- **Sickle**: weight 20 -> **30** (still d6/d3 at +0 to hit: more damage than a dagger for worse accuracy).
+- **Multishot** (`throw_obj()`): a **human** firing an ordinary **arrow** from an ordinary **bow** (`ARROW` from `BOW`) now has the same +1 to the shot limit that an elf gets with elven arrows from an elven bow and an orc gets with orcish arrows from an orcish bow, so `rnd(multishot)` can give two shots even at no skill. It stacks with the skill and role bonuses (a Ranger's, for instance). Gnomes have no such bonus in this code (there is none for crossbows either); the case was added next to the elf and orc ones.
+
+Checked in wizard mode: a temporary hook (removed afterwards) printed dart 1..4 both sizes, shuriken 1..6 +1 to hit, sickle weight 30; and a human Valkyrie (bow skill restricted, so no skill bonus) wielded a bow and fired 20 volleys from a stack of 60 arrows with `f`: 27 arrows were used, where one shot per volley would have used exactly 20. Also ran the `use` and `items` stress tests.

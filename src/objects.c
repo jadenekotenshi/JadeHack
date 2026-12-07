@@ -104,9 +104,9 @@ PROJECTILE("silver crossbow bolt", (char *)0,
 		1, 8, 1, 4, 6, 6, 0, SILVER, -P_CROSSBOW, HI_SILVER),
 
 WEAPON("dart", (char *)0,
-	1, 1, 0, 30,  1,  2,  3,  2, 0, P,   -P_DART, IRON, HI_METAL),
+	1, 1, 0, 30,  1,  2,  4,  4, 0, P,   -P_DART, IRON, HI_METAL),
 WEAPON("shuriken", "throwing star",
-	0, 1, 0, 30,  1,  5,  8,  6, 2, P,   -P_DART, IRON, HI_METAL),
+	0, 1, 0, 30,  1,  5,  6,  6, 1, P,   -P_DART, IRON, HI_METAL),
 WEAPON("boomerang", (char *)0,
 	1, 1, 0, 13,  5, 20, 10, 10, 0, 0,   -P_BOOMERANG, WOOD, HI_WOOD),
 
@@ -162,7 +162,7 @@ WEAPON("crysknife", (char *)0,
 	1, 0, 0,  0, 20,100, 10, 10, 3, P,   P_DAGGER, MINERAL, CLR_WHITE),
 /* a curved reaping blade: -1 to hit when thrown (see thitmonst) */
 WEAPON("sickle", (char *)0,
-	1, 0, 0,  8, 20,  6,  6,  3, 0, S,   P_DAGGER, IRON, HI_METAL),
+	1, 0, 0,  8, 30,  6,  6,  3, 0, S,   P_DAGGER, IRON, HI_METAL),
 
 /* the small axes get a to-hit bonus: their heads bite through armor */
 WEAPON("hatchet", (char *)0,
