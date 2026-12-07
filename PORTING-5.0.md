@@ -2790,3 +2790,9 @@ Checked in wizard mode with a Wizard casting a level-2 matter spell that failed 
 `src/role.c`. The **Bard** and the **Tourist** had a +1 penalty on emergency (healing) spells, apparently a slip. Both are now **-1**, a bonus like the other healing-minded roles. Nothing else in their spell columns changed, and the other roles are untouched.
 
 Checked in wizard mode with a Bard (Cha 18, experience level 1) who learned healing, extra healing, cure blindness and remove curse: cure blindness went from 71% to 65% failure, and extra healing and remove curse from 96% to 93%, while sleep and healing stayed at 0%. The Tourist uses the same field. Also ran the `use` and `items` stress tests.
+
+## Batch 303: parrying weapons stack with bracers
+
+`src/do_wear.c` (`find_ac()`). The **main gauche** and **swordbreaker** give 1 + their enchantment as armor class while wielded (or while the off-hand weapon in two-weapon combat), and that used to be merged with a worn pair of bracers so that only the better of the two counted, which hid the weapon's bonus from anyone wearing bracers. It now simply **adds to** whatever the bracers give. Two parrying weapons held together still do not stack (the better one counts), and an enchantment of -2 or worse still gives nothing and never a penalty.
+
+Checked in wizard mode with a Wizard (AC 6): plain bracers took it to 5, then a +2 main gauche wielded to 2 (the full 3 on top of the bracers), a +2 swordbreaker also gave 2, and a -2 main gauche left it at 5 with no penalty. Also ran the `use` and `items` stress tests.

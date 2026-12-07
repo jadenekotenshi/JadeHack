@@ -1973,19 +1973,14 @@ find_ac()
 	    uac -= sb;
 	}
 	/* parrying daggers and main gauches, wielded in either hand; two of
-	   them (or one plus bracers) do not stack, the better one counts */
+	   them do not stack, the better one counts, but it does stack with
+	   bracers (an enchantment below -1 gives nothing, never a penalty) */
 	{
-	    int pb = 0, bb = 0;
+	    int pb = 0;
 	    if (is_parry_wep(uwep)) pb = 1 + uwep->spe;
 	    if (u.twoweap && is_parry_wep(uswapwep) && 1 + uswapwep->spe > pb)
 		pb = 1 + uswapwep->spe;
-	    if (is_bracers(uarms)) {
-		bb = ARM_BONUS(uarms);
-		if (P_SKILL(P_SHIELD) >= P_BASIC)
-		    bb += (P_SKILL(P_SHIELD) >= P_EXPERT) ? 3 :
-			  (P_SKILL(P_SHIELD) >= P_SKILLED) ? 2 : 1;
-	    }
-	    if (pb > bb) uac -= (pb - bb);
+	    if (pb > 0) uac -= pb;
 	}
 	/* the Lancea Longini adds half its enchantment to your armor class */
 	if (uwep && uwep->oartifact == ART_LANCEA_LONGINI && uwep->spe > 1)
