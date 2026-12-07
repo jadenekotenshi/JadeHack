@@ -246,23 +246,24 @@ struct monst *mon;
 		case PARTISAN:		tmp++; break;
 
 		case FLAIL:
-		case RANSEUR:
 		case BROADSWORD:	/* d6+d4 */
 		case RUNESWORD:		/* d6+d4 */
-		case VOULGE:		tmp += rnd(4); break;
+					tmp += rnd(4); break;
 
 		case ACID_VENOM:
 		case HALBERD:
 		case SPETUM:		tmp += rnd(6); break;
 
 		case BATTLE_AXE:
-		case BARDICHE:
 		case TRIDENT:		tmp += d(2,4); break;
 
 		case TSURUGI:
 		case DWARVISH_MATTOCK:
 		case TWO_HANDED_SWORD:	tmp += d(2,6); break;
 
+		case RANSEUR:		/* 2d8 */
+		case BARDICHE:		/* 2d8 */
+		case VOULGE:		/* 2d8 */
 		case KRIEGSMESSER:	tmp += rnd(8); break;	/* 2d8 */
 		case ELVEN_BROADSWORD:	tmp += rnd(6); break;	/* 2d6 */
 		case DAO:		tmp += rnd(4); break;	/* d6+d4 */
@@ -281,19 +282,19 @@ struct monst *mon;
 		case TRIDENT:		tmp++; break;
 
 		case BATTLE_AXE:
-		case BARDICHE:
 		case BILL_GUISARME:
 		case GUISARME:
 		case LUCERN_HAMMER:
 		case MORNING_STAR:
-		case RANSEUR:
 		case BROADSWORD:
 		case ELVEN_BROADSWORD:
 		case RUNESWORD:
-		case VOULGE:
 		case DAO:		tmp += rnd(4); break;
 
 		case CRYSTEEL_FALCHION:	tmp++; break;
+		case RANSEUR:		/* 2d8 */
+		case BARDICHE:		/* 2d8 */
+		case VOULGE:		/* 2d8 */
 		case KRIEGSMESSER:	tmp += rnd(8); break;	/* 2d8 */
 		case ACID_VENOM:	tmp += rnd(6); break;
 	    }

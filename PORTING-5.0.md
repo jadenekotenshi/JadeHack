@@ -2659,3 +2659,15 @@ Checked in a full rebuild and in wizard mode: wishing for "hatchet", "fighting a
 - At weight 30 it fits the off hand at Skilled two-weapon skill (limit 30).
 
 Checked with a temporary hook (removed afterwards): 4000 `dmgval()` rolls against a newt gave 1 to 8 and against a titan 1 to 6, weight 30, `hitval()` +1. Also ran the `use` and `items` stress tests.
+
+## Batch 287: polearms, lance, stiletto, bolts, boomerang
+
+`src/objects.c` and `src/weapon.c` (`dmgval()`); no object numbers change, so saves load.
+
+- **Ranseur, bardiche, voulge** (the polearms whose base damage was d4 on both sizes): base dice d4/d4 -> **d8/d8**, plus an extra `rnd(8)` in `dmgval()` for both sizes, so **2d8** (the way the kriegsmesser already did it; average 9). Their old extras (+d4 for the ranseur and voulge, +d4 small / +2d4 large for the bardiche) are removed, since 2d8 replaces them. Weights, to-hit and the other polearms are unchanged. The other d4-small polearms (guisarme, bill-guisarme, lucern hammer) were not changed.
+- **Lance**: weight 180 -> **100**.
+- **Stiletto**: d3/d2 -> **d4/d4**, to hit 0 -> **+2** (like the other daggers). The knife (d3/d2) and scalpel are unchanged.
+- **Crossbow bolt and silver crossbow bolt**: d4/d6 -> **d6/d6**. The +1 each bolt already got in `dmgval()` stays, so a bolt does d6+1 against either size (average 4.5).
+- **Boomerang**: d9/d9 -> **d10/d10**.
+
+Checked with a temporary hook (removed afterwards): 20000 `dmgval()` rolls per weapon against a newt and a titan gave the ranseur, bardiche and voulge 2 to 16, average 9.0 in both sizes; stiletto 1 to 4 (+2 to hit); bolts 2 to 7; boomerang 1 to 10; lance weight 100. Also ran the `use` and `items` stress tests.

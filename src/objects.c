@@ -99,16 +99,16 @@ PROJECTILE("burst arrow", "shimmery blue arrow",
 PROJECTILE("sleep arrow", "narrow arrow",
 		0,  1, 1, 30, 4, 4, 0, METAL, -P_BOW, CLR_MAGENTA),
 PROJECTILE("crossbow bolt", (char *)0,
-		1, 39, 1, 2, 4, 6, 0, IRON, -P_CROSSBOW, HI_METAL),
+		1, 39, 1, 2, 6, 6, 0, IRON, -P_CROSSBOW, HI_METAL),
 PROJECTILE("silver crossbow bolt", (char *)0,
-		1, 8, 1, 4, 4, 6, 0, SILVER, -P_CROSSBOW, HI_SILVER),
+		1, 8, 1, 4, 6, 6, 0, SILVER, -P_CROSSBOW, HI_SILVER),
 
 WEAPON("dart", (char *)0,
 	1, 1, 0, 30,  1,  2,  3,  2, 0, P,   -P_DART, IRON, HI_METAL),
 WEAPON("shuriken", "throwing star",
 	0, 1, 0, 30,  1,  5,  8,  6, 2, P,   -P_DART, IRON, HI_METAL),
 WEAPON("boomerang", (char *)0,
-	1, 1, 0, 13,  5, 20,  9,  9, 0, 0,   -P_BOOMERANG, WOOD, HI_WOOD),
+	1, 1, 0, 13,  5, 20, 10, 10, 0, 0,   -P_BOOMERANG, WOOD, HI_WOOD),
 
 /* spears */
 WEAPON("spear", (char *)0,
@@ -155,7 +155,7 @@ WEAPON("knife", (char *)0,
 WEAPON("main gauche", (char *)0,
 	1, 1, 0, 11, 10,  6,  6,  4, 0, P|S, P_DAGGER, IRON, HI_METAL),
 WEAPON("stiletto", (char *)0,
-	1, 1, 0,  6,  5,  4,  3,  2, 0, P|S, P_DAGGER, IRON, HI_METAL),
+	1, 1, 0,  6,  5,  4,  4,  4, 2, P|S, P_DAGGER, IRON, HI_METAL),
 WEAPON("worm tooth", (char *)0,
 	1, 0, 0,  0, 20,  2,  2,  2, 0, 0,   P_DAGGER, 0, CLR_WHITE),
 WEAPON("crysknife", (char *)0,
@@ -248,25 +248,25 @@ WEAPON("partisan", "vulgar polearm",
 	0, 0, 1,  0, 80, 10,  6,  6, 0, P,   P_POLEARMS, IRON, HI_METAL),
 						/* +1 large */
 WEAPON("ranseur", "hilted polearm",
-	0, 0, 1,  0, 50,  6,  4,  4, 0, P,   P_POLEARMS, IRON, HI_METAL),
-						/* +d4 both */
+	0, 0, 1,  0, 50,  6,  8,  8, 0, P,   P_POLEARMS, IRON, HI_METAL),
+						/* +d8 both (2d8) */
 WEAPON("spetum", "forked polearm",
 	0, 0, 1,  0, 50,  5,  6,  6, 0, P,   P_POLEARMS, IRON, HI_METAL),
 						/* +1 small, +d6 large */
 WEAPON("glaive", "single-edged polearm",
 	0, 0, 1,  0, 75,  6,  6, 10, 0, S,   P_POLEARMS, IRON, HI_METAL),
 WEAPON("lance", (char *)0,
-	1, 0, 0,  8,180, 10,  6,  8, 0, P,   P_LANCE, IRON, HI_METAL),
+	1, 0, 0,  8,100, 10,  6,  8, 0, P,   P_LANCE, IRON, HI_METAL),
 /* axe-type */
 WEAPON("halberd", "angled poleaxe",
 	0, 0, 1,  8,150, 10, 10,  6, 0, P|S, P_POLEARMS, IRON, HI_METAL),
 						/* +1d6 large */
 WEAPON("bardiche", "long poleaxe",
-	0, 0, 1,  0,120,  7,  4,  4, 0, S,   P_POLEARMS, IRON, HI_METAL),
-						/* +1d4 small, +2d4 large */
+	0, 0, 1,  0,120,  7,  8,  8, 0, S,   P_POLEARMS, IRON, HI_METAL),
+						/* +d8 both (2d8) */
 WEAPON("voulge", "pole cleaver",
-	0, 0, 1,  0,125,  5,  4,  4, 0, S,   P_POLEARMS, IRON, HI_METAL),
-						/* +d4 both */
+	0, 0, 1,  0,125,  5,  8,  8, 0, S,   P_POLEARMS, IRON, HI_METAL),
+						/* +d8 both (2d8) */
 WEAPON("dwarvish mattock", "broad pick",
 	0, 0, 1, 13,120, 50, 12,  8,-1, B,   P_PICK_AXE, IRON, HI_METAL),
 
