@@ -2705,3 +2705,9 @@ Checked with a temporary hook (removed afterwards): 20000 `dmgval()` rolls per w
 - The **halberd** is still the only polearm generated at random (probability 8; the rest stay 0, their historical confusion being the reason); to-hit stays +0 for all.
 
 Checked with a temporary hook (removed afterwards): 20000 `dmgval()` rolls per polearm against a newt and a titan gave 2 to 16, average 9.0, for all twelve in both sizes, and the weights and probabilities above. Also ran the `use` and `items` stress tests.
+
+## Batch 292: knife damage
+
+`src/objects.c` only; no object numbers change. **Knife**: d3/d2 -> **d4/d3**, the same as the dagger; its to-hit stays +0 (the dagger has +2). The **sickle** (d6/d3, +0 to hit, weight 20) is left as it is, more damage than a plain dagger in exchange for worse accuracy; the scalpel and stiletto are unchanged.
+
+Checked with a temporary hook (removed afterwards): 5000 `dmgval()` rolls gave the knife 1 to 4 against a newt and 1 to 3 against a titan, the same as the dagger (sickle 1 to 6 and 1 to 3). Also ran the `use` and `items` stress tests.

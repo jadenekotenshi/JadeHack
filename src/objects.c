@@ -151,7 +151,7 @@ WEAPON("athame of enchantment", "athame", 0, 0, 0, 2, 10, 300,  4,  3, 2, S, P_D
 WEAPON("scalpel", (char *)0,
 	1, 1, 0,  0,  5,  6,  3,  3, 2, S,   P_DAGGER, METAL, HI_METAL),
 WEAPON("knife", (char *)0,
-	1, 1, 0, 13,  5,  4,  3,  2, 0, P|S, P_DAGGER, IRON, HI_METAL),
+	1, 1, 0, 13,  5,  4,  4,  3, 0, P|S, P_DAGGER, IRON, HI_METAL),
 WEAPON("main gauche", (char *)0,
 	1, 1, 0, 11, 10,  6,  4,  3, 0, P|S, P_DAGGER, IRON, HI_METAL),
 WEAPON("stiletto", (char *)0,
