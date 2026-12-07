@@ -70,3 +70,4 @@ src/nethack
 src/vis_tab.c
 src/config.h-t
 src/hack.h-t
+__pycache__/
