@@ -2626,3 +2626,15 @@ Checked in wizard mode with a temporary hook in the build tree (removed afterwar
 - The **burn itself is unchanged**: still d10 per turn, halved (rounded up) in boots, none if acid resistant, levitating or flying. Water walking does not help against it. The confirmation question, and travel and running avoiding the pool, are unchanged as well.
 
 Checked in wizard mode with a temporary hook (removed afterwards) that put the hero in an acid pool wearing chain mail (iron) and a small shield and called `acid_pool_burn()` 300 times for three outfits: water walking boots (burn 300 of 300 turns, damage 1 to 5, boots, mail and shield all uncorroded), fooproof water walking boots (the same), and, as a control, iron shoes (damage 1 to 5, mail and shield both corroded to the maximum, "thoroughly corroded"). Also ran the `use` and `items` stress tests.
+
+## Batch 284: gloves of expertise count for two-weapon fighting, and Master gets bonuses
+
+`src/weapon.c`. Saves are not affected.
+
+- `eff_wskill()` (the rank raised by gloves of expertise: restricted and unskilled count as Basic, Basic as Skilled, Skilled as Expert, Expert as Master) now also covers **two-weapon combat**, not only the weapon skills. It is used for the two-weapon to-hit and damage bonus (`weapon_hit_bonus()`, `weapon_dam_bonus()`), for both weapons: the bonus is still the lower of the two-weapon skill and the skill of the weapon swung, now each taken with the gloves' rank. Before, the gloves had no effect at all while two-weapon fighting, because the bonus came from the raw skills and the weapon's own boost was not used.
+- **New Master row**, reachable only through the gloves (no role can train two-weapon combat past Expert): **+2 to hit and +3 damage**, on both weapons. The other rows are unchanged: Restricted/Unskilled -6/-3, Basic -4/0, Skilled -2/+1, Expert 0/+2.
+- The off-hand **weight limit** also uses the boosted skill (20 at Basic, 30 at Skilled, 50 at Expert); Master has the same limit as Expert, 50.
+- `#enhance` flags two-weapon combat with "+" like the other skills (it goes through the same `glove_boosted()`), and enlightenment, while fighting with two weapons, reports the two-weapon skill ("Master at two-weapon combat (Expert without your gloves of expertise)") in place of the wielded weapon's.
+- Unchanged: the 75% to-hit cap for an unskilled weapon (`find_roll_to_hit()` in `uhitm.c`) and lance jousting still use the real skills, as they did for the gloves and single weapons.
+
+Checked in wizard mode with a temporary hook (removed afterwards) that wielded two daggers, set `u.twoweap`, and printed `weapon_hit_bonus()` and `weapon_dam_bonus()` for the main and off hand for every combination of Basic, Skilled and Expert in both skills, with and without the gloves: without them nothing changed from the old table; with them every rank counted one higher, Basic with Basic gave -2/+1, Skilled with Skilled 0/+2, and Expert with Expert **+2/+3**, with the same values in both hands. Also ran the `use` and `items` stress tests.

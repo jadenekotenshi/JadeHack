@@ -849,6 +849,15 @@ char *buf;
     int type;
 
     if (!uwep) return (char *)0;
+    /* fighting with two weapons: the two-weapon skill is the one raised */
+    if (u.twoweap && glove_boosted(P_TWO_WEAPON_COMBAT)) {
+	Sprintf(buf, "%s at %s (%s without your gloves of expertise)",
+		rank_name(eff_wskill(P_TWO_WEAPON_COMBAT)),
+		P_NAME(P_TWO_WEAPON_COMBAT),
+		P_RESTRICTED(P_TWO_WEAPON_COMBAT) ? "restricted" :
+		    rank_name(P_SKILL(P_TWO_WEAPON_COMBAT)));
+	return buf;
+    }
     type = weapon_type(uwep);
     if (type <= P_NONE || type > P_LAST_WEAPON || !glove_boosted(type))
 	return (char *)0;
@@ -1273,9 +1282,10 @@ uwep_skill_type()
 	return weapon_type(uwep);
 }
 
-/* effective skill in a weapon skill: gloves of expertise count as one rank
-   higher than the real skill (Expert becomes Master), and a restricted skill
-   counts as Basic (though it stays restricted and cannot be advanced) */
+/* effective skill in a weapon skill or in two-weapon combat: gloves of
+   expertise count as one rank higher than the real skill (Expert becomes
+   Master), and a restricted skill counts as Basic (though it stays restricted
+   and cannot be advanced) */
 STATIC_OVL int
 eff_wskill(type)
 int type;
@@ -1283,7 +1293,8 @@ int type;
 	int sk = P_SKILL(type);
 
 	if (uarmg && uarmg->otyp == GLOVES_OF_EXPERTISE &&
-	    type > P_NONE && type <= P_LAST_WEAPON && sk < P_MASTER) {
+	    ((type > P_NONE && type <= P_LAST_WEAPON) ||
+	     type == P_TWO_WEAPON_COMBAT) && sk < P_MASTER) {
 	    if (sk == P_ISRESTRICTED) sk = P_BASIC;
 	    else if (sk == P_UNSKILLED) sk = P_BASIC;
 	    else if (sk == P_BASIC) sk = P_SKILLED;
@@ -1370,8 +1381,9 @@ struct obj *weapon;
 		case P_MASTER:      bonus =  9; break;
 		}
 	} else if (type == P_TWO_WEAPON_COMBAT) {
-		skill = P_SKILL(P_TWO_WEAPON_COMBAT);
-		if (P_SKILL(wep_type) < skill) skill = P_SKILL(wep_type);
+		/* gloves of expertise raise both skills a rank */
+		skill = eff_wskill(P_TWO_WEAPON_COMBAT);
+		if (eff_wskill(wep_type) < skill) skill = eff_wskill(wep_type);
 		switch (skill) {
 			default: impossible(bad_skill, skill); /* fall through */
 			case P_ISRESTRICTED:
@@ -1379,6 +1391,7 @@ struct obj *weapon;
 			case P_BASIC:	bonus = -4; break;
 			case P_SKILLED:	bonus = -2; break;
 			case P_EXPERT:	bonus = 0; break;
+			case P_MASTER:	bonus = 2; break;
 		}
 		/* Heavy things are hard to use in your offhand unless you're
 		 * very good at what you're doing.
@@ -1387,12 +1400,13 @@ struct obj *weapon;
 		 * are very hard to find and people who are restricted can't
 		 * #twoweapon even at unskilled...
 		 */
-		switch (P_SKILL(P_TWO_WEAPON_COMBAT)) {
+		switch (eff_wskill(P_TWO_WEAPON_COMBAT)) {
 			default: impossible(bad_skill, P_SKILL(P_TWO_WEAPON_COMBAT));
 			case P_ISRESTRICTED:
 			case P_UNSKILLED:
 			case P_BASIC:		 maxweight = 20; break;	 /* daggers */
 			case P_SKILLED:	 maxweight = 30; break;	 /* shortswords and spears */
+			case P_MASTER:
 			case P_EXPERT:		 maxweight = 50; break;	 /* sabers, long swords and elven broadswords */
 		}
 		if (uswapwep->owt > maxweight) {
@@ -1460,8 +1474,8 @@ struct obj *weapon;
 	    case P_MASTER:	bonus =  3; break;
 	}
     } else if (type == P_TWO_WEAPON_COMBAT) {
-	skill = P_SKILL(P_TWO_WEAPON_COMBAT);
-	if (P_SKILL(wep_type) < skill) skill = P_SKILL(wep_type);
+	skill = eff_wskill(P_TWO_WEAPON_COMBAT);
+	if (eff_wskill(wep_type) < skill) skill = eff_wskill(wep_type);
 	switch (skill) {
 	    default:
 	    case P_ISRESTRICTED:
@@ -1469,6 +1483,7 @@ struct obj *weapon;
 	    case P_BASIC:	bonus = 0; break;
 	    case P_SKILLED:	bonus = 1; break;
 	    case P_EXPERT:	bonus = 2; break;
+	    case P_MASTER:	bonus = 3; break;
 	}
     } else if (type == P_BARE_HANDED_COMBAT) {
 	/*
