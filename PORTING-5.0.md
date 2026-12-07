@@ -2671,3 +2671,9 @@ Checked with a temporary hook (removed afterwards): 4000 `dmgval()` rolls agains
 - **Boomerang**: d9/d9 -> **d10/d10**.
 
 Checked with a temporary hook (removed afterwards): 20000 `dmgval()` rolls per weapon against a newt and a titan gave the ranseur, bardiche and voulge 2 to 16, average 9.0 in both sizes; stiletto 1 to 4 (+2 to hit); bolts 2 to 7; boomerang 1 to 10; lance weight 100. Also ran the `use` and `items` stress tests.
+
+## Batch 288: main gauche nerfed to dagger damage
+
+`src/objects.c` only; no object numbers change. **Main gauche**: d6/d4 -> **d4/d3**, the same as the dagger. Its to-hit (+0, against the dagger's +2), weight 10 and everything else are unchanged.
+
+Checked with a temporary hook (removed afterwards): 5000 `dmgval()` rolls gave main gauche 1 to 4 against a newt and 1 to 3 against a titan, identical to a dagger's. Also ran the `use` and `items` stress tests.
