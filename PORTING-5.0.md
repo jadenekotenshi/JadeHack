@@ -2617,3 +2617,12 @@ Level file only (`dat/mines.des`, all three Mines' End variants); saves are not 
 - **Elbereth:** burned (`burn`, so it does not scuff) where the luckstone is. In the Mimic of the Mines it is burned in **all seven niches** (including the empty one and the mimic ones) and in the Catacombs in all **three** closets, so the engraving does not show which closet is real; in the Wine Cellar it is on the four squares of the hoard.
 
 Checked in wizard mode with a temporary hook in the build tree (removed afterwards) that regenerated Mines' End 400 times in one game and, for each level, counted the Elbereth engravings (7, 4 and 3 in the three variants: 147, 130 and 123 levels), checked that an uncursed scroll of remove curse lay on a luckstone square with an Elbereth engraving, and that every engraving was burned. This held in every level but one: a random pit trap that the level generator had placed on the luckstone square of a Catacombs level had removed the engraving there (about 1 level in 400, and it is how pits always behave with engravings). Also ran the `use` and `items` stress tests.
+
+## Batch 283: water walking boots keep acid off the rest of your armor
+
+`acid_pool_burn()` in `src/hack.c`, one condition. Saves are not affected.
+
+- Standing in an acid pool in **water walking boots** (`Wwalking`) no longer lets the splashing corrode or rot your **shield** and your **body armor (or the cloak over it)**; that one-in-six-per-turn check is skipped. The boots themselves were already spared when wading in (the one-in-three boot erosion in `hack.c` has a `!Wwalking` test, Batch 111b), so now the whole outfit is safe.
+- The **burn itself is unchanged**: still d10 per turn, halved (rounded up) in boots, none if acid resistant, levitating or flying. Water walking does not help against it. The confirmation question, and travel and running avoiding the pool, are unchanged as well.
+
+Checked in wizard mode with a temporary hook (removed afterwards) that put the hero in an acid pool wearing chain mail (iron) and a small shield and called `acid_pool_burn()` 300 times for three outfits: water walking boots (burn 300 of 300 turns, damage 1 to 5, boots, mail and shield all uncorroded), fooproof water walking boots (the same), and, as a control, iron shoes (damage 1 to 5, mail and shield both corroded to the maximum, "thoroughly corroded"). Also ran the `use` and `items` stress tests.

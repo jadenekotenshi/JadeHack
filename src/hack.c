@@ -1607,8 +1607,9 @@ acid_pool_burn()
 	    u.uswallow || u.uinvulnerable)
 	    return;
 	/* the splashing eats at a shield and at body armor (or at the cloak
-	   covering it), resistant or not */
-	{
+	   covering it), resistant or not; water walking boots keep it from
+	   splashing up (they do not stop the burn itself) */
+	if (!Wwalking) {
 	    struct obj *pieces[2];
 	    int i;
 
