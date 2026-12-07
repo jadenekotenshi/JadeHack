@@ -465,8 +465,16 @@ register struct obj *spellbook;
 			    - 2*objects[booktype].oc_level
 			    + ((ublindf && is_lens_otyp(ublindf->otyp)) ? 2 : 0);
 			/* only wizards and witches know if a spell is too
-			   difficult */
-			if ((Role_if(PM_WIZARD) || Role_if(PM_WITCH)) &&
+			   difficult; healers, priests and ninja know it
+			   for their own schools (healing, clerical and
+			   escape) */
+			if ((Role_if(PM_WIZARD) || Role_if(PM_WITCH) ||
+			     (Role_if(PM_HEALER) &&
+			      spell_skilltype(booktype) == P_HEALING_SPELL) ||
+			     (Role_if(PM_PRIEST) &&
+			      spell_skilltype(booktype) == P_CLERIC_SPELL) ||
+			     (Role_if(PM_NINJA) &&
+			      spell_skilltype(booktype) == P_ESCAPE_SPELL)) &&
 			    read_ability < 20 &&
 			    !confused) {
 			    char qbuf[QBUFSZ];
