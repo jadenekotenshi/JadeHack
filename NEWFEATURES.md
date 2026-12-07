@@ -152,7 +152,7 @@ Artifact weapons and armor made at random (on the floor, in containers or on mon
 | Aegis | dwarvish roundshield | lawful | Reflection and petrification resistance. |
 | Arcanos Guard | crystal cuirass | neutral (Healer) | Energy regeneration, easier spellcasting, `#invoke` arcane burst. Survives polymorph and destroy armor. |
 | Narya / Nenya / Vilya | rings | unaligned | The Elven rings: fire, cold, and shock plus warning, with spells and Charisma bonuses.  Narya and Nenya add one d10 to hits (not stacking with each other); Vilya is the defensive ring.  Never lost down a sink. |
-| The Wallet of Perseus | bag of holding | unaligned | Contents weigh a third. |
+| The Wallet of Perseus | bag of holding | unaligned | Contents weigh a third. Not generated at random, but Perseus's statue on Medusa's level has a small chance of holding it (Batch 295). |
 | The Marauder's Map | scroll | chaotic (Pirate) | A magic mapping scroll that is never used up. |
 | The Treasury of Proteus | chest | chaotic (Pirate quest) | Magic resistance and Luck; light contents. |
 | The Lyre of Orpheus | wooden harp | neutral (Bard quest) | Magic resistance; `#invoke` tames. |
@@ -190,6 +190,7 @@ the off hand only with certain partners (Batch 43); Orcrist and Sting are the ex
 - **Food:** jerky, grapefruit, roast chicken (a chicken killed or cooked by fire or lightning), charred newt (Batch 22, 92, 157). Old non-corpse food only rots when it really is old.
 - **Tools and containers:** **cauldron** (brew, stew, scry), **scroll case** (holds scrolls only; they weigh 1 each), broom (a ridden weapon-tool), lenses of searching (Batch 139, 195, 204).
 - **Scrolls:** **ice** (aimed frost blast), **flood**, **antimagic**, **shocking grasp**, **repair**; scrolls of fire are now aimed (Batch 20, 95-96, 107, 184, 214). Destroy armor works as in NetHack 5.0 and is rarer (Batch 166, 189).
+- **Perseus's statue** (Medusa's level): the blessed +2 scimitar is now a blessed **+3 saber**, and when the statue holds a sack (half the time) one time in ten it is a **bag of holding**, which has a one in twenty chance of being the **Wallet of Perseus** (Batch 295).
 - **Wand of wishing:** can now be generated at random, with probability 1 in 1000 among wands (taken from sleep), always (1:1d3), and with a base price of 12500 zm so a shop's one is out of an early player's reach and takes some cleverness to get (Batch 294).
 - **Wands:** **stasis** (freezes monsters on the level), **stinking fog**, **acid** (Batch 19, 20, 94); monsters now carry and zap stinking fog too (Batch 278).
 - **Object properties** after EvilHack: weapons and armor may carry properties such as flaming, freezing, shocking, venomous, draining, thundering, and ESP/searching/warning/excellence/fumbling/hunger (Batch 26).

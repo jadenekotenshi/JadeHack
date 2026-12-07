@@ -2731,3 +2731,13 @@ Checked in wizard mode: a temporary hook (removed afterwards) printed dart 1..4 
 - **Charges**: no change was needed. `mksobj()` already gives a wand of wishing 1d3 charges (`rnd(3)`) and sets it as recharged once (`recharged = 1`, so recharging it again makes it explode), except that the wand generated on the Castle level gets `recharged = 0` (it can be recharged once, to 3 charges, safely); that exception is unchanged.
 
 Checked with a temporary hook (removed afterwards): 40000 random wands gave 40 of wishing (and 1594 of sleep), every wishing wand with `recharged` 1 and 1, 2 or 3 charges (13, 12 and 15), and the hook read price 12500, probability 1 and sleep probability 40. Also ran the `use` and `items` stress tests.
+
+## Batch 295: Perseus's statue: a saber, and a chance of the Wallet
+
+`dat/medusa.des` (all four variants) and `src/sp_lev.c`; no object numbers change, and a Medusa's level already visited keeps its old statue.
+
+- **Weapon**: the half-the-time **blessed +2 scimitar** is now a **blessed +3 saber** (d10/d10 here).
+- **Bag**: the half-the-time sack is now, **one time in ten, a bag of holding** (`IF [50%] { IF [10%] { bag of holding } ELSE { sack } }`). The shield of reflection and levitation boots chances are unchanged (25/75 or 75/25 by variant).
+- **The Wallet of Perseus**: `create_object()` in `sp_lev.c` gives a bag of holding made on Medusa's level (and not explicitly named) the chance weapons have of becoming an artifact, `!rn2(artifact_chance(20))`, one in twenty, and `mk_artifact()` can then only make the Wallet. Bags of holding stay non-artifacts everywhere else, and the Wallet is still not generated at random. About one Medusa's level in 400 has the Wallet in Perseus's statue (50% x 10% x 5%).
+
+Checked in wizard mode with a temporary hook (removed afterwards) that regenerated Medusa's level 700 times and counted what the statues held (other statues can hold random things as always, so counts are slightly high): the saber 357 times, always blessed and +3; sacks 323 and bags of holding 38 (5.4%); **the Wallet once**; shields of reflection 363 and levitation boots 344 (about half each over the four variants); 3 scimitars, all from other statues. Also ran the `use` and `items` stress tests.

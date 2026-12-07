@@ -60,8 +60,15 @@ NON_DIGGABLE:(30,06,46,13)
 CONTAINER:('`',"statue"),(36,10),uncursed,montype:"knight",3,NAME:"Perseus" {
   OBJECT[25%]:('[',"shield of reflection"),cursed,+0
   OBJECT[75%]:('[',"levitation boots"),+0
-  OBJECT[50%]:(')',"scimitar"),blessed,+2
-  OBJECT[50%]:('(',"sack")
+  OBJECT[50%]:(')',"saber"),blessed,+3
+  IF [50%] {
+    # a tenth of the time the sack is a bag of holding (maybe the Wallet)
+    IF [10%] {
+      OBJECT:('(',"bag of holding")
+    } ELSE {
+      OBJECT:('(',"sack")
+    }
+  }
 }
 # These aren't really containers, but specifying CONTAINER forces them to be
 # empty, since CONTAINERs contain only what is explicitly specified.
@@ -163,8 +170,15 @@ NON_DIGGABLE:(60,02,73,17)
 CONTAINER:('`',"statue"),(68,10),uncursed,montype:"knight",3,NAME:"Perseus" {
   OBJECT[25%]:('[',"shield of reflection"),cursed,+0
   OBJECT[75%]:('[',"levitation boots"),+0
-  OBJECT[50%]:(')',"scimitar"),blessed,+2
-  OBJECT[50%]:('(',"sack")
+  OBJECT[50%]:(')',"saber"),blessed,+3
+  IF [50%] {
+    # a tenth of the time the sack is a bag of holding (maybe the Wallet)
+    IF [10%] {
+      OBJECT:('(',"bag of holding")
+    } ELSE {
+      OBJECT:('(',"sack")
+    }
+  }
 }
 CONTAINER:('`',"statue"),(64,08) { }
 CONTAINER:('`',"statue"),(65,08) { }
@@ -278,8 +292,15 @@ FOUNTAIN:$place[1]
 CONTAINER:('`',"statue"),$place[2],uncursed,montype:"knight",3,NAME:"Perseus" {
   OBJECT[75%]:('[',"shield of reflection"),cursed,+0
   OBJECT[25%]:('[',"levitation boots"),+0
-  OBJECT[50%]:(')',"scimitar"),blessed,+2
-  OBJECT[50%]:('(',"sack")
+  OBJECT[50%]:(')',"saber"),blessed,+3
+  IF [50%] {
+    # a tenth of the time the sack is a bag of holding (maybe the Wallet)
+    IF [10%] {
+      OBJECT:('(',"bag of holding")
+    } ELSE {
+      OBJECT:('(',"sack")
+    }
+  }
 }
 #
 CONTAINER:('`',"statue"),random { }
@@ -411,8 +432,15 @@ OBJECT:('(',"crystal ball"),(07,08)
 CONTAINER:('`',"statue"),$place[1],uncursed,montype:"knight",3,NAME:"Perseus" {
   OBJECT[75%]:('[',"shield of reflection"),cursed,+0
   OBJECT[25%]:('[',"levitation boots"),+0
-  OBJECT[50%]:(')',"scimitar"),blessed,+2
-  OBJECT[50%]:('(',"sack")
+  OBJECT[50%]:(')',"saber"),blessed,+3
+  IF [50%] {
+    # a tenth of the time the sack is a bag of holding (maybe the Wallet)
+    IF [10%] {
+      OBJECT:('(',"bag of holding")
+    } ELSE {
+      OBJECT:('(',"sack")
+    }
+  }
 }
 #
 CONTAINER:('`',"statue"),random { }
