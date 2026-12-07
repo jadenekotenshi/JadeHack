@@ -1440,8 +1440,9 @@ int spell;
 	    spellid(spell) == SPE_RESTORE_ABILITY ||
 	    spellid(spell) == SPE_REMOVE_CURSE) splcaster += special;
 
-	/* an athame, like a staff, makes casting come easier */
-	if (uwep && is_athame(uwep)) splcaster -= 3;
+	/* an athame or a quarterstaff makes casting come easier */
+	if (uwep && (is_athame(uwep) || uwep->otyp == QUARTERSTAFF))
+	    splcaster -= 4;
 
 	if (splcaster > 20) splcaster = 20;
 
@@ -1560,7 +1561,7 @@ int spell;
 	}
 
 	/* The wizard staff gives a small bonus to every school (an athame's
-	 * is -3 on the casting penalty above).  A school athame, in its own
+	 * and a quarterstaff's is -4 on the casting penalty above).  A school athame, in its own
 	 * school, helps like the matching staff does: fully for a witch or a
 	 * bard, a bit less for anyone else. */
 	if (uwep && uwep->otyp == WIZARD_STAFF)
@@ -1588,7 +1589,7 @@ int spell;
 		       fight better than they cast, do not */
 		    if (Role_if(PM_WITCH) || Role_if(PM_HEALER))
 			abonus = abonus * 3 / 2;
-		    chance += abonus - 10;	/* less what a plain athame's -3 is worth */
+		    chance += abonus - 10;	/* less what a plain athame's -4 is worth */
 		}
 	}
 

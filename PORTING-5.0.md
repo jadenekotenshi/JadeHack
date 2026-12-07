@@ -2751,3 +2751,9 @@ Checked in wizard mode with a temporary hook (removed afterwards) that regenerat
 - **Roles** (`role.c`, the spell columns `spelbase, spelheal, spelshld, spelarmr`): **Bard** metal body armor penalty 10 -> **6**, **Pirate** shield penalty 2 -> **1**, **Ninja** shield penalty 2 -> **1**, **Witch** shield penalty 2 -> **3**; the Bard's shield penalty stays at 2. (A Bard's robe bonus, half the armor penalty, is now 3.)
 
 Checked in a full rebuild: a temporary hook (removed afterwards) made 20000 bags of holding with `mksobj(BAG_OF_HOLDING, TRUE, TRUE)`: 970 were the Wallet (4.85%, a Valkyrie; the artifact was released each time so it could be made again), none of any other artifact, and printed the new role values (Bard 3/1/2/6, Pirate 6/0/1/9, Ninja 6/0/1/9, Witch 2/-2/3/10). In wizard mode a Wizard's level-2 healing spell failed 62% with the quarterstaff or bare hands wielded, and 53% with an athame (the old flat +10 gave 52%). Also ran the `use` and `items` stress tests.
+
+## Batch 297: quarterstaves help casting like athames, both by 4
+
+`src/spell.c` (`percent_success()`). Batch 296's -3 for a wielded athame becomes **-4 on the casting penalty `splcaster` for a wielded athame or a quarterstaff** (the plain one; the school staves, the wizard staff, brooms and the other staff-like items keep their own bonuses to the success chance). Before this a quarterstaff had no effect on casting at all. The school athame's in-school extra (`abonus - 10`) is unchanged.
+
+Checked in wizard mode with a Wizard's level-2 spell: 62% failure bare-handed, 50% with the quarterstaff and 50% with an athame. Also ran the `use` and `items` stress tests.
