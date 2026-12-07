@@ -2763,3 +2763,9 @@ Checked in wizard mode with a Wizard's level-2 spell: 62% failure bare-handed, 5
 `src/spell.c` (`percent_success()`). The witch's hat added 10 to the success chance for a Witch or Wizard and only 5 for anyone else; it is now a flat **+10 for everyone**, i.e. 10 points off the failure rate of any spell.
 
 Checked in wizard mode with a Priest (not a Witch or Wizard): a level-2 healing spell failed 47% without the hat and 37% wearing it. Also ran the `use` and `items` stress tests.
+
+## Batch 299: casting with welded athames and staves
+
+`src/spell.c` (`spelleffects()`). The "Your arms are not free to cast!" check (`freehand()`, which fails when a cursed weapon is welded to both hands: a two-handed one, or a one-handed one with a cursed shield) is now skipped when the wielded weapon is a **caster's tool**: any **athame** (the plain one and the school ones), a **quarterstaff** or a **staff of divination, healing, holiness, matter, escape, battle or enchantment** (the new `casting_focus()`). So a cursed athame on one hand and a cursed shield on the other, or a cursed quarterstaff or school staff in both hands, still lets you cast. Before this a welded quarterstaff or staff did block casting, contrary to what had been assumed. The wizard staff, brooms and every other weapon still block as before.
+
+Checked in wizard mode with a Wizard wielding (welded) a cursed two-handed sword (cast refused), a cursed quarterstaff (cast went through), a cursed staff of matter (cast asked for a direction), a cursed athame with a cursed small shield worn (asked for a direction), and, as a control, a cursed dagger with a cursed shield (refused). Also ran the `use` and `items` stress tests.

@@ -839,6 +839,17 @@ int otyp;
 	return FALSE;
 }
 
+/* an athame, a quarterstaff or a school staff is a caster's tool: even
+   welded to your hands it still lets you cast */
+STATIC_OVL boolean
+casting_focus(obj)
+struct obj *obj;
+{
+	return (boolean)(obj && (is_athame(obj) || obj->otyp == QUARTERSTAFF ||
+		(obj->otyp >= STAFF_OF_DIVINATION &&
+		 obj->otyp <= STAFF_OF_ENCHANTMENT)));
+}
+
 int
 spelleffects(spell, atme)
 int spell;
@@ -880,7 +891,7 @@ boolean atme;
 	} else if(!ringfree && check_capacity(
 		"Your concentration falters while carrying so much stuff.")) {
 	    return (1);
-	} else if (!freehand()) {
+	} else if (!freehand() && !casting_focus(uwep)) {
 		Your("arms are not free to cast!");
 		return (0);
 	}
