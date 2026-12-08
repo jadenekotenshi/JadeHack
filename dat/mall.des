@@ -103,10 +103,29 @@ MONSTER:('z',"ghast"),(56,09)
 LOOP [2] {
   MONSTER:'r',random
 }
-IF [50%] {
-  MONSTER:('f',"kitten"),random
-} ELSE {
-  MONSTER:('d',"little dog"),random
+# one pet-sized creature, loose
+SWITCH [7] {
+  CASE 0:
+    MONSTER:('f',"kitten"),random
+    BREAK
+  CASE 1:
+    MONSTER:('d',"little dog"),random
+    BREAK
+  CASE 2:
+    MONSTER:('f',"black kitten"),random
+    BREAK
+  CASE 3:
+    MONSTER:('B',"fledgling raven"),random
+    BREAK
+  CASE 4:
+    MONSTER:('B',"owlet"),random
+    BREAK
+  CASE 5:
+    MONSTER:('B',"parrot"),random
+    BREAK
+  CASE 6:
+    MONSTER:('Y',"monkey"),random
+    BREAK
 }
 WALLIFY
 
