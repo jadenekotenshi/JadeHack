@@ -730,8 +730,8 @@ int skill;
 		return "escape";
 	    case P_MATTER_SPELL:
 		return "matter";
-	    case P_MUSICAL_SPELL:
-		return "musical";
+	    case P_BARDIC_LORE:
+		return "lore";
 	    default:
 		impossible("Unknown spell skill, %d;", skill);
 		return "";

@@ -54,8 +54,8 @@
 #define P_ESCAPE_SPELL      28
 #define P_MATTER_SPELL      29
 #define P_FIRST_SPELL		P_ATTACK_SPELL
-#define P_MUSICAL_SPELL     30	/* songs; needs an instrument */
-#define P_LAST_SPELL		P_MUSICAL_SPELL
+#define P_BARDIC_LORE       30	/* the Bard's #lore */
+#define P_LAST_SPELL		P_BARDIC_LORE
 
 /* Other types of combat */
 #define P_BARE_HANDED_COMBAT	31

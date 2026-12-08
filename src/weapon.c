@@ -82,7 +82,7 @@ STATIC_VAR NEARDATA const char * const odd_skill_names[] = {
     "clerical spells",
     "escape spells",
     "matter spells",
-    "musicalize spell",
+    "bardic lore",
     "shield",
     "broomstick",
     "axe",			/* the skill; its weapons are hatchet, fighting axe, ... */
@@ -1569,7 +1569,7 @@ const struct def_skill *class_skill;
 	} else if (Role_if(PM_PRIEST)) {
 		P_SKILL(P_CLERIC_SPELL) = P_BASIC;
 	} else if (Role_if(PM_BARD)) {
-		P_SKILL(P_MUSICAL_SPELL) = P_BASIC;
+		P_SKILL(P_BARDIC_LORE) = P_BASIC;
 	} else if (Role_if(PM_WIZARD)) {
 		P_SKILL(P_ATTACK_SPELL) = P_BASIC;
 		P_SKILL(P_ENCHANTMENT_SPELL) = P_BASIC;

@@ -112,8 +112,7 @@ Ported from NetHack 3.6.x and 5.0 (see PORTING-5.0.md for the full list):
     genetic engineer.
 
 Original JadeHack additions
-  * Roles.  The Bard (human, elf, gnome or orc; songs are performed by
-    applying an instrument and use the Musicalize spell skill; quest at the
+  * Roles.  The Bard (human, elf, gnome or orc; recalls what the tales say about an item with #lore; quest at the
     College of Parnassus, artifact the Lyre of Orpheus) and the Pirate
     (human, elf or orc; swimming, speed and stealth intrinsics; the cutlass,
     Reaver, the Marauder's Map and the Treasury of Proteus; a quest in Tortuga

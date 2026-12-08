@@ -1055,6 +1055,11 @@ int final;	/* 0 => still in progress; 1 => over, survived; 2 => dead */
 	if (Stun_resistance) you_are("stun resistant");
 	if (Invulnerable) you_are("invulnerable");
 	if (u.uedibility) you_can("recognize detrimental food");
+	if (Role_if(PM_BARD)) {
+	    Sprintf(buf, "recall %d more tale%s", LORE_USES(u.ulore),
+		    LORE_USES(u.ulore) == 1 ? "" : "s");
+	    you_can(buf);
+	}
 
 	/*** Troubles ***/
 	if (Vulnerable_fire) you_are("vulnerable to fire");
@@ -2160,6 +2165,7 @@ struct ext_func_tab extcmdlist[] = {
 	{"hex", "hex a monster", dohex, FALSE},
 	{"invoke", "invoke an object's powers", doinvoke, TRUE},
 	{"jump", "jump to a location", dojump, FALSE},
+	{"lore", "recall bardic lore about an item", dolore, FALSE},
 	{"loot", "loot a box on the floor", doloot, FALSE},
 	{"monster", "use a monster's special ability", domonability, TRUE},
 	{"name", "name an item or type of object", ddocall, TRUE},

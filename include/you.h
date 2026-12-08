@@ -343,7 +343,7 @@ struct you {
 	int	uen, uenmax;		/* magical energy - M. Stephenson */
 	int ugangr;			/* if the gods are angry at you */
 	int ugifts;			/* number of artifacts bestowed */
-	int uinspire;			/* turns of Inspire Courage left */
+	int ulore;			/* Bardic lore: see LORE_USES()/LORE_WAIT() below */
 	int uspellblock;		/* turns spellcasting is blocked (scroll of antimagic) */
 	int ucoldres;			/* turns of invoked cold resistance left */
 	int ublessed, ublesscnt;	/* blessing/duration from #pray */
@@ -383,5 +383,14 @@ struct you {
 #define BROOM_LEVFAST	2	/* Skilled: levitating, and fast */
 #define BROOM_FLY	3	/* Expert: flying, and fast */
 #define Broom_fast	(u.ubroom >= BROOM_LEVFAST)
+
+/* The Bard's banked uses of #lore (up to LORE_MAXUSES) and the turns until
+ * the next one is regained, packed into u.ulore (the field once held the
+ * turns of the Inspire Courage song, which is gone). */
+#define LORE_MAXUSES	3
+#define LORE_COST	5		/* Pw per use (a level 1 spell's cost; a new Bard has 6) */
+#define LORE_WAIT(v)	((v) & 0xfff)
+#define LORE_USES(v)	(((v) >> 12) & 3)
+#define LORE_PACK(uses,wait)	(((uses) << 12) | ((wait) & 0xfff))
 
 #endif	/* YOU_H */

@@ -1630,6 +1630,122 @@ int id_limit;
     }
 }
 
+/*
+ * Bardic Knowledge (#lore): the Bard recalls what the tales say about one
+ * item.  It teaches the kind of object, its blessed/uncursed/cursed state
+ * and, for weapons and armor, its enchantment; not a ring's enchantment, a
+ * charge count or anything else a scroll of identify would.  It costs Pw and
+ * a banked use; up to LORE_MAXUSES uses are kept and each is regained after
+ * lore_cooldown() turns.
+ */
+
+/* turns until the next use is regained */
+int
+lore_cooldown()
+{
+    int t = 1000 - 50 * u.ulevel, skl = P_SKILL(P_BARDIC_LORE);
+
+    if (t < 300) t = 300;
+    if (skl >= P_EXPERT) t /= 2;
+    else if (skl >= P_SKILLED) t = t * 3 / 4;
+    if (u.uhave.questart) t /= 2;	/* the Lyre of Orpheus */
+    if (t < 100) t = 100;
+    return t;
+}
+
+/* a new Bard starts with one use banked */
+void
+lore_init()
+{
+    u.ulore = LORE_PACK(1, lore_cooldown());
+}
+
+/* once per turn for a Bard: count down to the next banked use */
+void
+lore_tick()
+{
+    int uses = LORE_USES(u.ulore), wait = LORE_WAIT(u.ulore);
+
+    if (uses >= LORE_MAXUSES) {
+	u.ulore = LORE_PACK(LORE_MAXUSES, 0);
+	return;
+    }
+    if (wait == 0) wait = lore_cooldown();	/* a timer that was not running */
+    if (--wait <= 0) {
+	uses++;
+	wait = (uses < LORE_MAXUSES) ? lore_cooldown() : 0;
+	pline("A half-forgotten tale comes back to you.");
+    }
+    u.ulore = LORE_PACK(uses, wait);
+}
+
+/* is there anything #lore could still tell you about this object? */
+STATIC_OVL boolean
+lore_can_teach(obj)
+struct obj *obj;
+{
+    if (obj->oclass == COIN_CLASS) return FALSE;
+    if (!obj->dknown || !obj->bknown) return TRUE;
+    if (!objects[obj->otyp].oc_name_known && OBJ_DESCR(objects[obj->otyp]))
+	return TRUE;
+    if ((obj->oclass == WEAPON_CLASS || obj->oclass == ARMOR_CLASS ||
+	 is_weptool(obj)) && !obj->known)
+	return TRUE;
+    return FALSE;
+}
+
+int
+dolore()
+{
+    struct obj *obj;
+    menu_item *pick_list = (menu_item *) 0;
+    int n, uses = LORE_USES(u.ulore);
+
+    if (!Role_if(PM_BARD)) {
+	pline("You have no store of tales to draw on.");
+	return 0;
+    }
+    if (Strangled || is_silent(youmonst.data)) {
+	You_cant("recite anything now.");
+	return 0;
+    }
+    if (uses <= 0) {
+	You("cannot dredge up another tale just yet.");
+	return 0;
+    }
+    if (u.uen < LORE_COST) {
+	You("lack the energy to recall a tale.");
+	return 0;
+    }
+    n = query_objlist("Recall lore about what?", invent,
+		      SIGNAL_NOMENU|USE_INVLET|INVORDER_SORT, &pick_list,
+		      PICK_ONE, lore_can_teach);
+    if (n <= 0) {
+	if (n < 0) You("know all the tales there are about your belongings.");
+	return 0;
+    }
+    obj = pick_list[0].item.a_obj;
+    free((genericptr_t) pick_list);
+
+    u.uen -= LORE_COST;
+    flags.botl = 1;
+    if (uses >= LORE_MAXUSES) u.ulore = LORE_PACK(uses - 1, lore_cooldown());
+    else u.ulore = LORE_PACK(uses - 1, LORE_WAIT(u.ulore));
+    use_skill(P_BARDIC_LORE, 10);
+
+    makeknown(obj->otyp);
+    obj->dknown = obj->bknown = 1;
+    if (obj->oclass == WEAPON_CLASS || obj->oclass == ARMOR_CLASS ||
+	is_weptool(obj))
+	obj->known = 1;
+    You("recall the old tales of it.");
+    prinv((char *) 0, obj, 0L);
+    uses--;
+    if (uses > 0) You("have %d more tale%s in you.", uses, uses == 1 ? "" : "s");
+    else You("have no more tales in you for now.");
+    return 1;
+}
+
 /* dialog with user to identify a given number of items; 0 means all */
 void
 identify_pack(id_limit)

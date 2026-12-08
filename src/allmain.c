@@ -1070,7 +1070,7 @@ moveloop()
 
 		    monstermoves++;
 		    moves++;
-		    if (u.uinspire > 0) u.uinspire--;
+		    if (Role_if(PM_BARD)) lore_tick();
 		    if (u.uspellblock > 0 && --u.uspellblock == 0)
 			You_feel("able to cast spells again.");
 		    if (u.ucoldres > 0 && --u.ucoldres == 0) {

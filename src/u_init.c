@@ -416,7 +416,7 @@ static const struct def_skill Skill_Bard[] = {
     { P_UNICORN_HORN, P_BASIC },
     { P_HEALING_SPELL, P_BASIC },	{ P_MATTER_SPELL, P_BASIC },
     { P_DIVINATION_SPELL, P_SKILLED },	{ P_ENCHANTMENT_SPELL, P_EXPERT },
-    { P_MUSICAL_SPELL, P_EXPERT },
+    { P_BARDIC_LORE, P_EXPERT },
     { P_BARE_HANDED_COMBAT, P_EXPERT },
     { P_TWO_WEAPON_COMBAT, P_BASIC },
     { P_SHIELD, P_BASIC },
@@ -489,7 +489,6 @@ static const struct def_skill Skill_Mon[] = {
     { P_MATTER_SPELL, P_BASIC },
     { P_MARTIAL_ARTS, P_GRAND_MASTER },
     { P_DART, P_BASIC },
-    { P_MUSICAL_SPELL, P_SKILLED },
     { P_NONE, 0 }
 };
 
@@ -542,7 +541,6 @@ static const struct def_skill Skill_P[] = {
     { P_ATTACK_SPELL, P_BASIC },
     { P_BARE_HANDED_COMBAT, P_BASIC },
     { P_SHIELD, P_BASIC },
-    { P_MUSICAL_SPELL, P_BASIC },
     { P_NONE, 0 }
 };
 
@@ -630,7 +628,6 @@ static const struct def_skill Skill_T[] = {
     { P_WHIP, P_BASIC },		{ P_UNICORN_HORN, P_SKILLED },
     { P_DIVINATION_SPELL, P_BASIC },	{ P_ENCHANTMENT_SPELL, P_BASIC },
     { P_ESCAPE_SPELL, P_SKILLED }, { P_MATTER_SPELL, P_BASIC },
-    { P_MUSICAL_SPELL, P_BASIC },
 #ifdef STEED
     { P_RIDING, P_BASIC },
 #endif
@@ -984,6 +981,7 @@ u_init_roll()
 		    }
 		}
 		skill_init(Skill_Bard);
+		lore_init();
 		break;
 	case PM_HEALER:
 #ifndef GOLDOBJ
