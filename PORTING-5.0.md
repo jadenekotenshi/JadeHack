@@ -2889,3 +2889,9 @@ Checked in wizard mode with a temporary hook (removed afterwards) that printed a
 `src/u_init.c`, `Bard[]` and `Skill_Bard[]`. A Bard's starting weapon is always a **+1 short sword** (an elven or orcish one for those races, as the race substitution already did), where it used to be a +1 rapier, short sword or messer one time in three each. The Bard's maximum **short sword** skill rises from Skilled to **Expert**; long sword and curved sword stay at Skilled, and the dagger and crossbow limits of Batch 313 are unchanged. A skill's maximum is fixed when the character is created, so **saves keep loading** and an existing Bard keeps the old limits and weapon.
 
 Checked in wizard mode with a temporary hook (removed afterwards): new human, elf, gnome and orc Bards started with a +1 short sword, +1 elven short sword, +1 short sword and +1 orcish short sword, wielded, with short sword skill Basic and maximum Expert, long sword and curved sword maximum Skilled. Also ran the `use` and `items` stress tests.
+
+## Batch 315: dwarvish Bards
+
+`src/role.c`. The Bard role now accepts the **dwarf** race, alongside human, elf, gnome and orc. A dwarf can only be lawful or neutral and a Bard only neutral or chaotic, so a dwarvish Bard is always **neutral**, and the character menu offers it that way. Gnomish Bards were already allowed (since the role was added) and are unchanged. Everything else follows from the race as for other roles: the starting short sword becomes a dwarvish short sword, dwarves keep infravision and their stat limits, and the Mines inhabitants treat a dwarf as one of their own. Saves keep loading.
+
+Checked in wizard mode: the race menu shows Dwarf for a Bard and the Alignment menu offers only Neutral, and a new dwarvish Bard starts with a blessed +1 dwarvish short sword, a +1 leather cloak and the usual kit; ^X shows race dwarf, role Bard, alignment neutral. Also ran the `use` and `items` stress tests.
