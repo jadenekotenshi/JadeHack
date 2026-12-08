@@ -2883,3 +2883,9 @@ Checked in wizard mode with a temporary hook (removed afterwards) that regenerat
 `src/u_init.c`, `Skill_Bard[]`. The Bard's maximum skill in **dagger** and **crossbow** rises from Skilled to **Expert** (dart was already Expert). Everything else is unchanged: short sword, long sword, curved sword, quarterstaff, spear, sling and mace stay at Skilled, flail, polearms and unicorn horn at Basic. A skill's maximum is stored in the character when it is created, so **saves keep loading** but an existing Bard keeps the old limits; only new Bards get the new ones.
 
 Checked in wizard mode with a temporary hook (removed afterwards) that printed a new Bard's maximum skills: dagger and crossbow 4 (Expert), dart 4, spear 3 (Skilled). Also ran the `use` and `items` stress tests.
+
+## Batch 314: Bards start with a short sword
+
+`src/u_init.c`, `Bard[]` and `Skill_Bard[]`. A Bard's starting weapon is always a **+1 short sword** (an elven or orcish one for those races, as the race substitution already did), where it used to be a +1 rapier, short sword or messer one time in three each. The Bard's maximum **short sword** skill rises from Skilled to **Expert**; long sword and curved sword stay at Skilled, and the dagger and crossbow limits of Batch 313 are unchanged. A skill's maximum is fixed when the character is created, so **saves keep loading** and an existing Bard keeps the old limits and weapon.
+
+Checked in wizard mode with a temporary hook (removed afterwards): new human, elf, gnome and orc Bards started with a +1 short sword, +1 elven short sword, +1 short sword and +1 orcish short sword, wielded, with short sword skill Basic and maximum Expert, long sword and curved sword maximum Skilled. Also ran the `use` and `items` stress tests.

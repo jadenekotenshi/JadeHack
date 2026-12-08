@@ -60,7 +60,7 @@ static struct trobj Barbarian[] = {
 };
 static struct trobj Bard[] = {
 #define BARD_WEAPON	0
-	{ RAPIER, 1, WEAPON_CLASS, 1, UNDEF_BLESS },
+	{ SHORT_SWORD, 1, WEAPON_CLASS, 1, UNDEF_BLESS },
 	{ LEATHER_CLOAK, 1, ARMOR_CLASS, 1, UNDEF_BLESS },
 #define BARD_APPLES	2
 	{ APPLE, 0, FOOD_CLASS, 3, 0 },		/* quan is variable */
@@ -407,7 +407,7 @@ static const struct def_skill Skill_B[] = {
 
 static const struct def_skill Skill_Bard[] = {
     { P_DAGGER, P_EXPERT },
-    { P_SHORT_SWORD, P_SKILLED },	{ P_LONG_SWORD, P_SKILLED },
+    { P_SHORT_SWORD, P_EXPERT },	{ P_LONG_SWORD, P_SKILLED },
     { P_CURVED_SWORD, P_SKILLED },
     { P_FLAIL, P_BASIC },
     { P_QUARTERSTAFF, P_SKILLED },	{ P_POLEARMS, P_BASIC },
@@ -911,12 +911,6 @@ u_init_roll()
 #else
 		u.umoney0 = rn1(251, 100);
 #endif
-		/* rapier, short sword or messer (1/3 each) */
-		switch (rn2(3)) {
-		case 1: Bard[BARD_WEAPON].trotyp = SHORT_SWORD; break;
-		case 2: Bard[BARD_WEAPON].trotyp = MESSER; break;
-		default: break;
-		}
 		Bard[BARD_APPLES].trquan = rn1(4, 3);
 		Bard[BARD_ORANGES].trquan = rn1(4, 3);
 		/* a potion of water, blessed one time in four (never cursed) */
