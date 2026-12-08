@@ -49,7 +49,7 @@ the Luck Blade (Tourist) and Reaver (Pirate).
 
 | Branch | Where | What |
 |---|---|---|
-| **The Mall** and **Rat Sewers** | stairs down on levels 7-14 | A lit concourse of eight shops (three general stores) with a fountain, and a dark sewer full of rodents, lemming zombies and ghost rats, with seven scrolls lying about, an altar of each alignment, and no devil bunnies (Batch 26, 119, 265). |
+| **The Mall** and **Rat Sewers** | stairs down on levels 7-14 | A lit concourse with a fountain and a sink, off which open eleven rooms that each hold their shop only some of the time (a general store always; three more general, tool, scroll, potion, lighting, book, wand, weapon and armor shops by chance), watched by watchmen and captains and haunted by four ghasts, and a dark sewer full of rodents, lemming zombies and ghost rats, with seven scrolls lying about, an altar of each alignment, and no devil bunnies (Batch 26, 119, 265, 305). |
 | **The Merozalghi Realm** | down stairs on a level between 12 and the Castle | Seven levels: acid-river caves, the cave town **Skunj** (shops, chaotic temple, cages of soldiers), and the **Citadel of Miralt** at the bottom, with a locked chest behind his throne holding a blessed magic lamp and a random weapon artifact (Batch 112, 176, 267). |
 | **Vecna's Domain** | magic portal below the Valley | Three levels after EvilHack: a withered forest of graveyards, a lava stronghold, and Vecna's lair (Batch 58). |
 | **The Spider Caves** | Gehennom, levels 2-4 | One cave level: Shelob, Girtab, giant spiders, werespiders (SLASH'EM). |

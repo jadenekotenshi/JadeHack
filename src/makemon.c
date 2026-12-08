@@ -1803,13 +1803,15 @@ int mndx;	/* particular species that can no longer be created */
  *	in that class can be made.
  */
 
-/* the Rat Sewers (level 2 of the Mall) never get devil bunnies */
+/* the Rat Sewers (level 2 of the Mall) never get devil bunnies, and the
+   Mall's shopping level (level 1) never gets stinkbites among its rats */
 STATIC_OVL boolean
 no_devil_bunny_here(mndx)
 int mndx;
 {
-	return (boolean)(mndx == PM_DEVIL_BUNNY && u.uz.dlevel == 2 &&
-			 strcmp(dungeons[u.uz.dnum].dname, "The Mall") == 0);
+	if (strcmp(dungeons[u.uz.dnum].dname, "The Mall") != 0) return FALSE;
+	return (boolean)((mndx == PM_DEVIL_BUNNY && u.uz.dlevel == 2) ||
+			 (mndx == PM_STINKBITE && u.uz.dlevel == 1));
 }
 
 struct permonst *

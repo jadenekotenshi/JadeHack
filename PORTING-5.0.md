@@ -2802,3 +2802,27 @@ Checked in wizard mode with a Wizard (AC 6): plain bracers took it to 5, then a 
 `src/extralev.c` (`makerogueghost()`). The fake dead adventurer on the Rogue level already left a food ration, a mace or two-handed sword, a bow and arrows, a buffcoat or steel cuirass and sometimes a fake amulet. It now also leaves one more thing on its square: **one time in ten a shield of reflection or a random cloak** (even odds between the two, the cloak chosen by rolling random armor until a cloak comes up), and **otherwise d6 x 100 gold** (100 to 600 in hundreds). Nothing is renumbered.
 
 Checked with a temporary hook in the build tree (removed afterwards) that made 4000 piles and cleared each after counting: 3953 landed, with 3541 gold piles (average 350.6, all six values about equally often), 204 shields of reflection and 208 cloaks, which is 10.4% special, split evenly. Also ran the `use` and `items` stress tests. Not checked on an actual Rogue level in play.
+
+## Batch 305: the Mall retooled
+
+`dat/mall.des` and `src/makemon.c`. The Mall level was eight shops that were always there; it is now **eleven rooms** (six along the north side, A to F, and five along the south, G to K) off a wider concourse, and each holds its shop only **some of the time**, an empty lit room otherwise (the door stays):
+
+| Room | Shop | Chance |
+|---|---|---|
+| A | general store | 100% |
+| B | tool shop | 20% |
+| C | general store | 40% |
+| D | scroll shop | 33% |
+| E | potion shop | 30% |
+| F | general store | 30% |
+| G | lighting shop | 33% |
+| H | book shop | 12% |
+| I | wand shop | 17% |
+| J | weapon shop | 40% |
+| K | armor shop | 40% |
+
+That is about 3.95 shops a level against the old 8, with one general store guaranteed. The shops are `IF [n%] { REGION ... }` blocks. The concourse also gets a **sink** next to the fountain, and the stairs down moved to the east end (the stairs up from the branch stay at the west end).
+
+The inhabitants follow the wiki's Mall: **4 watchmen, 3 watch captains, 4 ghasts** (in place of the wiki's muggers; this fork has one ghast, the level 3 `z`), **2 random rodents** and a **kitten or a little dog** (even odds). The old 5-8 random monsters and 3-7 watchmen are gone. The ghasts are set at four separate squares along the concourse, since a monster placed on a fixed square fails when that square is already taken. The rodents are class-random `r`, and `no_devil_bunny_here()` in `makemon.c` now also keeps **stinkbites** out of level 1 of the Mall (it already kept devil bunnies out of level 2), for both `mkclass()` and `rndmonst()`. The sewers are unchanged. Levels already generated keep their old form; only a Mall made after this build changes. No new objects or monsters, so saves keep loading.
+
+Checked in wizard mode with a temporary hook (removed afterwards) that generated the Mall 150 times: the slots filled in 100 levels were A 100, B 26, C 34, D 34, E 30, F 27, G 35, H 7, I 15, J 46, K 45, matching the table, and every level had exactly four ghasts, four watchmen and three captains (checked on single levels; the hook's running totals were capped by the 120-creations limit), two rodents and no stinkbites, with the sink next to the fountain. Also ran the `use` and `items` stress tests.

@@ -1,59 +1,112 @@
 #	mall.des
 #	The Mall: a shopping branch below the Dungeons of Doom, with the
-#	Rat Sewers underneath it.  Eight shops: three general stores and
-#	weapon, armor, wand, potion and scroll shops.
+#	Rat Sewers underneath it.  Eleven rooms off a lit concourse, each
+#	holding its kind of shop only some of the time (an empty room
+#	otherwise): A to F along the north side, G to K along the south.
 #
 LEVEL: "mall"
 FLAGS: noteleport
 INIT_MAP:solidfill,' '
 GEOMETRY:center,center
 MAP
- ------------------------------------------------- 
- |...........|...........|...........|...........| 
- |...........|...........|...........|...........| 
- |...........|...........|...........|...........| 
- |...........|...........|...........|...........| 
- |...........|...........|...........|...........| 
- ------+-----------+-----------+-----------+------ 
-|.................................................|
-|........................{........................|
-|.................................................|
- ------+-----------+-----------+-----------+------ 
- |...........|...........|...........|...........| 
- |...........|...........|...........|...........| 
- |...........|...........|...........|...........| 
- |...........|...........|...........|...........| 
- |...........|...........|...........|...........| 
- ------------------------------------------------- 
+ ------------------------------------------------------------------------- 
+ |...........|...........|...........|...........|...........|...........| 
+ |...........|...........|...........|...........|...........|...........| 
+ |...........|...........|...........|...........|...........|...........| 
+ |...........|...........|...........|...........|...........|...........| 
+ |...........|...........|...........|...........|...........|...........| 
+ ------+-----------+-----------+-----------+-----------+-----------+------ 
+|.........................................................................|
+|....................................{....................................|
+|.........................................................................|
+ ------+-----------+-----------+-----------+-----------+------------------ 
+ |...........|...........|...........|...........|...........|             
+ |...........|...........|...........|...........|...........|             
+ |...........|...........|...........|...........|...........|             
+ |...........|...........|...........|...........|...........|             
+ |...........|...........|...........|...........|...........|             
+ -------------------------------------------------------------             
 ENDMAP
-REGION:(00,00,50,16),lit,"ordinary"
+REGION:(00,00,74,16),lit,"ordinary"
+# A: shop, always
 REGION:(02,01,12,05),lit,"shop"
-REGION:(02,11,12,15),lit,"potion shop"
-REGION:(14,01,24,05),lit,"weapon shop"
-REGION:(14,11,24,15),lit,"shop"
-REGION:(26,01,36,05),lit,"armor shop"
-REGION:(26,11,36,15),lit,"scroll shop"
-REGION:(38,01,48,05),lit,"wand shop"
-REGION:(38,11,48,15),lit,"shop"
+# B: tool shop, 20%
+IF [20%] {
+  REGION:(14,01,24,05),lit,"tool shop"
+}
+# C: shop, 40%
+IF [40%] {
+  REGION:(26,01,36,05),lit,"shop"
+}
+# D: scroll shop, 33%
+IF [33%] {
+  REGION:(38,01,48,05),lit,"scroll shop"
+}
+# E: potion shop, 30%
+IF [30%] {
+  REGION:(50,01,60,05),lit,"potion shop"
+}
+# F: shop, 30%
+IF [30%] {
+  REGION:(62,01,72,05),lit,"shop"
+}
+# G: candle shop, 33%
+IF [33%] {
+  REGION:(02,11,12,15),lit,"candle shop"
+}
+# H: book shop, 12%
+IF [12%] {
+  REGION:(14,11,24,15),lit,"book shop"
+}
+# I: wand shop, 17%
+IF [17%] {
+  REGION:(26,11,36,15),lit,"wand shop"
+}
+# J: weapon shop, 40%
+IF [40%] {
+  REGION:(38,11,48,15),lit,"weapon shop"
+}
+# K: armor shop, 40%
+IF [40%] {
+  REGION:(50,11,60,15),lit,"armor shop"
+}
 # the first level of a branch gets its up stairs from the branch, not from a
 # STAIR line, so pin the branch to the west end of the concourse; otherwise
 # it lands anywhere, shops included
 BRANCH:(02,08,02,08),(0,0,0,0)
-STAIR:(48,08),down
-NON_DIGGABLE:(00,00,50,16)
+STAIR:(72,08),down
+NON_DIGGABLE:(00,00,74,16)
+# a sink in the middle of the concourse, beside the fountain
+SINK:(40,08)
 DOOR:closed,(07,06)
-DOOR:closed,(07,10)
 DOOR:closed,(19,06)
-DOOR:closed,(19,10)
 DOOR:closed,(31,06)
-DOOR:closed,(31,10)
 DOOR:closed,(43,06)
+DOOR:closed,(55,06)
+DOOR:closed,(67,06)
+DOOR:closed,(07,10)
+DOOR:closed,(19,10)
+DOOR:closed,(31,10)
 DOOR:closed,(43,10)
-LOOP [4 + 1d4] {
-  MONSTER:random,(25,08)
-}
-LOOP [3 + 1d4] {
+DOOR:closed,(55,10)
+# the town watch, four ghasts spread along the concourse, and a couple of random rodents (no stinkbites)
+LOOP [4] {
   MONSTER:('@',"watchman"),random
+}
+LOOP [3] {
+  MONSTER:('@',"watch captain"),random
+}
+MONSTER:('z',"ghast"),(20,07)
+MONSTER:('z',"ghast"),(30,09)
+MONSTER:('z',"ghast"),(46,07)
+MONSTER:('z',"ghast"),(56,09)
+LOOP [2] {
+  MONSTER:'r',random
+}
+IF [50%] {
+  MONSTER:('f',"kitten"),random
+} ELSE {
+  MONSTER:('d',"little dog"),random
 }
 WALLIFY
 
