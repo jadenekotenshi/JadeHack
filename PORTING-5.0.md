@@ -2832,3 +2832,9 @@ Checked in wizard mode with a temporary hook (removed afterwards) that generated
 `dat/mall.des`. The single creature loose on the Mall level (a kitten or a little dog, Batch 305) is now chosen from **seven**: kitten, little dog, **black kitten, fledgling raven, owlet, parrot and monkey**, in equal odds, using a `SWITCH [7]`. Nothing else changes, and no saves are affected.
 
 Checked in wizard mode with a temporary hook (removed afterwards) that generated the Mall 140 times and counted the non-tame ones: kitten 17, little dog 23, black kitten 17, fledgling raven 20, owlet 30, parrot 29, monkey 16 (random generation adds a few extras to the totals). Also ran the `use` and `items` stress tests.
+
+## Batch 307: the Mall's loose creature is peaceful
+
+`dat/mall.des`. All seven candidates for the creature loose on the Mall level (Batch 306) now carry the `peaceful` flag, so you can walk up and tame one as a replacement pet (a thrown treat, for the cats, dogs and monkey that eat it) without it attacking first. Nothing else changes, and no saves are affected.
+
+Checked in wizard mode with a temporary hook (removed afterwards) over 100 generated Malls: 108 of the 109 non-tame ones of the seven kinds were peaceful (the odd hostile one was a random spawn, not the placed creature). Also ran the `use` and `items` stress tests.

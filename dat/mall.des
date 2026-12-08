@@ -103,28 +103,28 @@ MONSTER:('z',"ghast"),(56,09)
 LOOP [2] {
   MONSTER:'r',random
 }
-# one pet-sized creature, loose
+# one pet-sized creature, loose and peaceful (a replacement pet to tame)
 SWITCH [7] {
   CASE 0:
-    MONSTER:('f',"kitten"),random
+    MONSTER:('f',"kitten"),random,peaceful
     BREAK
   CASE 1:
-    MONSTER:('d',"little dog"),random
+    MONSTER:('d',"little dog"),random,peaceful
     BREAK
   CASE 2:
-    MONSTER:('f',"black kitten"),random
+    MONSTER:('f',"black kitten"),random,peaceful
     BREAK
   CASE 3:
-    MONSTER:('B',"fledgling raven"),random
+    MONSTER:('B',"fledgling raven"),random,peaceful
     BREAK
   CASE 4:
-    MONSTER:('B',"owlet"),random
+    MONSTER:('B',"owlet"),random,peaceful
     BREAK
   CASE 5:
-    MONSTER:('B',"parrot"),random
+    MONSTER:('B',"parrot"),random,peaceful
     BREAK
   CASE 6:
-    MONSTER:('Y',"monkey"),random
+    MONSTER:('Y',"monkey"),random,peaceful
     BREAK
 }
 WALLIFY
