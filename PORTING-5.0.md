@@ -2796,3 +2796,9 @@ Checked in wizard mode with a Bard (Cha 18, experience level 1) who learned heal
 `src/do_wear.c` (`find_ac()`). The **main gauche** and **swordbreaker** give 1 + their enchantment as armor class while wielded (or while the off-hand weapon in two-weapon combat), and that used to be merged with a worn pair of bracers so that only the better of the two counted, which hid the weapon's bonus from anyone wearing bracers. It now simply **adds to** whatever the bracers give. Two parrying weapons held together still do not stack (the better one counts), and an enchantment of -2 or worse still gives nothing and never a penalty.
 
 Checked in wizard mode with a Wizard (AC 6): plain bracers took it to 5, then a +2 main gauche wielded to 2 (the full 3 on top of the bracers), a +2 swordbreaker also gave 2, and a -2 main gauche left it at 5 with no penalty. Also ran the `use` and `items` stress tests.
+
+## Batch 304: a better pile for the Rogue level's ghost
+
+`src/extralev.c` (`makerogueghost()`). The fake dead adventurer on the Rogue level already left a food ration, a mace or two-handed sword, a bow and arrows, a buffcoat or steel cuirass and sometimes a fake amulet. It now also leaves one more thing on its square: **one time in ten a shield of reflection or a random cloak** (even odds between the two, the cloak chosen by rolling random armor until a cloak comes up), and **otherwise d6 x 100 gold** (100 to 600 in hundreds). Nothing is renumbered.
+
+Checked with a temporary hook in the build tree (removed afterwards) that made 4000 piles and cleared each after counting: 3953 landed, with 3541 gold piles (average 350.6, all six values about equally often), 204 shields of reflection and 208 cloaks, which is 10.4% special, split evenly. Also ran the `use` and `items` stress tests. Not checked on an actual Rogue level in play.

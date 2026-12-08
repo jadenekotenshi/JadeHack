@@ -66,6 +66,8 @@ The top level of **Sokoban** has "Elbereth" burned into the floor of all three t
 
 **Mines' End** (all three variants) has "Elbereth" burned into the floor where the luckstone lies (in the Mimic of the Mines and the Catacombs, in every closet, so the engraving does not give the real one away; in the Gnome King's Wine Cellar, on the four squares of the hoard), and an **uncursed scroll of remove curse** lies with the luckstone (Batch 282).
 
+The **Rogue level's** ghost pile (the fake dead adventurer) now also holds, one time in ten, a **shield of reflection** or a random **cloak** (even odds), and otherwise **100 to 600 gold** (Batch 304).
+
 ## Monsters
 
 About 150 new monster types, grouped by class.  Level, speed and AC are in

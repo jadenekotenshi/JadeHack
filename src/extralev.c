@@ -340,6 +340,25 @@ makerogueghost()
 		ghostobj = mksobj_at(FAKE_AMULET_OF_YENDOR, x, y, TRUE, FALSE);
 		ghostobj->known = TRUE;
 	}
+
+	/* a 10% chance of something worth the trip: a shield of reflection or
+	   a random cloak (even odds); otherwise d6 * 100 gold */
+	if (!rn2(10)) {
+		if (rn2(2)) {
+		    (void) mksobj_at(SHIELD_OF_REFLECTION, x, y, TRUE, FALSE);
+		} else {
+		    int tries = 0;
+		    do {
+			ghostobj = mkobj(ARMOR_CLASS, FALSE);
+			if (is_cloak(ghostobj)) break;
+			obfree(ghostobj, (struct obj *)0);
+			ghostobj = (struct obj *)0;
+		    } while (++tries < 1000);
+		    if (ghostobj) place_object(ghostobj, x, y);
+		    else (void) mksobj_at(CLOAK_OF_PROTECTION, x, y, TRUE, FALSE);
+		}
+	} else
+		(void) mkgold((long) (rnd(6) * 100), x, y);
 }
 #endif /* REINCARNATION */
 
