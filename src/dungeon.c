@@ -399,6 +399,21 @@ parent_dlevel(s, pd)
 					break;
 				}
 		}
+		/* the Sokoban entrance is fixed to the level below the Oracle,
+		   and a level only ever gets the stairs of one branch (the
+		   first Is_branchlev() finds), so no other branch may take
+		   that level or Sokoban would lose its stairs */
+		if (!bad && strcmp(s, "Sokoban")) {
+			s_level *sl;
+
+			for (sl = sp_levchn; sl; sl = sl->next)
+				if (sl->dlevel.dnum == dnum &&
+					!strcmp(sl->proto, "oracle") &&
+					sl->dlevel.dlevel + 1 == base+i) {
+					bad = TRUE;
+					break;
+				}
+		}
 		if (!bad) curr = (branch *)0;
 	} while (bad && i != j);
 	return (base + i);
