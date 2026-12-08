@@ -2913,3 +2913,9 @@ Checked that the rebuilt binary contains the new label and not the old one. Also
 The counts share the Bard's field, `u.ulore` (the Witch has no other use for it), and the cooldown function `lore_cooldown()` now applies the skill discount only to Bards. No structure changed size, so **saves keep loading**; a Witch from an older save starts with no uses banked and gets the first after one cooldown.
 
 Checked in wizard mode: a Witch who wielded a cursed dagger stack got "The 2 daggers weld themselves to your hand!" and could not unwield them; `#unhex` listed the welded daggers and an unidentified helm but none of her known-uncursed starting items; lifting the helm left it "an uncursed -2 iron skull cap"; a second use said she could not lift another hex for now; an uncursed helm of unknown state answered "There was no hex on your iron skull cap to lift." and spent the use; `^X` showed "lift 0 more hexes". A temporary hook (removed afterwards) ran `lore_tick()` for 4000 turns: one use at the start, two at turn 950, three at turn 1900, and a level 14 cooldown of 300. Also ran the `use` and `items` stress tests.
+
+## Batch 318: `#unhex` costs 15 Pw
+
+`include/you.h` (`UNHEX_COST`). The Witch's `#unhex` of Batch 317 costs **15 Pw** (a third-level spell, the cost of remove curse) instead of 5. A new Witch has only 5 to 7 Pw, so she cannot use it at experience level 1 without gain energy potions or many newts, and later it is a real expense even for a Witch's large Pw pool. Everything else (a banked use, up to three, regained every 300 to 950 turns) is unchanged. Saves keep loading.
+
+Checked in wizard mode: a new Witch with 7 Pw got "You lack the energy to lift a hex."; with a temporary hook (removed afterwards) giving her 20 Pw, `#unhex` took her to 5. Also ran the `use` and `items` stress tests.

@@ -390,7 +390,7 @@ struct you {
  * is gone). */
 #define LORE_MAXUSES	3
 #define LORE_COST	5		/* Pw per use (a level 1 spell's cost; a new Bard has 6) */
-#define UNHEX_COST	5		/* Pw per #unhex */
+#define UNHEX_COST	15		/* Pw per #unhex (a level 3 spell, like remove curse) */
 #define LORE_WAIT(v)	((v) & 0xfff)
 #define LORE_USES(v)	(((v) >> 12) & 3)
 #define LORE_PACK(uses,wait)	(((uses) << 12) | ((wait) & 0xfff))
