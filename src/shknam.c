@@ -498,7 +498,13 @@ int shp_indx;
 	}
 	else
 	{
-		srace = rn2(6);
+		/* Izchak, Minetown's lighting shopkeeper, is always an
+		   ordinary human (the same test nameshk() uses to name him) */
+		boolean izchak = (shp->shknms == shklight && In_mines(&u.uz) &&
+				  (sptr = Is_special(&u.uz)) != 0 &&
+				  sptr->flags.town);
+
+		srace = izchak ? 0 : rn2(6);
 		if (srace) { 
 			switch (srace) {
 				case 1:
