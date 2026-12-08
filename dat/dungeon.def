@@ -19,7 +19,7 @@ ALIGNMENT:	unaligned
 BRANCH:		"The Gnomish Mines" @ (2, 3)
 BRANCH:		"The Mall" @ (7, 8)
 BRANCH:		"The Merozalghi Realm" @ (12, -1)
-%REINCARNATION LEVEL:		"rogue" "R" @ (15, 4)
+%REINCARNATION LEVEL:		"rogue" "R" @ (15, 4) 50
 LEVEL:		"oracle" "O" @ (5, 5)
 LEVALIGN:	neutral
 CHAINBRANCH:	"Sokoban" "oracle" + (1, 0) up
