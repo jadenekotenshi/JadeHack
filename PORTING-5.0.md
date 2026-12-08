@@ -2895,3 +2895,9 @@ Checked in wizard mode with a temporary hook (removed afterwards): new human, el
 `src/role.c`. The Bard role now accepts the **dwarf** race, alongside human, elf, gnome and orc. A dwarf can only be lawful or neutral and a Bard only neutral or chaotic, so a dwarvish Bard is always **neutral**, and the character menu offers it that way. Gnomish Bards were already allowed (since the role was added) and are unchanged. Everything else follows from the race as for other roles: the starting short sword becomes a dwarvish short sword, dwarves keep infravision and their stat limits, and the Mines inhabitants treat a dwarf as one of their own. Saves keep loading.
 
 Checked in wizard mode: the race menu shows Dwarf for a Bard and the Alignment menu offers only Neutral, and a new dwarvish Bard starts with a blessed +1 dwarvish short sword, a +1 leather cloak and the usual kit; ^X shows race dwarf, role Bard, alignment neutral. Also ran the `use` and `items` stress tests.
+
+## Batch 316: a scroll label that is easier to say
+
+`src/objects.c`. The spare scroll label **"SNOO SNUNK SKO"** (one of the nine added in Batch 96) is now **"SKO SNUNK SNOO"**, because it is easier to say. It is still an unnamed entry in the random pool, so which scroll carries it varies from game to game. Saves keep loading: they store the scroll's slot, not the text of its label.
+
+Checked that the rebuilt binary contains the new label and not the old one. Also ran the `use` and `items` stress tests.
