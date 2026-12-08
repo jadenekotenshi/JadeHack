@@ -1115,6 +1115,7 @@ u_init_roll()
 		otyp = rnd_class(SPE_DIG, SPE_BLANK_PAPER);
 		if (otyp) knows_object(otyp);
 		skill_init(Skill_Wit);
+		lore_init();
 		break;
 	}
 	case PM_WIZARD:

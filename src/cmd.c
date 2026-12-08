@@ -1060,6 +1060,11 @@ int final;	/* 0 => still in progress; 1 => over, survived; 2 => dead */
 		    LORE_USES(u.ulore) == 1 ? "" : "s");
 	    you_can(buf);
 	}
+	if (Role_if(PM_WITCH)) {
+	    Sprintf(buf, "lift %d more hex%s", LORE_USES(u.ulore),
+		    LORE_USES(u.ulore) == 1 ? "" : "es");
+	    you_can(buf);
+	}
 
 	/*** Troubles ***/
 	if (Vulnerable_fire) you_are("vulnerable to fire");
@@ -2166,6 +2171,7 @@ struct ext_func_tab extcmdlist[] = {
 	{"invoke", "invoke an object's powers", doinvoke, TRUE},
 	{"jump", "jump to a location", dojump, FALSE},
 	{"lore", "recall bardic lore about an item", dolore, FALSE},
+	{"unhex", "lift the hex from an item", dounhex, FALSE},
 	{"loot", "loot a box on the floor", doloot, FALSE},
 	{"monster", "use a monster's special ability", domonability, TRUE},
 	{"name", "name an item or type of object", ddocall, TRUE},

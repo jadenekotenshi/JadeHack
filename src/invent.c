@@ -1643,24 +1643,28 @@ int id_limit;
 int
 lore_cooldown()
 {
-    int t = 1000 - 50 * u.ulevel, skl = P_SKILL(P_BARDIC_LORE);
+    int t = 1000 - 50 * u.ulevel;
 
     if (t < 300) t = 300;
-    if (skl >= P_EXPERT) t /= 2;
-    else if (skl >= P_SKILLED) t = t * 3 / 4;
-    if (u.uhave.questart) t /= 2;	/* the Lyre of Orpheus */
+    if (Role_if(PM_BARD)) {
+	int skl = P_SKILL(P_BARDIC_LORE);
+
+	if (skl >= P_EXPERT) t /= 2;
+	else if (skl >= P_SKILLED) t = t * 3 / 4;
+    }
+    if (u.uhave.questart) t /= 2;	/* the Lyre of Orpheus, the Besom of Hecate */
     if (t < 100) t = 100;
     return t;
 }
 
-/* a new Bard starts with one use banked */
+/* a new Bard or Witch starts with one use banked */
 void
 lore_init()
 {
     u.ulore = LORE_PACK(1, lore_cooldown());
 }
 
-/* once per turn for a Bard: count down to the next banked use */
+/* once per turn for a Bard or Witch: count down to the next banked use */
 void
 lore_tick()
 {
@@ -1674,7 +1678,10 @@ lore_tick()
     if (--wait <= 0) {
 	uses++;
 	wait = (uses < LORE_MAXUSES) ? lore_cooldown() : 0;
-	pline("A half-forgotten tale comes back to you.");
+	if (Role_if(PM_WITCH))
+	    pline("Your power to lift a hex returns.");
+	else
+	    pline("A half-forgotten tale comes back to you.");
     }
     u.ulore = LORE_PACK(uses, wait);
 }
@@ -1743,6 +1750,71 @@ dolore()
     uses--;
     if (uses > 0) You("have %d more tale%s in you.", uses, uses == 1 ? "" : "s");
     else You("have no more tales in you for now.");
+    return 1;
+}
+
+/* could #unhex still be of use on this object? (anything not known to be
+   free of a curse already, so the menu does not tell which are cursed) */
+STATIC_OVL boolean
+unhex_can_target(obj)
+struct obj *obj;
+{
+    if (obj->oclass == COIN_CLASS) return FALSE;
+    return (boolean) (!obj->bknown || obj->cursed);
+}
+
+/* The Witch's #unhex: lift the curse from one item of her choice.  It costs
+   Pw and a banked use (the same bank as the Bard's #lore). */
+int
+dounhex()
+{
+    struct obj *obj;
+    menu_item *pick_list = (menu_item *) 0;
+    int n, uses = LORE_USES(u.ulore);
+
+    if (!Role_if(PM_WITCH)) {
+	You("don't know how to lift a hex.");
+	return 0;
+    }
+    if (Strangled || is_silent(youmonst.data)) {
+	You_cant("chant the words now.");
+	return 0;
+    }
+    if (uses <= 0) {
+	You("cannot summon the power to lift another hex just yet.");
+	return 0;
+    }
+    if (u.uen < UNHEX_COST) {
+	You("lack the energy to lift a hex.");
+	return 0;
+    }
+    n = query_objlist("Lift the hex from what?", invent,
+		      SIGNAL_NOMENU|USE_INVLET|INVORDER_SORT, &pick_list,
+		      PICK_ONE, unhex_can_target);
+    if (n <= 0) {
+	if (n < 0) You("know of nothing you carry that is hexed.");
+	return 0;
+    }
+    obj = pick_list[0].item.a_obj;
+    free((genericptr_t) pick_list);
+
+    u.uen -= UNHEX_COST;
+    flags.botl = 1;
+    if (uses >= LORE_MAXUSES) u.ulore = LORE_PACK(uses - 1, lore_cooldown());
+    else u.ulore = LORE_PACK(uses - 1, LORE_WAIT(u.ulore));
+
+    if (obj->cursed) {
+	obj->cursed = 0;
+	obj->bknown = 1;
+	You("chant, and the hex lifts from %s.", yname(obj));
+	if (obj->owornmask) update_inventory();
+	prinv((char *) 0, obj, 0L);
+    } else {
+	pline("There was no hex on %s to lift.", yname(obj));
+    }
+    uses--;
+    if (uses > 0) You("can lift %d more hex%s.", uses, uses == 1 ? "" : "es");
+    else You("cannot lift another hex for now.");
     return 1;
 }
 

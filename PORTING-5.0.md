@@ -2901,3 +2901,15 @@ Checked in wizard mode: the race menu shows Dwarf for a Bard and the Alignment m
 `src/objects.c`. The spare scroll label **"SNOO SNUNK SKO"** (one of the nine added in Batch 96) is now **"SKO SNUNK SNOO"**, because it is easier to say. It is still an unnamed entry in the random pool, so which scroll carries it varies from game to game. Saves keep loading: they store the scroll's slot, not the text of its label.
 
 Checked that the rebuilt binary contains the new label and not the old one. Also ran the `use` and `items` stress tests.
+
+## Batch 317: the Witch lifts curses instead of resisting them
+
+`src/wield.c`, `src/do_wear.c`, `src/invent.c`, `src/cmd.c`, `src/allmain.c`, `src/u_init.c`, `include/you.h`, `include/extern.h`. The Witch is no longer immune to curses (a cursed weapon now welds to her hand, and she can no longer take off cursed armor), since that made the early game too safe. In its place she has the extended command **`#unhex`**, built like the Bard's `#lore`: it lifts the curse from **one item of her choice** and nothing else (it does not bless, and it works on loadstones too).
+
+- It costs **5 Pw** and a **banked use**. A new Witch starts with **one** use banked and can hold **three**, and regains one every **1000 minus 50 per experience level, never under 300** turns (950 at level 1, 300 at level 14), halved while she carries the quest artifact, **The Besom of Hecate**, never under 100: "Your power to lift a hex returns." She cannot chant it while strangled or in a form that cannot speak.
+- The menu lists everything she carries that is **not already known to be uncursed or blessed** (so it does not tell her which things are cursed). Picking an item that was not cursed still spends the Pw and the use, and says "There was no hex on it to lift."; she learns nothing else. If everything is known, "You know of nothing you carry that is hexed." costs nothing.
+- The item is left uncursed and its curse state becomes known. `^X` shows "You can lift N more hexes."
+
+The counts share the Bard's field, `u.ulore` (the Witch has no other use for it), and the cooldown function `lore_cooldown()` now applies the skill discount only to Bards. No structure changed size, so **saves keep loading**; a Witch from an older save starts with no uses banked and gets the first after one cooldown.
+
+Checked in wizard mode: a Witch who wielded a cursed dagger stack got "The 2 daggers weld themselves to your hand!" and could not unwield them; `#unhex` listed the welded daggers and an unidentified helm but none of her known-uncursed starting items; lifting the helm left it "an uncursed -2 iron skull cap"; a second use said she could not lift another hex for now; an uncursed helm of unknown state answered "There was no hex on your iron skull cap to lift." and spent the use; `^X` showed "lift 0 more hexes". A temporary hook (removed afterwards) ran `lore_tick()` for 4000 turns: one use at the start, two at turn 950, three at turn 1900, and a level 14 cooldown of 300. Also ran the `use` and `items` stress tests.

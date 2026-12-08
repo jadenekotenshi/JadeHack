@@ -871,6 +871,7 @@ E void FDECL(fully_identify_obj, (struct obj *));
 E int FDECL(identify, (struct obj *));
 E void FDECL(identify_pack, (int));
 E int NDECL(dolore);
+E int NDECL(dounhex);
 E void NDECL(lore_tick);
 E void NDECL(lore_init);
 E int NDECL(lore_cooldown);
