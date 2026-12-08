@@ -2838,3 +2838,9 @@ Checked in wizard mode with a temporary hook (removed afterwards) that generated
 `dat/mall.des`. All seven candidates for the creature loose on the Mall level (Batch 306) now carry the `peaceful` flag, so you can walk up and tame one as a replacement pet (a thrown treat, for the cats, dogs and monkey that eat it) without it attacking first. Nothing else changes, and no saves are affected.
 
 Checked in wizard mode with a temporary hook (removed afterwards) over 100 generated Malls: 108 of the 109 non-tame ones of the seven kinds were peaceful (the odd hostile one was a random spawn, not the placed creature). Also ran the `use` and `items` stress tests.
+
+## Batch 308: Sokoban's decoy potions may be object or monster detection
+
+`dat/sokoban.des` (both top levels, `soko1-1` and `soko1-2`). The `$pots` list that the two decoy closets draw from (Batch 281) had eleven potions; it now has **thirteen**, adding **object detection** and **monster detection**. The decoy rules are otherwise unchanged (a decoy is a potion stack one time in six, never cursed, quantity 2 to 4). Sokoban levels made from now on get the new list; a top level you have already entered keeps its old closets. No saves are affected.
+
+Checked in wizard mode with a temporary hook in the build tree (removed afterwards) that generated Sokoban's top level 300 times and counted the potions on it: 104 stacks, all of them among the thirteen (full healing 12, healing 10, gain energy 10, see invisible 10, water 10, monster detection 9, extra healing 6 and so on, object detection 5). Also ran the `use` and `items` stress tests.

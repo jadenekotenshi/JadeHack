@@ -539,12 +539,12 @@ REGION:(18,10,22,16),lit,"zoo",filled,irregular
   # spellbook, stack of 2-4 potions or wand each (never a ring, an amulet
   # or a bag), every kind equally likely.  Never cursed, and (sp_lev.c)
   # never worse than +0, so a decoy is a gamble but not garbage.  The
-  # potions are always one of the eleven in $pots.  The scrolls are drawn
+  # potions are always one of the thirteen in $pots.  The scrolls are drawn
   # from $scrolls, which lists every scroll except amnesia, punishment,
   # flood (and mail) about as often as they are found at random (one entry
   # per ten points of generation chance, at least one).  Each array is
   # shuffled and its first entry taken.
-  $pots = OBJECT:{ ('!',"healing"), ('!',"extra healing"), ('!',"full healing"), ('!',"gain energy"), ('!',"gain ability"), ('!',"restore ability"), ('!',"gain level"), ('!',"levitation"), ('!',"water"), ('!',"see invisible"), ('!',"invisibility") }
+  $pots = OBJECT:{ ('!',"healing"), ('!',"extra healing"), ('!',"full healing"), ('!',"gain energy"), ('!',"gain ability"), ('!',"restore ability"), ('!',"gain level"), ('!',"levitation"), ('!',"water"), ('!',"see invisible"), ('!',"invisibility"), ('!',"object detection"), ('!',"monster detection") }
   $scrolls = OBJECT:{
     ('?',"enchant armor"), ('?',"enchant armor"), ('?',"enchant armor"), ('?',"enchant armor"),
     ('?',"enchant armor"), ('?',"enchant armor"), ('?',"enchant armor"), ('?',"enchant armor"),
@@ -726,12 +726,12 @@ REGION:(18,09,22,15),lit,"zoo",filled,irregular
   # spellbook, stack of 2-4 potions or wand each (never a ring, an amulet
   # or a bag), every kind equally likely.  Never cursed, and (sp_lev.c)
   # never worse than +0, so a decoy is a gamble but not garbage.  The
-  # potions are always one of the eleven in $pots.  The scrolls are drawn
+  # potions are always one of the thirteen in $pots.  The scrolls are drawn
   # from $scrolls, which lists every scroll except amnesia, punishment,
   # flood (and mail) about as often as they are found at random (one entry
   # per ten points of generation chance, at least one).  Each array is
   # shuffled and its first entry taken.
-  $pots = OBJECT:{ ('!',"healing"), ('!',"extra healing"), ('!',"full healing"), ('!',"gain energy"), ('!',"gain ability"), ('!',"restore ability"), ('!',"gain level"), ('!',"levitation"), ('!',"water"), ('!',"see invisible"), ('!',"invisibility") }
+  $pots = OBJECT:{ ('!',"healing"), ('!',"extra healing"), ('!',"full healing"), ('!',"gain energy"), ('!',"gain ability"), ('!',"restore ability"), ('!',"gain level"), ('!',"levitation"), ('!',"water"), ('!',"see invisible"), ('!',"invisibility"), ('!',"object detection"), ('!',"monster detection") }
   $scrolls = OBJECT:{
     ('?',"enchant armor"), ('?',"enchant armor"), ('?',"enchant armor"), ('?',"enchant armor"),
     ('?',"enchant armor"), ('?',"enchant armor"), ('?',"enchant armor"), ('?',"enchant armor"),
