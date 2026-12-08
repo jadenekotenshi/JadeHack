@@ -30,45 +30,185 @@ ENDMAP
 REGION:(00,00,74,16),lit,"ordinary"
 # A: shop, always
 REGION:(02,01,12,05),lit,"shop"
-# B: tool shop, 20%
+# B-K: ten more rooms, each holding a shop only some of the time (an empty
+# lit room otherwise).  The chances are B tool 20%, C general 66%, D scroll
+# 33%, E potion 30%, F general 30%, G candle 33%, H book 12%, I wand 17%,
+# J weapon 40%, K armor 40%, but a Mall never comes out with none of them:
+# that is a re-roll, written out as a chain.  While nothing has been chosen
+# yet, each room is taken with its chance given that at least one of the
+# rooms from it onward must be (so the last is certain); once one has been
+# chosen, the rest are plain independent chances.
 IF [20%] {
   REGION:(14,01,24,05),lit,"tool shop"
-}
-# C: shop, 40%
-IF [40%] {
-  REGION:(26,01,36,05),lit,"shop"
-}
-# D: scroll shop, 33%
-IF [33%] {
-  REGION:(38,01,48,05),lit,"scroll shop"
-}
-# E: potion shop, 30%
-IF [30%] {
-  REGION:(50,01,60,05),lit,"potion shop"
-}
-# F: shop, 30%
-IF [30%] {
-  REGION:(62,01,72,05),lit,"shop"
-}
-# G: candle shop, 33%
-IF [33%] {
-  REGION:(02,11,12,15),lit,"candle shop"
-}
-# H: book shop, 12%
-IF [12%] {
-  REGION:(14,11,24,15),lit,"book shop"
-}
-# I: wand shop, 17%
-IF [17%] {
-  REGION:(26,11,36,15),lit,"wand shop"
-}
-# J: weapon shop, 40%
-IF [40%] {
-  REGION:(38,11,48,15),lit,"weapon shop"
-}
-# K: armor shop, 40%
-IF [40%] {
-  REGION:(50,11,60,15),lit,"armor shop"
+  IF [66%] {
+    REGION:(26,01,36,05),lit,"shop"
+  }
+  IF [33%] {
+    REGION:(38,01,48,05),lit,"scroll shop"
+  }
+  IF [30%] {
+    REGION:(50,01,60,05),lit,"potion shop"
+  }
+  IF [30%] {
+    REGION:(62,01,72,05),lit,"shop"
+  }
+  IF [33%] {
+    REGION:(02,11,12,15),lit,"candle shop"
+  }
+  IF [12%] {
+    REGION:(14,11,24,15),lit,"book shop"
+  }
+  IF [17%] {
+    REGION:(26,11,36,15),lit,"wand shop"
+  }
+  IF [40%] {
+    REGION:(38,11,48,15),lit,"weapon shop"
+  }
+  IF [40%] {
+    REGION:(50,11,60,15),lit,"armor shop"
+  }
+} ELSE {
+  IF [67%] {
+    REGION:(26,01,36,05),lit,"shop"
+    IF [33%] {
+      REGION:(38,01,48,05),lit,"scroll shop"
+    }
+    IF [30%] {
+      REGION:(50,01,60,05),lit,"potion shop"
+    }
+    IF [30%] {
+      REGION:(62,01,72,05),lit,"shop"
+    }
+    IF [33%] {
+      REGION:(02,11,12,15),lit,"candle shop"
+    }
+    IF [12%] {
+      REGION:(14,11,24,15),lit,"book shop"
+    }
+    IF [17%] {
+      REGION:(26,11,36,15),lit,"wand shop"
+    }
+    IF [40%] {
+      REGION:(38,11,48,15),lit,"weapon shop"
+    }
+    IF [40%] {
+      REGION:(50,11,60,15),lit,"armor shop"
+    }
+  } ELSE {
+    IF [35%] {
+      REGION:(38,01,48,05),lit,"scroll shop"
+      IF [30%] {
+        REGION:(50,01,60,05),lit,"potion shop"
+      }
+      IF [30%] {
+        REGION:(62,01,72,05),lit,"shop"
+      }
+      IF [33%] {
+        REGION:(02,11,12,15),lit,"candle shop"
+      }
+      IF [12%] {
+        REGION:(14,11,24,15),lit,"book shop"
+      }
+      IF [17%] {
+        REGION:(26,11,36,15),lit,"wand shop"
+      }
+      IF [40%] {
+        REGION:(38,11,48,15),lit,"weapon shop"
+      }
+      IF [40%] {
+        REGION:(50,11,60,15),lit,"armor shop"
+      }
+    } ELSE {
+      IF [33%] {
+        REGION:(50,01,60,05),lit,"potion shop"
+        IF [30%] {
+          REGION:(62,01,72,05),lit,"shop"
+        }
+        IF [33%] {
+          REGION:(02,11,12,15),lit,"candle shop"
+        }
+        IF [12%] {
+          REGION:(14,11,24,15),lit,"book shop"
+        }
+        IF [17%] {
+          REGION:(26,11,36,15),lit,"wand shop"
+        }
+        IF [40%] {
+          REGION:(38,11,48,15),lit,"weapon shop"
+        }
+        IF [40%] {
+          REGION:(50,11,60,15),lit,"armor shop"
+        }
+      } ELSE {
+        IF [34%] {
+          REGION:(62,01,72,05),lit,"shop"
+          IF [33%] {
+            REGION:(02,11,12,15),lit,"candle shop"
+          }
+          IF [12%] {
+            REGION:(14,11,24,15),lit,"book shop"
+          }
+          IF [17%] {
+            REGION:(26,11,36,15),lit,"wand shop"
+          }
+          IF [40%] {
+            REGION:(38,11,48,15),lit,"weapon shop"
+          }
+          IF [40%] {
+            REGION:(50,11,60,15),lit,"armor shop"
+          }
+        } ELSE {
+          IF [40%] {
+            REGION:(02,11,12,15),lit,"candle shop"
+            IF [12%] {
+              REGION:(14,11,24,15),lit,"book shop"
+            }
+            IF [17%] {
+              REGION:(26,11,36,15),lit,"wand shop"
+            }
+            IF [40%] {
+              REGION:(38,11,48,15),lit,"weapon shop"
+            }
+            IF [40%] {
+              REGION:(50,11,60,15),lit,"armor shop"
+            }
+          } ELSE {
+            IF [16%] {
+              REGION:(14,11,24,15),lit,"book shop"
+              IF [17%] {
+                REGION:(26,11,36,15),lit,"wand shop"
+              }
+              IF [40%] {
+                REGION:(38,11,48,15),lit,"weapon shop"
+              }
+              IF [40%] {
+                REGION:(50,11,60,15),lit,"armor shop"
+              }
+            } ELSE {
+              IF [24%] {
+                REGION:(26,11,36,15),lit,"wand shop"
+                IF [40%] {
+                  REGION:(38,11,48,15),lit,"weapon shop"
+                }
+                IF [40%] {
+                  REGION:(50,11,60,15),lit,"armor shop"
+                }
+              } ELSE {
+                IF [62%] {
+                  REGION:(38,11,48,15),lit,"weapon shop"
+                  IF [40%] {
+                    REGION:(50,11,60,15),lit,"armor shop"
+                  }
+                } ELSE {
+                  REGION:(50,11,60,15),lit,"armor shop"
+                }
+              }
+            }
+          }
+        }
+      }
+    }
+  }
 }
 # the first level of a branch gets its up stairs from the branch, not from a
 # STAIR line, so pin the branch to the west end of the concourse; otherwise
