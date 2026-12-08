@@ -406,13 +406,13 @@ static const struct def_skill Skill_B[] = {
 };
 
 static const struct def_skill Skill_Bard[] = {
-    { P_DAGGER, P_SKILLED },
+    { P_DAGGER, P_EXPERT },
     { P_SHORT_SWORD, P_SKILLED },	{ P_LONG_SWORD, P_SKILLED },
     { P_CURVED_SWORD, P_SKILLED },
     { P_FLAIL, P_BASIC },
     { P_QUARTERSTAFF, P_SKILLED },	{ P_POLEARMS, P_BASIC },
     { P_SPEAR, P_SKILLED },		{ P_SLING, P_SKILLED },
-    { P_CROSSBOW, P_SKILLED },		{ P_DART, P_EXPERT },
+    { P_CROSSBOW, P_EXPERT },		{ P_DART, P_EXPERT },
     { P_UNICORN_HORN, P_BASIC },
     { P_HEALING_SPELL, P_BASIC },	{ P_MATTER_SPELL, P_BASIC },
     { P_DIVINATION_SPELL, P_SKILLED },	{ P_ENCHANTMENT_SPELL, P_EXPERT },

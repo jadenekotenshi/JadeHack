@@ -2877,3 +2877,9 @@ Checked in wizard mode: a Bard's `#lore` turned "a bronze ring" into "a blessed 
 `src/shknam.c`, `shkinit()`. The lighting shop is the one shop type whose shopkeeper gets no race by shop kind (a shop's kind picks elves for potions and wands, ogres for food and so on), so he fell into the general random draw: five times in six Minetown's **Izchak** came out an elf, dwarf, orc, gnome or drow. He is now always an ordinary human shopkeeper, using the same test `nameshk()` uses to give him his name (a lighting shop on Minetown). Other lighting shops, such as the Mall's, and every other shopkeeper are unchanged. Only a Minetown made from now on is affected, and saves keep loading.
 
 Checked in wizard mode with a temporary hook (removed afterwards) that regenerated Minetown 200 times: all 166 Izchaks (the rest were Orcish Town, which has no shops) were ordinary shopkeepers, while the other shopkeepers still came out as ogres, gnomes, drow, dwarves, orcs and elves. Also ran the `use` and `items` stress tests.
+
+## Batch 313: Bards reach Expert in dagger and crossbow
+
+`src/u_init.c`, `Skill_Bard[]`. The Bard's maximum skill in **dagger** and **crossbow** rises from Skilled to **Expert** (dart was already Expert). Everything else is unchanged: short sword, long sword, curved sword, quarterstaff, spear, sling and mace stay at Skilled, flail, polearms and unicorn horn at Basic. A skill's maximum is stored in the character when it is created, so **saves keep loading** but an existing Bard keeps the old limits; only new Bards get the new ones.
+
+Checked in wizard mode with a temporary hook (removed afterwards) that printed a new Bard's maximum skills: dagger and crossbow 4 (Expert), dart 4, spear 3 (Skilled). Also ran the `use` and `items` stress tests.
