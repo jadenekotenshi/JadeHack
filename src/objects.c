@@ -702,20 +702,22 @@ RING((char *)0, 0, "platinum",              100, 1, 0, 8, PLATINUM, CLR_WHITE),
 		OBJ(name,desc), BITS(0,0,0,0,1,0,0,0,0,0,0,P_NONE,IRON), power, \
 		AMULET_CLASS, prob, 0, 20, 150, 0, 0, 0, 0, 20, HI_METAL )
 
-AMULET("amulet of ESP",           "circular",   TELEPAT,    120),
+AMULET("amulet of ESP",           "circular",   TELEPAT,    105),
 AMULET("amulet of life saving",   "spherical",  LIFESAVED,   60),
-AMULET("amulet of strangulation", "oval",       STRANGLED,  105),
-AMULET("amulet of restful sleep", "triangular", SLEEPING,   105),
-AMULET("amulet versus poison",    "pyramidal",  POISON_RES, 130),
-AMULET("amulet of change",        "square",     0,          100),
+AMULET("amulet of strangulation", "oval",       STRANGLED,   95),
+AMULET("amulet of restful sleep", "triangular", SLEEPING,    95),
+AMULET("amulet versus poison",    "pyramidal",  POISON_RES, 115),
+AMULET("amulet of change",        "square",     0,           90),
 						/* POLYMORPH */
 AMULET("amulet of unchanging",    "concave",    UNCHANGING,	 35),
 AMULET("amulet of reflection",    "hexagonal",  REFLECTING,  65),
 AMULET("amulet of magical breathing", "octagonal",      MAGICAL_BREATHING, 45),
-AMULET("amulet of power",			 "spiked",		ENERGY_REGENERATION,  100),
+AMULET("amulet of power",			 "spiked",		ENERGY_REGENERATION,  90),
 /* from NetHack 5.0 */
 AMULET("amulet of flying",		 "cubical",		FLYING,		 60),
 AMULET("amulet of guarding",		 "perforated",		PROTECTION,	 75),
+/* JadeHack: the ring of regeneration's effect (they do not stack) */
+AMULET("amulet of wound closure",	 "crescent",		REGENERATION,	 70),
 OBJECT(OBJ("cheap plastic imitation of the Amulet of Yendor",
 	"Amulet of Yendor"), BITS(0,0,1,0,0,0,0,0,0,0,0,0,PLASTIC), 0,
 	AMULET_CLASS, 0, 0, 20,    0, 0, 0, 0, 0,  1, HI_METAL),
