@@ -1874,17 +1874,21 @@ int dex;
 	return -8;
 }
 
-/* the damage reduction of a worn ring of shielding: its enchantment, and
-   if both hands wear one only the stronger counts (a negative one does
-   nothing) */
+/* the damage reduction of a worn ring of shielding: its enchantment (a
+   negative one makes every hit worse by that much instead).  If both
+   hands wear one only the better of the two counts. */
 int
 ring_dr()
 {
 	int n = 0;
+	boolean any = FALSE;
 
-	if (uleft && uleft->otyp == RIN_SHIELDING && uleft->spe > n)
+	if (uleft && uleft->otyp == RIN_SHIELDING) {
 	    n = uleft->spe;
-	if (uright && uright->otyp == RIN_SHIELDING && uright->spe > n)
+	    any = TRUE;
+	}
+	if (uright && uright->otyp == RIN_SHIELDING &&
+		(!any || uright->spe > n))
 	    n = uright->spe;
 	return n;
 }
@@ -1892,11 +1896,12 @@ ring_dr()
 /* pieces of worn armor that each soak up one point of damage from a hit
    (melee or missile): the cuirasses, the crystal helmet, boots and
    shield, and the cloak of protection; dragon scale mail does not count.
-   A ring of shielding adds its enchantment on top of these. */
+   A ring of shielding adds its enchantment on top of these (a negative
+   one is applied separately by the callers, as extra damage). */
 int
 armor_dr()
 {
-	int n = ring_dr();
+	int n = ring_dr() > 0 ? ring_dr() : 0;
 
 	if (uarm && (uarm->otyp == STEEL_CUIRASS || uarm->otyp == CRYSTAL_CUIRASS ||
 		     uarm->otyp == BRONZE_CUIRASS)) n++;

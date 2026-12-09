@@ -89,6 +89,7 @@ const char *name;	/* if null, then format `obj' */
 			    dam -= armor_dr();
 			    if (dam < 1) dam = 1;
 			}
+			if (dam > 0 && ring_dr() < 0) dam -= ring_dr();
 			if (Half_physical_damage) dam = (dam+1) / 2;
 			losehp(dam, knm, kprefix);
 			exercise(A_STR, FALSE);

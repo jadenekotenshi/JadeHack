@@ -1711,6 +1711,8 @@ dopois:
 		dmg -= armor_dr();
 		if (dmg < 1) dmg = 1;
 	}
+	/* a cursed ring of shielding makes every hit worse */
+	if (dmg > 0 && ring_dr() < 0) dmg -= ring_dr();
 
 	if(dmg) {
 	    if (Half_physical_damage

@@ -1204,6 +1204,11 @@ int final;	/* 0 => still in progress; 1 => over, survived; 2 => dead */
 		    ring_dr(), ring_dr() == 1 ? "" : "s");
 	    you_have(buf);
 	}
+	if (ring_dr() < 0) {
+	    Sprintf(buf, "%d point%s of extra damage from every hit, from a ring",
+		    -ring_dr(), ring_dr() == -1 ? "" : "s");
+	    you_have(buf);
+	}
 	if (u.uspellprot || Protection) {
 	    int prot = 0;
 
@@ -1561,6 +1566,11 @@ int final;
 	if (ring_dr() > 0) {
 	    Sprintf(buf, "%d point%s of damage reduction from a ring",
 		    ring_dr(), ring_dr() == 1 ? "" : "s");
+	    dump(youhad, buf);
+	}
+	if (ring_dr() < 0) {
+	    Sprintf(buf, "%d point%s of extra damage from every hit, from a ring",
+		    -ring_dr(), ring_dr() == -1 ? "" : "s");
 	    dump(youhad, buf);
 	}
 	if (u.uspellprot || Protection) {
