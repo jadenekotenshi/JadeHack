@@ -18,6 +18,28 @@ STATIC_DCL void NDECL(do_positionbar);
 
 static long prev_dgl_extrainfo = 0;
 
+/* A carried healthstone adds to the level and the Constitution that natural
+   hit point recovery goes by: +2 blessed, +1 uncursed, -2 cursed.  Several
+   do not add up: the best one counts.  (A new stone is always cursed.) */
+STATIC_OVL int
+healthstone_mod()
+{
+    struct obj *otmp;
+    int best = 0;
+    boolean found = FALSE;
+
+    for (otmp = invent; otmp; otmp = otmp->nobj) {
+	if (otmp->otyp != HEALTHSTONE) continue;
+	{
+	    int m = otmp->blessed ? 2 : otmp->cursed ? -2 : 1;
+
+	    if (!found || m > best) best = m;
+	    found = TRUE;
+	}
+    }
+    return best;
+}
+
 
 #if defined(CORPSE_STRESS_TEST) || defined(ITEM_STRESS_TEST) || defined(USE_STRESS_TEST)
 #include <sys/stat.h>
@@ -1124,24 +1146,34 @@ moveloop()
 			}
 		    } else if (u.uhp < u.uhpmax &&
 			 (wtcap < MOD_ENCUMBER || !u.umoved || Regeneration)) {
-			if (u.ulevel > 9 && !(moves % 3)) {
-			    int heal, Con = (int) ACURR(A_CON);
+			/* natural healing, with the healthstone's modifier
+			   added to level and Constitution; Regeneration is
+			   a separate extra hit point on top of it */
+			int hmod = healthstone_mod();
+			int hlev = (int) u.ulevel + hmod;
+			int Con = (int) ACURR(A_CON) + hmod;
+			int heal = 0;
 
-			    if (Con <= 12) {
-				heal = 1;
-			    } else {
-				heal = rnd(Con);
-				if (heal > u.ulevel-9) heal = u.ulevel-9;
+			if (hlev < -1) hlev = -1;	/* keeps the divisor positive */
+			if (Con < 1) Con = 1;
+			if (hlev > 9) {
+			    if (!(moves % 3)) {
+				if (Con <= 12) {
+				    heal = 1;
+				} else {
+				    heal = rnd(Con);
+				    if (heal > hlev-9) heal = hlev-9;
+				}
 			    }
+			} else if (!(moves % ((MAXULEV+12) / (hlev+2) + 1))) {
+			    heal = 1;
+			}
+			if (Regeneration) heal++;
+			if (heal) {
 			    flags.botl = 1;
 			    u.uhp += heal;
-			    if(u.uhp > u.uhpmax)
+			    if (u.uhp > u.uhpmax)
 				u.uhp = u.uhpmax;
-			} else if (Regeneration ||
-			     (u.ulevel <= 9 &&
-			      !(moves % ((MAXULEV+12) / (u.ulevel+2) + 1)))) {
-			    flags.botl = 1;
-			    u.uhp++;
 			}
 		    }
 

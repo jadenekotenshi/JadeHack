@@ -3449,6 +3449,7 @@ doapply()
 		break;
 	case LUCKSTONE:
 	case LOADSTONE:
+	case HEALTHSTONE:
 	case TOUCHSTONE:
 	case SALT_CHUNK:
 		use_stone(obj);
