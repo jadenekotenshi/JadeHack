@@ -277,7 +277,7 @@ static struct trobj Lamp[] = {
 	{ 0, 0, 0, 0, 0 }
 };
 static struct trobj Marker[] = {
-	{ MAGIC_MARKER, UNDEF_SPE, TOOL_CLASS, 1, 0 },	/* random charges */
+	{ MAGIC_MARKER, 19, TOOL_CLASS, 1, 0 },	/* plus 0 to 3, as in vanilla */
 	{ 0, 0, 0, 0, 0 }
 };
 
@@ -1699,6 +1699,9 @@ register struct trobj *trop;
 			}
 			if (trop->trspe != UNDEF_SPE)
 			    obj->spe = trop->trspe;
+			/* a starting magic marker holds 19 to 22 charges */
+			if (obj->otyp == MAGIC_MARKER)
+			    obj->spe += rn2(4);
 			if (trop->trbless != UNDEF_BLESS)
 			    obj->blessed = trop->trbless;
 #ifdef GOLDOBJ
