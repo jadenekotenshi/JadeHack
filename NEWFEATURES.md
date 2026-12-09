@@ -72,7 +72,7 @@ The top level of **Sokoban** has "Elbereth" burned into the floor of all three t
 
 **Sokoban's Luck penalties are forgiven** when you solve the level they were earned on (the last pit or hole filled): the points of Luck lost to boulder-breaking, squeezing past boulders, jumping and the rest on that level come back, less any that have already timed out on their own (Batch 323).
 
-**Mines' End** (all three variants) has "Elbereth" burned into the floor where the luckstone lies (in the Mimic of the Mines and the Catacombs, in every closet, so the engraving does not give the real one away; in the Gnome King's Wine Cellar, on the four squares of the hoard), and an **uncursed scroll of remove curse** lies with the luckstone (Batch 282).
+**Mines' End** (all three variants) has "Elbereth" burned into the floor where the luckstone lies (in the Mimic of the Mines and the Catacombs, in every closet, so the engraving does not give the real one away; in the Gnome King's Wine Cellar, on the four squares of the hoard), and an **uncursed scroll of remove curse** lies with the luckstone (Batch 282). The Catacombs' filler **minotaurs are gone**: where the maze fill would put one (half the time) there is another random `H` instead, never a minotaur, elder minotaur or titan (Batch 331).
 
 The **Rogue level's** ghost pile (the fake dead adventurer) now also holds, one time in ten, a **shield of reflection** or a random **cloak** (even odds), and otherwise **100 to 600 gold** (Batch 304). The Rogue level itself is generated in only **half** of the games (levels 15 to 18); in the others that level is an ordinary rooms-and-corridors one (Batch 319).
 

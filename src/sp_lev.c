@@ -2725,7 +2725,24 @@ fill_empty_maze()
 	    }
 	    for (x = rn2(2); x; x--) {
 		maze1xy(&mm, DRY);
-		(void) makemon(&mons[PM_MINOTAUR], mm.x, mm.y, NO_MM_FLAGS);
+		if (In_mines(&u.uz)) {
+		    /* Mines' End has no minotaurs: some other giant-class
+		       monster instead (never a minotaur or a titan) */
+		    struct permonst *gp = (struct permonst *) 0;
+		    int tries;
+
+		    for (tries = 0; tries < 20; tries++) {
+			gp = mkclass(S_GIANT, 0);
+			if (gp && gp != &mons[PM_MINOTAUR] &&
+				gp != &mons[PM_ELDER_MINOTAUR] &&
+				gp != &mons[PM_TITAN])
+			    break;
+			gp = (struct permonst *) 0;
+		    }
+		    if (gp) (void) makemon(gp, mm.x, mm.y, NO_MM_FLAGS);
+		} else
+		    (void) makemon(&mons[PM_MINOTAUR], mm.x, mm.y,
+				   NO_MM_FLAGS);
 	    }
 	    for(x = rnd((int) (12 * mapfact) / 100); x; x--) {
 		    maze1xy(&mm, WET|DRY);
