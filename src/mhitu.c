@@ -939,11 +939,21 @@ struct monst *mon;
 	/* Aegis gives magic cancellation 3 by itself */
 	if (mon == &youmonst && uarms && uarms->oartifact == ART_AEGIS)
 	    armpro = 3;
-	/* an amulet of guarding adds 2 to magic cancellation, up to 3 */
 	/* wielded Dramborleg adds 1 to magic cancellation */
 	if (mon == &youmonst && uwep && uwep->oartifact == ART_DRAMBORLEG &&
 	    armpro < 3)
 	    armpro++;
+	/* extrinsic protection (a worn ring of protection, the worn Mitre of
+	   Holiness or the wielded Katana of Masamune) adds 1, up to 3;
+	   several sources do not add up (NetHack 5.0) */
+	if (mon == &youmonst && armpro < 3 &&
+	    ((uleft && uleft->otyp == RIN_PROTECTION) ||
+	     (uright && uright->otyp == RIN_PROTECTION) ||
+	     (uarmh && uarmh->oartifact == ART_MITRE_OF_HOLINESS) ||
+	     (uwep && uwep->oartifact == ART_KATANA_OF_MASAMUNE)))
+	    armpro++;
+	/* an amulet of guarding adds 2 to magic cancellation, up to 3, and
+	   does add to the protection above */
 	if (mon == &youmonst && uamul && uamul->otyp == AMULET_OF_GUARDING) {
 	    armpro += 2;
 	    if (armpro > 3) armpro = 3;

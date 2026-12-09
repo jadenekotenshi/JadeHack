@@ -3089,3 +3089,18 @@ Checked in wizard mode with a temporary hook in the build tree (removed; `string
 Every **starting** magic marker (Witch, Wizard, and now Monk, Priest, Archeologist and Tourist, which all use the `Marker` kit in `u_init.c`) now holds **19 to 22 charges**, as in vanilla: the kit's charge is 19 (it was random) and `ini_inv()` adds `rn2(4)` for a magic marker. Markers that are **not** starting inventory are untouched and keep the usual 30 to 99: random generation, shops, monsters, the Rat Sewers chest, bones, and Vecna's guaranteed one. (This replaces the "random 30 to 99" note of Batches 172, 326 and 332 for starting kits.) No data change, so saves and bones still load.
 
 Checked in wizard mode with a temporary hook in the build tree (removed; `strings src/jadehack | grep -c hook.out` is 0): of 30 Monks, 30 Priests, 40 Witches and 40 Wizards, the 9, 4, 4 and 1 that had a marker all held 19, 20, 21 or 22 charges. The `use` and `items` stress tests ran with no failure.
+
+## Batch 334: magic cancellation rebalance
+
+Data (`objects.c`, the `can` column):
+- **MC3 to MC2**: cloak of displacement, elven cloak, oilskin cloak, robe, gauntlets of protection. The cloak of protection and the crystal cuirass stay at MC3.
+- **Alchemy smock (apron)**: MC1 to MC2.
+- **Cloak of magic resistance**: MC2 to MC1, so that magic resistance with reflection (or SDSM) has to be paid for in magic cancellation.
+- **Heavy shields**: MC0 to MC2 for the elven shield, Uruk-hai shield, orcish shield, large shield and dwarvish roundshield. I took "heavy" to be the plain shields that hinder spellcasting; the small shield, the crystal shield (which never hinders casting), the magic shields (reflection, light, mobility, venom, ice, flame, lightning, drain resistance) and the bracers stay MC0, since MC2 on the shield of reflection would undo the point of the cloak change.
+
+Code (`magic_negation()`, `mhitu.c`), for the hero (monsters get no protection bonus, as they cannot wear the rings):
+- **Extrinsic protection** adds 1 to MC, to a maximum of 3, once however many sources there are: a worn ring of protection (either hand, Vilya included; the enchantment does not matter), the worn Mitre of Holiness, or the wielded Katana of Masamune. The Mitre and Masamune do not carry the `Protection` property in this fork, so I test for them by name.
+- **Amulet of guarding** still adds 2, up to 3, and now adds to the protection above (so MC1 with a ring and the amulet is 3).
+- Aegis (3) and Dramborleg (+1) are as before; the order is armor, Aegis, Dramborleg, protection, guarding.
+
+Checked in wizard mode with a temporary hook in the build tree (removed; `strings src/jadehack | grep -c hook.out` is 0) that logs the hero's MC whenever it changes: the compiled table lists exactly the new values; no armor was 0, a cloak of magic resistance 1, a ring of protection 2, a second ring of protection (+2) still 2, ring plus amulet of guarding 3, a Priest's robe 2 and 3 with the Mitre of Holiness worn, Masamune wielded alone 1. The `use` and `items` stress tests ran with no failure. The Mitre's effect was checked on a lawful Priest, since a wizard cannot wear it. No data layout change, so saves and bones still load.
