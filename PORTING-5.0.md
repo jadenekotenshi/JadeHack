@@ -2990,3 +2990,17 @@ Magic markers had been switched off for random generation (probability 0, "Zero 
 **Save change:** the bag of poo was the last container, so every tool after it shifts down by one object number; saves from before this batch will not load. Level files change as well (new Rat Sewers and Vecna levels; levels already visited keep their old contents).
 
 Checked in wizard mode with a temporary hook in the build tree (removed afterwards): 400 Rat Sewers levels had a chest every time, and 215 of them (54%) held a marker, always cursed; 20 of 20 Vecna levels held an uncursed marker; 30,000 random tools gave 308 markers (1.03%, 10 expected per 1000); 3 of 48 Wizards started with a marker (6%, 10% expected, within chance). Also ran the `use` and `items` stress tests.
+
+## Batch 327: leaner Witch kit
+
+The Witch's starting kit (`Witch[]` in `u_init.c`) is trimmed so that the Wizard's, whose robe is worth less to a caster than the Witch's, stays slightly the more generous of the two. The Witch's knowledge of random potion types is the thing she has over him.
+
+- **Random wand removed.**
+- **2 cram rations removed** (only the three herbs remain as food).
+- **Potions:** three random potions (was `rnd(4) + 2`, 3 to 6), still with the potion of healing and potion of extra healing.
+- **Scrolls:** three random scrolls (was d3+2, 3 to 5).
+- **Scroll knowledge removed:** she no longer knows 3 extra random scroll types on top of her own scrolls. The 1d6 random potion types and the one random spellbook she knows stay.
+
+The random-item exclusions in `ini_inv()` already kept **scrolls of punishment, amnesia, flood** (and fire and blank paper) out of every role's random starting scrolls, the Wizard's included (Batch 151, with genocide excluded for the Witch), so nothing changed for the Wizard: his three random scrolls follow the same rule. Starting inventory only, so saves and bones still load.
+
+Checked by starting a Witch in wizard mode and reading her inventory: no wand, no cram rations, 3 scrolls, and 5 potions (the 2 fixed healing kinds and 3 random ones). Also ran the `use` and `items` stress tests.

@@ -249,19 +249,15 @@ static struct trobj Witch[] = {
 	{ BROOM, 0, TOOL_CLASS, 1, 0 },
 	{ GAMBESON, 0, ARMOR_CLASS, 1, 0 },
 	{ ROBE, 0, ARMOR_CLASS, 1, 0 },
-	{ CRAM_RATION, 0, FOOD_CLASS, 2, 0 },
-#define WIT_HERB1	6	/* three random herbs: type and quantity set at start */
+#define WIT_HERB1	5	/* three random herbs: type and quantity set at start */
 	{ CLOVE_OF_GARLIC, 0, FOOD_CLASS, 1, 0 },
 	{ CLOVE_OF_GARLIC, 0, FOOD_CLASS, 1, 0 },
 	{ CLOVE_OF_GARLIC, 0, FOOD_CLASS, 1, 0 },
 	{ SACK, 0, TOOL_CLASS, 1, 0 },
-	{ UNDEF_TYP, UNDEF_SPE, WAND_CLASS, 1, UNDEF_BLESS },
 	{ UNDEF_TYP, UNDEF_SPE, RING_CLASS, 1, UNDEF_BLESS },
 	{ POT_HEALING, 0, POTION_CLASS, 1, UNDEF_BLESS },
 	{ POT_EXTRA_HEALING, 0, POTION_CLASS, 1, UNDEF_BLESS },
-#define WIT_POTIONS	14	/* d4+2 random potions: quantity set at start */
 	{ UNDEF_TYP, UNDEF_SPE, POTION_CLASS, 3, UNDEF_BLESS },
-#define WIT_SCROLLS	15	/* d3+2 random scrolls: quantity set at start */
 	{ UNDEF_TYP, UNDEF_SPE, SCROLL_CLASS, 3, UNDEF_BLESS },
 	{ SPE_SLEEP, 0, SPBOOK_CLASS, 1, 1 },
 	{ UNDEF_TYP, UNDEF_SPE, SPBOOK_CLASS, 1, 1 },	/* clerical, divination or healing */
@@ -1097,19 +1093,13 @@ u_init_roll()
 		    Witch[WIT_HERB1 + h].trotyp = herbs[k];
 		    Witch[WIT_HERB1 + h].trquan = rn1(3, 1);
 		}
-		Witch[WIT_POTIONS].trquan = rnd(4) + 2;
-		Witch[WIT_SCROLLS].trquan = rnd(3) + 2;
 		ini_inv(Witch);
 		if (!rn2(10)) ini_inv(Marker);	/* one witch in ten */
-		/* a witch already knows 1d6 potions, 3 scrolls and a spellbook
-		   in addition to what she carries (her starting scrolls are
-		   known as well) */
+		/* a witch already knows 1d6 potions and a spellbook in
+		   addition to what she carries (her starting scrolls are known
+		   as well) */
 		for (h = rnd(6); h > 0; h--) {
 		    otyp = rnd_class(POT_GAIN_ABILITY, POT_WATER);
-		    if (otyp) knows_object(otyp);
-		}
-		for (h = 0; h < 3; h++) {
-		    otyp = rnd_class(SCR_ENCHANT_ARMOR, SCR_BLANK_PAPER);
 		    if (otyp) knows_object(otyp);
 		}
 		otyp = rnd_class(SPE_DIG, SPE_BLANK_PAPER);
