@@ -2969,3 +2969,11 @@ Checked in wizard mode with a temporary hook (removed afterwards) that moved the
 **This adds a monster, so every monster after it shifts by one number: saves from before this batch do not load**, and the data files (`nhdat`, `dungeon`, `quest.dat`) must be installed with the binary.
 
 Checked in wizard mode with a temporary hook (removed afterwards) that generated and killed 3000 wax golems at random places: every one had 40 hit points and gave light, 984 of them (32.8%) left candles, in stacks of 2 to 8 about evenly (133, 110, 152, 148, 148, 138, 155), none blessed or cursed. A created wax golem next to a new Bard clawed and touched ("You're on fire!"). Also ran the `use`, `items` and `corpse` stress tests, after a clean rebuild of the whole build tree.
+
+## Batch 325: two sets of dragon scales in Miralt's chest
+
+`dat/realm.des`. The locked treasure chest behind Miralt's throne (Citadel of Miralt, the bottom of the Merozalghi Realm) now also holds **two sets of dragon scales**, each **uncursed +0**, of **two different kinds**. Any of the sixteen kinds can come up, colored (gray, silver, red, white, orange, black, blue, green, gold, yellow) and gem (emerald, topaz, sapphire, ruby, crystal, amethyst); the shimmering ones are not in this game (they are `#if 0` in `objects.c`). The blessed magic lamp and the artifact weapon (or blessed +7 crysteel falchion) are as before.
+
+A level file cannot nest `SWITCH` blocks (and has no arithmetic in an assignment), so the draw without replacement is done with two integer variables: `$first = 1d16` and `$second = 1d15`; the first scale is the kind numbered `$first`, and the second is `$second` bumped up by one when it is `$first` or more, so the two can never match and every other kind is equally likely. It is written out as one small test per kind. Only levels made from now on are affected (a Citadel already entered keeps its chest), and saves keep loading.
+
+Checked in wizard mode with a temporary hook in the build tree (removed afterwards) that regenerated the Citadel 400 times and opened the chest each time: every one held exactly two scales, of different kinds, uncursed, +0 and single, and the sixteen kinds came up 36 to 65 times each out of 800 (50 expected). Also ran the `use` and `items` stress tests.

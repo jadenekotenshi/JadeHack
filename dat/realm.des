@@ -540,12 +540,218 @@ CONTAINER:('(',"chest"),(38,08),locked {
   OBJECT[50%]: (')', "silver arrow"), blessed, 1, quantity:1d20
 }
 
-# the treasure chest behind the throne: a blessed magic lamp and a random
+# the treasure chest behind the throne: a blessed magic lamp, a random
 # weapon artifact (the blessed +7 crysteel falchion is only what you get when
-# no artifact weapon can be made; see create_object() in sp_lev.c)
+# no artifact weapon can be made; see create_object() in sp_lev.c) and two
+# sets of dragon scales, always uncursed +0 and never the same kind: any of
+# the sixteen kinds, colored and gem (the shimmering ones are not in the game).
+# Drawing without replacement: $first is one of the 16 kinds; $second is drawn
+# from 1..15 and every number from $first up is bumped by one, so it can never
+# equal $first.  (A level file has no arithmetic in an assignment, so the
+# choice is spelled out as one test per kind.)
+$first = 1d16
+$second = 1d15
 CONTAINER:('(',"chest"),(23,08),locked {
   OBJECT: ('(', "magic lamp"), blessed
   OBJECT: (')', "crysteel falchion"), blessed, 7
+  IF [$first == 1] {
+    OBJECT: ('[', "gray dragon scales"), uncursed, 0
+  }
+  IF [$first == 2] {
+    OBJECT: ('[', "silver dragon scales"), uncursed, 0
+  }
+  IF [$first == 3] {
+    OBJECT: ('[', "red dragon scales"), uncursed, 0
+  }
+  IF [$first == 4] {
+    OBJECT: ('[', "white dragon scales"), uncursed, 0
+  }
+  IF [$first == 5] {
+    OBJECT: ('[', "orange dragon scales"), uncursed, 0
+  }
+  IF [$first == 6] {
+    OBJECT: ('[', "black dragon scales"), uncursed, 0
+  }
+  IF [$first == 7] {
+    OBJECT: ('[', "blue dragon scales"), uncursed, 0
+  }
+  IF [$first == 8] {
+    OBJECT: ('[', "green dragon scales"), uncursed, 0
+  }
+  IF [$first == 9] {
+    OBJECT: ('[', "gold dragon scales"), uncursed, 0
+  }
+  IF [$first == 10] {
+    OBJECT: ('[', "yellow dragon scales"), uncursed, 0
+  }
+  IF [$first == 11] {
+    OBJECT: ('[', "emerald dragon scales"), uncursed, 0
+  }
+  IF [$first == 12] {
+    OBJECT: ('[', "topaz dragon scales"), uncursed, 0
+  }
+  IF [$first == 13] {
+    OBJECT: ('[', "sapphire dragon scales"), uncursed, 0
+  }
+  IF [$first == 14] {
+    OBJECT: ('[', "ruby dragon scales"), uncursed, 0
+  }
+  IF [$first == 15] {
+    OBJECT: ('[', "crystal dragon scales"), uncursed, 0
+  }
+  IF [$first == 16] {
+    OBJECT: ('[', "amethyst dragon scales"), uncursed, 0
+  }
+  IF [$second == 1] {
+    IF [$second < $first] {
+      OBJECT: ('[', "gray dragon scales"), uncursed, 0
+    }
+  }
+  IF [$second == 2] {
+    IF [$second < $first] {
+      OBJECT: ('[', "silver dragon scales"), uncursed, 0
+    }
+  }
+  IF [$second == 1] {
+    IF [$second >= $first] {
+      OBJECT: ('[', "silver dragon scales"), uncursed, 0
+    }
+  }
+  IF [$second == 3] {
+    IF [$second < $first] {
+      OBJECT: ('[', "red dragon scales"), uncursed, 0
+    }
+  }
+  IF [$second == 2] {
+    IF [$second >= $first] {
+      OBJECT: ('[', "red dragon scales"), uncursed, 0
+    }
+  }
+  IF [$second == 4] {
+    IF [$second < $first] {
+      OBJECT: ('[', "white dragon scales"), uncursed, 0
+    }
+  }
+  IF [$second == 3] {
+    IF [$second >= $first] {
+      OBJECT: ('[', "white dragon scales"), uncursed, 0
+    }
+  }
+  IF [$second == 5] {
+    IF [$second < $first] {
+      OBJECT: ('[', "orange dragon scales"), uncursed, 0
+    }
+  }
+  IF [$second == 4] {
+    IF [$second >= $first] {
+      OBJECT: ('[', "orange dragon scales"), uncursed, 0
+    }
+  }
+  IF [$second == 6] {
+    IF [$second < $first] {
+      OBJECT: ('[', "black dragon scales"), uncursed, 0
+    }
+  }
+  IF [$second == 5] {
+    IF [$second >= $first] {
+      OBJECT: ('[', "black dragon scales"), uncursed, 0
+    }
+  }
+  IF [$second == 7] {
+    IF [$second < $first] {
+      OBJECT: ('[', "blue dragon scales"), uncursed, 0
+    }
+  }
+  IF [$second == 6] {
+    IF [$second >= $first] {
+      OBJECT: ('[', "blue dragon scales"), uncursed, 0
+    }
+  }
+  IF [$second == 8] {
+    IF [$second < $first] {
+      OBJECT: ('[', "green dragon scales"), uncursed, 0
+    }
+  }
+  IF [$second == 7] {
+    IF [$second >= $first] {
+      OBJECT: ('[', "green dragon scales"), uncursed, 0
+    }
+  }
+  IF [$second == 9] {
+    IF [$second < $first] {
+      OBJECT: ('[', "gold dragon scales"), uncursed, 0
+    }
+  }
+  IF [$second == 8] {
+    IF [$second >= $first] {
+      OBJECT: ('[', "gold dragon scales"), uncursed, 0
+    }
+  }
+  IF [$second == 10] {
+    IF [$second < $first] {
+      OBJECT: ('[', "yellow dragon scales"), uncursed, 0
+    }
+  }
+  IF [$second == 9] {
+    IF [$second >= $first] {
+      OBJECT: ('[', "yellow dragon scales"), uncursed, 0
+    }
+  }
+  IF [$second == 11] {
+    IF [$second < $first] {
+      OBJECT: ('[', "emerald dragon scales"), uncursed, 0
+    }
+  }
+  IF [$second == 10] {
+    IF [$second >= $first] {
+      OBJECT: ('[', "emerald dragon scales"), uncursed, 0
+    }
+  }
+  IF [$second == 12] {
+    IF [$second < $first] {
+      OBJECT: ('[', "topaz dragon scales"), uncursed, 0
+    }
+  }
+  IF [$second == 11] {
+    IF [$second >= $first] {
+      OBJECT: ('[', "topaz dragon scales"), uncursed, 0
+    }
+  }
+  IF [$second == 13] {
+    IF [$second < $first] {
+      OBJECT: ('[', "sapphire dragon scales"), uncursed, 0
+    }
+  }
+  IF [$second == 12] {
+    IF [$second >= $first] {
+      OBJECT: ('[', "sapphire dragon scales"), uncursed, 0
+    }
+  }
+  IF [$second == 14] {
+    IF [$second < $first] {
+      OBJECT: ('[', "ruby dragon scales"), uncursed, 0
+    }
+  }
+  IF [$second == 13] {
+    IF [$second >= $first] {
+      OBJECT: ('[', "ruby dragon scales"), uncursed, 0
+    }
+  }
+  IF [$second == 15] {
+    IF [$second < $first] {
+      OBJECT: ('[', "crystal dragon scales"), uncursed, 0
+    }
+  }
+  IF [$second == 14] {
+    IF [$second >= $first] {
+      OBJECT: ('[', "crystal dragon scales"), uncursed, 0
+    }
+  }
+  IF [$second == 15] {
+    IF [$second >= $first] {
+      OBJECT: ('[', "amethyst dragon scales"), uncursed, 0
+    }
+  }
 }
 
 #
