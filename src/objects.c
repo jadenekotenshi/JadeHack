@@ -697,9 +697,11 @@ RING("protection from shape changers", PROT_FROM_SHAPE_CHANGERS, "shiny",
 /* JadeHack: this was the first spare appearance; taking it over does not
    renumber any object */
 RING("shielding", 0, "zirconium",           150, 1, 1, 5, METAL, HI_METAL),
-RING((char *)0, 0, "zircon",                100, 1, 0, 8, MINERAL, CLR_WHITE),
-RING((char *)0, 0, "osmium",                100, 1, 0, 8, METAL, HI_METAL),
-RING((char *)0, 0, "plastic",               100, 1, 0, 5, PLASTIC, CLR_WHITE),
+/* JadeHack: the next three spare appearances became the other attribute
+   rings, so no object number changes here either */
+RING("gain dexterity", 0, "zircon",         150, 1, 1, 8, MINERAL, CLR_WHITE),
+RING("gain intelligence", 0, "osmium",      150, 1, 1, 8, METAL, HI_METAL),
+RING("gain wisdom", 0, "plastic",           150, 1, 1, 5, PLASTIC, CLR_WHITE),
 RING((char *)0, 0, "platinum",              100, 1, 0, 8, PLATINUM, CLR_WHITE),
 #undef RING
 

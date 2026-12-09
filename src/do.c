@@ -404,6 +404,18 @@ giveback:
 		pline_The("water flow seems %ser now.",
 			(obj->spe<0) ? "less" : "great");
 		break;
+	    case RIN_GAIN_DEXTERITY:
+		pline_The("water flow seems %s now.",
+			(obj->spe<0) ? "unsteady" : "steady");
+		break;
+	    case RIN_GAIN_INTELLIGENCE:
+		pline_The("water flow seems %s now.",
+			(obj->spe<0) ? "muddy" : "clear");
+		break;
+	    case RIN_GAIN_WISDOM:
+		pline_The("water flow seems %s now.",
+			(obj->spe<0) ? "troubled" : "serene");
+		break;
 	    case RIN_INCREASE_ACCURACY:	/* KMH */
 		pline_The("water flow %s the drain.",
 			(obj->spe<0) ? "misses" : "hits");

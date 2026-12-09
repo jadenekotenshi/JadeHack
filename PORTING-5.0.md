@@ -3148,3 +3148,11 @@ Checked in wizard mode with temporary hooks in the build tree (removed; `strings
 The self-identification message of the cloak of thorns (Batch 338) was shown only until the cloak was identified. `Cloak_on()` (`do_wear.c`) now shows it **every time a non-cursed cloak of thorns (blessed or uncursed, Bramblecoat too) is put on**: "The <appearance> sprouts a tangle of wicked thorns!" while unidentified and "The cloak of thorns sprouts a tangle of wicked thorns!" afterwards (blind: "You feel a tangle of wicked thorns sprout from your cloak."). A cursed one still says nothing. No data change, so saves and bones still load.
 
 Checked in wizard mode: a blessed cloak showed the message with its appearance on the first wearing and with its name on the second and third; a cursed one showed none. The `use` and `items` stress tests ran with no failure and no `impossible()` lines.
+
+## Batch 340: rings of gain dexterity, gain intelligence and gain wisdom
+
+Three new chargeable rings (150 zorkmids), working exactly like the rings of gain strength and gain constitution: while worn the enchantment is added to the attribute (`ABON()`), they announce themselves when the displayed value changes, they can be recharged, cancelled or drained like the others, and eaten they change the attribute permanently. `src/objects.c`, `do_wear.c` (`Ring_on()`, `Ring_off_or_gone()`), `eat.c`, `zap.c` (cancelling and draining) and `do.c` (the sink: water flow "steady"/"unsteady", "clear"/"muddy", "serene"/"troubled").
+
+As with the ring of shielding (Batch 321) they take over the next **spare unnamed ring appearances** ("zircon", "osmium" and "plastic" before shuffling; "platinum" is still spare), so **no object number changes and saves still load**. The ring class gives every named ring the same probability (1000 divided evenly), so they are exactly as common as any other ring. Rings of a game already begun were generated without them, so those games do not see them (except by wishing).
+
+Checked in wizard mode: a blessed +3 ring of each added 3 to Dexterity (12 to 15), Intelligence (18 to 21) and Wisdom (8 to 11) when put on and took it away when removed. The `use` and `items` stress tests (which wish for every object in four forms) ran with no failure.
