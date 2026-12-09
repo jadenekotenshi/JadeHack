@@ -759,13 +759,12 @@ CONTAINER("sack", "bag",                0, 0, 0,  20, 15,   2, CLOTH, HI_CLOTH),
 CONTAINER("oilskin sack", "bag",        0, 0, 0,   5, 15, 100, CLOTH, HI_CLOTH),
 CONTAINER("bag of holding", "bag",      0, 1, 0,  20, 15, 100, CLOTH, HI_CLOTH),
 CONTAINER("bag of tricks", "bag",       0, 1, 1,  20, 15, 100, CLOTH, HI_CLOTH),
-CONTAINER("bag of poo", "bag",          0, 0, 0,   5, 15,   2, CLOTH, HI_CLOTH),
 #undef CONTAINER
 
 /* lock opening tools */
-TOOL("skeleton key", "key",     0, 0, 0, 0,  60,  3,  10, IRON, HI_METAL),
+TOOL("skeleton key", "key",     0, 0, 0, 0,  59,  3,  10, IRON, HI_METAL),
 #ifdef TOURIST
-TOOL("lock pick", (char *)0,    1, 0, 0, 0,  60,  4,  20, IRON, HI_METAL),
+TOOL("lock pick", (char *)0,    1, 0, 0, 0,  59,  4,  20, IRON, HI_METAL),
 TOOL("credit card", (char *)0,  1, 0, 0, 0,  15,  1,  10, PLASTIC, CLR_WHITE),
 #else
 TOOL("lock pick", (char *)0,    1, 0, 0, 0,  75,  4,  20, IRON, HI_METAL),
@@ -791,7 +790,7 @@ OBJECT( OBJ("lenses of searching", "lenses"), \
 	SEARCHING, TOOL_CLASS, 5, 0, \
 	3, 150, 0, 0, 0, 0, 3, HI_GLASS ),
 TOOL("blindfold", (char *)0,    1, 0, 0, 0,  47,  2,  20, CLOTH, CLR_BLACK),
-TOOL("towel", (char *)0,        1, 0, 0, 0,  48,  2,  50, CLOTH, CLR_MAGENTA),
+TOOL("towel", (char *)0,        1, 0, 0, 0,  47,  2,  50, CLOTH, CLR_MAGENTA),
 #ifdef STEED
 TOOL("saddle", (char *)0,       1, 0, 0, 0,  25,200, 150, LEATHER, HI_LEATHER),
 TOOL("leash", (char *)0,        1, 0, 0, 0,  45, 12,  20, LEATHER, HI_LEATHER),
@@ -803,12 +802,12 @@ TOOL("tinning kit", (char *)0,  1, 0, 0, 1,  15,100,  30, IRON, HI_METAL),
 TOOL("tin opener", (char *)0,   1, 0, 0, 0,  35,  4,  30, IRON, HI_METAL),
 TOOL("can of grease", (char *)0,1, 0, 0, 1,  20, 15,  20, IRON, HI_METAL),
 TOOL("figurine", (char *)0,     1, 0, 1, 0,  25, 50,  80, MINERAL, HI_MINERAL),
-TOOL("magic marker", (char *)0, 1, 0, 1, 1,   0,  2,  50, PLASTIC, CLR_RED),
+TOOL("magic marker", (char *)0, 1, 0, 1, 1,  10,  2,  50, PLASTIC, CLR_RED),
 /* traps */
 TOOL("land mine",(char *)0,     1, 0, 0, 0,   0,300, 180, IRON, CLR_RED),
 TOOL("beartrap", (char *)0,     1, 0, 0, 0,   0,200,  60, IRON, HI_METAL),
 /* instruments */
-TOOL("tin whistle", "whistle",  0, 0, 0, 0,  81,  3,  10, METAL, HI_METAL),
+TOOL("tin whistle", "whistle",  0, 0, 0, 0,  79,  3,  10, METAL, HI_METAL),
 TOOL("magic whistle", "whistle",0, 0, 1, 0,  30,  3,  10, METAL, HI_METAL),
 /* "If tin whistles are made out of tin, what do they make foghorns out of?" */
 TOOL("wooden flute", "flute",   0, 0, 0, 0,   8,  5,  12, WOOD, HI_WOOD),

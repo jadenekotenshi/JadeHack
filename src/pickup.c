@@ -1627,14 +1627,6 @@ lootcont:
 		    continue;
 		}
 
-		if (cobj->otyp == BAG_OF_POO) {
-			You("carefully open the bag...");
-			pline("This bag is full of %s poo and gives off a horrific stench.",rndmonnam());
-			makeknown(BAG_OF_POO);
-			timepassed = 1;
-			continue;
-		}
-
 		You("carefully open %s...", the(xname(cobj)));
 		timepassed |= use_container(cobj, 0);
 		if (multi < 0) return 1;		/* chest trap */

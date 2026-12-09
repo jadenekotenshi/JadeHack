@@ -1121,6 +1121,7 @@ u_init_roll()
 	case PM_WIZARD:
 		ini_inv(Wizard);
 		if(!rn2(5)) ini_inv(Blindfold);
+		if(!rn2(10)) ini_inv(Marker);	/* one wizard in ten */
 		skill_init(Skill_W);
 		break;
 

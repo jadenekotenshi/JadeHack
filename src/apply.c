@@ -26,7 +26,6 @@ STATIC_DCL void FDECL(use_candelabrum, (struct obj *));
 STATIC_DCL void FDECL(use_candle, (struct obj **));
 STATIC_DCL void FDECL(use_lamp, (struct obj *));
 STATIC_DCL void FDECL(light_cocktail, (struct obj *));
-STATIC_DCL void FDECL(light_poo, (struct obj *));
 STATIC_DCL void FDECL(use_tinning_kit, (struct obj *));
 STATIC_DCL void FDECL(use_figurine, (struct obj **));
 STATIC_DCL void FDECL(use_grease, (struct obj *));
@@ -942,35 +941,6 @@ register struct obj *obj;
 
 
 STATIC_OVL void
-light_poo(obj)
-struct obj* obj;
-{
-	char buf[BUFSZ];
-
-	makeknown(obj->otyp);
-	if(Underwater) {
-		pline("Not even -that- will burn here.");
-		return;
-	}
-	if(obj->lamplit) {
-		You("snuff out %s and breathe a little more deeply.", yname(obj));
-		BStealth = 0;
-		end_burn(obj, TRUE);
-		return;
-	}
-	if (obj->age == 0) {
-		pline("This %s is (mostly) empty; what's left won't burn anymore.", xname(obj));
-		return;
-	}
-	check_unpaid(obj);
-	pline("%s %s burns with a dim flame and vile stench.", Shk_Your(buf, obj), xname(obj));
-	begin_burn(obj, FALSE);
-	BStealth = (size_t)obj;
-
-}
-
-
-STATIC_OVL void
 use_candle(optr)
 struct obj **optr;
 {
@@ -1069,8 +1039,7 @@ struct obj *obj;
 
 	if (obj->lamplit) {
 	    if (obj->otyp == OIL_LAMP || obj->otyp == MAGIC_LAMP ||
-		    obj->otyp == BRASS_LANTERN || obj->otyp == POT_OIL ||
-			 obj->otyp == BAG_OF_POO) {
+		    obj->otyp == BRASS_LANTERN || obj->otyp == POT_OIL) {
 		(void) get_obj_location(obj, &x, &y, 0);
 		if (obj->where == OBJ_MINVENT ? cansee(x,y) : !Blind)
 		    pline("%s %s out!", Yname2(obj), otense(obj, "go"));
@@ -3309,9 +3278,6 @@ doapply()
 		break;
 	case BAG_OF_TRICKS:
 		bagotricks(obj);
-		break;
-	case BAG_OF_POO:
-		light_poo(obj);
 		break;
 	case CAN_OF_GREASE:
 		use_grease(obj);

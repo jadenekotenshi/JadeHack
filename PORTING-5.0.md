@@ -2977,3 +2977,16 @@ Checked in wizard mode with a temporary hook (removed afterwards) that generated
 A level file cannot nest `SWITCH` blocks (and has no arithmetic in an assignment), so the draw without replacement is done with two integer variables: `$first = 1d16` and `$second = 1d15`; the first scale is the kind numbered `$first`, and the second is `$second` bumped up by one when it is `$first` or more, so the two can never match and every other kind is equally likely. It is written out as one small test per kind. Only levels made from now on are affected (a Citadel already entered keeps its chest), and saves keep loading.
 
 Checked in wizard mode with a temporary hook in the build tree (removed afterwards) that regenerated the Citadel 400 times and opened the chest each time: every one held exactly two scales, of different kinds, uncursed, +0 and single, and the sixteen kinds came up 36 to 65 times each out of 800 (50 expected). Also ran the `use` and `items` stress tests.
+
+## Batch 326: magic markers come back; the bag of poo goes
+
+Magic markers had been switched off for random generation (probability 0, "Zero out random magic markers", from SporkHack), which left them only to Witches (1 in 10, Batch 172), a 20% chance in Vecna's chest, bones, and wishes. With wishes already scarcer, that put them almost out of the game. Four changes bring them back:
+
+1. **Wizards** now have a 10% chance (`!rn2(10)`, `u_init()`) to start with an uncursed magic marker with the usual 30 to 99 charges, like Witches.
+2. **The Rat Sewers** (`dat/mall.des`) gain a chest in a random spot that has a 50% chance of holding a **cursed** magic marker.
+3. **Random generation** (`objects.c`): the marker's probability goes from 0 back to 10 (vanilla was 15). The **bag of poo** (probability 5) is removed completely: its object, `light_poo()` and the stealth-blocking code in `apply.c`, `timeout.c` (lamp timers, burn-out), `mkobj.c`, `objnam.c` (names and the wishable "bag" range), `read.c` (charging), `pickup.c` (the opening message), `end.c`, `zap.c` (probing/opening messages), `shk.c` (prices) and `obj.h`. Its 5 points, with the marker's 10, are taken from the most common tools (tin whistle 81 to 79, skeleton key 60 to 59, lock pick 60 to 59, towel 48 to 47), so the tool class still adds up to 1000.
+4. **Vecna's chest** (`dat/vecna.des`): the marker was 20% and is now certain, and uncursed.
+
+**Save change:** the bag of poo was the last container, so every tool after it shifts down by one object number; saves from before this batch will not load. Level files change as well (new Rat Sewers and Vecna levels; levels already visited keep their old contents).
+
+Checked in wizard mode with a temporary hook in the build tree (removed afterwards): 400 Rat Sewers levels had a chest every time, and 215 of them (54%) held a marker, always cursed; 20 of 20 Vecna levels held an uncursed marker; 30,000 random tools gave 308 markers (1.03%, 10 expected per 1000); 3 of 48 Wizards started with a marker (6%, 10% expected, within chance). Also ran the `use` and `items` stress tests.

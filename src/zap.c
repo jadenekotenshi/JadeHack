@@ -1618,11 +1618,7 @@ struct obj *obj, *otmp;
 		obj->dknown = 1;
 		if (Is_container(obj) || obj->otyp == STATUE) {
 		    if (!obj->cobj) {
-				 if (obj->otyp == BAG_OF_POO) {
-					 pline("%s rather full of %s poo.",Tobjnam(obj,"are"),rndmonnam());
-				 } else {
-					pline("%s empty.", Tobjnam(obj, "are"));
-				 }
+				pline("%s empty.", Tobjnam(obj, "are"));
 			 } else {
 			struct obj *o;
 			/* view contents (not recursively) */

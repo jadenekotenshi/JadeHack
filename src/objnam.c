@@ -763,7 +763,7 @@ plus:
 				!obj->lamplit ? " attached" : ", lit");
 			break;
 		} else if (obj->otyp == OIL_LAMP || obj->otyp == MAGIC_LAMP ||
-			obj->otyp == BRASS_LANTERN || obj->otyp == BAG_OF_POO || Is_candle(obj)) {
+			obj->otyp == BRASS_LANTERN || Is_candle(obj)) {
 			if (Is_candle(obj) &&
 			    obj->age < 20L * (long)objects[obj->otyp].oc_cost)
 				Strcat(prefix, "partly used ");
@@ -1642,7 +1642,7 @@ STATIC_DCL const struct o_range o_ranges[];
 
 /* wishable subranges of objects */
 STATIC_OVL NEARDATA const struct o_range o_ranges[] = {
-	{ "bag",	  TOOL_CLASS,   SMALL_SACK,      BAG_OF_POO },
+	{ "bag",	  TOOL_CLASS,   SMALL_SACK,      BAG_OF_TRICKS },
 	{ "lamp",	TOOL_CLASS,   OIL_LAMP,	      MAGIC_LAMP },
 	{ "candle",	TOOL_CLASS,   TALLOW_CANDLE,  WAX_CANDLE },
 	{ "horn",	TOOL_CLASS,   TOOLED_HORN,    HORN_OF_PLENTY },
@@ -1913,7 +1913,6 @@ struct alt_spellings {
 	{ "spellbook of detect food", SPE_OBTAIN_FOOD },
 	{ "iron ball", HEAVY_IRON_BALL },
 	{ "lantern", BRASS_LANTERN },
-	{ "bag of poop", BAG_OF_POO },
 	{ "mattock", DWARVISH_MATTOCK },
 	{ "amulet of poison resistance", AMULET_VERSUS_POISON },
 	{ "amulet of regeneration", AMULET_OF_WOUND_CLOSURE },
@@ -2687,7 +2686,7 @@ typfnd:
 	}
 
 	if (islit &&
-		(typ == OIL_LAMP || typ == MAGIC_LAMP || typ == BRASS_LANTERN || typ == BAG_OF_POO ||
+		(typ == OIL_LAMP || typ == MAGIC_LAMP || typ == BRASS_LANTERN ||
 		 Is_candle(otmp) || typ == POT_OIL)) {
 	    place_object(otmp, u.ux, u.uy);  /* make it viable light source */
 	    begin_burn(otmp, FALSE);

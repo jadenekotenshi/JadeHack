@@ -265,7 +265,7 @@ CONTAINER:('(',"chest"),(07,07) {
   OBJECT:'*',uncursed
   OBJECT:'*',uncursed
   OBJECT:'*',uncursed
-  OBJECT[20%]:('(',"magic marker")
+  OBJECT:('(',"magic marker"),uncursed
 }
 GOLD:20000,(07,07)
 OBJECT:('(',"iron safe"),(32,09)

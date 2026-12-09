@@ -288,6 +288,10 @@ LOOP [2] {
   OBJECT: ')', random
 }
 OBJECT: '/', random
+# a chest lying somewhere in the muck: half the time it holds a cursed magic marker
+CONTAINER: ('(', "chest"), random {
+  OBJECT[50%]: ('(', "magic marker"), cursed
+}
 # an altar of each alignment
 ALTAR: random, law, altar
 ALTAR: random, neutral, altar

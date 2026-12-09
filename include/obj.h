@@ -219,8 +219,7 @@ struct obj {
 #define ITEM_PROP_MASK	0x00001FFFL
 #define ITEM_DMG_PROPS	(ITEM_FIRE|ITEM_FROST|ITEM_SHOCK|ITEM_VENOM|ITEM_DRLI)
 #define MAX_ITEM_PROPS	13
-/* a potion with the "glowing" appearance sheds a faint light (radius 2, like
-   a lit bag of poo) while carried in the hero's open inventory */
+/* a potion with the "glowing" appearance sheds a faint light (radius 2) while carried in the hero's open inventory */
 #define is_glowing_potion(o)	((o)->oclass == POTION_CLASS && \
 				 OBJ_DESCR(objects[(o)->otyp]) && \
 				 !strcmp(OBJ_DESCR(objects[(o)->otyp]), "glowing"))
@@ -280,7 +279,7 @@ struct obj {
 #define mcarried(o)	((o)->where == OBJ_MINVENT)
 #define Has_contents(o) (/* (Is_container(o) || (o)->otyp == STATUE) && */ \
 			 (o)->cobj != (struct obj *)0)
-#define Is_container(o) ((o)->otyp >= LARGE_BOX && (o)->otyp <= BAG_OF_POO)
+#define Is_container(o) ((o)->otyp >= LARGE_BOX && (o)->otyp <= BAG_OF_TRICKS)
 #define Is_box(otmp)	(otmp->otyp == LARGE_BOX || otmp->otyp == CHEST || \
 								otmp->otyp == IRON_SAFE)
 #define Is_mbag(otmp)	(otmp->otyp == BAG_OF_HOLDING || \
@@ -336,8 +335,7 @@ struct obj {
 				|| (otmp)->otyp == CANDELABRUM_OF_INVOCATION\
 				|| (otmp)->otyp == TALLOW_CANDLE\
 				|| (otmp)->otyp == WAX_CANDLE\
-				|| (otmp)->otyp == POT_OIL\
-				|| (otmp)->otyp == BAG_OF_POO)
+				|| (otmp)->otyp == POT_OIL)
 /* object can be ignited */
 #define ignitable(otmp)	((otmp)->otyp == BRASS_LANTERN\
 				|| (otmp)->otyp == OIL_LAMP\
@@ -345,8 +343,7 @@ struct obj {
 				|| (otmp)->otyp == TALLOW_CANDLE\
 				|| (otmp)->otyp == WAX_CANDLE\
 				|| (otmp)->otyp == POT_OIL\
-				|| (otmp)->otyp == FUR_BRAZIER\
-				|| (otmp)->otyp == BAG_OF_POO)
+				|| (otmp)->otyp == FUR_BRAZIER)
 
 /* special stones */
 #define is_graystone(obj)	((obj)->otyp == LUCKSTONE || \

@@ -553,10 +553,9 @@ boolean artif;
 					blessorcurse(otmp, 5);
 					break;
 		case BRASS_LANTERN:
-		case BAG_OF_POO:
 		case OIL_LAMP:		
 					otmp->spe = 1;
-					otmp->age = (long) rn1((otmp->otyp == BAG_OF_POO) ? 750 : 500,1000);
+					otmp->age = (long) rn1(500,1000);
 					otmp->lamplit = 0;
 					blessorcurse(otmp, 5);
 					break;
