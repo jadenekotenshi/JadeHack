@@ -1720,6 +1720,8 @@ struct mkroom	*croom;
     char c;
     boolean named;	/* has a name been supplied in level description? */
     boolean artsub = FALSE;	/* a random weapon artifact stands in? */
+    boolean sunsub = FALSE;	/* Sunsword stands in for the Zork saber? */
+    boolean zorksaber = FALSE;	/* the silver saber of Grue's Cavern */
 
 	named = o->name.str ? TRUE : FALSE;
 
@@ -1740,6 +1742,17 @@ struct mkroom	*croom;
 	       messer, saber or silver saber */
 	    if (id == SCIMITAR && Role_if(PM_PIRATE) && In_quest(&u.uz))
 		id = pirate_blade();
+	    /* Grue's Cavern: the silver saber in the Zork pile is a saber
+	       of thunder -- or, one time in ten, Sunsword itself (blessed
+	       and +1), provided that it has not been made already */
+	    if (id == SILVER_SABER && Is_medusa_level(&u.uz)) {
+		zorksaber = TRUE;
+		if (!rn2(10) && !exist_artifact(SILVER_LONG_SWORD,
+						artiname(ART_SUNSWORD))) {
+		    id = SILVER_LONG_SWORD;
+		    sunsub = TRUE;
+		}
+	    }
 	    /* the chest behind Miralt's throne holds a random weapon artifact;
 	       the crysteel falchion written there (blessed and +7) is only
 	       what you get when none is left to make */
@@ -1768,8 +1781,15 @@ struct mkroom	*croom;
 		otmp = mkobj_at(oclass, x, y, !named);
 	}
 
+	if (sunsub) otmp = oname(otmp, artiname(ART_SUNSWORD));
+	else if (zorksaber) otmp->oprops |= ITEM_THUNDERING;
+	/* the brass lantern in the Zork pile has run out of power */
+	if (otmp->otyp == BRASS_LANTERN && Is_medusa_level(&u.uz))
+	    otmp->age = 0L;
+
 	if (o->spe != -127 && !artsub)	/* That means NOT RANDOM! */
 	    otmp->spe = (schar)o->spe;
+	if (sunsub) otmp->spe = 1;
 	if (artsub && otmp->spe < 0) otmp->spe = 0;	/* a prize, not a curse */
 
 	switch (o->curse_state) {

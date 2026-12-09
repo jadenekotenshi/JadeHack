@@ -51,6 +51,8 @@ The Dungeons of Doom are 30 to 40 levels long (the Castle is on the last one) an
 
 Gehennom has a new special level, **the City of Dis** (Gehennom level 8 to 12): the iron city of the arch-devil **Dispater**, a walled city of devils with a lava-ringed fortress in the middle, his throne hall and treasure vaults (Batch 329).
 
+One time in three Medusa's Island is replaced by **Grue's Cavern**, a dark cavern with the **grue** (`z`: invisible and fast in the dark, frightened and bite-only in the light) asleep on the down stairs, a Zork pile with a lantern out of power and a sack holding a saber of thunder (or one time in ten Sunsword), a scroll and a heap of gold, and the remains of an adventurer with an Elvenking corpse and an elven broadsword; the new **moonbeast** (`z`) and merozalghi are enemies. Asmodeus's lair is now always the third-to-last level of Gehennom (Batch 330).
+
 | Branch | Where | What |
 |---|---|---|
 | **The Mall** and **Rat Sewers** | stairs down on levels 7-14 | A lit concourse with a fountain and a sink, off which open eleven rooms that each hold their shop only some of the time (a general store always, and at least one more of the general, tool, scroll, potion, lighting, book, wand, weapon and armor shops, the second general store being the likeliest at two chances in three), watched by watchmen and captains and haunted by four ghasts, and a dark sewer full of rodents, lemming zombies and ghost rats, with seven scrolls lying about, an altar of each alignment, and no devil bunnies; a chest lies somewhere in the muck that half the time holds a cursed magic marker (Batch 26, 119, 265, 305, 309, 326). |

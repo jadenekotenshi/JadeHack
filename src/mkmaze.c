@@ -417,7 +417,9 @@ fixup_special()
     }
 
     /* Still need to add some stuff to level file */
-    if (Is_medusa_level(&u.uz)) {
+    if (Is_medusa_level(&u.uz) && nroom > 0) {
+	/* (Grue's Cavern, a variant of this level, has no room and no
+	   statues of Medusa's victims) */
 	struct obj *otmp;
 	int tryct;
 

@@ -124,6 +124,32 @@ del_light_source(type, id)
 
 STATIC_DCL boolean NDECL(hero_carries_glow);
 
+/* is this location lit, either by the level or by a mobile light source?
+   (the grue of Grue's Cavern cares; it ignores line of sight for simplicity) */
+boolean
+grue_lit(x, y)
+int x, y;
+{
+    light_source *ls;
+    xchar lx, ly;
+
+    if (!isok(x, y)) return FALSE;
+    if (levl[x][y].lit) return TRUE;
+    for (ls = light_base; ls; ls = ls->next) {
+	lx = ls->x;  ly = ls->y;
+	if (ls->type == LS_OBJECT) {
+	    if (!get_obj_location((struct obj *) ls->id, &lx, &ly, 0))
+		continue;
+	} else if (ls->type == LS_MONSTER) {
+	    if (!get_mon_location((struct monst *) ls->id, &lx, &ly, 0))
+		continue;
+	}
+	if (dist2(x, y, lx, ly) <= ls->range * ls->range + ls->range)
+	    return TRUE;
+    }
+    return FALSE;
+}
+
 /* Mark locations that are temporarily lit via mobile light sources. */
 void
 do_light_sources(cs_rows)

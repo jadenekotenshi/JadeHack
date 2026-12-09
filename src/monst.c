@@ -1578,6 +1578,30 @@ NEARDATA struct permonst mons[] = {
 	SIZ(400, 200, 0, MS_SILENT, MZ_LARGE), MR_COLD, 0,
 	M1_FLY|M1_NOEYES|M1_ANIMAL|M1_NOHANDS|M1_CARNIVORE,
 	M2_HOSTILE|M2_STRONG, M3_INFRAVISIBLE, 0, CLR_BLACK),
+    MON("moonbeast", S_ZRUTY,
+	LVL(14, 15, 0, 20, -5), (G_GENO|1),
+	A(ATTK(AT_TENT, AD_PHYS, 1, 10), ATTK(AT_TENT, AD_PHYS, 1, 10),
+	  ATTK(AT_TENT, AD_PHYS, 1, 10), ATTK(AT_TENT, AD_PHYS, 1, 10),
+	  NO_ATTK, NO_ATTK),
+	SIZ(1500, 400, 0, MS_SILENT, MZ_LARGE), 0, 0,
+	M1_NOHANDS|M1_REGEN|M1_CARNIVORE,
+	M2_HOSTILE|M2_STRONG, M3_INFRAVISIBLE, 0, CLR_WHITE),
+    /* the grue of the Zork games, after dNetHack: never made at random, it
+       sleeps in Grue's Cavern.  In the dark it is invisible and twice as
+       fast, attacks anything and keeps off lit squares; in the light it is
+       frightened and can only bite (see grue_adjust() in monmove.c) */
+    MON("grue", S_ZRUTY,
+	LVL(20, 15, -5, 60, -15), (G_NOGEN),
+	A(ATTK(AT_BITE, AD_DRST, 2, 10), ATTK(AT_BITE, AD_PHYS, 2, 6),
+	  ATTK(AT_WEAP, AD_PHYS, 3, 8), ATTK(AT_ENGL, AD_DGST, 4, 8),
+	  ATTK(AT_NONE, AD_COLD, 1, 8), NO_ATTK),
+	SIZ(4500, 1000, 0, MS_GROWL, MZ_HUGE), MR_DISINT|MR_POISON,
+	MR_POISON,
+	M1_AMORPHOUS|M1_AMPHIBIOUS|M1_BREATHLESS|M1_NOHANDS|M1_THICK_HIDE|
+	  M1_REGEN|M1_SEE_INVIS|M1_CARNIVORE,
+	M2_NOPOLY|M2_HOSTILE|M2_STALK|M2_WANDER|M2_NASTY|M2_STRONG|M2_PRINCE|
+	  M2_NEUTER,
+	0, 0, CLR_BLACK),
     MON("lesser merozalghu", S_ZRUTY,
 	LVL(8, 12, 4, 25, -6), (G_GENO|G_SGROUP|2),
 	A(ATTK(AT_BITE, AD_PHYS, 1, 10), ATTK(AT_WEAP, AD_PHYS, 1, 10),

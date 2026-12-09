@@ -504,3 +504,187 @@ MONSTER:('N',"black naga"), random
 MONSTER:('N',"black naga"), random
 MONSTER:('N',"black naga"), random
 MONSTER:('N',"black naga"), random
+
+# BEGIN grue
+LEVEL:"medusa-5"
+FLAGS: noteleport,mazelevel
+INIT_MAP:solidfill,' '
+GEOMETRY:center,center
+MAP
+                                                                           
+                                                                           
+                         .                                      . .   .    
+           .{....     }}}..                       ....  . } } }..........  
+         ........     }}}}..                      ......}}}}}}}}.........  
+       ............ ..}}}...     ..{....... .     ....}}}}}}}}}..........  
+        ...............}.....   .........  ..     ......}...}............  
+     . ..................................  ...{ .........................  
+  .....................................      ............................  
+  .....................................      ..........           .......  
+  .... .....     }     ...............        .........           .......  
+         ...     }     ...............      ...........  }}}}}}}  .......  
+         ...  }}}}}}}  . ............... }}}}}.........  }     }  ......   
+         ...  }     }  .      ..........}}}}}}}........  }     }}}.......  
+         ...  }     }  .       ........}}}}}}}}}.......  }     }  ......   
+         ...  }     }  .       .........}}}}}}}........  }}}}}}}  .......  
+           .  }}}}}}}           .........}}}}}.........           .....    
+                                 ..... ..     .                   ....     
+                                                                           
+                                                                           
+ENDMAP
+WALLIFY
+# Everything is dark here: no REGION is lit, and the grue likes it so.
+TELEPORT_REGION:(02,08,05,10),(0,0,0,0),down
+TELEPORT_REGION:(69,09,72,11),(0,0,0,0),up
+STAIR:(03,09),up
+STAIR:(71,10),down
+BRANCH:levregion(20,00,60,20),(0,0,0,0)
+# The Zork pile, on an island in the moat
+OBJECT:('(',"brass lantern"),(60,13)
+CONTAINER:('(',"sack"),(60,13) {
+  # (create_object() makes this a saber of thunder, or Sunsword 1 time in 10)
+  OBJECT:(')',"silver saber"),blessed,+3
+  OBJECT:'?'
+  OBJECT:('$',"gold piece"),quantity:1000 + 400d10
+}
+# The remains of an earlier adventurer
+OBJECT:('%',"corpse"),(17,14),montype:"Elvenking"
+OBJECT:('/',"light"),(17,14)
+OBJECT:(')',"elven broadsword"),(17,14),uncursed,+5
+OBJECT:('[',"cloak of displacement"),(17,14),uncursed,+1
+OBJECT:('!',"healing"),(17,14)
+OBJECT:('!',"extra healing"),(17,14)
+# A few candles for those who would rather not stumble in the dark
+OBJECT:('(',"wax candle"),(30,11),quantity:1d3
+OBJECT:('(',"tallow candle"),(11,03),quantity:1d3
+OBJECT:('(',"tallow candle"),(43,06),quantity:1d2
+OBJECT:random,random
+OBJECT:random,random
+OBJECT:random,random
+OBJECT:random,random
+OBJECT:random,random
+OBJECT:random,random
+OBJECT:random,random
+OBJECT:random,random
+OBJECT:random,random
+TRAP:random,random
+TRAP:random,random
+TRAP:random,random
+TRAP:random,random
+TRAP:random,random
+TRAP:random,random
+TRAP:random,random
+TRAP:random,random
+TRAP:random,random
+TRAP:random,random
+TRAP:random,random
+MONSTER:(';',"giant eel"),(40,13)
+MONSTER:(';',"giant eel"),(59,04)
+MONSTER:(';',"electric eel"),(23,04)
+MONSTER:(';',"jellyfish"),(60,04)
+MONSTER:(';',"jellyfish"),(14,14)
+# The grue sleeps by the way down
+MONSTER:('z',"grue"),(71,10),asleep
+MONSTER:('z',"moonbeast"),random
+MONSTER:('z',"moonbeast"),random
+MONSTER:random,random
+MONSTER:random,random
+MONSTER:random,random
+MONSTER:random,random
+MONSTER:random,random
+MONSTER:random,random
+MONSTER:random,random
+MONSTER:random,random
+MONSTER:random,random
+MONSTER:random,random
+
+LEVEL:"medusa-6"
+FLAGS: noteleport,mazelevel
+INIT_MAP:solidfill,' '
+GEOMETRY:center,center
+MAP
+                                                                           
+                                                                           
+                                                                   ...     
+            ..                                             . .    ......   
+           ....     .....   ....       }                  ....    .....    
+           ....     .....   ......   }}}}}       }}}}}}}  .....    .....   
+           .....    .....   .....{ .}}}}}}}}}    }     }  ....     ......  
+            ...       .     ...... ..}}}}}...    }     }}}.....     .....  
+           .....      .     ...... ....}....     }     }  .....    ......  
+  ....     ......     .     ..   .   ..........  }}}}}}}  ......    .....  
+  ....  ........   ...........    .    ........           .......   .....  
+  ..............  ...........      .   ........           ...............  
+        ...................        ... .................................   
+       ................}....       .....................................   
+       . .   .........}}}.       . . ..................................    
+               .......}}}.     ..... ....{.......   ...................    
+               ......}}}}      ..... . ........       . ..............     
+                    . }         ..       { .               .........       
+                                                                           
+                                                                           
+ENDMAP
+WALLIFY
+# Everything is dark here: no REGION is lit, and the grue likes it so.
+TELEPORT_REGION:(02,09,05,11),(0,0,0,0),down
+TELEPORT_REGION:(69,06,72,08),(0,0,0,0),up
+STAIR:(03,10),up
+STAIR:(71,07),down
+BRANCH:levregion(20,00,60,20),(0,0,0,0)
+# The Zork pile, on an island in the moat
+OBJECT:('(',"brass lantern"),(52,07)
+CONTAINER:('(',"sack"),(52,07) {
+  # (create_object() makes this a saber of thunder, or Sunsword 1 time in 10)
+  OBJECT:(')',"silver saber"),blessed,+3
+  OBJECT:'?'
+  OBJECT:('$',"gold piece"),quantity:1000 + 400d10
+}
+# The remains of an earlier adventurer
+OBJECT:('%',"corpse"),(22,05),montype:"Elvenking"
+OBJECT:('/',"light"),(22,05)
+OBJECT:(')',"elven broadsword"),(22,05),uncursed,+4
+OBJECT:('[',"cloak of invisibility"),(22,05),cursed,-1
+MONSTER:('L',"lich"),(23,05),asleep
+# A few candles for those who would rather not stumble in the dark
+OBJECT:('(',"wax candle"),(36,07),quantity:1d3
+OBJECT:('(',"tallow candle"),(13,11),quantity:1d3
+OBJECT:('(',"tallow candle"),(58,07),quantity:1d2
+OBJECT:random,random
+OBJECT:random,random
+OBJECT:random,random
+OBJECT:random,random
+OBJECT:random,random
+OBJECT:random,random
+OBJECT:random,random
+OBJECT:random,random
+OBJECT:random,random
+TRAP:random,random
+TRAP:random,random
+TRAP:random,random
+TRAP:random,random
+TRAP:random,random
+TRAP:random,random
+TRAP:random,random
+TRAP:random,random
+TRAP:random,random
+TRAP:random,random
+MONSTER:(';',"giant eel"),(44,06)
+MONSTER:(';',"giant eel"),(55,08)
+MONSTER:(';',"electric eel"),(53,09)
+MONSTER:(';',"jellyfish"),(54,09)
+MONSTER:(';',"jellyfish"),(39,06)
+# The grue sleeps by the way down
+MONSTER:('z',"grue"),(71,07),asleep
+MONSTER:('z',"moonbeast"),random
+MONSTER:('z',"moonbeast"),random
+MONSTER:random,random
+MONSTER:random,random
+MONSTER:random,random
+MONSTER:random,random
+MONSTER:random,random
+MONSTER:random,random
+MONSTER:random,random
+MONSTER:random,random
+MONSTER:random,random
+MONSTER:random,random
+# END grue

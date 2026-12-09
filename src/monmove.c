@@ -13,6 +13,7 @@ extern boolean notonhead;
 
 STATIC_DCL int FDECL(disturb,(struct monst *));
 STATIC_DCL void FDECL(distfleeck,(struct monst *,int *,int *,int *));
+STATIC_DCL void FDECL(grue_adjust,(struct monst *));
 STATIC_DCL int FDECL(m_arrival, (struct monst *));
 STATIC_DCL void FDECL(watch_on_duty,(struct monst *));
 STATIC_DCL int FDECL(feline_hunt, (struct monst *));
@@ -324,6 +325,23 @@ struct monst *mon;
 	return -1;
 }
 
+/* a grue is invisible and bold in the dark; on a lit square it becomes
+   visible and frightened (and mattacku() limits it to its bite attacks) */
+STATIC_OVL void
+grue_adjust(mtmp)
+struct monst *mtmp;
+{
+	boolean lit = grue_lit(mtmp->mx, mtmp->my);
+
+	if (lit == (mtmp->minvis == 0)) {
+	    if (lit) monflee(mtmp, rnd(6), FALSE, FALSE);
+	    return;
+	}
+	mtmp->minvis = lit ? 0 : 1;
+	newsym(mtmp->mx, mtmp->my);
+	if (lit) monflee(mtmp, rnd(6), FALSE, FALSE);
+}
+
 /* returns 1 if monster died moving, 0 otherwise */
 /* The whole dochugw/m_move/distfleeck/mfndpos section is serious spaghetti
  * code. --KAA
@@ -465,6 +483,9 @@ register struct monst *mtmp;
 /*	Pre-movement adjustments	*/
 
 	mdat = mtmp->data;
+
+	/* the grue is invisible in the dark and shuns the light */
+	if (mdat == &mons[PM_GRUE]) grue_adjust(mtmp);
 
 	/* Mephistopheles meditates in the Sanctum until the Amulet is taken */
 	if (mdat == &mons[PM_MEPHISTOPHELES]) {
@@ -1203,6 +1224,9 @@ not_special:
 		if (avoid && (info[i] & NOTONL)) continue;
 		nx = poss[i].x;
 		ny = poss[i].y;
+		/* a grue lurking in the dark will not step into the light */
+		if (ptr == &mons[PM_GRUE] && mtmp->minvis &&
+			grue_lit(nx, ny)) continue;
 
 		if (appr != 0) {
 		    mtrk = &mtmp->mtrack[0];

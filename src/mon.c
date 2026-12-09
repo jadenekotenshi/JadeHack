@@ -586,6 +586,9 @@ struct monst *mon;
     /* a witch's hex slows its victim by a third */
     if (mon->mhexed > 0)
 	mmove = (2 * mmove + 1) / 3;
+    /* a grue moves twice as fast in the dark */
+    if (mon->data == &mons[PM_GRUE] && !grue_lit(mon->mx, mon->my))
+	mmove *= 2;
 
 #ifdef STEED
 	if (mon == u.usteed) {
@@ -1406,6 +1409,14 @@ struct monst *magr,	/* monster that is currently deciding where to move */
 	/* supposedly purple worms are attracted to shrieking because they
 	   like to eat shriekers, so attack the latter when feasible */
 	if (magr->data == &mons[PM_PURPLE_WORM] && mdef->data == &mons[PM_SHRIEKER])
+	    return ALLOW_M|ALLOW_TM;
+	/* moonbeasts and the merozalghi fight to the death */
+	if ((magr->data == &mons[PM_MOONBEAST] && is_merozalghu(mdef->data)) ||
+	    (is_merozalghu(magr->data) && mdef->data == &mons[PM_MOONBEAST]))
+	    return ALLOW_M|ALLOW_TM;
+	/* in the dark a grue attacks anything it meets */
+	if (magr->data == &mons[PM_GRUE] && mdef->data != &mons[PM_GRUE] &&
+	    !grue_lit(magr->mx, magr->my))
 	    return ALLOW_M|ALLOW_TM;
 	/* merozalghi cannot leave felines alone */
 	if (is_merozalghu(magr->data) && mdef->data->mlet == S_FELINE)

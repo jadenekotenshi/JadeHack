@@ -615,6 +615,10 @@ mattacku(mtmp)
 	    mattk = getmattk(mdat, i, sum, &alt_attk);
 	    if (u.uswallow && (mattk->aatyp != AT_ENGL))
 		continue;
+	    /* a grue in the light is reduced to biting */
+	    if (mdat == &mons[PM_GRUE] && mattk->aatyp != AT_BITE &&
+		    grue_lit(mtmp->mx, mtmp->my))
+		continue;
 	    switch(mattk->aatyp) {
 		case AT_CLAW:	/* "hand to hand" attacks */
 		case AT_KICK:

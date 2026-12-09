@@ -27,7 +27,7 @@ CHAINBRANCH:	"Sokoban" "oracle" + (1, 0) up
 RNDLEVEL:	"bigrm" "B" @ (10, 3) 40 11
 CHAINBRANCH:	"The Quest" "oracle" + (6, 2) portal
 BRANCH:		"Fort Ludios" @ (18, 4) portal
-RNDLEVEL:	"medusa" "none" @ (-5, 4) 4
+RNDLEVEL:	"medusa" "none" @ (-5, 4) 6
 LEVALIGN:	chaotic
 LEVEL:		"castle" "none" @ (-1, 0)
 CHAINBRANCH:	"Gehennom" "castle" + (0, 0) down
@@ -63,13 +63,13 @@ LEVEL:		"sanctum" "none" @ (-1, 0)
 LEVEL:		"juiblex" "J" @ (4, 4)
 LEVEL:		"baalz" "B" @ (6, 4)
 LEVEL:		"dispater" "D" @ (8, 5)
-LEVEL:		"asmodeus" "A" @ (2, 6)
-LEVEL:		"wizard1" "none" @ (11, 6)
+LEVEL:		"asmodeus" "A" @ (-3, 0)
+LEVEL:		"wizard1" "none" @ (-9, 4)
 CHAINLEVEL:	"wizard2" "X" "wizard1" + (1, 0)
 CHAINLEVEL:	"wizard3" "Y" "wizard1" + (2, 0)
 LEVEL:		"orcus" "O" @ (10, 6)
-LEVEL:		"fakewiz1" "F" @ (-6,4)
-LEVEL:		"fakewiz2" "G" @ (-6,4)
+LEVEL:		"fakewiz1" "F" @ (-6,3)
+LEVEL:		"fakewiz2" "G" @ (-6,3)
 
 #
 #	The Mines of the Gnomes of Zurich.

@@ -911,7 +911,7 @@ static const char * const bogusmons[] = {
 	"killer tomato", "amazon", "robot", "battlemech",
 	"rhinovirus", "harpy", "lion-dog", "rat-ant", "Y2K bug",
 						/* misc. */
-	"grue", "Christmas-tree monster", "luck sucker", "paskald",
+	"Christmas-tree monster", "luck sucker", "paskald",
 	"brogmoid", "dornbeast",		/* Quendor (Zork, &c.) */
 	"Ancient Multi-Hued Dragon", "Evil Iggy",
 						/* Moria */
