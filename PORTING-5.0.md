@@ -3104,3 +3104,9 @@ Code (`magic_negation()`, `mhitu.c`), for the hero (monsters get no protection b
 - Aegis (3) and Dramborleg (+1) are as before; the order is armor, Aegis, Dramborleg, protection, guarding.
 
 Checked in wizard mode with a temporary hook in the build tree (removed; `strings src/jadehack | grep -c hook.out` is 0) that logs the hero's MC whenever it changes: the compiled table lists exactly the new values; no armor was 0, a cloak of magic resistance 1, a ring of protection 2, a second ring of protection (+2) still 2, ring plus amulet of guarding 3, a Priest's robe 2 and 3 with the Mitre of Holiness worn, Masamune wielded alone 1. The `use` and `items` stress tests ran with no failure. The Mitre's effect was checked on a lawful Priest, since a wizard cannot wear it. No data layout change, so saves and bones still load.
+
+## Batch 335: enlightenment shows magic cancellation
+
+Enlightenment (`^X`, and the same list in the dumplog, `cmd.c`) did not show magic cancellation. It now has a line from `magic_negation(&youmonst)` after the existing protection line: MC1 **"You are warded"**, MC2 **"You are guarded"**, MC3 **"You are protected"** (no line at MC0). Note that "You are protected" already stood for the AC protection property (a ring of protection, a cloak of protection, an amulet of guarding, protection spells, divine protection), so at MC3 or with a ring you can see it twice, once for each meaning; I used your wording as given.
+
+Checked in wizard mode (no hook needed): `^X` on a Wizard showed "protected" twice (cloak of protection: MC3 and the property); with the cloak off nothing; wearing a cloak of magic resistance (MC1) "warded"; adding a ring of protection (MC2) "guarded" plus the property's "protected". The `use` and `items` stress tests ran with no failure. No data change, so saves and bones still load.

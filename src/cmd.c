@@ -1222,6 +1222,14 @@ int final;	/* 0 => still in progress; 1 => over, survived; 2 => dead */
 	    else
 		you_are("protected");
 	}
+	{
+	    /* magic cancellation: MC1 warded, MC2 guarded, MC3 protected */
+	    int mc = magic_negation(&youmonst);
+
+	    if (mc >= 3) you_are("protected");
+	    else if (mc == 2) you_are("guarded");
+	    else if (mc == 1) you_are("warded");
+	}
 	if (Protection_from_shape_changers)
 		you_are("protected from shape changers");
 	if (Polymorph) you_are("polymorphing");
@@ -1585,6 +1593,13 @@ int final;
 		dump(youwere, "ineffectively protected");
 	    else
 		dump(youwere, "protected");
+	}
+	{
+	    int mc = magic_negation(&youmonst);
+
+	    if (mc >= 3) dump(youwere, "protected");
+	    else if (mc == 2) dump(youwere, "guarded");
+	    else if (mc == 1) dump(youwere, "warded");
 	}
 	if (Protection_from_shape_changers)
 		dump(youwere, "protected from shape changers");
