@@ -1199,6 +1199,11 @@ int final;	/* 0 => still in progress; 1 => over, survived; 2 => dead */
 	if (Slow_digestion) you_have("slower digestion");
 	if (Regeneration) enl_msg("You regenerate", "", "d", "");
 	if (Energy_regeneration) you_have("faster energy regeneration");
+	if (ring_dr() > 0) {
+	    Sprintf(buf, "%d point%s of damage reduction from a ring",
+		    ring_dr(), ring_dr() == 1 ? "" : "s");
+	    you_have(buf);
+	}
 	if (u.uspellprot || Protection) {
 	    int prot = 0;
 
@@ -1553,6 +1558,11 @@ int final;
 	if (Slow_digestion) dump(youhad, "slower digestion");
 	if (Regeneration) dump("  ", "You regenerated");
 	if (Energy_regeneration) dump(youhad, "faster energy regeneration");
+	if (ring_dr() > 0) {
+	    Sprintf(buf, "%d point%s of damage reduction from a ring",
+		    ring_dr(), ring_dr() == 1 ? "" : "s");
+	    dump(youhad, buf);
+	}
 	if (u.uspellprot || Protection) {
 	    int prot = 0;
 
