@@ -97,7 +97,7 @@ parentheses where useful.
 
 **Eyes, lights, blobs, jellies and mimics**
 - `e`: beholder, odorous orb. `y`: green light, blue light, orange light. `j`: wire jelly. `m`: toxic mimic.
-- `P`: shoggoth, giant shoggoth (on a level with one you sometimes hear a distant "Tekeli-li!"), gibbering mouther. `'`: glue golem, **ice golem** (L12, frost breath 3d6, cold resistant but vulnerable to fire and lightning, sometimes leaves 1-3 potions of water).
+- `P`: shoggoth, giant shoggoth (on a level with one you sometimes hear a distant "Tekeli-li!"), gibbering mouther. `'`: glue golem, **wax golem** (L3, 40 HP, claw 1d6 and a fire touch 1d4 that burns scrolls, spellbooks and potions; glows; a third of the time leaves 2-8 wax candles; Batch 324), **ice golem** (L12, frost breath 3d6, cold resistant but vulnerable to fire and lightning, sometimes leaves 1-3 potions of water).
 - `Q`: genetic engineer (polymorphing claw).
 
 **Humanoids, giants and orcs**

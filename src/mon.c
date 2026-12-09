@@ -319,6 +319,16 @@ register struct monst *mtmp;
 		obj = mkgold((long)(200 - rnl(101)), x, y);
 		mtmp->mnamelth = 0;
 		break;
+	    case PM_WAX_GOLEM:
+		/* a third of the time a stack of candles is left, 2 to 8 */
+		if (!rn2(3)) {
+		    obj = mksobj_at(WAX_CANDLE, x, y, TRUE, FALSE);
+		    obj->quan = (long) rn1(7, 2);
+		    obj->blessed = obj->cursed = 0;
+		    obj->owt = weight(obj);
+		}
+		mtmp->mnamelth = 0;
+		break;
 	    case PM_GLUE_GOLEM:
 		/* sometimes the glue was made from something unwholesome */
 		if (!rn2(3)) {
