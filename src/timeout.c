@@ -181,8 +181,10 @@ nh_timeout()
 
 	    if(u.uluck > baseluck && (nostone || time_luck < 0))
 		u.uluck--;
-	    else if(u.uluck < baseluck && (nostone || time_luck > 0))
+	    else if(u.uluck < baseluck && (nostone || time_luck > 0)) {
 		u.uluck++;
+		sokoban_luck_recovered();
+	    }
 	}
 	if(u.uinvulnerable) return; /* things past this point could kill you */
 	if(Stoned) stoned_dialogue();

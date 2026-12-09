@@ -188,6 +188,7 @@ const char *verb;
 		obfree(obj, (struct obj *)0);
 		bury_objs(x, y);
 		newsym(x,y);
+		sokoban_check_solved();
 		return TRUE;
 	} else if (is_lava(x, y)) {
 		return fire_damage(obj, FALSE, FALSE, x, y);

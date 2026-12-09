@@ -51,6 +51,12 @@ struct u_event {
 #endif
 	Bitfield(udemigod,1);		/* killed the wiz */
 	Bitfield(ascended,1);		/* has offered the Amulet */
+	/* luck lost to Sokoban guilt (0..15) on each of the four levels,
+	   undone when that level's puzzle is solved: see sokoban_guilt() */
+	Bitfield(sokoluck0,4);
+	Bitfield(sokoluck1,4);
+	Bitfield(sokoluck2,4);
+	Bitfield(sokoluck3,4);
 };
 
 /* KMH, conduct --

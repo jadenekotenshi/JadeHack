@@ -4110,6 +4110,82 @@ register struct trap *trap;
 	dealloc_trap(trap);
 }
 
+/* Sokoban guilt: lose a point of Luck, and remember it against the level so
+   that it can be forgiven when that level's puzzle is solved */
+STATIC_OVL int
+soko_luck_get(i)
+int i;
+{
+	switch (i) {
+	    case 0: return (int) u.uevent.sokoluck0;
+	    case 1: return (int) u.uevent.sokoluck1;
+	    case 2: return (int) u.uevent.sokoluck2;
+	    case 3: return (int) u.uevent.sokoluck3;
+	}
+	return 0;
+}
+
+STATIC_OVL void
+soko_luck_set(i, v)
+int i, v;
+{
+	switch (i) {
+	    case 0: u.uevent.sokoluck0 = v; break;
+	    case 1: u.uevent.sokoluck1 = v; break;
+	    case 2: u.uevent.sokoluck2 = v; break;
+	    case 3: u.uevent.sokoluck3 = v; break;
+	}
+}
+
+void
+sokoban_guilt()
+{
+	int i = In_sokoban(&u.uz) ? (int) dunlev(&u.uz) - 1 : -1;
+
+	change_luck(-1);
+	if (i >= 0 && i <= 3 && soko_luck_get(i) < 15)
+	    soko_luck_set(i, soko_luck_get(i) + 1);
+}
+
+/* called after a boulder has filled a pit or hole in Sokoban: if none are
+   left the puzzle is solved, and the luck lost on this level comes back */
+void
+sokoban_check_solved()
+{
+	struct trap *t;
+	int i, lost;
+
+	if (!In_sokoban(&u.uz)) return;
+	for (t = ftrap; t; t = t->ntrap)
+	    if (!t->madeby_u &&
+		(t->ttyp == PIT || t->ttyp == SPIKED_PIT ||
+		 t->ttyp == HOLE || t->ttyp == TRAPDOOR))
+		return;
+	i = (int) dunlev(&u.uz) - 1;
+	if (i < 0 || i > 3) return;
+	lost = soko_luck_get(i);
+	if (lost > 0) {
+	    soko_luck_set(i, 0);
+	    change_luck(lost);
+	    You_feel("the weight of your Sokoban misdeeds lift.");
+	}
+}
+
+/* Luck has just timed out one point toward its base while some Sokoban guilt
+   is outstanding: that point no longer needs forgiving */
+void
+sokoban_luck_recovered()
+{
+	int i, best = -1, n = 0;
+
+	for (i = 0; i < 4; i++)
+	    if (soko_luck_get(i) > n) {
+		n = soko_luck_get(i);
+		best = i;
+	    }
+	if (best >= 0) soko_luck_set(best, n - 1);
+}
+
 boolean
 delfloortrap(ttmp)
 register struct trap *ttmp;
