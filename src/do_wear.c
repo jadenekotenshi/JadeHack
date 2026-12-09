@@ -226,13 +226,15 @@ Cloak_on()
 		makeknown(uarmc->otyp);
 		break;
 	case CLOAK_OF_THORNS:
-		/* a cursed one does nothing, so it tells you nothing */
-		if (!uarmc->cursed && !objects[CLOAK_OF_THORNS].oc_name_known) {
+		/* a cursed one does nothing, so it tells you nothing; any
+		   other sprouts its thorns each time it is put on (by its
+		   appearance until it is known) */
+		if (!uarmc->cursed) {
 		    if (Blind)
 			You_feel("a tangle of wicked thorns sprout from your cloak.");
 		    else
-			pline("The %s sprouts a tangle of wicked thorns!",
-			      OBJ_DESCR(objects[CLOAK_OF_THORNS]));
+			pline("%s sprouts a tangle of wicked thorns!",
+			      The(xname(uarmc)));
 		    makeknown(uarmc->otyp);
 		}
 		break;
