@@ -952,6 +952,12 @@ init_dungeons()		/* initialize the "dungeon" structs */
 			}
 		}
 	}
+	/* settle now which Medusa map (the Grue's Cavern is the last two)
+	   this game has, so that a crystal ball can name it unseen */
+	{
+	    s_level *ms = find_level("medusa");
+	    medusa_pick = (ms && ms->rndlevs) ? rnd((int) ms->rndlevs) : 0;
+	}
 /*
  *	I hate hardwiring these names. :-(
  */

@@ -1743,7 +1743,7 @@ struct mkroom	*croom;
 	    if (id == SCIMITAR && Role_if(PM_PIRATE) && In_quest(&u.uz))
 		id = pirate_blade();
 	    /* Grue's Cavern: the silver saber in the Zork pile is a saber
-	       of thunder -- or, one time in ten, Sunsword itself (blessed
+	       of lightning -- or, one time in ten, Sunsword itself (blessed
 	       and +1), provided that it has not been made already */
 	    if (id == SILVER_SABER && Is_medusa_level(&u.uz)) {
 		zorksaber = TRUE;
@@ -1782,7 +1782,7 @@ struct mkroom	*croom;
 	}
 
 	if (sunsub) otmp = oname(otmp, artiname(ART_SUNSWORD));
-	else if (zorksaber) otmp->oprops |= ITEM_THUNDERING;
+	else if (zorksaber) otmp->oprops |= ITEM_SHOCK;
 	/* the brass lantern in the Zork pile has run out of power */
 	if (otmp->otyp == BRASS_LANTERN && Is_medusa_level(&u.uz))
 	    otmp->age = 0L;

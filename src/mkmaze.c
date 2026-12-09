@@ -497,22 +497,23 @@ register const char *s;
 	struct obj* otmp;
 	s_level	*sp = Is_special(&u.uz);
 	coord mm;
+	/* Medusa's map was settled when the dungeon was made */
+	int rl = (sp && sp->rndlevs) ?
+		 ((Is_medusa_level(&u.uz) && medusa_pick) ?
+		  (int) medusa_pick : rnd((int) sp->rndlevs)) : 0;
 
 	if(*s) {
-	    if(sp && sp->rndlevs) Sprintf(protofile, "%s-%d", s,
-						rnd((int) sp->rndlevs));
+	    if(sp && sp->rndlevs) Sprintf(protofile, "%s-%d", s, rl);
 	    else		 Strcpy(protofile, s);
 	} else if(*(dungeons[u.uz.dnum].proto)) {
 	    if(dunlevs_in_dungeon(&u.uz) > 1) {
 		if(sp && sp->rndlevs)
 		     Sprintf(protofile, "%s%d-%d", dungeons[u.uz.dnum].proto,
-						dunlev(&u.uz),
-						rnd((int) sp->rndlevs));
+						dunlev(&u.uz), rl);
 		else Sprintf(protofile, "%s%d", dungeons[u.uz.dnum].proto,
 						dunlev(&u.uz));
 	    } else if(sp && sp->rndlevs) {
-		     Sprintf(protofile, "%s-%d", dungeons[u.uz.dnum].proto,
-						rnd((int) sp->rndlevs));
+		     Sprintf(protofile, "%s-%d", dungeons[u.uz.dnum].proto, rl);
 	    } else Strcpy(protofile, dungeons[u.uz.dnum].proto);
 
 	} else Strcpy(protofile, "");
@@ -540,6 +541,9 @@ register const char *s;
 	    }
 	}
 #endif
+	/* remember which Medusa map this is (a wizard may have chosen) */
+	if (Is_medusa_level(&u.uz) && *protofile && rindex(protofile, '-'))
+	    medusa_pick = (xchar) atoi(rindex(protofile, '-') + 1);
 
 	if(*protofile) {
 	    Strcat(protofile, LEV_EXT);

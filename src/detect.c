@@ -788,6 +788,17 @@ static const struct {
   { "the Wizard of Yendor's tower", &wiz1_level },
 };
 
+/* what a crystal ball calls level_detects[i]: Medusa's slot may hold the
+   Grue's Cavern (the last two "medusa" maps) */
+static const char *
+level_what(i)
+int i;
+{
+    if (level_detects[i].where == &medusa_level && medusa_pick >= 5)
+	return "Grue's Cavern";
+    return level_detects[i].what;
+}
+
 void
 use_crystal_ball(obj)
 struct obj *obj;
@@ -893,7 +904,7 @@ struct obj *obj;
 		    {
 		    int i = rn2(SIZE(level_detects));
 		    You("see %s, %s.",
-			level_detects[i].what,
+			level_what(i),
 			level_distance(level_detects[i].where));
 		    }
 		    ret = 0;
@@ -977,7 +988,7 @@ struct obj *obj;
 		    {
 		    int i = rn2(SIZE(level_detects));
 		    You("see %s, %s.",
-			level_detects[i].what,
+			level_what(i),
 			level_distance(level_detects[i].where));
 		    }
 		    ret = 0;
