@@ -49,6 +49,8 @@ the Luck Blade (Tourist) and Reaver (Pirate).
 
 The Dungeons of Doom are 30 to 40 levels long (the Castle is on the last one) and Gehennom is 18 to 21 levels, so the Sanctum is at depth 48 to 61 (Batch 328). The filler levels between Medusa and the Castle are ordinary rooms-and-corridors levels, not mazes.
 
+Gehennom has a new special level, **the City of Dis** (Gehennom level 8 to 12): the iron city of the arch-devil **Dispater**, a walled city of devils with a lava-ringed fortress in the middle, his throne hall and treasure vaults (Batch 329).
+
 | Branch | Where | What |
 |---|---|---|
 | **The Mall** and **Rat Sewers** | stairs down on levels 7-14 | A lit concourse with a fountain and a sink, off which open eleven rooms that each hold their shop only some of the time (a general store always, and at least one more of the general, tool, scroll, potion, lighting, book, wand, weapon and armor shops, the second general store being the likeliest at two chances in three), watched by watchmen and captains and haunted by four ghasts, and a dark sewer full of rodents, lemming zombies and ghost rats, with seven scrolls lying about, an altar of each alignment, and no devil bunnies; a chest lies somewhere in the muck that half the time holds a cursed magic marker (Batch 26, 119, 265, 305, 309, 326). |
