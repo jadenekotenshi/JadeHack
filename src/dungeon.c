@@ -387,9 +387,11 @@ parent_dlevel(s, pd)
 				bad = TRUE;
 				break;
 			}
-		/* the Merozalghi Realm is never entered from a special level
-		   (Medusa, the Castle, the Oracle, the bigroom...) */
-		if (!bad && !strcmp(s, "The Merozalghi Realm")) {
+		/* the Merozalghi Realm and the Sunless Sea are never entered
+		   from a special level (Medusa, the Castle, the Oracle, the
+		   bigroom...) */
+		if (!bad && (!strcmp(s, "The Merozalghi Realm") ||
+			     !strcmp(s, "The Sunless Sea"))) {
 			s_level *sl;
 
 			for (sl = sp_levchn; sl; sl = sl->next)

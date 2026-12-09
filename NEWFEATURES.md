@@ -47,13 +47,15 @@ the Luck Blade (Tourist) and Reaver (Pirate).
 
 ## Dungeon branches and levels
 
+The Dungeons of Doom are 30 to 40 levels long (the Castle is on the last one) and Gehennom is 18 to 21 levels, so the Sanctum is at depth 48 to 61 (Batch 328). The filler levels between Medusa and the Castle are ordinary rooms-and-corridors levels, not mazes.
+
 | Branch | Where | What |
 |---|---|---|
 | **The Mall** and **Rat Sewers** | stairs down on levels 7-14 | A lit concourse with a fountain and a sink, off which open eleven rooms that each hold their shop only some of the time (a general store always, and at least one more of the general, tool, scroll, potion, lighting, book, wand, weapon and armor shops, the second general store being the likeliest at two chances in three), watched by watchmen and captains and haunted by four ghasts, and a dark sewer full of rodents, lemming zombies and ghost rats, with seven scrolls lying about, an altar of each alignment, and no devil bunnies; a chest lies somewhere in the muck that half the time holds a cursed magic marker (Batch 26, 119, 265, 305, 309, 326). |
 | **The Merozalghi Realm** | down stairs on a level between 12 and the Castle | Seven levels: acid-river caves, the cave town **Skunj** (shops, chaotic temple, cages of soldiers), and the **Citadel of Miralt** at the bottom, with a locked chest behind his throne holding a blessed magic lamp, a random weapon artifact and two different random kinds of dragon scales, colored or gem, uncursed +0 (Batch 112, 176, 267, 325). |
 | **Vecna's Domain** | magic portal below the Valley | Three levels after EvilHack: a withered forest of graveyards, a lava stronghold, and Vecna's lair (Batch 58). |
 | **The Spider Caves** | Gehennom, levels 2-4 | One cave level: Shelob, Girtab, giant spiders, werespiders (SLASH'EM). |
-| **The Sunless Sea** | Gehennom, levels 3-5 | A flooded level with a treasure island and giant crabs. |
+| **The Sunless Sea** | stairs down on a Dungeons of Doom level from 9 to 2 levels above the bottom (never on a special level) | A flooded level with a treasure island and giant crabs (Batch 58, 328). |
 | **The Giant Caverns** | Gehennom, levels 6-9 | A giant fortress; Hrungnir sits on the throne. |
 | Quest levels | per role | Full quests and text for the Bard, Pirate, Ninja and Witch. |
 
