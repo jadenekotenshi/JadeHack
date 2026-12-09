@@ -1223,12 +1223,13 @@ int final;	/* 0 => still in progress; 1 => over, survived; 2 => dead */
 		you_are("protected");
 	}
 	{
-	    /* magic cancellation: MC1 warded, MC2 guarded, MC3 protected */
+	    /* magic cancellation: MC1 defended, MC2 warded, MC3 guarded ("protected"
+	       is the AC protection property) */
 	    int mc = magic_negation(&youmonst);
 
-	    if (mc >= 3) you_are("protected");
-	    else if (mc == 2) you_are("guarded");
-	    else if (mc == 1) you_are("warded");
+	    if (mc >= 3) you_are("guarded");
+	    else if (mc == 2) you_are("warded");
+	    else if (mc == 1) you_are("defended");
 	}
 	if (Protection_from_shape_changers)
 		you_are("protected from shape changers");
@@ -1597,9 +1598,9 @@ int final;
 	{
 	    int mc = magic_negation(&youmonst);
 
-	    if (mc >= 3) dump(youwere, "protected");
-	    else if (mc == 2) dump(youwere, "guarded");
-	    else if (mc == 1) dump(youwere, "warded");
+	    if (mc >= 3) dump(youwere, "guarded");
+	    else if (mc == 2) dump(youwere, "warded");
+	    else if (mc == 1) dump(youwere, "defended");
 	}
 	if (Protection_from_shape_changers)
 		dump(youwere, "protected from shape changers");
