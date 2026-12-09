@@ -827,6 +827,7 @@ u_init_roll()
 		ini_inv(Archeologist);
 		if(!rn2(10)) ini_inv(Tinopener);
 		else if(!rn2(4)) ini_inv(Lamp);
+		else if(!rn2(5)) ini_inv(Marker);	/* NetHack 5.0 */
 		knows_object(SACK);
 		knows_object(TOUCHSTONE);
 		skill_init(Skill_A);
@@ -1000,13 +1001,15 @@ u_init_roll()
 		case 2: Monk[M_BOOK].trotyp = SPE_SLEEP; break;
 		}
 		ini_inv(Monk);
-		if(!rn2(10)) ini_inv(Lamp);
+		if(!rn2(4)) ini_inv(Marker);	/* NetHack 5.0 */
+		else if(!rn2(10)) ini_inv(Lamp);
 		knows_class(ARMOR_CLASS);
 		skill_init(Skill_Mon);
 		break;
 	case PM_PRIEST:
 		ini_inv(Priest);
-		if(!rn2(10)) ini_inv(Lamp);
+		if(!rn2(5)) ini_inv(Marker);	/* NetHack 5.0 */
+		else if(!rn2(10)) ini_inv(Lamp);
 		knows_object(POT_WATER);
 		skill_init(Skill_P);
 		/* KMH, conduct --
@@ -1065,6 +1068,7 @@ u_init_roll()
 		if(!rn2(25)) ini_inv(Tinopener);
 		else if(!rn2(25)) ini_inv(Leash);
 		else if(!rn2(25)) ini_inv(Towel);
+		else if(!rn2(20)) ini_inv(Marker);	/* NetHack 5.0 */
 		skill_init(Skill_T);
 		break;
 #endif

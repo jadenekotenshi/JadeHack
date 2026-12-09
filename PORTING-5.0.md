@@ -3068,3 +3068,18 @@ Checked in wizard mode with temporary hooks in the build tree (removed afterward
 `fill_empty_maze()` (`sp_lev.c`) stocks the mazewalk of a special level with up to one minotaur (`rn2(2)`). The Catacombs of Mines' End (`minend-3`) is the only Mines' End map that uses it, so that is where minotaurs turned up. In the Mines (`In_mines()`) the fill now makes a random giant-class monster instead, picked by `mkclass(S_GIANT, 0)` and tried up to 20 times until it is none of minotaur, elder minotaur or titan. As before the chance is one in two. `mkclass()` weighs by depth, so at Mines' End (levels 10 to 13) it is mostly stone giants and hill giant shamans, with the odd hill giant, fire giant, frost giant or jotunn. The other special levels with a mazewalk (such as the Wizard's tower and Vlad's) still get a minotaur. No data change, so saves and bones still load.
 
 Checked in wizard mode with a temporary hook in the build tree (removed; `strings src/jadehack | grep -c hook.out` is 0): 800 picks at depths 10 to 13 gave stone giants, hill giant shamans, hill giants, fire giants, a few frost giants and a jotunn, never a minotaur, elder minotaur or titan, and never nothing. I could not walk into Mines' End in the harness (the level jump only works within the current branch), so the Catacombs themselves were not generated; the `In_mines()` branch is a few lines around the check. The `use` and `items` stress tests ran with no failure.
+
+## Batch 332: NetHack 5.0's starting magic markers
+
+NetHack 5.0 (checked against `u_init.c` on the NetHack-5.0 branch; the 3.7 file has the same logic) gives a random starting magic marker to four roles, each as the last link of the chain that already decided on a tin opener or lamp. `u_init()` in `u_init.c` now does the same:
+
+| Role | Chain (5.0) | Marker odds |
+|---|---|---|
+| Archeologist | tin opener 1/10, else lamp 1/4, else **marker 1/5** | 13.5% |
+| Monk | **marker 1/4**, else lamp 1/10 | 25% (lamp 7.5%) |
+| Priest | **marker 1/5**, else lamp 1/10 | 20% (lamp 8%) |
+| Tourist | tin opener 1/25, else leash 1/25, else towel 1/25, else **marker 1/20** | about 4.4% |
+
+Healers get no marker in 5.0 (only the 1/25 lamp, unchanged), nor do the other roles. 5.0 also gives every Wizard a marker; here Wizards keep the Batch 326 chance of 1 in 10, as you set it. For the markers handed out here I used this fork's own `Marker` kit, so the charges are the random 30 to 99 of any generated marker (as for Witches and Wizards), not 5.0's fixed 19 to 22. Because the Monk's and Priest's lamp is now only tried when no marker was given, their lamp chances fall slightly (10% to 7.5% and 8%). No data change, so saves and bones still load.
+
+Checked in wizard mode with a temporary hook in the build tree (removed; `strings src/jadehack | grep -c hook.out` is 0): 30 games each, human neutral females, gave a marker to 11 Monks, 4 Priests, 4 Archeologists and 4 Tourists (small samples, in line with 25%, 20%, 13.5% and 4.4%, the Monks high); all had 36 to 99 charges. The `use` and `items` stress tests ran with no failure.
