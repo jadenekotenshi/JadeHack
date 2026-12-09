@@ -3156,3 +3156,9 @@ Three new chargeable rings (150 zorkmids), working exactly like the rings of gai
 As with the ring of shielding (Batch 321) they take over the next **spare unnamed ring appearances** ("zircon", "osmium" and "plastic" before shuffling; "platinum" is still spare), so **no object number changes and saves still load**. The ring class gives every named ring the same probability (1000 divided evenly), so they are exactly as common as any other ring. Rings of a game already begun were generated without them, so those games do not see them (except by wishing).
 
 Checked in wizard mode: a blessed +3 ring of each added 3 to Dexterity (12 to 15), Intelligence (18 to 21) and Wisdom (8 to 11) when put on and took it away when removed. The `use` and `items` stress tests (which wish for every object in four forms) ran with no failure.
+
+## Batch 341: sink message for the ring of shielding
+
+`src/do.c` (`dosinkring()`): dropping a ring of shielding down a sink now says "The sink seems sturdier now." (enchantment 0 or more) or "The sink seems flimsier now." (negative), in the group of messages that do not need eyes, like the gain rings. Before, it had no case and fell through to the default, which printed nothing. No data change; saves still load.
+
+Checked in wizard mode with a temporary hook in the build tree that turned the floor under the player into a sink (removed; `strings src/jadehack | grep -c hook.out` is 0): +2 gave "sturdier" and -2 gave "flimsier". The `use` and `items` stress tests ran with no failure.
