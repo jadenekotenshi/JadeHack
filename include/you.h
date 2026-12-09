@@ -352,6 +352,7 @@ struct you {
 	int ulore;			/* Bardic lore, Witch's unhex: see LORE_USES()/LORE_WAIT() below */
 	int uspellblock;		/* turns spellcasting is blocked (scroll of antimagic) */
 	int ucoldres;			/* turns of invoked cold resistance left */
+	int udisplace;			/* turns of invoked displacement left */
 	int ublessed, ublesscnt;	/* blessing/duration from #pray */
 #ifndef GOLDOBJ
 	long	ugold, ugold0;

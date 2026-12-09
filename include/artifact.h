@@ -93,5 +93,6 @@ struct artifact {
 #define UNCURSE_ALL	(LAST_PROP+17)
 #define CREATE_SHURIKEN	(LAST_PROP+18)
 #define CREATE_POTION	(LAST_PROP+19)
+#define TIMED_DISPLACE	(LAST_PROP+20)
 
 #endif /* ARTIFACT_H */

@@ -587,6 +587,17 @@ A("Vampire Killer",		BULLWHIP,
 	PHYS(5,8),	(SPDF_DRAIN|SPDF_WERE),	NO_CARY,	UNCURSE_ALL, A_LAWFUL, NON_PM, NON_PM, 3500L ),
 
 /*
+ *	Bramblecoat, an artifact cloak of thorns: its thorns do double damage,
+ *	it gives extrinsic protection (a point of magic cancellation, see
+ *	magic_negation()), a point of damage reduction (armor_dr()) and, worn,
+ *	acts as a healthstone of its own beatitude (healthstone_mod()).
+ *	#invoke adds 3d100 turns of displacement.
+ */
+A("Bramblecoat",		CLOAK_OF_THORNS,
+	(SPFX_RESTR), 0, 0,
+	NO_ATTK,	SPDF_NONE,	NO_CARY,	TIMED_DISPLACE, A_NONE, NON_PM, NON_PM, 3500L ),
+
+/*
  *  terminator; otyp must be zero
  */
 A(0, 0, 0, 0, 0, NO_ATTK, SPDF_NONE, NO_CARY, 0, A_NONE, NON_PM, NON_PM, 0L )

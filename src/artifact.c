@@ -809,6 +809,12 @@ long wp_mask;
 	    else *mask &= ~wp_mask;
 	}
 
+	/* Bramblecoat gives extrinsic protection while worn */
+	if (otmp->oartifact == ART_BRAMBLECOAT && wp_mask == W_ARMC) {
+	    if (on) EProtection |= wp_mask;
+	    else EProtection &= ~wp_mask;
+	}
+
 	/* effects from the defn field; could be more than one
 		...Note that we don't have to check for other stuff, because
 		this uses wp_mask directly and you can only have one of 
@@ -2518,6 +2524,12 @@ arti_invoke(obj)
 		weffects(&pseudo);
 	    break;
 	  }
+	case TIMED_DISPLACE:
+	    if (!u.udisplace) Your("image shimmers and shifts.");
+	    else Your("image shimmers further.");
+	    u.udisplace += d(3,100);
+	    EDisplaced |= W_ARTI;
+	    break;
 	case TIMED_COLD_RES:
 	    if (!u.ucoldres) You_feel("a chill run through you.");
 	    else You_feel("the chill deepen.");

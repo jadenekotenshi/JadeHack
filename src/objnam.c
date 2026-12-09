@@ -1728,6 +1728,9 @@ const char *oldstr;
 	    return bp;
 	}
 
+	/* "cloak of thorns" is not a plural of "cloak of thorn" */
+	if (!BSTRCMPI(bp, eos(bp)-9, "of thorns")) return bp;
+
 	/* remove -s or -es (boxes) or -ies (rubies) */
 	p = eos(bp);
 	if (p >= bp+1 && p[-1] == 's') {

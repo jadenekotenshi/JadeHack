@@ -225,6 +225,17 @@ Cloak_on()
 	case CLOAK_OF_PROTECTION:
 		makeknown(uarmc->otyp);
 		break;
+	case CLOAK_OF_THORNS:
+		/* a cursed one does nothing, so it tells you nothing */
+		if (!uarmc->cursed && !objects[CLOAK_OF_THORNS].oc_name_known) {
+		    if (Blind)
+			You_feel("a tangle of wicked thorns sprout from your cloak.");
+		    else
+			pline("The %s sprouts a tangle of wicked thorns!",
+			      OBJ_DESCR(objects[CLOAK_OF_THORNS]));
+		    makeknown(uarmc->otyp);
+		}
+		break;
 	case ELVEN_CLOAK:
 		/* only discovered if stealth actually changes
 		   (NetHack 3.6.0 fix) */
@@ -1906,6 +1917,7 @@ armor_dr()
 	if (uarm && (uarm->otyp == STEEL_CUIRASS || uarm->otyp == CRYSTAL_CUIRASS ||
 		     uarm->otyp == BRONZE_CUIRASS)) n++;
 	if (uarmc && uarmc->otyp == CLOAK_OF_PROTECTION) n++;
+	if (uarmc && uarmc->oartifact == ART_BRAMBLECOAT) n++;
 	if (uarms && uarms->otyp == CRYSTAL_SHIELD) n++;
 	if (uarmh && uarmh->otyp == HELM_OF_BRILLIANCE) n++;
 	if (uarmf && uarmf->otyp == BOOTS_OF_SHIELDING) n++;

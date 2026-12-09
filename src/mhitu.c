@@ -332,6 +332,36 @@ struct monst *mtmp;
 	return TRUE;
 }
 
+/* The wearer's cloak of thorns hurts a monster that has just hit in melee:
+   blessed 1d4 (and another 1d4 against undead, demons and imps), uncursed
+   1d2, cursed nothing; Bramblecoat does double.  Returns TRUE if it died. */
+STATIC_OVL boolean
+thorns_strike(mtmp)
+struct monst *mtmp;
+{
+	struct obj *cloak = uarmc;
+	struct permonst *mdat = mtmp->data;
+	int dmg;
+
+	if (!cloak || cloak->otyp != CLOAK_OF_THORNS || cloak->cursed)
+	    return FALSE;
+	if (cloak->blessed) {
+	    dmg = rnd(4);
+	    if (is_undead(mdat) || mdat->mlet == S_DEMON ||
+		    mdat->mlet == S_IMP)
+		dmg += rnd(4);
+	} else
+	    dmg = rnd(2);
+	if (cloak->oartifact == ART_BRAMBLECOAT) dmg *= 2;
+	pline("%s is pierced by thorns!", Monnam(mtmp));
+	mtmp->mhp -= dmg;
+	if (mtmp->mhp < 1) {
+	    killed(mtmp);
+	    return TRUE;
+	}
+	return FALSE;
+}
+
 /*
  * mattacku: monster attacks you
  *	returns 1 if monster dies (e.g. "yellow light"), 0 otherwise
@@ -760,6 +790,16 @@ mattacku(mtmp)
 		default:		/* no attack */
 			break;
 	    }
+	    /* a cloak of thorns pierces what hits you in melee */
+	    if (sum[i] == 1 && uarmc && uarmc->otyp == CLOAK_OF_THORNS) {
+		switch (mattk->aatyp) {
+		    case AT_CLAW: case AT_KICK: case AT_BITE: case AT_STNG:
+		    case AT_TUCH: case AT_BUTT: case AT_TENT: case AT_TAIL:
+		    case AT_HUGS: case AT_WEAP:
+			if (thorns_strike(mtmp)) return 1;	/* it died */
+			break;
+		}
+	    }
 	    if(flags.botl) bot();
 	/* give player a chance of waking up before dying -kaa */
 	    if(sum[i] == 1) {	    /* successful attack */
@@ -950,7 +990,8 @@ struct monst *mon;
 	    ((uleft && uleft->otyp == RIN_PROTECTION) ||
 	     (uright && uright->otyp == RIN_PROTECTION) ||
 	     (uarmh && uarmh->oartifact == ART_MITRE_OF_HOLINESS) ||
-	     (uwep && uwep->oartifact == ART_KATANA_OF_MASAMUNE)))
+	     (uwep && uwep->oartifact == ART_KATANA_OF_MASAMUNE) ||
+	     (uarmc && uarmc->oartifact == ART_BRAMBLECOAT)))
 	    armpro++;
 	/* an amulet of guarding adds 2 to magic cancellation, up to 3, and
 	   does add to the protection above */

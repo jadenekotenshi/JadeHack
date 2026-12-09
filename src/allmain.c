@@ -29,7 +29,10 @@ healthstone_mod()
     boolean found = FALSE;
 
     for (otmp = invent; otmp; otmp = otmp->nobj) {
-	if (otmp->otyp != HEALTHSTONE) continue;
+	/* Bramblecoat counts as one while it is worn */
+	if (otmp->otyp != HEALTHSTONE &&
+		!(otmp == uarmc && otmp->oartifact == ART_BRAMBLECOAT))
+	    continue;
 	{
 	    int m = otmp->blessed ? 2 : otmp->cursed ? -2 : 1;
 
@@ -1095,6 +1098,10 @@ moveloop()
 		    if (Role_if(PM_BARD) || Role_if(PM_WITCH)) lore_tick();
 		    if (u.uspellblock > 0 && --u.uspellblock == 0)
 			You_feel("able to cast spells again.");
+		    if (u.udisplace > 0 && --u.udisplace == 0) {
+			EDisplaced &= ~W_ARTI;
+			Your("image steadies.");
+		    }
 		    if (u.ucoldres > 0 && --u.ucoldres == 0) {
 			ECold_resistance &= ~W_ARTI;
 			You_feel("less resistant to cold.");
