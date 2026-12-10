@@ -360,12 +360,10 @@ mk_miralt_artifact()
 
 /*** Object properties (see ITEM_xxx in obj.h) ***/
 
-/* give a weapon or armor some magical property; allow_detrimental permits
-   the cursed fumbling/hunger properties on armor */
+/* give a weapon or armor some magical property */
 struct obj *
-create_oprop(obj, allow_detrimental)
+create_oprop(obj)
 struct obj *obj;
-boolean allow_detrimental;
 {
     struct obj *otmp = obj;
     int i, tries = 0;
@@ -389,10 +387,9 @@ boolean allow_detrimental;
     while (!otmp->oprops && tries++ < 200) {
 	i = rn2(MAX_ITEM_PROPS);
 	j = 1L << i;
-	if ((j & (ITEM_FUMBLING | ITEM_HUNGER)) && !allow_detrimental)
-	    continue;
+	if (j & (0x400L | 0x800L)) continue;	/* removed fumbling/hunger */
 	if (otmp->oclass == WEAPON_CLASS || is_weptool(otmp)) {
-	    if (j & (ITEM_DRLI | ITEM_FUMBLING | ITEM_HUNGER | ITEM_OILSKIN))
+	    if (j & (ITEM_DRLI | ITEM_OILSKIN))
 		continue;
 	    if (is_launcher(otmp) &&
 		(j & (ITEM_DMG_PROPS | ITEM_THUNDERING)))
@@ -411,10 +408,7 @@ boolean allow_detrimental;
 	otmp->oprops |= j;
     }
 
-    if (otmp->oprops & (ITEM_FUMBLING | ITEM_HUNGER)) {
-	if (!otmp->cursed) curse(otmp);
-	otmp->spe = -rne(3);
-    } else if (!rn2(8)) {
+    if (!rn2(8)) {
 	blessorcurse(otmp, 8);
 	otmp->spe = otmp->cursed ? -rne(3) : rne(3);
     }
@@ -441,8 +435,6 @@ long wp_mask;
 	OPROP_E(ITEM_SHOCK, EShock_resistance);
 	OPROP_E(ITEM_VENOM, EPoison_resistance);
 	OPROP_E(ITEM_DRLI, EDrain_resistance);
-	OPROP_E(ITEM_FUMBLING, EFumbling);
-	OPROP_E(ITEM_HUNGER, EHunger);
     }
     OPROP_E(ITEM_ESP, ETelepat);
     OPROP_E(ITEM_SEARCHING, ESearching);

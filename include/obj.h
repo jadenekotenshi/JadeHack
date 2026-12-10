@@ -213,8 +213,9 @@ struct obj {
 #define ITEM_SEARCHING	0x00000080L	/* extrinsic searching */
 #define ITEM_WARNING	0x00000100L	/* extrinsic warning */
 #define ITEM_EXCEL	0x00000200L	/* confers luck */
-#define ITEM_FUMBLING	0x00000400L	/* extrinsic fumbling */
-#define ITEM_HUNGER	0x00000800L	/* extrinsic hunger */
+/* 0x00000400L and 0x00000800L were the cursed fumbling and hunger
+   properties; they were removed, and the bits stay unused so that
+   ITEM_THUNDERING and saved objects keep their numbers */
 #define ITEM_THUNDERING	0x00001000L	/* weapon: 50% to stun for 1d4 turns */
 #define ITEM_PROP_MASK	0x00001FFFL
 #define ITEM_DMG_PROPS	(ITEM_FIRE|ITEM_FROST|ITEM_SHOCK|ITEM_VENOM|ITEM_DRLI)

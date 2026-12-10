@@ -247,7 +247,7 @@ item_stress_test()
 	    if (objects[otyp].oc_merge) o->quan = 1 + k % 3;
 	    if ((k % 4) == 3 && (objects[otyp].oc_class == WEAPON_CLASS ||
 				 objects[otyp].oc_class == ARMOR_CLASS))
-		(void) create_oprop(o, TRUE);
+		(void) create_oprop(o);
 	    o->owt = weight(o);
 	    item_exercise(o, k);
 	    stress_note_panic(f);

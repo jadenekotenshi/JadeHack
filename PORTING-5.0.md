@@ -3302,6 +3302,15 @@ Both are new objects (the shield is inserted before the bracers, the ring append
 
 Checked in wizard mode (clean rebuild; hooks removed, `strings src/jadehack | grep -c hook.out` is 0): a blessed shield took AC from 7 to 5 and gave `Acid_resistance` (extrinsic in the shield slot); the ring added its own extrinsic (right-ring bit) on top; `use` and `items` stress tests survived with no mismatches.  The sink message was not run in game.
 
+## Batch 354: object properties: no fumbling or hunger, armor scales with depth
+
+`include/obj.h`, `extern.h`, `src/artifact.c`, `objnam.c`, `mkobj.c`, `allmain.c`.
+
+- The cursed **fumbling** and **hunger** object properties are gone: they are never generated, no longer give `EFumbling`/`EHunger`, and have no name entries.  `create_oprop()` lost its `allow_detrimental` parameter (and the "cursed with a negative enchantment" step that went with those two).  The bits 0x400 and 0x800 stay reserved and unused, so `ITEM_THUNDERING` and saved objects keep their numbers (saves still load; a saved item that carried one of the removed bits would simply have no effect).
+- **Armor** now gets a property with chance `rn2(150) < level_difficulty()/2` instead of a flat 1 in 150, the same form as weapons (`rn2(175) < level_difficulty()/2`); the 1 in 10 rate for magical base items is unchanged.
+
+Measured by generating 40000 weapons and 40000 armor pieces at each difficulty (temporary hook, removed): difficulty 1: none; 10: 1049 weapons / 1066 armor (2.6%); 20: 2245 / 2035 (5.6% / 5.1%); 30: 3244 / 3105 (8.1% / 7.8%); 40: 4374 / 4199 (10.9% / 10.5%).  None had a removed bit set.  `use` and `items` stress tests survived with no mismatches.
+
 ## Release 1.0.0
 
 `include/patchlevel.h` is now **JadeHack 1.0.0** (`VERSION_MAJOR 1`, `VERSION_MINOR 0`, `PATCHLEVEL 0`; it was 0.7.0, the version inherited from SporkHack). `VERSION_COMPATIBILITY` is `0x01000000L`, so **saves and bones from 0.7.0 builds are refused**; they could not have loaded anyway after the object, monster and trap changes. The install directory names that follow the version (`HACKDIR` in `include/config.h`, `DIR` in `sys/unix/Makefile.src`, `GAMEDIR` in `sys/unix/Makefile.top`, `SPSUBDIR` in `install-to-chroot.sh`) are now `jadehack-1.0.0`, as their comments ask whenever save compatibility breaks; the Windows installer script names its output `jadehack-1.0.0_setup.exe`. `README` and `NEWFEATURES.md` say 1.0.0 and carry the current counts (564 monsters, 73 artifacts, seven new dungeon branches).

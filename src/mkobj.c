@@ -483,7 +483,7 @@ boolean artif;
 		    otmp = mk_artifact(otmp, (aligntyp)A_NONE);
 		else if (artif && !otmp->oartifact &&
 			 rn2(175) < (level_difficulty() / 2))
-		    otmp = create_oprop(otmp, TRUE);
+		    otmp = create_oprop(otmp);
 		break;
 	case FOOD_CLASS:
 	    otmp->oeaten = 0;
@@ -666,8 +666,9 @@ boolean artif;
 		if (!artif && is_damageable(otmp) && !rn2(10)) otmp->oeroded = rn2(2)+1;
 		if (artif && !rn2(artifact_chance(40)))                
 		    otmp = mk_artifact(otmp, (aligntyp)A_NONE);
-		else if (artif && !otmp->oartifact && !rn2(150))
-		    otmp = create_oprop(otmp, TRUE);
+		else if (artif && !otmp->oartifact &&
+			 rn2(150) < (level_difficulty() / 2))
+		    otmp = create_oprop(otmp);
 		/* simulate lacquered armor for samurai */
 		if (Role_if(PM_SAMURAI) && otmp->otyp == BRIGANDINE &&
 		    (moves <= 1 || In_quest(&u.uz))) {

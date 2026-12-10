@@ -255,9 +255,7 @@ struct obj *obj;
 	    { ITEM_SEARCHING, "searching", "searching" },
 	    { ITEM_WARNING, "warning", "warning" },
 	    { ITEM_EXCEL, "excellence", "excellence" },
-	    { ITEM_OILSKIN, "oilskin", "oilskin" },
-	    { ITEM_FUMBLING, "fumbling", "fumbling" },
-	    { ITEM_HUNGER, "hunger", "hunger" }
+	    { ITEM_OILSKIN, "oilskin", "oilskin" }
 	};
 	int i;
 	boolean armor = (obj->oclass == ARMOR_CLASS);

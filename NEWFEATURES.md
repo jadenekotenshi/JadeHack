@@ -219,7 +219,7 @@ the off hand only with certain partners (Batch 43); Orcrist and Sting are the ex
 - **Wand of wishing:** can now be generated at random, with probability 1 in 1000 among wands (taken from sleep), always (1:1d3), and with a base price of 12500 zm so a shop's one is out of an early player's reach and takes some cleverness to get (Batch 294).
 - **Spellbook warnings:** besides Wizards and Witches (for every book), Healers are warned when a spellbook is too difficult for them to read for healing books, Priests for clerical books and Ninja for escape books (Batch 300).
 - **Wands:** **stasis** (freezes monsters on the level), **stinking fog**, **acid** (Batch 19, 20, 94); monsters now carry and zap stinking fog too (Batch 278).
-- **Object properties** after EvilHack: weapons and armor may carry properties such as flaming, freezing, shocking, venomous, draining, thundering, and ESP/searching/warning/excellence/fumbling/hunger (Batch 26).
+- **Object properties** after EvilHack: weapons and armor may carry properties such as flaming, freezing, shocking, venomous, draining, thundering, and ESP/searching/warning/excellence (Batch 26; the cursed fumbling and hunger properties were removed in Batch 354).  Weapons and armor both get one with chance (level difficulty / 2) in 175 and in 150.
 - Many extra potion, ring, scroll and spellbook appearances; potion, scroll, glove, boot and weapon generation odds were rebalanced.
 
 ## Spells and spellbooks
