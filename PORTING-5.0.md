@@ -3210,3 +3210,7 @@ A new trap, `ICE_TRAP` (26; `TRAPNUM` is now 27, still within the 5-bit `ttyp`),
 **This adds a symbol before the special-effect symbols, so the glyph numbers after the traps shift: saves and bones from before this build will not load safely.**
 
 Checked in wizard mode with a temporary hook in the build tree (removed; `strings src/jadehack | grep -c hook.out` is 0): stepping on a placed trap cost 3 and 13 hit points and 5 maximum (100 to 95), and "You escape an ice trap." was said once the trap was known; a newt on one was hurt and a white dragon was "uninjured"; levels 26 to 33 (not Gehennom) held no ice traps, and Gehennom levels had 2 and 0 of them (with 1 and 3 fire traps). The `use` and `items` stress tests ran with no failure.
+
+## Batch 345: school athames rarer, short swords commoner
+
+Each of the seven school athames (divination, healing, holiness, matter, escape, battle, enchantment) drops from generation probability 2 to 1 in `objects.c`, freeing 7 points. They go to the short sword class (skill `P_SHORT_SWORD`, 1 point each is not enough, so the 7 are spread): short sword 12 to 14 (+2), elven, orcish, dwarvish and silver short swords 10 to 11 (+1 each, +4), swordbreaker 4 to 5 (+1). The weapon class total stays 1000 (checked by summing `oc_prob` over the class in the built `objects.o`). Plain athame stays at 3. Changes only generation odds, so saves and bones are unaffected.
