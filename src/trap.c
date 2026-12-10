@@ -7,6 +7,7 @@
 extern const char * const destroy_strings[];	/* from zap.c */
 
 STATIC_DCL void FDECL(dofiretrap, (struct obj *));
+STATIC_DCL void NDECL(doicetrap);
 STATIC_DCL void NDECL(domagictrap);
 STATIC_DCL void FDECL(rocks_fall, (int, int));
 STATIC_DCL boolean FDECL(emergency_disrobe,(boolean *));
@@ -35,6 +36,7 @@ STATIC_OVL boolean FDECL(keep_saddle_with_steedcorpse,
 STATIC_VAR const char *a_your[2];
 STATIC_VAR const char *A_Your[2];
 STATIC_VAR const char tower_of_flame[];
+STATIC_VAR const char column_of_ice[];
 STATIC_VAR const char *A_gush_of_water_hits;
 STATIC_VAR const char * const blindgas[6];
 
@@ -43,6 +45,7 @@ STATIC_VAR const char * const blindgas[6];
 STATIC_VAR const char * const a_your[2] = { "a", "your" };
 STATIC_VAR const char * const A_Your[2] = { "A", "Your" };
 STATIC_VAR const char tower_of_flame[] = "tower of flame";
+STATIC_VAR const char column_of_ice[] = "column of ice";
 STATIC_VAR const char * const A_gush_of_water_hits = "A gush of water hits";
 STATIC_VAR const char * const blindgas[6] = 
 	{"humid", "odorless", "pungent", "chilling", "acrid", "biting"};
@@ -665,7 +668,8 @@ unsigned trflags;
 		(!rn2(5) ||
 	    ((ttype == PIT || ttype == SPIKED_PIT) && is_clinger(youmonst.data)))) {
 		You("escape %s %s.",
-		    (ttype == ARROW_TRAP && !trap->madeby_u) ? "an" :
+		    ((ttype == ARROW_TRAP || ttype == ICE_TRAP) &&
+		     !trap->madeby_u) ? "an" :
 			a_your[trap->madeby_u],
 		    defsyms[trap_to_defsym(ttype)].explanation);
 		return;
@@ -919,6 +923,11 @@ glovecheck:		(void) rust_dmg(uarmg, "gauntlets", 1, TRUE, &youmonst);
 	    case FIRE_TRAP:
 		seetrap(trap);
 		dofiretrap((struct obj *)0);
+		break;
+
+	    case ICE_TRAP:
+		seetrap(trap);
+		doicetrap();
 		break;
 
 	    case PIT:
@@ -2136,6 +2145,35 @@ glovecheck:		    target = which_armor(mtmp, W_ARMG);
 			if (see_it) seetrap(trap);
 			break;
 
+		case ICE_TRAP:
+			if (in_sight)
+			    pline("A %s erupts from the %s under %s!",
+				  column_of_ice,
+				  surface(mtmp->mx,mtmp->my), mon_nam(mtmp));
+			else if (see_it)  /* evidently `mtmp' is invisible */
+			    You("see a %s erupt from the %s!",
+				column_of_ice, surface(mtmp->mx,mtmp->my));
+
+			if (resists_cold(mtmp)) {
+			    if (in_sight) {
+				shieldeff(mtmp->mx,mtmp->my);
+				pline("%s is uninjured.", Monnam(mtmp));
+			    }
+			} else {
+			    int num = d(2,4);
+
+			    if (thitm(0, mtmp, (struct obj *)0, num, FALSE))
+				trapkilled = TRUE;
+			    else
+				/* we know mhp is at least `num' below mhpmax,
+				   so no (mhp > mhpmax) check is needed here */
+				mtmp->mhpmax -= rn2(num + 1);
+			}
+			if (!DEADMONSTER(mtmp) && rn2(3))
+			    (void) destroy_mitem(mtmp, POTION_CLASS, AD_COLD);
+			if (see_it) seetrap(trap);
+			break;
+
 		case PIT:
 		case SPIKED_PIT:
 			fallverb = "falls";
@@ -2746,6 +2784,45 @@ struct obj *box;	/* null for floor trap */
 	    You("smell paper burning.");
 	if (is_ice(u.ux, u.uy))
 	    melt_ice(u.ux, u.uy);
+}
+
+/* an ice trap (Gehennom): a column of ice erupts from the floor, the cold
+   counterpart of a fire trap -- it also wears away at your maximum hit
+   points and freezes potions, but a cold resistant hero hardly notices */
+STATIC_OVL void
+doicetrap()
+{
+	int num;
+
+	if (Underwater) {
+	    pline("A cascade of freezing bubbles erupts from %s!",
+		    the(surface(u.ux,u.uy)));
+	    if (how_resistant(COLD_RES) > 50) {
+		You("are uninjured.");
+		monstseesu(M_SEEN_COLD);
+	    } else losehp(rnd(3), "freezing water", KILLED_BY);
+	    return;
+	}
+	pline("A %s erupts from %s!", column_of_ice, the(surface(u.ux,u.uy)));
+	if (how_resistant(COLD_RES) == 100) {
+	    shieldeff(u.ux, u.uy);
+	    monstseesu(M_SEEN_COLD);
+	    num = rn2(2);
+	} else if (Upolyd) {
+	    num = resist_reduce(d(2,4), COLD_RES);
+	    if (u.mhmax > mons[u.umonnum].mlevel)
+		u.mhmax -= rn2(min(u.mhmax,num + 1)), flags.botl = 1;
+	} else {
+	    num = resist_reduce(d(2,4), COLD_RES);
+	    if (u.uhpmax > u.ulevel)
+		u.uhpmax -= rn2(min(u.uhpmax,num + 1)), flags.botl = 1;
+	}
+	if (!num)
+	    You("are uninjured.");
+	else
+	    losehp(num, column_of_ice, KILLED_BY_AN);
+	if (rn2(3))
+	    destroy_item(POTION_CLASS, AD_COLD, num);
 }
 
 STATIC_OVL void
@@ -4196,6 +4273,7 @@ register struct trap *ttmp;
 		     (ttmp->ttyp == BEAR_TRAP) ||
 		     (ttmp->ttyp == LANDMINE) ||
 		     (ttmp->ttyp == FIRE_TRAP) ||
+		     (ttmp->ttyp == ICE_TRAP) ||
 		     (ttmp->ttyp == PIT) ||
 		     (ttmp->ttyp == SPIKED_PIT) ||
 		     (ttmp->ttyp == HOLE) ||

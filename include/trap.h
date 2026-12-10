@@ -75,6 +75,7 @@ extern struct trap *ftrap;
 #define SPEAR_TRAP 23
 #define COLLAPSE_TRAP 24
 #define MAGIC_BEAM_TRAP	25
-#define TRAPNUM 26
+#define ICE_TRAP	26	/* Gehennom: the cold counterpart of the fire trap */
+#define TRAPNUM 27
 
 #endif /* TRAP_H */

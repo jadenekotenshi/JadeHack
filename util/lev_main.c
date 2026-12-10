@@ -138,6 +138,7 @@ static struct {
 	{ "spear", SPEAR_TRAP },
 	{ "collapse",   COLLAPSE_TRAP },
 	{ "magic beam", MAGIC_BEAM_TRAP },
+	{ "ice",	ICE_TRAP },
 	{ 0, 0 }
 };
 

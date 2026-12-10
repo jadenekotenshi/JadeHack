@@ -1371,6 +1371,8 @@ impossible("A monster looked at a very strange trap of type %d.", ttmp->ttyp);
 				     !amorphous(mdat) && !is_flyer(mdat) && !is_flying(mon)))
 				&& (ttmp->ttyp != FIRE_TRAP ||
 				    !resists_fire(mon))
+				&& (ttmp->ttyp != ICE_TRAP ||
+				    !resists_cold(mon))
 				&& (ttmp->ttyp != SQKY_BOARD || !is_flyer(mdat) || !is_flying(mon))
 				&& (ttmp->ttyp != WEB || (!amorphous(mdat) &&
 				    !webmaker(mdat)))

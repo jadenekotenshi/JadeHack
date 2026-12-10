@@ -626,7 +626,7 @@ hurtle_step(arg, x, y)
     	if (ttmp->ttyp == MAGIC_PORTAL) {
     		dotrap(ttmp,0);
     		return FALSE;
-	} else if (ttmp->ttyp == FIRE_TRAP) {
+	} else if (ttmp->ttyp == FIRE_TRAP || ttmp->ttyp == ICE_TRAP) {
     		dotrap(ttmp,0);
 	} else if ((ttmp->ttyp == PIT || ttmp->ttyp == SPIKED_PIT ||
 		    ttmp->ttyp == HOLE || ttmp->ttyp == TRAPDOOR) &&

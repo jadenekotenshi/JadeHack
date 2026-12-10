@@ -3197,3 +3197,16 @@ Each item the user listed, and what was found:
 No object, monster or save-file layout changed, so **saves and bones still load**; a Castle already visited keeps its monsters, and the new `castle.des` applies to Castles made after this build.
 
 Checked in wizard mode with a temporary command hook in the build tree (removed; `strings src/jadehack | grep -c hook.out` is 0). The `use`, `items` and `corpse` stress tests ran with no failure. Not tested: the Castle's lich count over many levels, the Demonbane check in `demon_talk()` (only generation), a monster eating a corpse apart from a pet, and the effect of the cloak or a resistance on fire traps and explosions in play.
+
+## Batch 344: the ice trap
+
+A new trap, `ICE_TRAP` (26; `TRAPNUM` is now 27, still within the 5-bit `ttyp`), shown as a bright cyan `^` "ice trap" (`S_ice_trap`, directly after `S_magic_beam_trap` so `trap_to_defsym()` still works; `defsyms` and the two other symbol sets in `drawing.c`, `mapglyph.c`'s Rogue colouring, `pager.c`'s trap range, and the level compiler's trap name table `"ice"` in `lev_main.c`).
+
+- **Where.** Gehennom only: `mktrap()` (`mklev.c`) rejects it elsewhere (as with the fire trap) and, in Gehennom, makes one in 8 traps an ice trap after the existing one in 5 that is a fire trap. Special levels can place one with `TRAP:"ice",...`.
+- **Effect on you** (`doicetrap()`, `trap.c`): "A column of ice erupts from the floor!", as `dofiretrap()` with cold in place of fire: 2d4 (`resist_reduce(..., COLD_RES)`, 0 or 1 if fully cold resistant, "You are uninjured." if 0), your maximum hit points (or polymorphed form's) drop by up to the damage, and with probability 2 in 3 `destroy_item(POTION_CLASS, AD_COLD, num)` (so a dwarvish cloak or an extrinsic cold resistance protects the potions as in Batch 343). Underwater it is "a cascade of freezing bubbles" for 1 to 3 damage unless resistant. Killed by "a column of ice". Not made on boxes.
+- **Monsters** (`mintrap()`): same message ("under <monster>"), 2d4 and a maximum hit point loss unless they resist cold ("is uninjured"), and potions they carry may freeze. They avoid known ice traps if they resist cold (`mfndpos()`, `mon.c`). Hurtling and being thrown over it trigger it like a fire trap (`dothrow.c`), #untrap failures set it off (`polyself.c`, where that code lives) and it can be destroyed like the others (`delfloortrap()`). "You escape an ice trap."
+- **Not done.** No ice trap rooms (the trap room still uses fire traps), no box version, no new special-level placements, and the Rogue-level symbol table (already one entry short of `defsyms`) is left as it was.
+
+**This adds a symbol before the special-effect symbols, so the glyph numbers after the traps shift: saves and bones from before this build will not load safely.**
+
+Checked in wizard mode with a temporary hook in the build tree (removed; `strings src/jadehack | grep -c hook.out` is 0): stepping on a placed trap cost 3 and 13 hit points and 5 maximum (100 to 95), and "You escape an ice trap." was said once the trap was known; a newt on one was hurt and a white dragon was "uninjured"; levels 26 to 33 (not Gehennom) held no ice traps, and Gehennom levels had 2 and 0 of them (with 1 and 3 fire traps). The `use` and `items` stress tests ran with no failure.
