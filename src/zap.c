@@ -4480,7 +4480,7 @@ int osym, dmgtyp;
 	boolean vis;
 
 	if (mtmp == &youmonst) {	/* this simplifies artifact_hit() */
-	    destroy_item(osym, dmgtyp);
+	    destroy_item(osym, dmgtyp, DESTROY_FULL);	/* damage unknown */
 	    return 0;	/* arbitrary; value doesn't matter to artifact_hit() */
 	}
 
