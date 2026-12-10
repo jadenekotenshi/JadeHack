@@ -3228,3 +3228,9 @@ A new one-level branch, `"The City of the Gugs"` (`dat/gugs.des`, level `gugs`; 
 Added to `dungeon.def` and the level tables, so a new game gets the branch; games begun with the previous build do not have it.
 
 Checked in wizard mode with a temporary hook in the build tree (removed; `strings src/jadehack | grep -c hook.out` is 0): the branch was on Gehennom level 3 and level 4 in different runs, the city loaded with 16-18 gugs, 5-8 shoggoths, 7-10 merozalghi, 5-6 bandersnatchim and 6 ice traps, the stairs came out at the west gate, and magic mapping showed the layout, the tower and the vault with its chest, gold and gems. I did not play through the city or open the vault, and did not use the real stairs from Gehennom.
+
+## Batch 347: the wizard staff counts as a staff for casting
+
+`src/spell.c`. The wizard staff now shares what a quarterstaff gets: **-4 on the casting penalty `splcaster`** (in `spelleffects()`/`percent_success()`, where a wielded athame or quarterstaff takes 4 off, Batch 297) and being a `casting_focus()`, so **you can cast with a cursed wizard staff welded to both hands** (the "Your arms are not free to cast!" check is skipped, Batch 299). Its flat +10 to every school stays. Changes no data, so saves and bones are unaffected. (The school staves already counted for the welded-hands check and keep their own in-school bonus.)
+
+Checked in wizard mode with three test spells known (temporary hook in the build tree, removed; `strings src/jadehack | grep -c hook.out` is 0): failure of a level-2 healing spell for a Wizard was 70% bare-handed, 59% with a quarterstaff and 49% with the wizard staff (before: 60%, +10 only); a level-3 divination spell 99%, 94% and 84%. With a cursed wizard staff welded to my hands, casting force bolt got as far as the "In what direction?" prompt. The `use` stress test passed.

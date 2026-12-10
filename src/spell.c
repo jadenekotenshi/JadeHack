@@ -868,13 +868,14 @@ struct obj *obj;
 	return FALSE;
 }
 
-/* an athame, a quarterstaff or a school staff is a caster's tool: even
-   welded to your hands it still lets you cast */
+/* an athame, a quarterstaff, the wizard staff or a school staff is a
+   caster's tool: even welded to your hands it still lets you cast */
 STATIC_OVL boolean
 casting_focus(obj)
 struct obj *obj;
 {
 	return (boolean)(obj && (is_athame(obj) || obj->otyp == QUARTERSTAFF ||
+		obj->otyp == WIZARD_STAFF ||
 		(obj->otyp >= STAFF_OF_DIVINATION &&
 		 obj->otyp <= STAFF_OF_ENCHANTMENT)));
 }
@@ -1481,8 +1482,10 @@ int spell;
 	    spellid(spell) == SPE_RESTORE_ABILITY ||
 	    spellid(spell) == SPE_REMOVE_CURSE) splcaster += special;
 
-	/* an athame or a quarterstaff makes casting come easier */
-	if (uwep && (is_athame(uwep) || uwep->otyp == QUARTERSTAFF))
+	/* an athame, a quarterstaff or the wizard staff makes casting come
+	   easier */
+	if (uwep && (is_athame(uwep) || uwep->otyp == QUARTERSTAFF ||
+		     uwep->otyp == WIZARD_STAFF))
 	    splcaster -= 4;
 
 	if (splcaster > 20) splcaster = 20;
@@ -1602,8 +1605,9 @@ int spell;
 		}
 	}
 
-	/* The wizard staff gives a small bonus to every school (an athame's
-	 * and a quarterstaff's is -4 on the casting penalty above).  A school athame, in its own
+	/* The wizard staff gives a small bonus to every school, on top of the
+	 * -4 on the casting penalty above that it shares with an athame and a
+	 * quarterstaff.  A school athame, in its own
 	 * school, helps like the matching staff does: fully for a witch or a
 	 * bard, a bit less for anyone else. */
 	if (uwep && uwep->otyp == WIZARD_STAFF)
