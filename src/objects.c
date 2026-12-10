@@ -556,11 +556,11 @@ SHIELD("elven shield", "blue and green shield",
 SHIELD("Uruk-hai shield", "white-handed shield",
 		0, 0, 0, 0,	     2, 0, 40,	7,  9, 2, IRON, HI_METAL),
 SHIELD("orcish shield", "red-eyed shield",
-		0, 0, 0, 0,	     2, 0, 40,	7,  9, 2, IRON, CLR_RED),
+		0, 0, 0, 0,	     1, 0, 40,	7,  9, 2, IRON, CLR_RED),
 SHIELD("large shield", (char *)0,
 		1, 0, 1, 0,	     5, 0,100, 10,  8, 2, IRON, HI_METAL),
 SHIELD("dwarvish roundshield", "large round shield",
-		0, 0, 0, 0,	     2, 0,100, 10,  8, 2, IRON, HI_METAL),
+		0, 0, 0, 0,	     1, 0,100, 10,  8, 2, IRON, HI_METAL),
 SHIELD("crystal shield", (char *)0,
 		1, 0, 0, 0,	     2, 0, 80, 10,  8, 0, GEMSTONE, CLR_BRIGHT_CYAN),
 SHIELD("shield of reflection", "polished silver shield",
@@ -581,6 +581,11 @@ SHIELD("shield of mobility", "slippery shield",
 /* from NetHack 5.0; the shock-resistance shield there is JadeHack's lightning shield */
 SHIELD("shield of drain resistance", "dark gray shield",
 		0, 1, 0, DRAIN_RES,   2, 0, 50, 300, 8, 1, IRON, CLR_BLACK),
+/* JadeHack: shield of acid resistance, like the other elemental shields;
+   its 2 points of probability came from the orcish shield and
+   the dwarvish roundshield, which monsters drop often */
+SHIELD("shield of acid resistance", "bright green shield",
+		0, 1, 0, ACID_RES,	 2, 0, 50, 300, 8, 1, IRON, CLR_BRIGHT_GREEN),
 /* bracers: shield-slot items that never bash, leave both hands free */
 SHIELD("plain bracers", (char *)0,
 		1, 0, 0, 0,	     2, 0, 10,  8,  9, 0, LEATHER, HI_LEATHER),
@@ -709,6 +714,9 @@ RING("wizardry", 0, "titanium",             200, 1, 0, 6, METAL, HI_METAL),
 /* JadeHack: no spare appearance was left, so this one is a new object at the
    end of the ring class */
 RING("witchcraft", 0, "alexandrite",        100, 1, 0, 8, GEMSTONE, CLR_BRIGHT_GREEN),
+/* JadeHack: another new object at the end of the ring class; rare (see
+   o_init.c) */
+RING("acid resistance", ACID_RES, "tungsten", 150, 1, 0, 7, METAL, HI_METAL),
 #undef RING
 
 /* amulets ... - THE Amulet comes last because it is special */

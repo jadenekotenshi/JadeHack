@@ -3291,6 +3291,17 @@ Also fixed a wish bug that went unnoticed in Batch 351: "ring of witchcraft" was
 
 Checked in wizard mode (clean rebuild; hooks removed): the Sign was found in the vault chest; with four gugs adjacent, 100-150 turns showed 16-57 "turns to flee" with the Sign and none without, and "The Elder Sign flares and the stiffness passes" appeared; `#invoke` made gugs, shoggoths and merozalghi recoil ("The gug recoils from the Sign!") and flee.  `use`, `items` and `corpse` stress tests survived with no mismatches.
 
+## Batch 353: shield and ring of acid resistance
+
+`src/objects.c`, `o_init.c`, `do.c`, `do_wear.c`, `spell.c`.
+
+- **Shield of acid resistance**: "bright green shield", the other elemental shields' stats (AC 2, MC1, weight 50, 300 zm, probability 2, iron, bright green) and `ACID_RES` extrinsic while worn.  Like the venom, ice, flame and lightning shields it is a shield that does not hinder casting (`light_casting_shield()` in `spell.c`).  The armor class must still sum to 1000, so its 2 points came from the orcish shield and the dwarvish roundshield (2 to 1 each), which monsters drop often.
+- **Ring of acid resistance**: "tungsten ring", 150 zm (the cold and shock resistance price; fire is 200), metal.  Rare: its probability is fixed at 12 in `o_init.c` together with the ring of wizardry, the excess being shared out among the other rings (about 1.2% of rings; 30000 random rings gave 360).  Worn, it gives `ACID_RES` through the usual ring property code (`Ring_on()`/`Ring_off()` cases).  Sink: "The water basically flows correctly now."
+
+Both are new objects (the shield is inserted before the bracers, the ring appended after the ring of witchcraft), so **object numbers shift: saves and bones from before this build will not load**.
+
+Checked in wizard mode (clean rebuild; hooks removed, `strings src/jadehack | grep -c hook.out` is 0): a blessed shield took AC from 7 to 5 and gave `Acid_resistance` (extrinsic in the shield slot); the ring added its own extrinsic (right-ring bit) on top; `use` and `items` stress tests survived with no mismatches.  The sink message was not run in game.
+
 ## Release 1.0.0
 
 `include/patchlevel.h` is now **JadeHack 1.0.0** (`VERSION_MAJOR 1`, `VERSION_MINOR 0`, `PATCHLEVEL 0`; it was 0.7.0, the version inherited from SporkHack). `VERSION_COMPATIBILITY` is `0x01000000L`, so **saves and bones from 0.7.0 builds are refused**; they could not have loaded anyway after the object, monster and trap changes. The install directory names that follow the version (`HACKDIR` in `include/config.h`, `DIR` in `sys/unix/Makefile.src`, `GAMEDIR` in `sys/unix/Makefile.top`, `SPSUBDIR` in `install-to-chroot.sh`) are now `jadehack-1.0.0`, as their comments ask whenever save compatibility breaks; the Windows installer script names its output `jadehack-1.0.0_setup.exe`. `README` and `NEWFEATURES.md` say 1.0.0 and carry the current counts (564 monsters, 73 artifacts, seven new dungeon branches).

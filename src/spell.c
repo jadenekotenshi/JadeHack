@@ -864,6 +864,7 @@ struct obj *obj;
 	    case FLAME_SHIELD:
 	    case LIGHTNING_SHIELD:
 	    case SHIELD_OF_DRAIN_RESISTANCE:
+	    case SHIELD_OF_ACID_RESISTANCE:
 		return TRUE;
 	}
 	return FALSE;

@@ -173,9 +173,13 @@ register char oclass;
 			       it gives up probability to share it out */
 			    int give = objects[RIN_WIZARDRY].oc_prob - 12;
 
+			    /* ... and so is the ring of acid resistance */
+			    give += objects[RIN_ACID_RESISTANCE].oc_prob - 12;
 			    objects[RIN_WIZARDRY].oc_prob = 12;
+			    objects[RIN_ACID_RESISTANCE].oc_prob = 12;
 			    for (i = first; give > 0; ) {
-				if (OBJ_NAME(objects[i]) && i != RIN_WIZARDRY) {
+				if (OBJ_NAME(objects[i]) && i != RIN_WIZARDRY &&
+				    i != RIN_ACID_RESISTANCE) {
 				    objects[i].oc_prob++;
 				    give--;
 				}

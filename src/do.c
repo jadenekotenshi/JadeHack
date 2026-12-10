@@ -390,6 +390,9 @@ giveback:
 	    case RIN_SHOCK_RESISTANCE:
 		pline("Static electricity surrounds the sink.");
 		break;
+	    case RIN_ACID_RESISTANCE:
+		pline_The("water basically flows correctly now.");
+		break;
 	    case RIN_CONFLICT:
 		You_hear("loud noises coming from the drain.");
 		break;
