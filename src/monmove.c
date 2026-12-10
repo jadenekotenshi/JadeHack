@@ -303,7 +303,10 @@ int *inrange, *nearby, *scared;
 	}
 	*scared = (*nearby && (onscary(seescaryx, seescaryy, mtmp) ||
 			       (!mtmp->mpeaceful &&
-				    in_your_sanctuary(mtmp, 0, 0))));
+				    in_your_sanctuary(mtmp, 0, 0)) ||
+			       /* the Elder Sign: eldritch things often balk */
+			       (!mtmp->mpeaceful && rn2(5) < 2 &&
+				    elder_wards(mtmp->data))));
 
 	if(*scared) {
 		if (rn2(7))

@@ -2219,6 +2219,50 @@ doinvoke()
     return arti_invoke(obj);
 }
 
+/* is the Elder Sign in your pack? */
+boolean
+elder_sign_carried()
+{
+	struct obj *otmp;
+
+	for (otmp = invent; otmp; otmp = otmp->nobj)
+	    if (otmp->oartifact == ART_ELDER_SIGN) return TRUE;
+	return FALSE;
+}
+
+/* does the Elder Sign ward you against this kind of monster? */
+boolean
+elder_wards(ptr)
+struct permonst *ptr;
+{
+	return (boolean)(is_eldritch(ptr) && elder_sign_carried());
+}
+
+/* the Elder Sign's invocation: every eldritch creature in sight is thrown
+   back and made to flee */
+STATIC_OVL void
+elder_ward_burst()
+{
+	struct monst *mtmp, *next;
+	int n = 0;
+
+	pline("The Elder Sign blazes with a cold, pale light!");
+	for (mtmp = fmon; mtmp; mtmp = next) {
+	    next = mtmp->nmon;
+	    if (DEADMONSTER(mtmp) || !is_eldritch(mtmp->data)) continue;
+	    if (!cansee(mtmp->mx, mtmp->my) ||
+		dist2(mtmp->mx, mtmp->my, u.ux, u.uy) > 64) continue;
+	    n++;
+	    if (canspotmon(mtmp))
+		pline("%s recoils from the Sign!", Monnam(mtmp));
+	    monflee(mtmp, 20 + rnd(20), TRUE, FALSE);
+	    if (!mtmp->mtame && !mtmp->mpeaceful && !(mtmp->mtrapped))
+		mhurtle(mtmp, sgn(mtmp->mx - u.ux), sgn(mtmp->my - u.uy),
+			1 + rnd(3));
+	}
+	if (!n) pline_The("light fades; nothing eldritch is near.");
+}
+
 /* Fuma-itto no Ken's smoke bomb: everything next to you is blinded for a
    while (unless it has no eyes or resists), and you vanish from sight for a
    short time */
@@ -2524,6 +2568,11 @@ arti_invoke(obj)
 		weffects(&pseudo);
 	    break;
 	  }
+	case ELDER_WARD:
+	    elder_ward_burst();
+	    /* a long rest afterwards */
+	    obj->age = monstermoves + 200 + d(3,100);
+	    break;
 	case TIMED_DISPLACE:
 	    if (!u.udisplace) Your("image shimmers and shifts.");
 	    else Your("image shimmers further.");

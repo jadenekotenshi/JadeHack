@@ -16,6 +16,15 @@
 #define resists_disint(mon)	(((mon)->mintrinsics & MR_DISINT) != 0)
 #define resists_elec(mon)	(((mon)->mintrinsics & MR_ELEC) != 0)
 #define resists_poison(mon)	(((mon)->mintrinsics & MR_POISON) != 0)
+/* the things of the Dreamlands and beyond that the Elder Sign wards against:
+   the whole of the zruty class (gugs, ghasts, merozalghi, byakhee...),
+   shoggoths and the deep ones */
+#define is_eldritch(ptr)	((ptr)->mlet == S_ZRUTY || \
+				 (ptr) == &mons[PM_SHOGGOTH] || \
+				 (ptr) == &mons[PM_GIANT_SHOGGOTH] || \
+				 (ptr) == &mons[PM_DEEP_ONE] || \
+				 (ptr) == &mons[PM_DEEPER_ONE] || \
+				 (ptr) == &mons[PM_DEEPEST_ONE])
 #define is_merozalghu(ptr)	((ptr) == &mons[PM_LESSER_MEROZALGHU] || \
 				 (ptr) == &mons[PM_LESSER_MEROZALGHU_SOLDIER] || \
 				 (ptr) == &mons[PM_MEROZALGHU] || \

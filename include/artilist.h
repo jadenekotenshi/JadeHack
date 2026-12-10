@@ -598,6 +598,18 @@ A("Bramblecoat",		CLOAK_OF_THORNS,
 	NO_ATTK,	SPDF_NONE,	NO_CARY,	TIMED_DISPLACE, A_NONE, NON_PM, NON_PM, 3500L ),
 
 /*
+ *	The Elder Sign, an artifact touchstone from the vault of the City of
+ *	the Gugs (never generated at random, not a gift).  A ward against the
+ *	eldritch (is_eldritch(): the zruty class, shoggoths, deep ones): while
+ *	it is carried they cannot paralyze or corrode you, sometimes shrink
+ *	from you instead of attacking in melee (distfleeck()), and #invoke
+ *	drives every one in sight away.
+ */
+A("The Elder Sign",		TOUCHSTONE,
+	(SPFX_NOGEN|SPFX_RESTR), 0, 0,
+	NO_ATTK,	SPDF_NONE,	NO_CARY,	ELDER_WARD, A_NEUTRAL, NON_PM, NON_PM, 4000L ),
+
+/*
  *  terminator; otyp must be zero
  */
 A(0, 0, 0, 0, 0, NO_ATTK, SPDF_NONE, NO_CARY, 0, A_NONE, NON_PM, NON_PM, 0L )

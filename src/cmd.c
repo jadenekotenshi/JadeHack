@@ -1209,6 +1209,8 @@ int final;	/* 0 => still in progress; 1 => over, survived; 2 => dead */
 		    -ring_dr(), ring_dr() == -1 ? "" : "s");
 	    you_have(buf);
 	}
+	if (elder_sign_carried())
+	    you_are("warded against the eldritch by the Elder Sign");
 	if (u.uspellprot || Protection) {
 	    int prot = 0;
 
@@ -1582,6 +1584,8 @@ int final;
 		    -ring_dr(), ring_dr() == -1 ? "" : "s");
 	    dump(youhad, buf);
 	}
+	if (elder_sign_carried())
+	    dump("  ", "You were warded against the eldritch by the Elder Sign");
 	if (u.uspellprot || Protection) {
 	    int prot = 0;
 

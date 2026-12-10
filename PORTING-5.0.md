@@ -3272,6 +3272,25 @@ The sink says "The water in the sink bubbles like a cauldron."
 
 Checked in wizard mode (clean rebuild; temporary hooks in the build tree, removed; `strings src/jadehack | grep -c hook.out` is 0): casting a level-3 spell (hunger 30) cost 33 nutrition without the ring and 9 with it, counting the 2 or 3 the turns cost anyway; 30000 random rings gave 887 witchcraft (2.96%); the writing roll succeeded 6.7% of the time and 13.0% with two tries (Luck 0); a real attempt to write an unknown scroll with the ring on went through the new code ("You write \"wizard was here!\" and the scroll disappears."). The spellbook bonus was not exercised in a game, only compiled in. The `use` and `items` stress tests passed.
 
+## Batch 352: The Elder Sign (City of the Gugs vault artifact)
+
+`include/artilist.h`, `artifact.h`, `mondata.h`, `extern.h`, `src/artifact.c`, `monmove.c`, `mhitu.c`, `cmd.c`, `objnam.c`, `dat/gugs.des`.
+
+A new neutral, restricted, never-generated artifact touchstone (artifact 74, `ART_ELDER_SIGN`, `ELDER_WARD` invoke), placed in the vault of the City of the Gugs beside the existing chest hoard (a blessed touchstone on the vault floor at the chest's square, not inside the chest, so the hoard is unchanged; the test found it in the chest: it is created with the chest's contents).  It is a ward, not a shield, against the "eldritch" (`is_eldritch()`: the whole zruty class, shoggoths and giant shoggoths, deep ones):
+
+- **Carried** (in the pack): a gug's paralysing bite ("The Elder Sign flares and the stiffness passes"), and the corrosion of merozalghi and the acid of shoggoths, cannot hurt you.
+- **Balking** (`distfleeck()`): a hostile eldritch monster next to you is "scared" 2 times in 5 and flees for a while instead of attacking in melee.
+- **`#invoke`**: every eldritch monster in sight within 8 squares recoils, is thrown back 1-3 squares and flees for 20-40 turns; the Sign then rests 200 + 3d100 turns.
+- Enlightenment shows "warded against the eldritch by the Elder Sign".
+
+It does not stop gug claws, breath, spells or gazes, so the Merozalghi Realm stays dangerous.
+
+Also fixed a wish bug that went unnoticed in Batch 351: "ring of witchcraft" was read as the Witch role (like "wizardry" before), so wishes returned random rings.
+
+**New artifact: save-breaking** (artifact numbers after the touchstone slot are unchanged, but `NROFARTIFACTS` and the discovered-artifact table grow, and the City of the Gugs level changes).
+
+Checked in wizard mode (clean rebuild; hooks removed): the Sign was found in the vault chest; with four gugs adjacent, 100-150 turns showed 16-57 "turns to flee" with the Sign and none without, and "The Elder Sign flares and the stiffness passes" appeared; `#invoke` made gugs, shoggoths and merozalghi recoil ("The gug recoils from the Sign!") and flee.  `use`, `items` and `corpse` stress tests survived with no mismatches.
+
 ## Release 1.0.0
 
 `include/patchlevel.h` is now **JadeHack 1.0.0** (`VERSION_MAJOR 1`, `VERSION_MINOR 0`, `PATCHLEVEL 0`; it was 0.7.0, the version inherited from SporkHack). `VERSION_COMPATIBILITY` is `0x01000000L`, so **saves and bones from 0.7.0 builds are refused**; they could not have loaded anyway after the object, monster and trap changes. The install directory names that follow the version (`HACKDIR` in `include/config.h`, `DIR` in `sys/unix/Makefile.src`, `GAMEDIR` in `sys/unix/Makefile.top`, `SPSUBDIR` in `install-to-chroot.sh`) are now `jadehack-1.0.0`, as their comments ask whenever save compatibility breaks; the Windows installer script names its output `jadehack-1.0.0_setup.exe`. `README` and `NEWFEATURES.md` say 1.0.0 and carry the current counts (564 monsters, 73 artifacts, seven new dungeon branches).

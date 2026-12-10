@@ -52,6 +52,7 @@ CONTAINER:('(',"chest"),(37,09) {
   OBJECT:'*'
   OBJECT:'*'
   OBJECT:'*'
+  OBJECT:('*',"touchstone"),blessed,0,NAME:"The Elder Sign"
 }
 GOLD:3000,(38,09)
 GOLD:2000,(37,10)

@@ -1283,6 +1283,8 @@ dopois:
 		if (uncancelled && multi >= 0 && !rn2(3)) {
 		    if (Free_action) {
 			You("momentarily stiffen.");            
+		    } else if (elder_wards(mtmp->data)) {
+			pline("The Elder Sign flares and the stiffness passes.");
 		    } else {
 			if (Blind) You("are frozen!");
 			else You("are frozen by %s!", mon_nam(mtmp));
@@ -1550,6 +1552,10 @@ dopois:
 	    case AD_CORR:
 		hitmsg(mtmp, mattk);
 		if (mtmp->mcan) break;
+		if (elder_wards(mtmp->data)) {
+		    pline("The Elder Sign keeps the corrosion from your armor.");
+		    break;
+		}
 		hurtarmor(AD_CORR);
 		break;
 	    case AD_DCAY:
@@ -1642,7 +1648,7 @@ dopois:
 	    case AD_ACID:
 			hitmsg(mtmp, mattk);
 			if (!mtmp->mcan && !rn2(3)) {
-				if (Acid_resistance) {
+				if (Acid_resistance || elder_wards(mtmp->data)) {
 					pline("You're covered in acid, but it seems harmless.");
 					monstseesu(M_SEEN_ACID);
 					dmg = 0;
@@ -1940,7 +1946,7 @@ gulpmu(mtmp, mattk)	/* monster swallows you, or damage if u.uswallow */
 		    }
 		    break;
 		case AD_ACID:
-		    if (Acid_resistance) {
+		    if (Acid_resistance || elder_wards(mtmp->data)) {
 			You("are covered with a seemingly harmless goo.");
 			monstseesu(M_SEEN_ACID);
 			tmp = 0;

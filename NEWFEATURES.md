@@ -9,7 +9,7 @@ source at the time of writing, and `PORTING-5.0.md` has the full design notes
 for every change ("Batch N" below refers to its sections).
 
 Counts against the SporkHack baseline: monsters 404 to 564 (about 160 new),
-artifacts 38 to 73, objects 428 to 500, seven new dungeon branches, and four new
+artifacts 38 to 74, objects 428 to 500, seven new dungeon branches, and four new
 roles (Bard, Pirate, Ninja, Witch) with their quests.
 
 **Save compatibility:** the monster, object and artifact tables changed many
@@ -126,7 +126,7 @@ bard, pirate, witch; quest figures Pindar, Aglaope, Mayor Cummerbund, Blackbeard
 
 ## Artifacts
 
-Thirty-five new artifacts (38 to 73 in total).  Two were renamed:
+Thirty-six new artifacts (38 to 74 in total).  Two were renamed:
 Snickersnee became **Kiku-Ichimonji**, and the Tsurugi of Muramasa became
 **The Katana of Masamune**.
 
@@ -161,6 +161,7 @@ Artifact weapons and armor made at random (on the floor, in containers or on mon
 | Mirrorbright | shield of reflection | neutral | Reflection plus hallucination resistance. |
 | Aegis | dwarvish roundshield | lawful | Reflection and petrification resistance. |
 | Bramblecoat | cloak of thorns | unaligned | Double-strength thorns, extrinsic protection (+1 MC), one point of damage reduction, healthstone effect while worn; `#invoke` for 3d100 turns of displacement. |
+| The Elder Sign | touchstone | neutral | From the vault of the City of the Gugs. While carried: gug paralysis and shoggoth/merozalghu corrosion cannot hurt you, eldritch monsters (the `z` class, shoggoths, deep ones) balk 2 times in 5, `#invoke` throws every one in sight back and makes it flee (long rest). |
 | Arcanos Guard | crystal cuirass | neutral (Healer) | Energy regeneration, easier spellcasting, `#invoke` arcane burst. Survives polymorph and destroy armor. |
 | Narya / Nenya / Vilya | rings | unaligned | The Elven rings: fire, cold, and shock plus warning, with spells and Charisma bonuses.  Narya and Nenya add one d10 to hits (not stacking with each other); Vilya is the defensive ring.  Never lost down a sink. |
 | The Wallet of Perseus | bag of holding | unaligned | Contents weigh a third. Any bag of holding that is generated (random, Sokoban's prize, Perseus's statue on Medusa's level) has a one in twenty chance of being it (Batch 295, 296). |
