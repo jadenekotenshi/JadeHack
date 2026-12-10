@@ -3326,3 +3326,9 @@ Tested with a clean rebuild of the build tree: the banner reads "JadeHack Versio
 Since 1.0.0: the Elder Sign (Batch 352), the shield and ring of acid resistance (Batch 353), object properties without fumbling and hunger and with armor scaling by depth (Batch 354), and a wishing fix for the ring of witchcraft.  The OS/2 makefile needs no change: no new level files were added.
 
 **Bug fix after 1.0.1 (found building on OPENSTEP 4.2):** `destroy_mitem()` in `src/zap.c` called `destroy_item(osym, dmgtyp)` without the damage argument that Batch 343 added, so on a compiler that accepts it (it is only a warning on macOS) the missing argument was whatever happened to be on the stack, and gcc 4.2 on OPENSTEP rejected it.  It now passes `DESTROY_FULL`.  This path is a monster with a fire, cold or shock artifact hitting you.  A check of every source file for "too few/too many arguments" warnings found no other mismatch.
+
+## Batch 355: Rogue backstab while two-weaponing
+
+`src/uhitm.c` (`hmon_hitmon()`).  The Rogue's backstab (`rnd(level)` extra damage against a fleeing monster, melee only) used to be skipped whenever `u.twoweap`, because the whole "special bonuses" branch was.  The `u.twoweap` test is now only on the weapon-shattering bonus (which it always guarded), so a Rogue fighting with two weapons backstabs with each of the two hits.  The Ninja and Pirate sneak attack was never blocked by two-weapon combat.
+
+Checked in wizard mode: a level 12 Rogue with a stiletto and daggers in two-weapon combat against a fleeing, much slower giant turtle (temporary hook, removed): "You strike ... from behind!" appeared on 5 of 30 attacks.  `use` stress test survived.

@@ -763,16 +763,17 @@ int dieroll;
 			       (sl >= 9) ? rnd(8) : (sl >= 5) ? rnd(6) : rnd(4);
 			hittxt = TRUE;
 		    }
-		    if (!valid_weapon_attack || mon == u.ustuck || u.twoweap) {
+		    if (!valid_weapon_attack || mon == u.ustuck) {
 			;	/* no special bonuses */
 		    } else if (mon->mflee && Role_if(PM_ROGUE) && 
 								!Upolyd && !thrown) {
 				 /* Rogues get the backstab bonus for fleeing monsters...
-				  * at least if they're in _melee_ :P */
+				  * at least if they're in _melee_ :P  (with either
+				  * weapon when fighting with two) */
 				You("strike %s from behind!", mon_nam(mon));
 				tmp += rnd(u.ulevel);
 				hittxt = TRUE;
-		    } else if (dieroll == 2 && obj == uwep &&
+		    } else if (dieroll == 2 && obj == uwep && !u.twoweap &&
 			  obj->oclass == WEAPON_CLASS &&
 			  (bimanual(obj) ||
 			    (Role_if(PM_SAMURAI) && obj->otyp == KATANA && !uarms)) &&
