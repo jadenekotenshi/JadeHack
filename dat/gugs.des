@@ -1,0 +1,109 @@
+#	The City of the Gugs: after the Dream-Quest of Unknown Kadath.  A
+#	one-level branch entered from the upper reaches of Gehennom.  The gugs
+#	dwell in a dark cyclopean city of black-walled blocks around the great
+#	Tower of Koth, with shoggoths, merozalghi and bandersnatchim about.
+#	Whoever reaches the vault at the heart of the tower takes the hoard.
+#
+LEVEL: "gugs"
+FLAGS: mazelevel
+GEOMETRY:center,center
+MAP
+----------------------------------------------------------------------------
+|..........................................................................|
+|..--+----------..----------+--..............-------------..--+----------..|
+|..|.....|.....|..|.....|.....|..............|.....|.....|..|.....|.....|..|
+|..|.....|.....|..|.....|.....|..----+-----..|.....|.....|..|.....|.....|..|
+|..|.....+.....|..|.....+.....|..|........|..|.....+.....|..|.....+.....|..|
+|..|.....|.....|..|.....|.....|..|........|..|.....|.....|..|.....|.....|..|
+|..|.....|.....|..|.....|.....|..|..----..|..|.....|.....|..|.....|.....|..|
+|..---S-----+---..---+-----+---..|..|..|..|..---+-----+---..---+-----+---..|
+|................................|..|..|..|................................|
+|................................|..|..|..|................................|
+|..---S-----+---..---+-----+---..|..|..|..|..---+-----+---..---S-----+---..|
+|..|.....|.....|..|...........|..|..--S-..|..|.....|.....|..|...........|..|
+|..|.....|.....|..|...........|..|........|..|.....|.....|..|...........|..|
+|..|.....+.....|..|...........|..|........|..|.....+.....|..|...........|..|
+|..|.....|.....|..|...........|..-----+----..|.....|.....|..|...........|..|
+|..|.....|.....|..|...........|..............|.....|.....|..|...........|..|
+|..--+----------..-------------..............-------------..----------+--..|
+|..........................................................................|
+----------------------------------------------------------------------------
+ENDMAP
+REGION:(00,00,75,19),unlit,"ordinary"
+REGION:(37,08,38,11),lit,"ordinary"
+# the way back up to Gehennom, at the west gate
+BRANCH:(02,09,02,09),(0,0,0,0)
+ENGRAVING:(03,09),burn,"Here the gugs keep the stair of Koth.  Turn back."
+NON_DIGGABLE:(00,00,75,19)
+NON_PASSWALL:(33,04,42,15)
+#
+# the vault of the Tower of Koth: the hoard of the gugs
+CONTAINER:('(',"chest"),(37,09) {
+  OBJECT:('!',"gain level")
+  OBJECT:('?',"charging")
+  OBJECT:'='
+  OBJECT:'='
+  OBJECT:'/'
+  OBJECT:'/'
+  OBJECT:'"'
+  OBJECT:'*'
+  OBJECT:'*'
+  OBJECT:'*'
+  OBJECT:'*'
+  OBJECT:'*'
+  OBJECT:'*'
+}
+GOLD:3000,(38,09)
+GOLD:2000,(37,10)
+OBJECT:'*',(38,10)
+OBJECT:'*',(37,11)
+OBJECT:'*',(38,11)
+#
+# the guard of the tower
+MONSTER:('z',"gug"),(35,06)
+MONSTER:('z',"gug"),(40,06)
+MONSTER:('z',"gug"),(35,13)
+MONSTER:('z',"gug"),(40,13)
+MONSTER:('P',"shoggoth"),(38,14)
+MONSTER[50%]:('P',"giant shoggoth"),(37,05)
+#
+# the city
+LOOP [11 + 1d4] {
+  MONSTER:('z',"gug"),random
+}
+LOOP [3 + 1d2] {
+  MONSTER:('P',"shoggoth"),random
+}
+MONSTER[35%]:('P',"giant shoggoth"),random
+LOOP [3 + 1d3] {
+  MONSTER:('J',"bandersnatch"),random
+}
+LOOP [2 + 1d2] {
+  MONSTER:('z',"merozalghu"),random
+}
+LOOP [2] {
+  MONSTER:('z',"lesser merozalghu"),random
+}
+MONSTER[60%]:('z',"merozalghu captain"),random
+MONSTER[50%]:('z',"merozalghu warlock"),random
+MONSTER[50%]:('z',"merozalghu shaman"),random
+MONSTER[40%]:('z',"merozalghu necromancer"),random
+MONSTER[40%]:('z',"merozalghu cultist"),random
+MONSTER[30%]:('z',"accursed merozalghu"),random
+MON_GENERATION:30%, (6,"gug"), (2,"shoggoth"), (2,"bandersnatch"), (2,"merozalghu"), (1,"merozalghu captain"), (1,"merozalghu warlock"), (1,"giant shoggoth")
+#
+LOOP [6] {
+  TRAP:"ice",random
+}
+LOOP [4] {
+  TRAP:"land mine",random
+}
+LOOP [3] {
+  TRAP:"spiked pit",random
+}
+LOOP [3] {
+  TRAP:"magic",random
+}
+LOOP [12] {
+  OBJECT:random,random
+}

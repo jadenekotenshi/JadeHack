@@ -3214,3 +3214,17 @@ Checked in wizard mode with a temporary hook in the build tree (removed; `string
 ## Batch 345: school athames rarer, short swords commoner
 
 Each of the seven school athames (divination, healing, holiness, matter, escape, battle, enchantment) drops from generation probability 2 to 1 in `objects.c`, freeing 7 points. They go to the short sword class (skill `P_SHORT_SWORD`, 1 point each is not enough, so the 7 are spread): short sword 12 to 14 (+2), elven, orcish, dwarvish and silver short swords 10 to 11 (+1 each, +4), swordbreaker 4 to 5 (+1). The weapon class total stays 1000 (checked by summing `oc_prob` over the class in the built `objects.o`). Plain athame stays at 3. Changes only generation odds, so saves and bones are unaffected.
+
+## Batch 346: the City of the Gugs
+
+A new one-level branch, `"The City of the Gugs"` (`dat/gugs.des`, level `gugs`; `dungeon.def`; `gugs.lev` in `Makefile.top`'s `SPEC_LEVS` and `gugs.des` in `Makefile.dat`'s `spec_levs`). It is the 15th dungeon (`MAXDUNGEON` is 16). In `dungeon.def` it is entered by `BRANCH: "The City of the Gugs" @ (3, 2)` from Gehennom, i.e. the down stairs are on the third or fourth Gehennom level (the Valley is the first, Vecna's portal is on the second); its `DUNGEON` block sits ahead of the Spider Caves so the narrower range picks its level first. Like the other one-level branches it is chaotic and mazelike, and `dungeon.c` already keeps branches off levels that carry another branch.
+
+**The map** is a 76x20 walled city, generated once from a fixed seed and pasted in: four columns of 13x7 blocks, each a hall or two rooms (doors, some secret) on a grid of two-square streets, round a central **Tower of Koth** (10x12, a door each on its north and south walls) with a secret-door vault (2x4) inside. Everything is unlit and non-diggable, the tower is non-passwall, and the branch stairs back up are at the west gate (`BRANCH:(02,09,02,09)`).
+
+**Monsters** (all hostile, none new): four gugs, a shoggoth and perhaps a giant shoggoth in the tower; in the city 11-15 gugs, 4-6 shoggoths (35% a giant), 4-6 bandersnatchim, 4-6 merozalghi (two lesser, two to three plain, then a captain, warlock, shaman, necromancer, cultist and accursed merozalghu each with some chance), plus `MON_GENERATION` at 30% over gugs, shoggoths, bandersnatchim and merozalghi. **Traps:** six ice traps (the Batch 344 trap, named `"ice"` in the level compiler), four land mines, three spiked pits, three magic traps.
+
+**Reward:** a chest in the vault with a potion of gain level, a scroll of charging, two random rings, two random wands, a random amulet and six random gems, 5000 gold and three more random gems on the vault floor. This is a first pass at the reward (no new items or artifacts).
+
+Added to `dungeon.def` and the level tables, so a new game gets the branch; games begun with the previous build do not have it.
+
+Checked in wizard mode with a temporary hook in the build tree (removed; `strings src/jadehack | grep -c hook.out` is 0): the branch was on Gehennom level 3 and level 4 in different runs, the city loaded with 16-18 gugs, 5-8 shoggoths, 7-10 merozalghi, 5-6 bandersnatchim and 6 ice traps, the stairs came out at the west gate, and magic mapping showed the layout, the tower and the vault with its chest, gold and gems. I did not play through the city or open the vault, and did not use the real stairs from Gehennom.

@@ -54,6 +54,7 @@ DUNGEON:	"Gehennom" "G" (18, 4)
 DESCRIPTION:	mazelike
 DESCRIPTION:	hellish
 ALIGNMENT:	noalign
+BRANCH:		"The City of the Gugs" @ (3, 2)
 BRANCH:		"The Spider Caves" @ (2, 3)
 BRANCH:		"The Giant Caverns" @ (6, 4)
 BRANCH:		"Vlad's Tower" @ (9, 5) up
@@ -171,6 +172,16 @@ LEVEL:		"vecna3" "none" @ (3, 0)
 #	the top and parent_dlevel() in dungeon.c).  It is defined before the
 #	Merozalghi Realm so that the narrower range picks its level first.
 #
+#
+#	The City of the Gugs: another one-level branch entered from Gehennom,
+#	on the third or fourth level (below the Valley and Vecna's portal).  It
+#	is defined first because its range is the narrowest.
+#
+DUNGEON:	"The City of the Gugs" "none" (1, 0)
+DESCRIPTION:	mazelike
+ALIGNMENT:	chaotic
+LEVEL:		"gugs" "none" @ (1, 0)
+
 DUNGEON:	"The Spider Caves" "none" (1, 0)
 DESCRIPTION:	mazelike
 ALIGNMENT:	chaotic
