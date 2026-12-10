@@ -2216,6 +2216,7 @@ boolean from_user;
 	 && !strstri(bp, "finger ")
 	 && !artifact_name(bp, &artyp_)) {
 	    if ((p = strstri(bp, " of ")) != 0
+		&& strncmpi(p+4, "wizardry", 8)	/* not the "wizard" monster! */
 		&& (mntmp = name_to_mon(p+4)) >= LOW_PM)
 		*p = 0;
 	}

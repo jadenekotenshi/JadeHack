@@ -703,7 +703,9 @@ RING("shielding", 0, "zirconium",           150, 1, 1, 5, METAL, HI_METAL),
 RING("gain dexterity", 0, "zircon",         150, 1, 1, 8, MINERAL, CLR_WHITE),
 RING("gain intelligence", 0, "osmium",      150, 1, 1, 8, METAL, HI_METAL),
 RING("gain wisdom", 0, "plastic",           150, 1, 1, 5, PLASTIC, CLR_WHITE),
-RING((char *)0, 0, "platinum",              100, 1, 0, 8, PLATINUM, CLR_WHITE),
+/* JadeHack: the last spare appearance became the ring of wizardry (its
+   probability is cut in o_init.c to make it rare); no object number changes */
+RING("wizardry", 0, "titanium",             200, 1, 0, 6, METAL, HI_METAL),
 #undef RING
 
 /* amulets ... - THE Amulet comes last because it is special */

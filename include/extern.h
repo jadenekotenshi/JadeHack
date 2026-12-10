@@ -432,6 +432,7 @@ E void NDECL(find_ac);
 E int FDECL(dex_ac_mod, (int));
 E int NDECL(armor_dr);
 E int NDECL(ring_dr);
+E int NDECL(ring_wizardry);
 E void NDECL(glibr);
 E struct obj *FDECL(some_armor,(struct monst *));
 E void FDECL(erode_armor, (struct monst *,BOOLEAN_P));

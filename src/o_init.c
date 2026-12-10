@@ -167,6 +167,21 @@ register char oclass;
 			for(i = first; i < last; i++)
 			    if (OBJ_NAME(objects[i]))
 				objects[i].oc_prob = (1000+k++)/named;
+			if (oclass == RING_CLASS) {
+			    /* JadeHack: the ring of wizardry is rare, about a
+			       third as common as any other ring; the rings
+			       it gives up probability to share it out */
+			    int give = objects[RIN_WIZARDRY].oc_prob - 12;
+
+			    objects[RIN_WIZARDRY].oc_prob = 12;
+			    for (i = first; give > 0; ) {
+				if (OBJ_NAME(objects[i]) && i != RIN_WIZARDRY) {
+				    objects[i].oc_prob++;
+				    give--;
+				}
+				if (++i >= last) i = first;
+			    }
+			}
 			goto check;
 		}
 		if(sum != 1000)

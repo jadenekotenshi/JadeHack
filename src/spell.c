@@ -1492,6 +1492,9 @@ int spell;
 		     uwep->oartifact == ART_BESOM_OF_HECATE))
 	    splcaster -= 4;
 
+	/* a ring of wizardry helps further: 8 blessed, 4 uncursed */
+	splcaster -= ring_wizardry();
+
 	if (splcaster > 20) splcaster = 20;
 
 	/* Calculate learned ability */

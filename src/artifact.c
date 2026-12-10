@@ -103,7 +103,7 @@ fix_lotr_rings()
 	artilist[ART_NARYA].otyp =
 		lotr_base_ring("ruby", "gold", RIN_FIRE_RESISTANCE);
 	artilist[ART_NENYA].otyp =
-		lotr_base_ring("diamond", "platinum", RIN_COLD_RESISTANCE);
+		lotr_base_ring("diamond", "silver", RIN_COLD_RESISTANCE);
 	artilist[ART_VILYA].otyp =
 		lotr_base_ring("sapphire", "brass", RIN_PROTECTION);
 }

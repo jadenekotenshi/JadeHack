@@ -3246,3 +3246,14 @@ Checked in wizard mode with three test spells known (temporary hook, removed; `s
 `src/spell.c` (`percent_success()`). **The Boline of Cerridwen and the Besom of Hecate** now take **4 off the casting penalty `splcaster`** like the other staves, besides the school bonuses they already give (Batches 347 and 348 did the wizard staff and the school staves). A plain broom still gets only its enchantment bonus. Changes no data, so saves and bones are unaffected.
 
 Checked in wizard mode (temporary hook, removed; `strings src/jadehack | grep -c hook.out` is 0) for a Wizard with three test spells known: with the Boline a level-3 divination spell failed 85%, the same as with a quarterstaff (91% bare-handed), and a healing spell 0% (its school); with the Besom the divination spell was 10% (its +75 and the -4). I did not separate the Besom's -4 from its bonus. The `use` stress test passed.
+
+## Batch 350: the ring of wizardry
+
+`src/objects.c`, `o_init.c`, `do_wear.c` (`ring_wizardry()`), `spell.c`, `do.c`, `objnam.c`, `artifact.c`, `include/extern.h`. A new ring, the **ring of wizardry** (appearance **"titanium"** before shuffling, 200 zorkmids, not chargeable). While worn it lowers the casting penalty `splcaster` in `percent_success()`: **8 if blessed, 4 if uncursed, 0 if cursed**, on top of the 4 from a wielded athame, quarterstaff or staff (the penalty is capped at 20 but may go negative, which the formula already allows). With two rings on only the better counts (`ring_wizardry()`). It does not announce itself.
+
+- **Rarity** (`o_init.c`): the ring class normally shares 1000 evenly; the ring of wizardry is set to 12 (about 1.2%, against 30 or so for each of the other 32 named rings) and the 18 points it gives up are dealt out one at a time to the others, keeping the class at 1000.
+- **No object number changes**: it takes the last spare unnamed ring appearance (the old "platinum"), as the shielding and gain rings did, so saves keep loading; a game already begun never generates it, but it can be wished for. Nenya's second-choice base ring appearance, which was "platinum", is now "silver".
+- **Wishing**: "ring of wizardry" no longer reads as the Wizard monster (`objnam.c`; the "of" corpse-type lookup skips "wizardry"), which had given a random ring.
+- **Sink** (`do.c`): "The water flow seems arcane now." (cursed: "mundane").
+
+Checked in wizard mode (temporary hooks in the build tree, removed; `strings src/jadehack | grep -c hook.out` is 0) for a Wizard with three test spells known: with no weapon a level-2 healing spell failed 62% and a level-3 divination spell 91%; with a blessed ring 38% and 79%, an uncursed ring 50% and 85%, a cursed ring 62% and 91%. The ring class summed to 1000 with the ring at 12 and the others between 12 and 31, and 30000 random rings gave it 355 (1.18%). Wishing for a blessed ring now gives the ring. The sink message was not run. The `use` and `items` stress tests passed after a clean rebuild.

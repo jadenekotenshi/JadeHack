@@ -1929,6 +1929,26 @@ ring_dr()
 	return n;
 }
 
+/* what a worn ring of wizardry takes off the casting penalty: 8 if blessed,
+   4 if uncursed, nothing if cursed.  If both hands wear one only the
+   better of the two counts. */
+int
+ring_wizardry()
+{
+	int n = 0, i;
+	struct obj *rings[2];
+
+	rings[0] = uleft;
+	rings[1] = uright;
+	for (i = 0; i < 2; i++)
+	    if (rings[i] && rings[i]->otyp == RIN_WIZARDRY) {
+		int v = rings[i]->blessed ? 8 : rings[i]->cursed ? 0 : 4;
+
+		if (v > n) n = v;
+	    }
+	return n;
+}
+
 /* pieces of worn armor that each soak up one point of damage from a hit
    (melee or missile): the cuirasses, the crystal helmet, boots and
    shield, and the cloak of protection; dragon scale mail does not count.
