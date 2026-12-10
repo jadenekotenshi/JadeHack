@@ -536,6 +536,15 @@ peffects(otmp)
 		(void) make_hallucinated(itimeout_incr(HHallucination,
 					   rn1(otmp->odiluted ? 100 : 200, 600 - 300 * bcsign(otmp))),
 				  TRUE, 0L);
+		/* NetHack 5.0: the vision can show you yourself as you are */
+		if (!nothing &&
+		    ((otmp->blessed && !rn2(3)) || (!otmp->cursed && !rn2(6)))) {
+		    You("perceive yourself clearly for a moment...");
+		    display_nhwindow(WIN_MESSAGE, FALSE);
+		    enlightenment(0);
+		    Your("awareness re-normalizes.");
+		    exercise(A_WIS, TRUE);
+		}
 		break;
 	case POT_WATER:
 		if(!otmp->blessed && !otmp->cursed) {
@@ -1014,7 +1023,8 @@ peffects(otmp)
 		break;
 	case POT_POLYMORPH:
 		You_feel("a little %s.", Hallucination ? "normal" : "strange");
-		if (!Unchanging) polyself(FALSE);
+		/* a blessed potion lets you choose what you become (5.0) */
+		if (!Unchanging) polyself(otmp->blessed ? TRUE : FALSE);
 		break;
 	case POT_SALT_WATER:
 		pline("Yuck... this is salt water!");

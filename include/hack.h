@@ -19,6 +19,10 @@
 #define ON		1
 #define OFF		0
 #define BOLT_LIM	16 /* from this distance ranged attacks may be made */
+/* destroy_item(): the strength of the attack when it is not known (a lava
+   bath, say) counts as a full-strength one */
+#define DESTROY_FULL	(-1)
+
 #define MAX_CARR_CAP	1000	/* so that boulders can be heavier */
 #define DUMMY { 0 }
 

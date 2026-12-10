@@ -928,9 +928,9 @@ int dx, dy;
 	    }
 	    burn_away_slime();
 	    if (burnarmor(&youmonst)) {
-		if (!rn2(3)) destroy_item(POTION_CLASS, AD_FIRE);
-		if (!rn2(3)) destroy_item(SCROLL_CLASS, AD_FIRE);
-		if (!rn2(5)) destroy_item(SPBOOK_CLASS, AD_FIRE);
+		if (!rn2(3)) destroy_item(POTION_CLASS, AD_FIRE, dam);
+		if (!rn2(3)) destroy_item(SCROLL_CLASS, AD_FIRE, dam);
+		if (!rn2(5)) destroy_item(SPBOOK_CLASS, AD_FIRE, dam);
 	    }
 	    break;
 	case AD_PRSM:
@@ -964,9 +964,9 @@ int dx, dy;
 	    }
 	    burn_away_slime();
 	    if (burnarmor(&youmonst)) {
-		if (!rn2(3)) destroy_item(POTION_CLASS, AD_FIRE);
-		if (!rn2(3)) destroy_item(SCROLL_CLASS, AD_FIRE);
-		if (!rn2(5)) destroy_item(SPBOOK_CLASS, AD_FIRE);
+		if (!rn2(3)) destroy_item(POTION_CLASS, AD_FIRE, dam);
+		if (!rn2(3)) destroy_item(SCROLL_CLASS, AD_FIRE, dam);
+		if (!rn2(5)) destroy_item(SPBOOK_CLASS, AD_FIRE, dam);
 	    }
 	    break;
 	}

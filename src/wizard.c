@@ -501,6 +501,27 @@ pick_nasty()
     return nasties[rn2(SIZE(nasties))];
 }
 
+/* pick a nasty that is less difficult than difcap (the caster's own
+   difficulty), so that a caster cannot summon more of itself or anything
+   stronger (NetHack 5.0); if none is, the weakest one */
+int
+pick_nasty_cap(difcap)
+int difcap;
+{
+    int i, n = 0, pick, weakest = nasties[0];
+
+    if (difcap <= 0) return pick_nasty();
+    for (i = 0; i < SIZE(nasties); i++) {
+	if (monstr[nasties[i]] < monstr[weakest]) weakest = nasties[i];
+	if (monstr[nasties[i]] < difcap) n++;
+    }
+    if (!n) return weakest;
+    pick = rn2(n);
+    for (i = 0; i < SIZE(nasties); i++)
+	if (monstr[nasties[i]] < difcap && pick-- == 0) return nasties[i];
+    return weakest;	/* not reached */
+}
+
 /* create some nasty monsters, aligned or neutral with the caster */
 /* a null caster defaults to a chaotic caster (e.g. the wizard) */
 int
@@ -534,13 +555,12 @@ BOOLEAN_P centered_on_stairs;
 			for(j=0; j<20; j++) {
 				int makeindex;
 
-				/* Don't create more spellcasters of the monsters' level or
-				* higher--avoids chain summoners filling up the level.
+				/* Nothing as difficult as the caster or more, so that
+				* arch-liches and Archons do not summon more of
+				* themselves (NetHack 5.0).
 				*/
-				do {
-					makeindex = pick_nasty();
-				} while(mcast && attacktype(&mons[makeindex], AT_MAGC) &&
-					monstr[makeindex] >= monstr[mcast->mnum]);
+				makeindex = pick_nasty_cap(mcast ?
+						(int) monstr[mcast->mnum] : 0);
 				/* do this after picking the monster to place */
 				if (mcast &&
 					!enexto(&bypos, mcast->mux, mcast->muy, &mons[makeindex]))
@@ -548,6 +568,9 @@ BOOLEAN_P centered_on_stairs;
 				/* If this is a demon prince, tend to make more demons */
 				if (mcast && is_dprince(mcast->data) && !rn2(2)) {
 					mdat = mkclass(S_DEMON,0);
+					if (mdat && mcast &&
+					    monstr[monsndx(mdat)] >= monstr[mcast->mnum])
+					    mdat = (struct permonst *)0;
 					mtmp = makemon(mdat ? mdat : &mons[makeindex],bypos.x, bypos.y, MM_ADJACENTOK);
 				} else {
 					mtmp = makemon(&mons[makeindex], bypos.x, bypos.y, MM_ADJACENTOK);

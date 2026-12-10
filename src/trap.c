@@ -2738,9 +2738,9 @@ struct obj *box;	/* null for floor trap */
 	burn_away_slime();
 
 	if (burnarmor(&youmonst) || rn2(3)) {
-	    destroy_item(SCROLL_CLASS, AD_FIRE);
-	    destroy_item(SPBOOK_CLASS, AD_FIRE);
-	    destroy_item(POTION_CLASS, AD_FIRE);
+	    destroy_item(SCROLL_CLASS, AD_FIRE, num);
+	    destroy_item(SPBOOK_CLASS, AD_FIRE, num);
+	    destroy_item(POTION_CLASS, AD_FIRE, num);
 	}
 	if (!box && burn_floor_paper(u.ux, u.uy, see_it, TRUE) && !see_it)
 	    You("smell paper burning.");
@@ -4034,8 +4034,8 @@ boolean disarm;
 			    dmg = 0;
 			} else
 				dmg = resist_reduce(d(4,4),SHOCK_RES);
-			destroy_item(RING_CLASS, AD_ELEC);
-			destroy_item(WAND_CLASS, AD_ELEC);
+			destroy_item(RING_CLASS, AD_ELEC, dmg);
+			destroy_item(WAND_CLASS, AD_ELEC, dmg);
 			if (dmg) losehp(dmg, "electric shock", KILLED_BY_AN);
 			break;
 		      }
@@ -4404,9 +4404,9 @@ burn_stuff:
 	(void) Boots_off();
 	useup(obj);
     }
-    destroy_item(SCROLL_CLASS, AD_FIRE);
-    destroy_item(SPBOOK_CLASS, AD_FIRE);
-    destroy_item(POTION_CLASS, AD_FIRE);
+    destroy_item(SCROLL_CLASS, AD_FIRE, DESTROY_FULL);
+    destroy_item(SPBOOK_CLASS, AD_FIRE, DESTROY_FULL);
+    destroy_item(POTION_CLASS, AD_FIRE, DESTROY_FULL);
     return(FALSE);
 }
 

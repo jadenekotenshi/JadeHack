@@ -463,6 +463,7 @@ E void FDECL(wary_dog, (struct monst *, BOOLEAN_P));
 
 E int FDECL(dog_nutrition, (struct monst *,struct obj *));
 E int FDECL(dog_eat, (struct monst *,struct obj *,int,int,BOOLEAN_P));
+E void FDECL(mon_givit, (struct monst *,struct permonst *));
 E int FDECL(dog_move, (struct monst *,int));
 #ifdef USE_TRAMPOLI
 E void FDECL(wantdoor, (int,int,genericptr_t));
@@ -2392,6 +2393,7 @@ E void FDECL(possibly_unwield, (struct monst *,BOOLEAN_P));
 E int FDECL(mon_wield_item, (struct monst *));
 E int NDECL(abon);
 E int NDECL(dbon);
+E void FDECL(forget_skill_training, (int));
 E int NDECL(enhance_weapon_skill);
 E char *FDECL(glove_skill_text, (char *));
 #ifdef DUMP_LOG
@@ -2458,6 +2460,7 @@ E int FDECL(tactics, (struct monst *));
 E void NDECL(aggravate);
 E void NDECL(clonewiz);
 E int NDECL(pick_nasty);
+E int FDECL(pick_nasty_cap, (int));
 E int FDECL(nasty, (struct monst*,BOOLEAN_P));
 E void NDECL(resurrect);
 E void NDECL(intervene);
@@ -2541,7 +2544,7 @@ E void FDECL(melt_ice, (XCHAR_P,XCHAR_P));
 E int FDECL(zap_over_floor, (XCHAR_P,XCHAR_P,int,boolean *,boolean));
 E void FDECL(fracture_rock, (struct obj *));
 E boolean FDECL(break_statue, (struct obj *));
-E void FDECL(destroy_item, (int,int));
+E void FDECL(destroy_item, (int,int,int));
 E int FDECL(destroy_mitem, (struct monst *,int,int));
 E int FDECL(resist, (struct monst *,CHAR_P,int,int));
 E void NDECL(makewish);

@@ -131,8 +131,10 @@ long mask;
 		}
 	    }
 	}
-	if (!restoring)
+	if (!restoring) {
+	    if (mask & W_ARMH) set_moreluck();	/* an archeologist's fedora */
             update_inventory();
+	}
 }
 
 /* called e.g. when obj is destroyed */
@@ -159,6 +161,7 @@ register struct obj *obj;
 		if ((p = w_blocks(obj,wp->w_mask)) != 0)
 		    u.uprops[p].blocked &= ~wp->w_mask;
 	    }
+	if (obj->otyp == FEDORA) set_moreluck();
 	update_inventory();
 }
 

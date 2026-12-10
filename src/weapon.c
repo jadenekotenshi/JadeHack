@@ -895,6 +895,31 @@ char *buf;
     return buf;
 }
 
+/*
+ * Amnesia (NetHack 5.0): lose a share (1/divisor) of the training each skill
+ * has accumulated toward its next advance.  Skills already advanced stay
+ * advanced: the training never drops below what the current level took.
+ */
+void
+forget_skill_training(divisor)
+int divisor;
+{
+	int i, floor, lose;
+	boolean lost = FALSE;
+
+	for (i = 0; i < P_NUM_SKILLS; i++) {
+	    if (P_RESTRICTED(i) || P_SKILL(i) < P_UNSKILLED) continue;
+	    floor = (P_SKILL(i) > P_UNSKILLED) ?
+			practice_needed_to_advance(P_SKILL(i) - 1) : 0;
+	    if (P_ADVANCE(i) <= floor) continue;
+	    lose = (P_ADVANCE(i) - floor) / divisor;
+	    if (lose < 1) lose = 1;
+	    P_ADVANCE(i) -= lose;
+	    lost = TRUE;
+	}
+	if (lost) You_feel("your training slipping away.");
+}
+
 /* return the # of slots required to advance the skill */
 STATIC_OVL int
 slots_required(skill)

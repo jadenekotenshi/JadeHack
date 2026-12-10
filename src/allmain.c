@@ -1184,6 +1184,26 @@ moveloop()
 			}
 		    }
 
+		    /* an amulet of restful sleep makes sleep truly restful: a
+		       sleeping wearer heals 1 more hit point a turn, and one
+		       more for each ten levels (NetHack 5.0) */
+		    if (u.usleep && uamul && uamul->otyp == AMULET_OF_RESTFUL_SLEEP &&
+			    !u.uinvulnerable) {
+			int rest = 1 + u.ulevel / 10;
+
+			if (Upolyd) {
+			    if (u.mh >= 1 && u.mh < u.mhmax) {
+				u.mh += rest;
+				if (u.mh > u.mhmax) u.mh = u.mhmax;
+				flags.botl = 1;
+			    }
+			} else if (u.uhp < u.uhpmax) {
+			    u.uhp += rest;
+			    if (u.uhp > u.uhpmax) u.uhp = u.uhpmax;
+			    flags.botl = 1;
+			}
+		    }
+
 		    /* Vilya: one extra hit point of regeneration per turn */
 		    if (vilya_worn() && !u.uinvulnerable) {
 			if (Upolyd) {

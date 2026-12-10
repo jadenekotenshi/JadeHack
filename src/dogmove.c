@@ -118,6 +118,50 @@ struct obj *obj;
 	return nutrit;
 }
 
+/*
+ * A monster that eats a corpse may gain a resistance from it, as you can
+ * (NetHack 5.0): one of fire, cold, sleep, disintegration, shock or poison
+ * that the corpse conveys and the monster lacks, picked at random, with the
+ * chance (and its dependence on the corpse's level) the hero's intrinsics
+ * had before the percentage system: a level 15 corpse always gives it.
+ */
+void
+mon_givit(mtmp, ptr)
+struct monst *mtmp;
+struct permonst *ptr;
+{
+	static const struct { unsigned short mask; const char *what; } res[] = {
+	    { MR_FIRE,   "fire" },
+	    { MR_COLD,   "cold" },
+	    { MR_SLEEP,  "sleep" },
+	    { MR_DISINT, "disintegration" },
+	    { MR_ELEC,   "shock" },
+	    { MR_POISON, "poison" }
+	};
+	unsigned short avail = (unsigned short) (ptr->mconveys & 0x3F) &
+			       ~mtmp->mintrinsics;
+	int i, n = 0, pick, chance = 15;
+
+	if (!avail) return;
+	/* killer bees and scorpions are poisonous enough to be sure things
+	   a quarter of the time */
+	if ((avail & MR_POISON) && !(avail & ~MR_POISON) &&
+	    (ptr == &mons[PM_KILLER_BEE] || ptr == &mons[PM_SCORPION]) && !rn2(4))
+	    chance = 1;
+	if (ptr->mlevel <= rn2(chance)) return;		/* failed die roll */
+
+	for (i = 0; i < SIZE(res); i++)
+	    if (avail & res[i].mask) n++;
+	pick = rn2(n);
+	for (i = 0; i < SIZE(res); i++)
+	    if ((avail & res[i].mask) && pick-- == 0) {
+		mtmp->mintrinsics |= res[i].mask;
+		if (canseemon(mtmp))
+		    pline("%s is now resistant to %s!", Monnam(mtmp), res[i].what);
+		return;
+	    }
+}
+
 /* returns 2 if pet dies, otherwise 1 */
 int
 dog_eat(mtmp, obj, x, y, devour)
@@ -129,6 +173,7 @@ boolean devour;
 	register struct edog *edog = EDOG(mtmp);
 	boolean poly = FALSE, grow = FALSE, heal = FALSE;
 	int nutrit;
+	int corpsenm = (obj->otyp == CORPSE) ? obj->corpsenm : NON_PM;
 
 	if(edog->hungrytime < monstermoves)
 	    edog->hungrytime = monstermoves;
@@ -193,6 +238,7 @@ boolean devour;
 	} else
 	    delobj(obj);
 
+	if (corpsenm >= LOW_PM) mon_givit(mtmp, &mons[corpsenm]);
 	if (poly) {
 	    (void) newcham(mtmp, (struct permonst *)0, FALSE,
 			   cansee(mtmp->mx, mtmp->my));

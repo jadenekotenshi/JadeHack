@@ -1547,13 +1547,21 @@ d_level *lev;
 xchar
 level_difficulty()
 {
+	int res;
+
 	if (In_endgame(&u.uz))
 		return((xchar)(depth(&sanctum_level) + u.ulevel/2));
 	else
 		if (u.uhave.amulet)
-			return(deepest_lev_reached(FALSE));
+			res = deepest_lev_reached(FALSE);
 		else
-			return((xchar) depth(&u.uz));
+			res = depth(&u.uz);
+	/* a worn ring of aggravate monster (one or two) makes everything
+	   as hard as it would be 15 levels deeper (NetHack 5.0) */
+	if ((uleft && uleft->otyp == RIN_AGGRAVATE_MONSTER) ||
+	    (uright && uright->otyp == RIN_AGGRAVATE_MONSTER))
+		res += 15;
+	return((xchar) res);
 }
 
 /* Take one word and try to match it to a level.

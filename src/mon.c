@@ -949,6 +949,8 @@ meatobj(mtmp)		/* for gelatinous cubes */
 		poly = polyfodder(otmp);
 		grow = mlevelgain(otmp);
 		heal = mhealup(otmp);
+		if (otmp->otyp == CORPSE && otmp->corpsenm >= LOW_PM)
+		    mon_givit(mtmp, &mons[otmp->corpsenm]);
 		delobj(otmp);		/* munch */
 		ptr = mtmp->data;
 		if (poly) {

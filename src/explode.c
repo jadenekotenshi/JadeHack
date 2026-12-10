@@ -337,11 +337,11 @@ int expltype;
 		    damu = (damu+1) / 2;
 		if (adtyp == AD_FIRE && !skipitems) (void) burnarmor(&youmonst);
 		if (!skipitems) {
-			destroy_item(SCROLL_CLASS, (int) adtyp);
-			destroy_item(SPBOOK_CLASS, (int) adtyp);
-			destroy_item(POTION_CLASS, (int) adtyp);
-			destroy_item(RING_CLASS, (int) adtyp);
-			destroy_item(WAND_CLASS, (int) adtyp);
+			destroy_item(SCROLL_CLASS, (int) adtyp, damu);
+			destroy_item(SPBOOK_CLASS, (int) adtyp, damu);
+			destroy_item(POTION_CLASS, (int) adtyp, damu);
+			destroy_item(RING_CLASS, (int) adtyp, damu);
+			destroy_item(WAND_CLASS, (int) adtyp, damu);
 		}
 
 		ugolemeffects((int) adtyp, damu);

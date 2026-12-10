@@ -730,9 +730,9 @@ int spellnum;
 	if (Half_spell_damage) dmg = (dmg + 1) / 2;
 	burn_away_slime();
 	(void) burnarmor(&youmonst);
-	destroy_item(SCROLL_CLASS, AD_FIRE);
-	destroy_item(POTION_CLASS, AD_FIRE);
-	destroy_item(SPBOOK_CLASS, AD_FIRE);
+	destroy_item(SCROLL_CLASS, AD_FIRE, dmg);
+	destroy_item(POTION_CLASS, AD_FIRE, dmg);
+	destroy_item(SPBOOK_CLASS, AD_FIRE, dmg);
 	(void) burn_floor_paper(u.ux, u.uy, TRUE, FALSE);
 	break;
     case CLC_LIGHTNING:
@@ -756,8 +756,8 @@ int spellnum;
 		}
 		if (dmg && Half_spell_damage)  { dmg = (dmg + 1) / 2; }
 		if (!reflects) {
-			destroy_item(WAND_CLASS, AD_ELEC);	 /* reflection protects items */
-			destroy_item(RING_CLASS, AD_ELEC);
+			destroy_item(WAND_CLASS, AD_ELEC, dmg);	 /* reflection protects items */
+			destroy_item(RING_CLASS, AD_ELEC, dmg);
 		}
 		break;
     }

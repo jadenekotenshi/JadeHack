@@ -2069,8 +2069,8 @@ boolean ordinary;
 				monstseesu(M_SEEN_ELEC);
 				ugolemeffects(AD_ELEC, d(12,6));
 		    }
-		    destroy_item(WAND_CLASS, AD_ELEC);
-		    destroy_item(RING_CLASS, AD_ELEC);
+		    destroy_item(WAND_CLASS, AD_ELEC, damage);
+		    destroy_item(RING_CLASS, AD_ELEC, damage);
 		    if (!resists_blnd(&youmonst)) {
 			    You(are_blinded_by_the_flash);
 			    make_blinded((long)rnd(100),FALSE);
@@ -2096,9 +2096,9 @@ boolean ordinary;
 		    }
 		    burn_away_slime();
 		    (void) burnarmor(&youmonst);
-		    destroy_item(SCROLL_CLASS, AD_FIRE);
-		    destroy_item(POTION_CLASS, AD_FIRE);
-		    destroy_item(SPBOOK_CLASS, AD_FIRE);
+		    destroy_item(SCROLL_CLASS, AD_FIRE, damage);
+		    destroy_item(POTION_CLASS, AD_FIRE, damage);
+		    destroy_item(SPBOOK_CLASS, AD_FIRE, damage);
 		    break;
 
 		case WAN_COLD:
@@ -2114,7 +2114,7 @@ boolean ordinary;
 				You("imitate a popsicle!");
 				damage = resist_reduce(d(12,6),COLD_RES);
 		    }
-		    destroy_item(POTION_CLASS, AD_COLD);
+		    destroy_item(POTION_CLASS, AD_COLD, damage);
 		    break;
 
 		case WAN_MAGIC_MISSILE:
@@ -3514,9 +3514,9 @@ xchar sx, sy;
 	    burn_away_slime();
 		 if (!Reflecting) {
 			if (burnarmor(&youmonst)) {	/* "body hit" */
-				if (!rn2(3)) destroy_item(POTION_CLASS, AD_FIRE);
-				if (!rn2(3)) destroy_item(SCROLL_CLASS, AD_FIRE);
-				if (!rn2(5)) destroy_item(SPBOOK_CLASS, AD_FIRE);
+				if (!rn2(3)) destroy_item(POTION_CLASS, AD_FIRE, dam);
+				if (!rn2(3)) destroy_item(SCROLL_CLASS, AD_FIRE, dam);
+				if (!rn2(5)) destroy_item(SPBOOK_CLASS, AD_FIRE, dam);
 			 }
 	    }
 	    break;
@@ -3530,7 +3530,7 @@ xchar sx, sy;
 			 dam = resist_reduce(d(nd,ray_sides),COLD_RES);
 	    }
 		 if (!Reflecting) {
-			if (!rn2(3)) destroy_item(POTION_CLASS, AD_COLD);
+			if (!rn2(3)) destroy_item(POTION_CLASS, AD_COLD, dam);
 		 }
 	    break;
 	case ZT_SLEEP:
@@ -3604,8 +3604,8 @@ xchar sx, sy;
 			exercise(A_CON, FALSE);
 	    }
 		 if (!Reflecting) {
-			if (!rn2(3)) destroy_item(WAND_CLASS, AD_ELEC);
-			if (!rn2(3)) destroy_item(RING_CLASS, AD_ELEC);
+			if (!rn2(3)) destroy_item(WAND_CLASS, AD_ELEC, dam);
+			if (!rn2(3)) destroy_item(RING_CLASS, AD_ELEC, dam);
 		 }
 	    break;
 	case ZT_POISON_GAS:
@@ -4314,15 +4314,44 @@ const char * const destroy_strings[] = {	/* also used in trap.c */
 	"breaks apart and explodes", "break apart and explode", "exploding wand"
 };
 
+/*
+ * Burn, freeze or shock the hero's things.  dmgstr is how much damage the
+ * attack did (DESTROY_FULL if it is not known).  As in NetHack 5.0:
+ *  - an extrinsic resistance to the element (a worn ring or armor, not
+ *    merely intrinsic) or a worn dwarvish cloak protects the pack nine times
+ *    in ten (the cloak does so for fire, cold and shock alike);
+ *  - failing that, every item has up to a one in three chance, but a weak
+ *    attack destroys fewer of them: 3/2 percent for each point of damage
+ *    (at most 33, at least 8), so a small trap or bite rarely does.
+ */
 void
-destroy_item(osym, dmgtyp)
-register int osym, dmgtyp;
+destroy_item(osym, dmgtyp, dmgstr)
+register int osym, dmgtyp, dmgstr;
 {
 	register struct obj *obj, *obj2;
 	register int dmg, xresist, skip;
 	register long i, cnt, quan;
 	register int dindx;
 	const char *mult;
+	int pct;
+	boolean protected = FALSE;
+
+	switch (dmgtyp) {
+	    case AD_FIRE: protected = (EFire_resistance != 0L); break;
+	    case AD_COLD: protected = (ECold_resistance != 0L); break;
+	    case AD_ELEC: protected = (EShock_resistance != 0L); break;
+	    default: break;
+	}
+	if (uarmc && uarmc->otyp == DWARVISH_CLOAK &&
+		(dmgtyp == AD_FIRE || dmgtyp == AD_COLD || dmgtyp == AD_ELEC))
+	    protected = TRUE;
+	if (protected && rn2(10)) return;
+	if (dmgstr < 0) pct = 33;
+	else {
+	    pct = (dmgstr * 3) / 2;
+	    if (pct > 33) pct = 33;
+	    if (pct < 8) pct = 8;
+	}
 
 	for(obj = invent; obj; obj = obj2) {
 	    obj2 = obj->nobj;
@@ -4402,7 +4431,7 @@ register int osym, dmgtyp;
 	    if(!skip) {
 		if (obj->in_use) --quan; /* one will be used up elsewhere */
 		for(i = cnt = 0L; i < quan; i++)
-		    if(!rn2(3)) cnt++;
+		    if(rn2(100) < pct) cnt++;
 
 		if(!cnt) continue;
 		if(cnt == quan)	mult = "Your";

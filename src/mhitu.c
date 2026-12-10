@@ -1144,11 +1144,11 @@ hitmu(mtmp, mattk)
 				 dmg = resist_reduce(dmg,FIRE_RES);
 			 }
 		    if((int) mtmp->m_lev > rn2(20))
-				destroy_item(SCROLL_CLASS, AD_FIRE);
+				destroy_item(SCROLL_CLASS, AD_FIRE, dmg);
 		    if((int) mtmp->m_lev > rn2(20))
-				destroy_item(POTION_CLASS, AD_FIRE);
+				destroy_item(POTION_CLASS, AD_FIRE, dmg);
 		    if((int) mtmp->m_lev > rn2(25))
-				destroy_item(SPBOOK_CLASS, AD_FIRE);
+				destroy_item(SPBOOK_CLASS, AD_FIRE, dmg);
 		    burn_away_slime();
 		} else dmg = 0;
 		break;
@@ -1164,7 +1164,7 @@ hitmu(mtmp, mattk)
 					dmg = resist_reduce(dmg,COLD_RES);
 				}
 				if((int) mtmp->m_lev > rn2(20))
-				destroy_item(POTION_CLASS, AD_COLD);
+				destroy_item(POTION_CLASS, AD_COLD, dmg);
 			} else dmg = 0;
 			break;
 	    case AD_ELEC:
@@ -1179,9 +1179,9 @@ hitmu(mtmp, mattk)
 				 dmg = resist_reduce(dmg,SHOCK_RES);
 			 }
 		    if((int) mtmp->m_lev > rn2(20))
-				destroy_item(WAND_CLASS, AD_ELEC);
+				destroy_item(WAND_CLASS, AD_ELEC, dmg);
 		    if((int) mtmp->m_lev > rn2(20))
-				destroy_item(RING_CLASS, AD_ELEC);
+				destroy_item(RING_CLASS, AD_ELEC, dmg);
 		} else dmg = 0;
 		break;
 	    case AD_SLEE:
@@ -2322,11 +2322,11 @@ gazemu(mtmp, mattk)	/* monster gazes at you */
 		    }
 		    burn_away_slime();
 		    if ((int) mtmp->m_lev > rn2(20))
-				destroy_item(SCROLL_CLASS, AD_FIRE);
+				destroy_item(SCROLL_CLASS, AD_FIRE, dmg);
 		    if ((int) mtmp->m_lev > rn2(20))
-				destroy_item(POTION_CLASS, AD_FIRE);
+				destroy_item(POTION_CLASS, AD_FIRE, dmg);
 		    if ((int) mtmp->m_lev > rn2(25))
-				destroy_item(SPBOOK_CLASS, AD_FIRE);
+				destroy_item(SPBOOK_CLASS, AD_FIRE, dmg);
 		    if (dmg) mdamageu(mtmp, dmg);
 		}
 		break;
@@ -2343,7 +2343,7 @@ gazemu(mtmp, mattk)	/* monster gazes at you */
 				 monstseesu(M_SEEN_COLD);
 		    }
 		    if ((int) mtmp->m_lev > rn2(8))
-			destroy_item(POTION_CLASS, AD_COLD);
+			destroy_item(POTION_CLASS, AD_COLD, dmg);
 		    if (dmg) mdamageu(mtmp, dmg);
 		}
 		break;
@@ -2361,9 +2361,9 @@ gazemu(mtmp, mattk)	/* monster gazes at you */
 		    } else {
 			/* shocks detonate wands and rings */
 			if ((int) mtmp->m_lev > rn2(12))
-			    destroy_item(WAND_CLASS, AD_ELEC);
+			    destroy_item(WAND_CLASS, AD_ELEC, dmg);
 			if ((int) mtmp->m_lev > rn2(12))
-			    destroy_item(RING_CLASS, AD_ELEC);
+			    destroy_item(RING_CLASS, AD_ELEC, dmg);
 		    }
 		    if (dmg) mdamageu(mtmp, dmg);
 		}

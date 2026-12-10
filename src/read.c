@@ -792,17 +792,18 @@ forget_levels(percent)
 }
 
 /*
- * Forget some things (e.g. after reading a scroll of amnesia).  When called,
- * the following are always forgotten:
+ * Forget some things (e.g. after reading a scroll of amnesia).  Since
+ * NetHack 5.0 that is skill training and spells; the map, the traps and
+ * what you have learned about objects are kept.  When called, the following
+ * are always forgotten:
  *
  *	- felt ball & chain
- *	- traps
- *	- part (6 out of 7) of the map
+ *	- a quarter of the progress made toward the next skill advance
  *
  * Other things are subject to flags:
  *
- *	howmuch & ALL_MAP	= forget whole map
- *	howmuch & ALL_SPELLS	= forget all spells
+ *	howmuch & ALL_MAP	= forget half of it instead of a quarter
+ *	howmuch & ALL_SPELLS	= forget some spells (losespells())
  */
 static void
 forget(howmuch)
@@ -811,27 +812,14 @@ int howmuch;
 
 	if (Punished) u.bc_felt = 0;	/* forget felt ball&chain */
 
-	forget_map(howmuch);
-	forget_traps();
-
-	/* 1 in 3 chance of forgetting some levels */
-	if (!rn2(3)) forget_levels(rn2(25));
-
-	/* 1 in 3 chance of forgeting some objects */
-	if (!rn2(3)) forget_objects(rn2(25));
+	/*
+	 * NetHack 5.0: amnesia takes your training and your spells, not the
+	 * map and what you know about objects.  ALL_MAP now means the heavier
+	 * dose of lost training (half of it instead of a quarter).
+	 */
+	forget_skill_training((howmuch & ALL_MAP) ? 2 : 4);
 
 	if (howmuch & ALL_SPELLS) losespells();
-	/*
-	 * Make sure that what was seen is restored correctly.  To do this,
-	 * we need to go blind for an instant --- turn off the display,
-	 * then restart it.  All this work is needed to correctly handle
-	 * walls which are stone on one side and wall on the other.  Turning
-	 * off the seen bits above will make the wall revert to stone,  but
-	 * there are cases where we don't want this to happen.  The easiest
-	 * thing to do is to run it through the vision system again, which
-	 * is always correct.
-	 */
-	docrt();		/* this correctly will reset vision */
 }
 
 /* monster is hit by scroll of taming's effect */

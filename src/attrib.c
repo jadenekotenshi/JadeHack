@@ -251,6 +251,10 @@ set_moreluck()
 	if (!luckbon && !carrying(LUCKSTONE)) u.moreluck = 0;
 	else if (luckbon >= 0) u.moreluck = LUCKADD;
 	else u.moreluck = -LUCKADD;
+	/* an archeologist's fedora is worth a point of Luck that does not
+	   time out (NetHack 5.0) */
+	if (uarmh && uarmh->otyp == FEDORA && Role_if(PM_ARCHEOLOGIST))
+	    u.moreluck += 1;
 }
 
 #endif /* OVLB */

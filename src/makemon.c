@@ -1496,6 +1496,7 @@ register int	mmflags;
 	    mtmp->mpeaceful = mtmp->minvis = mtmp->perminvis = 1;
 	    mtmp->mavenge = 0;
 	    if (uwep && (uwep->oartifact == ART_EXCALIBUR ||
+			 uwep->oartifact == ART_DEMONBANE ||
 			 uwep->oartifact == ART_LANCEA_LONGINI))
 		mtmp->mpeaceful = mtmp->mtame = FALSE;
 	}
@@ -1803,12 +1804,16 @@ int mndx;	/* particular species that can no longer be created */
  *	in that class can be made.
  */
 
-/* the Rat Sewers (level 2 of the Mall) never get devil bunnies, and the
-   Mall's shopping level (level 1) never gets stinkbites among its rats */
+/* monsters that are not made on certain levels: the Castle never gets master
+   liches or arch-liches (NetHack 5.0); the Rat Sewers (level 2 of the Mall)
+   never get devil bunnies, and the Mall's shopping level (level 1) never gets
+   stinkbites among its rats */
 STATIC_OVL boolean
 no_devil_bunny_here(mndx)
 int mndx;
 {
+	if (Is_stronghold(&u.uz) &&
+	    (mndx == PM_MASTER_LICH || mndx == PM_ARCH_LICH)) return TRUE;
 	if (strcmp(dungeons[u.uz.dnum].dname, "The Mall") != 0) return FALSE;
 	return (boolean)((mndx == PM_DEVIL_BUNNY && u.uz.dlevel == 2) ||
 			 (mndx == PM_STINKBITE && u.uz.dlevel == 1));
