@@ -416,6 +416,9 @@ giveback:
 		pline_The("water flow seems %s now.",
 			(obj->spe<0) ? "troubled" : "serene");
 		break;
+	    case RIN_WITCHCRAFT:
+		pline_The("water in the sink bubbles like a cauldron.");
+		break;
 	    case RIN_WIZARDRY:
 		pline_The("water flow seems %s now.",
 			obj->cursed ? "mundane" : "arcane");

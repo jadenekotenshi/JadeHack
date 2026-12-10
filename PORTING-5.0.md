@@ -3257,3 +3257,17 @@ Checked in wizard mode (temporary hook, removed; `strings src/jadehack | grep -c
 - **Sink** (`do.c`): "The water flow seems arcane now." (cursed: "mundane").
 
 Checked in wizard mode (temporary hooks in the build tree, removed; `strings src/jadehack | grep -c hook.out` is 0) for a Wizard with three test spells known: with no weapon a level-2 healing spell failed 62% and a level-3 divination spell 91%; with a blessed ring 38% and 79%, an uncursed ring 50% and 85%, a cursed ring 62% and 91%. The ring class summed to 1000 with the ring at 12 and the others between 12 and 31, and 30000 random rings gave it 355 (1.18%). Wishing for a blessed ring now gives the ring. The sink message was not run. The `use` and `items` stress tests passed after a clean rebuild.
+
+## Batch 351: the ring of witchcraft
+
+`src/objects.c`, `do_wear.c` (`ring_witchcraft()`), `spell.c`, `write.c`, `do.c`, `include/extern.h`. A new ring, the **ring of witchcraft** ("alexandrite" before shuffling, 100 zorkmids, not chargeable, shares the ring class evenly like most rings: about 3%). Worn on either hand it:
+
+- cuts the **hunger of casting** to a quarter (`spelleffects()`: after the Intelligence/Wisdom reduction, `hungr /= 4`); it is not free, because a ring with no enchantment slot costs the normal ring hunger like any other;
+- adds **4 to the reading ability** for an uncursed spellbook (`study_book()`; the warning for Wizards, Witches and the rest, and the Caveman cap, use the same figure);
+- gives a **second chance** to write a scroll or spellbook you do not know (`dowrite()` in `write.c`: the usual `rnl(15)` roll, or `rnl(3)` for a Wizard, may now be made twice).
+
+The sink says "The water in the sink bubbles like a cauldron."
+
+**This is a new object at the end of the ring class** (the spare appearances ran out with the ring of wizardry), so **object numbers after it shift: saves and bones from before this build will not load.**
+
+Checked in wizard mode (clean rebuild; temporary hooks in the build tree, removed; `strings src/jadehack | grep -c hook.out` is 0): casting a level-3 spell (hunger 30) cost 33 nutrition without the ring and 9 with it, counting the 2 or 3 the turns cost anyway; 30000 random rings gave 887 witchcraft (2.96%); the writing roll succeeded 6.7% of the time and 13.0% with two tries (Luck 0); a real attempt to write an unknown scroll with the ring on went through the new code ("You write \"wizard was here!\" and the scroll disappears."). The spellbook bonus was not exercised in a game, only compiled in. The `use` and `items` stress tests passed.

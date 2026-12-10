@@ -706,6 +706,9 @@ RING("gain wisdom", 0, "plastic",           150, 1, 1, 5, PLASTIC, CLR_WHITE),
 /* JadeHack: the last spare appearance became the ring of wizardry (its
    probability is cut in o_init.c to make it rare); no object number changes */
 RING("wizardry", 0, "titanium",             200, 1, 0, 6, METAL, HI_METAL),
+/* JadeHack: no spare appearance was left, so this one is a new object at the
+   end of the ring class */
+RING("witchcraft", 0, "alexandrite",        100, 1, 0, 8, GEMSTONE, CLR_BRIGHT_GREEN),
 #undef RING
 
 /* amulets ... - THE Amulet comes last because it is special */

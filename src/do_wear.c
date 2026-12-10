@@ -1929,6 +1929,15 @@ ring_dr()
 	return n;
 }
 
+/* is a ring of witchcraft worn?  It cuts the hunger of casting and makes
+   spellbooks easier to read. */
+boolean
+ring_witchcraft()
+{
+	return (boolean)((uleft && uleft->otyp == RIN_WITCHCRAFT) ||
+			 (uright && uright->otyp == RIN_WITCHCRAFT));
+}
+
 /* what a worn ring of wizardry takes off the casting penalty: 8 if blessed,
    4 if uncursed, nothing if cursed.  If both hands wear one only the
    better of the two counts. */

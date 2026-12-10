@@ -463,7 +463,8 @@ register struct obj *spellbook;
 			/* uncursed - chance to fail */
 			int read_ability = ACURR(A_INT) + 4 + u.ulevel/2
 			    - 2*objects[booktype].oc_level
-			    + ((ublindf && is_lens_otyp(ublindf->otyp)) ? 2 : 0);
+			    + ((ublindf && is_lens_otyp(ublindf->otyp)) ? 2 : 0)
+			    + (ring_witchcraft() ? 4 : 0);
 			/* only wizards and witches know if a spell is too
 			   difficult; healers, priests and ninja know it
 			   for their own schools (healing, clerical and
@@ -963,6 +964,9 @@ boolean atme;
 				case 16: hungr /= 4; break;
 				case 15: hungr /= 2; break;
 			}
+			/* a ring of witchcraft takes off three quarters of
+			   what is left */
+			if (ring_witchcraft()) hungr /= 4;
 			/* don't put player (quite) into fainting from
 			 * casting a spell, particularly since they might
 			 * not even be hungry at the beginning; however,
