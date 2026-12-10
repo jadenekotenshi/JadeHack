@@ -1482,12 +1482,14 @@ int spell;
 	    spellid(spell) == SPE_RESTORE_ABILITY ||
 	    spellid(spell) == SPE_REMOVE_CURSE) splcaster += special;
 
-	/* an athame, a quarterstaff, the wizard staff or a school staff makes
-	   casting come easier */
+	/* an athame, a quarterstaff, the wizard staff, a school staff, or the
+	   Boline or Besom makes casting come easier */
 	if (uwep && (is_athame(uwep) || uwep->otyp == QUARTERSTAFF ||
 		     uwep->otyp == WIZARD_STAFF ||
 		     (uwep->otyp >= STAFF_OF_DIVINATION &&
-		      uwep->otyp <= STAFF_OF_ENCHANTMENT)))
+		      uwep->otyp <= STAFF_OF_ENCHANTMENT) ||
+		     uwep->oartifact == ART_BOLINE_OF_CERRIDWEN ||
+		     uwep->oartifact == ART_BESOM_OF_HECATE))
 	    splcaster -= 4;
 
 	if (splcaster > 20) splcaster = 20;

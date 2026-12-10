@@ -3240,3 +3240,9 @@ Checked in wizard mode with three test spells known (temporary hook in the build
 `src/spell.c` (`percent_success()`). The seven school staves (divination to enchantment) now take **4 off the casting penalty `splcaster`**, as an athame, a quarterstaff and the wizard staff do (Batches 297 and 347), so they help spells of every school a little as well as their own school's +50 (+75 for a Wizard or Priest). The Boline of Cerridwen and the Besom of Hecate are unchanged. Changes no data, so saves and bones are unaffected.
 
 Checked in wizard mode with three test spells known (temporary hook, removed; `strings src/jadehack | grep -c hook.out` is 0): for a Wizard a level-2 healing spell failed 62% bare-handed and 50% with a quarterstaff, a level-3 divination spell 91% and 85%; with a staff of healing the healing spell went to 0% (its own school) and the divination spell was 85%, the same as with the quarterstaff. The `use` stress test passed.
+
+## Batch 349: the Boline and the Besom take 4 off the casting penalty
+
+`src/spell.c` (`percent_success()`). **The Boline of Cerridwen and the Besom of Hecate** now take **4 off the casting penalty `splcaster`** like the other staves, besides the school bonuses they already give (Batches 347 and 348 did the wizard staff and the school staves). A plain broom still gets only its enchantment bonus. Changes no data, so saves and bones are unaffected.
+
+Checked in wizard mode (temporary hook, removed; `strings src/jadehack | grep -c hook.out` is 0) for a Wizard with three test spells known: with the Boline a level-3 divination spell failed 85%, the same as with a quarterstaff (91% bare-handed), and a healing spell 0% (its school); with the Besom the divination spell was 10% (its +75 and the -4). I did not separate the Besom's -4 from its bonus. The `use` stress test passed.
