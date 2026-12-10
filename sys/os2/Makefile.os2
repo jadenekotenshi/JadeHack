@@ -516,34 +516,49 @@ DATHELP = \
  help hh cmdhelp history opthelp wizhelp
 
 SPEC_LEVS = \
- asmodeus.lev baalz.lev    bigrm-1.lev  hellfill.lev \
+ asmodeus.lev baalz.lev    bigrm-1.lev  hellfill.lev dispater.lev \
  bigrm-2.lev  bigrm-3.lev  bigrm-4.lev  bigrm-5.lev  bigrm-6.lev  bigrm-7.lev \
  bigrm-8.lev  bigrm-9.lev  bigrm-10.lev bigrm-11.lev \
  castle.lev   fakewiz1.lev fakewiz2.lev \
- juiblex.lev  knox.lev     medusa-1.lev medusa-2.lev minend-1.lev minend-2.lev \
+ juiblex.lev  knox.lev     medusa-1.lev medusa-2.lev medusa-3.lev medusa-4.lev \
+ medusa-5.lev medusa-6.lev minend-1.lev minend-2.lev \
  minend-3.lev minefill.lev minetn-1.lev minetn-2.lev minetn-3.lev minetn-4.lev \
  minetn-5.lev minetn-6.lev minetn-7.lev oracle.lev   orcus.lev    sanctum.lev \
  tower1.lev   tower2.lev   tower3.lev valley.lev   wizard1.lev  wizard2.lev \
  wizard3.lev  astral.lev   air.lev earth.lev    fire.lev     water.lev \
  soko1-1.lev  soko1-2.lev  soko2-1.lev  soko2-2.lev  \
- soko3-1.lev  soko3-2.lev  soko4-1.lev  soko4-2.lev
+ soko3-1.lev  soko3-2.lev  soko4-1.lev  soko4-2.lev \
+ mall.lev     sewers.lev   vecna1.lev   vecna2.lev   vecna3.lev \
+ sunless.lev  spiders.lev  giants.lev   gugs.lev \
+ merofill.lev skunj.lev    citadel.lev \
+ vlt-0000.lev vlt-0001.lev vlt-0002.lev vlt-0003.lev vlt-0004.lev vlt-0005.lev \
+ vlt-0006.lev vlt-0007.lev vlt-0008.lev vlt-0009.lev vlt-0010.lev vlt-0011.lev \
+ vlt-0012.lev vlt-0013.lev vlt-0014.lev vlt-0015.lev vlt-0016.lev vlt-0017.lev \
+ vlt-0018.lev vlt-0019.lev vlt-0020.lev vlt-0021.lev vlt-0022.lev vlt-0023.lev \
+ vlt-0024.lev vlt-0025.lev vlt-0026.lev vlt-0027.lev vlt-0028.lev vlt-0029.lev \
+ vlt-0030.lev vlt-0031.lev vlt-0032.lev vlt-0033.lev vlt-0034.lev vlt-0035.lev \
+ vlt-0036.lev vlt-0037.lev vlt-0038.lev vlt-0039.lev
 
 QUEST_LEVS = \
  Arc-goal.lev Arc-fila.lev Arc-filb.lev Arc-loca.lev Arc-strt.lev \
+ Brd-goal.lev Brd-fila.lev Brd-filb.lev Brd-loca.lev Brd-strt.lev \
  Bar-goal.lev Bar-fila.lev Bar-filb.lev Bar-loca.lev Bar-strt.lev \
  Cav-goal.lev Cav-fila.lev Cav-filb.lev Cav-loca.lev Cav-strt.lev \
  Hea-goal.lev Hea-fila.lev Hea-filb.lev Hea-loca.lev Hea-strt.lev \
  Kni-goal.lev Kni-fila.lev Kni-filb.lev Kni-loca.lev Kni-strt.lev \
  Mon-goal.lev Mon-fila.lev Mon-filb.lev Mon-loca.lev Mon-strt.lev \
+ Nin-goal.lev Nin-fila.lev Nin-filb.lev Nin-loca.lev Nin-strt.lev \
+ Pir-goal.lev Pir-fila.lev Pir-filb.lev Pir-loca.lev Pir-strt.lev \
  Pri-goal.lev Pri-fila.lev Pri-filb.lev Pri-loca.lev Pri-strt.lev \
  Ran-goal.lev Ran-fila.lev Ran-filb.lev Ran-loca.lev Ran-strt.lev \
  Rog-goal.lev Rog-fila.lev Rog-filb.lev Rog-loca.lev Rog-strt.lev \
  Sam-goal.lev Sam-fila.lev Sam-filb.lev Sam-loca.lev Sam-strt.lev \
  Tou-goal.lev Tou-fila.lev Tou-filb.lev Tou-loca.lev Tou-strt.lev \
  Val-goal.lev Val-fila.lev Val-filb.lev Val-loca.lev Val-strt.lev \
+ Wit-goal.lev Wit-fila.lev Wit-filb.lev Wit-loca.lev Wit-strt.lev \
  Wiz-goal.lev Wiz-fila.lev Wiz-filb.lev Wiz-loca.lev Wiz-strt.lev
 VARDATD = \
- data oracles options quest.dat rumors $(WINX11VARDAT)
+ data oracles options quest.dat rumors vaults.dat $(WINX11VARDAT)
 
 DATDLB = $(DATHELP) dungeon $(SPEC_LEVS) $(QUEST_LEVS) $(VARDATD) \
 	 $(do_dlb)
@@ -1141,6 +1156,20 @@ dlb_yup : dlb
 	-$(RM) $(GAMEDIR)\rumors
 	-$(RM) $(GAMEDIR)\dungeon
 	-$(RM) $(GAMEDIR)\soko?-?.lev
+	-$(RM) $(GAMEDIR)\hellfill.lev
+	-$(RM) $(GAMEDIR)\dispater.lev
+	-$(RM) $(GAMEDIR)\mall.lev
+	-$(RM) $(GAMEDIR)\sewers.lev
+	-$(RM) $(GAMEDIR)\vecna?.lev
+	-$(RM) $(GAMEDIR)\sunless.lev
+	-$(RM) $(GAMEDIR)\spiders.lev
+	-$(RM) $(GAMEDIR)\giants.lev
+	-$(RM) $(GAMEDIR)\merofill.lev
+	-$(RM) $(GAMEDIR)\skunj.lev
+	-$(RM) $(GAMEDIR)\citadel.lev
+	-$(RM) $(GAMEDIR)\gugs.lev
+	-$(RM) $(GAMEDIR)\vlt-*.lev
+	-$(RM) $(GAMEDIR)\vaults.dat
 #	-$(RM) $(GAMEDIR)\pet_mark.xbm
 #	-$(RM) $(GAMEDIR)\rip.xpm
 
@@ -1290,13 +1319,22 @@ TFILES = $(GAMEDIR)\Tou-goal.lev
 VFILES = $(GAMEDIR)\Val-goal.lev
 WFILES = $(GAMEDIR)\Wiz-goal.lev
 
-XFILES = $(AFILES) $(BFILES) $(CFILES) $(HFILES) $(KFILES) $(MFILES) \
-	 $(PFILES) $(RANFILES) $(RFILES) $(SFILES) $(TFILES) $(VFILES) $(WFILES)
+BDFILES = $(GAMEDIR)\Brd-goal.lev
+NFILES = $(GAMEDIR)\Nin-goal.lev
+PIFILES = $(GAMEDIR)\Pir-goal.lev
+WIFILES = $(GAMEDIR)\Wit-goal.lev
+
+XFILES = $(AFILES) $(BFILES) $(BDFILES) $(CFILES) $(HFILES) $(KFILES) \
+	 $(MFILES) $(NFILES) $(PFILES) $(PIFILES) $(RANFILES) $(RFILES) \
+	 $(SFILES) $(TFILES) $(VFILES) $(WFILES) $(WIFILES)
 
 spec_lev : $(GAMEDIR)\astral.lev $(GAMEDIR)\bigrm-1.lev $(GAMEDIR)\castle.lev \
 	   $(GAMEDIR)\knox.lev $(GAMEDIR)\medusa-1.lev $(GAMEDIR)\minefill.lev \
 	   $(GAMEDIR)\oracle.lev $(GAMEDIR)\tower1.lev $(GAMEDIR)\valley.lev \
-	   $(GAMEDIR)\wizard1.lev $(GAMEDIR)\soko1-1.lev $(XFILES)
+	   $(GAMEDIR)\wizard1.lev $(GAMEDIR)\soko1-1.lev \
+	   $(GAMEDIR)\mall.lev $(GAMEDIR)\vecna1.lev $(GAMEDIR)\spiders.lev \
+	   $(GAMEDIR)\merofill.lev $(GAMEDIR)\gugs.lev $(GAMEDIR)\vlt-0000.lev \
+	   $(XFILES)
 
 #	Single special level files
 
@@ -1355,12 +1393,16 @@ $(GAMEDIR)\valley.lev : $(DAT)\gehennom.des $(TEMP)\lev_comp.exe
 	$(TEMP)\lev_comp $(DAT)\gehennom.des
 	$(CP) asmodeus.lev $(GAMEDIR)
 	$(CP) baalz.lev $(GAMEDIR)
+	$(CP) dispater.lev $(GAMEDIR)
+	$(CP) hellfill.lev $(GAMEDIR)
 	$(CP) juiblex.lev $(GAMEDIR)
 	$(CP) orcus.lev $(GAMEDIR)
 	$(CP) sanctum.lev $(GAMEDIR)
 	$(CP) valley.lev $(GAMEDIR)
 	$(RM) asmodeus.lev
 	$(RM) baalz.lev
+	$(RM) dispater.lev
+	$(RM) hellfill.lev
 	$(RM) juiblex.lev
 	$(RM) orcus.lev
 	$(RM) sanctum.lev
@@ -1378,6 +1420,59 @@ $(GAMEDIR)\soko1-1.lev : $(DAT)\sokoban.des $(TEMP)\lev_comp.exe
 	$(CP) soko?-?.lev $(GAMEDIR)
 	$(RM) soko?-?.lev
 
+#	The Mall and its Rat Sewers
+
+$(GAMEDIR)\mall.lev : $(DAT)\mall.des $(TEMP)\lev_comp.exe
+	$(TEMP)\lev_comp $(DAT)\mall.des
+	$(CP) mall.lev $(GAMEDIR)
+	$(CP) sewers.lev $(GAMEDIR)
+	$(RM) mall.lev
+	$(RM) sewers.lev
+
+#	Vecna's Domain
+
+$(GAMEDIR)\vecna1.lev : $(DAT)\vecna.des $(TEMP)\lev_comp.exe
+	$(TEMP)\lev_comp $(DAT)\vecna.des
+	$(CP) vecna?.lev $(GAMEDIR)
+	$(RM) vecna?.lev
+
+#	The Sunless Sea, the Spider Caves and the Giant Caverns
+
+$(GAMEDIR)\spiders.lev : $(DAT)\caves.des $(TEMP)\lev_comp.exe
+	$(TEMP)\lev_comp $(DAT)\caves.des
+	$(CP) sunless.lev $(GAMEDIR)
+	$(CP) spiders.lev $(GAMEDIR)
+	$(CP) giants.lev $(GAMEDIR)
+	$(RM) sunless.lev
+	$(RM) spiders.lev
+	$(RM) giants.lev
+
+#	The Merozalghi Realm
+
+$(GAMEDIR)\merofill.lev : $(DAT)\realm.des $(TEMP)\lev_comp.exe
+	$(TEMP)\lev_comp $(DAT)\realm.des
+	$(CP) merofill.lev $(GAMEDIR)
+	$(CP) skunj.lev $(GAMEDIR)
+	$(CP) citadel.lev $(GAMEDIR)
+	$(RM) merofill.lev
+	$(RM) skunj.lev
+	$(RM) citadel.lev
+
+#	The City of the Gugs
+
+$(GAMEDIR)\gugs.lev : $(DAT)\gugs.des $(TEMP)\lev_comp.exe
+	$(MAKEB) LF=gugs do_slev
+
+#	The random vaults (they also write vaults.dat)
+
+$(GAMEDIR)\vlt-0000.lev : $(DAT)\vaults.des $(TEMP)\lev_comp.exe
+	-$(RM) vaults.dat
+	$(TEMP)\lev_comp $(DAT)\vaults.des
+	$(CP) vlt-*.lev $(GAMEDIR)
+	$(CP) vaults.dat $(GAMEDIR)
+	$(RM) vlt-*.lev
+	$(RM) vaults.dat
+
 
 #	Quest dungeons
 
@@ -1385,6 +1480,8 @@ $(AFILES) : $(DAT)\Arch.des $(TEMP)\lev_comp.exe
 	$(MAKEB) QQ=Arc QF=Arch do_quest
 $(BFILES) : $(DAT)\Barb.des $(TEMP)\lev_comp.exe
 	$(MAKEB) QQ=Bar QF=Barb do_quest
+$(BDFILES) : $(DAT)\Bard.des $(TEMP)\lev_comp.exe
+	$(MAKEB) QQ=Brd QF=Bard do_quest
 $(CFILES) : $(DAT)\Caveman.des $(TEMP)\lev_comp.exe
 	$(MAKEB) QQ=Cav QF=Caveman do_quest
 $(HFILES) : $(DAT)\Healer.des $(TEMP)\lev_comp.exe
@@ -1393,6 +1490,10 @@ $(KFILES) : $(DAT)\Knight.des $(TEMP)\lev_comp.exe
 	$(MAKEB) QQ=Kni QF=Knight do_quest
 $(MFILES) : $(DAT)\Monk.des $(TEMP)\lev_comp.exe
 	$(MAKEB) QQ=Mon QF=Monk do_quest
+$(NFILES) : $(DAT)\Ninja.des $(TEMP)\lev_comp.exe
+	$(MAKEB) QQ=Nin QF=Ninja do_quest
+$(PIFILES) : $(DAT)\Pirate.des $(TEMP)\lev_comp.exe
+	$(MAKEB) QQ=Pir QF=Pirate do_quest
 $(PFILES) : $(DAT)\Priest.des $(TEMP)\lev_comp.exe
 	$(MAKEB) QQ=Pri QF=Priest do_quest
 $(RANFILES) : $(DAT)\Ranger.des $(TEMP)\lev_comp.exe
@@ -1407,6 +1508,8 @@ $(VFILES) : $(DAT)\Valkyrie.des $(TEMP)\lev_comp.exe
 	$(MAKEB) QQ=Val QF=Valkyrie do_quest
 $(WFILES) : $(DAT)\Wizard.des $(TEMP)\lev_comp.exe
 	$(MAKEB) QQ=Wiz QF=Wizard do_quest
+$(WIFILES) : $(DAT)\Witch.des $(TEMP)\lev_comp.exe
+	$(MAKEB) QQ=Wit QF=Witch do_quest
 
 do_quest :
 	$(TEMP)\lev_comp $(DAT)\$(QF).des

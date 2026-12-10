@@ -28,7 +28,7 @@ SYSTEM = Sysunix
 # This needs to change when save compat is broken and install-to-chroot
 # script needs to match.
 #
-DIR = /jadehack-0.7.0
+DIR = /jadehack-1.0.0
 #DIR = /usr/games/lib/jadehackdir
 VAR = $(DIR)/var
 
