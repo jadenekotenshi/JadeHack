@@ -3318,3 +3318,9 @@ Measured by generating 40000 weapons and 40000 armor pieces at each difficulty (
 **OS/2 makefile** (`sys/os2/Makefile.os2`): it had not followed any of the dungeon changes. It now lists and builds every level the Unix makefiles do: `dispater` and `hellfill` (from `gehennom.des`), `medusa-3` to `-6`, the Mall and its sewers (`mall.des`), Vecna's Domain (`vecna.des`), the Sunless Sea, Spider Caves and Giant Caverns (`caves.des`), the Merozalghi Realm (`realm.des`), the City of the Gugs (`gugs.des`), the 40 vaults and `vaults.dat` (`vaults.des`), and the Bard, Ninja, Pirate and Witch quest levels (`Brd-`, `Nin-`, `Pir-` and `Wit-`), with the rules that run `lev_comp` and copy the results, and the list of files removed once `nhdat` is built. The set of names was checked against what the Unix build produces. **Not run on OS/2** (no such system here); the other ports' makefiles (MS-DOS, Windows, Amiga, VMS) are likewise older than this and were not touched.
 
 Tested with a clean rebuild of the build tree: the banner reads "JadeHack Version 1.0.0", and the `use` and `items` stress tests passed.
+
+## Release 1.0.1
+
+`include/patchlevel.h` is now **JadeHack 1.0.1** (`PATCHLEVEL 1`) and `VERSION_COMPATIBILITY` is `0x01000100L`, so **saves and bones from 1.0.0 are refused** (they would not load safely after the object, artifact and dungeon changes below anyway). The install directory names that follow the version are `jadehack-1.0.1` in `config.h`, `sys/unix/Makefile.src`, `sys/unix/Makefile.top`, `install-to-chroot.sh` and `jadehack.nsi` (installer `jadehack-1.0.1_setup.exe`); `README` and `NEWFEATURES.md` say 1.0.1.
+
+Since 1.0.0: the Elder Sign (Batch 352), the shield and ring of acid resistance (Batch 353), object properties without fumbling and hunger and with armor scaling by depth (Batch 354), and a wishing fix for the ring of witchcraft.  The OS/2 makefile needs no change: no new level files were added.
