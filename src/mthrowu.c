@@ -103,6 +103,10 @@ const char *name;	/* if null, then format `obj' */
  * Returns 0 if object still exists (not destroyed).
  */
 
+/* a monster's wielded aklys in flight; see m_throw() */
+static struct obj *tether_obj = (struct obj *)0;
+static boolean tether_back = FALSE;	/* it will return to its thrower */
+
 STATIC_OVL int
 drop_throw(obj, ohit, x, y)
 register struct obj *obj;
@@ -113,6 +117,16 @@ int x,y;
 	int create;
 	struct monst *mtmp;
 	struct trap *t;
+
+	/* a tethered aklys does not stop here; m_throw() brings it back
+	   (99% of the time) once it has finished its flight */
+	if (obj == tether_obj) {
+	    tether_obj = (struct obj *)0;
+	    if (rn2(100)) {
+		tether_back = TRUE;
+		return 1;
+	    }
+	}
 
 	if (obj->otyp == CREAM_PIE || obj->oclass == VENOM_CLASS ||
 		    (ohit && obj->otyp == EGG))
@@ -255,6 +269,58 @@ boolean verbose;  /* give message(s) even when you can't see what happened */
 	return 0;
 }
 
+STATIC_OVL void
+m_throw_return(mon, obj, dx, dy)
+struct monst *mon;
+struct obj *obj;
+int dx, dy;
+{
+	boolean impaired = (mon->mconf || mon->mstun || !mon->mcansee);
+
+	tether_back = FALSE;
+	if (DEADMONSTER(mon)) {
+	    /* its thrower died on the way: it just falls where it stopped */
+	    if (!flooreffects(obj, bhitpos.x, bhitpos.y, "fall")) {
+		place_object(obj, bhitpos.x, bhitpos.y);
+		stackobj(obj);
+		newsym(bhitpos.x, bhitpos.y);
+	    }
+	    return;
+	}
+	/* show the flight home */
+	if ((dx || dy) && (bhitpos.x != mon->mx || bhitpos.y != mon->my) &&
+		cansee(bhitpos.x, bhitpos.y)) {
+	    int tx = bhitpos.x - dx, ty = bhitpos.y - dy;
+
+	    tmp_at(DISP_FLASH, obj_to_glyph(obj));
+	    while (isok(tx, ty) && (tx != mon->mx || ty != mon->my)) {
+		tmp_at(tx, ty);
+		delay_output();
+		tx -= dx; ty -= dy;
+	    }
+	    tmp_at(DISP_END, 0);
+	}
+	if (impaired) {
+	    /* it comes back but its thrower cannot catch it */
+	    if (canseemon(mon))
+		pline("%s back to %s, landing at %s %s.",
+		      Tobjnam(obj, "return"), mon_nam(mon),
+		      mhis(mon), makeplural(mbodypart(mon, FOOT)));
+	    if (!flooreffects(obj, mon->mx, mon->my, "fall")) {
+		place_object(obj, mon->mx, mon->my);
+		stackobj(obj);
+		newsym(mon->mx, mon->my);
+	    }
+	    return;
+	}
+	if (canseemon(mon))
+	    pline("%s to %s %s!", Tobjnam(obj, "return"), s_suffix(mon_nam(mon)),
+		  mbodypart(mon, HAND));
+	(void) mpickobj(mon, obj);
+	mon->mw = obj;
+	obj->owornmask = W_WEP;
+}
+
 void
 m_throw(mon, x, y, dx, dy, range, obj)
 	register struct monst *mon;
@@ -265,6 +331,9 @@ m_throw(mon, x, y, dx, dy, range, obj)
 	struct obj *singleobj;
 	char sym = obj->oclass;
 	int hitu, blindinc = 0;
+	/* a thrower's wielded aklys is on a thong: it comes back */
+	boolean tethered = (obj->quan == 1L && obj->otyp == AKLYS &&
+			    obj == MON_WEP(mon) && (dx || dy));
 
 	bhitpos.x = x;
 	bhitpos.y = y;
@@ -295,6 +364,8 @@ m_throw(mon, x, y, dx, dy, range, obj)
 	}
 
 	singleobj->owornmask = 0; /* threw one of multiple weapons in hand? */
+	tether_obj = tethered ? singleobj : (struct obj *)0;
+	tether_back = FALSE;
 
 	if (singleobj->cursed && (dx || dy) && !rn2(7)) {
 	    if(canseemon(mon) && flags.verbose) {
@@ -309,6 +380,8 @@ m_throw(mon, x, y, dx, dy, range, obj)
 	    /* check validity of new direction */
 	    if (!dx && !dy) {
 		(void) drop_throw(singleobj, 0, bhitpos.x, bhitpos.y);
+		if (tether_back) m_throw_return(mon, singleobj, dx, dy);
+		tether_obj = (struct obj *)0;
 		return;
 	    }
 	}
@@ -323,6 +396,8 @@ m_throw(mon, x, y, dx, dy, range, obj)
 	    || (levl[bhitpos.x + dx][bhitpos.y + dy].typ == IRONBARS &&
 		hits_bars(&singleobj, bhitpos.x, bhitpos.y, 0, 0))) {
 	    (void) drop_throw(singleobj, 0, bhitpos.x, bhitpos.y);
+	    if (tether_back) m_throw_return(mon, singleobj, dx, dy);
+	    tether_obj = (struct obj *)0;
 	    return;
 	}
 
@@ -462,6 +537,10 @@ m_throw(mon, x, y, dx, dy, range, obj)
 	tmp_at(bhitpos.x, bhitpos.y);
 	delay_output();
 	tmp_at(DISP_END, 0);
+
+	/* the thong brings an aklys back to its thrower's hand */
+	if (tether_back) m_throw_return(mon, singleobj, dx, dy);
+	tether_obj = (struct obj *)0;
 
 	if (blindinc) {
 		u.ucreamed += blindinc;

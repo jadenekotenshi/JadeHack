@@ -977,6 +977,10 @@ boolean twoweap; /* used to restore twoweapon mode if wielded weapon returns */
 	register int range, urange;
 	boolean impaired = (Confusion || Stunned || Blind ||
 			   Hallucination || Fumbling);
+	/* a wielded aklys is on a thong: short range, and it comes back */
+	boolean tethered_weapon = (obj->otyp == AKLYS &&
+				   (wep_mask & W_WEP) != 0L);
+	boolean returns = FALSE;
 	
 	obj->was_thrown = 1;
 
@@ -1131,6 +1135,7 @@ boolean twoweap; /* used to restore twoweapon mode if wielded weapon returns */
 		    range = 1;
 
 		if (Underwater) range = 1;
+		if (tethered_weapon && range > BOLT_LIM/2) range = BOLT_LIM/2;
 
 		boolean obj_destroyed = FALSE;
 		mon = bhit(u.dx, u.dy, range, THROWN_WEAPON,
@@ -1168,14 +1173,24 @@ boolean twoweap; /* used to restore twoweapon mode if wielded weapon returns */
 		if (obj_gone) return;
 	}
 
-	if (u.uswallow) {
+	/* Mjollnir and Gungnir come back 99% of the time, and so does a
+	   wielded aklys even from inside an engulfer; whether you catch it
+	   is decided below */
+	if (tethered_weapon)
+	    returns = (rn2(100) != 0);
+	else if (!u.uswallow &&
+		 ((obj->oartifact == ART_MJOLLNIR && Role_if(PM_VALKYRIE))
+		  || obj->oartifact == ART_GUNGNIR))
+	    returns = (rn2(100) != 0);
+
+	if (u.uswallow && !returns) {
 		/* ball is not picked up by monster */
 		if (obj != uball) (void) mpickobj(u.ustuck,obj);
 	} else {
 		/* the code following might become part of dropy() */
-		if (((obj->oartifact == ART_MJOLLNIR && Role_if(PM_VALKYRIE))
-			|| obj->oartifact == ART_GUNGNIR) && rn2(100)) {
-		    /* we must be wearing Gauntlets of Power to get here */
+		if (returns) {
+		    /* (Mjollnir: we must be wearing Gauntlets of Power to
+		       get here) */
 		    sho_obj_return_to_u(obj);	    /* display its flight */
 
 		    if (!impaired && rn2(100)) {
@@ -1200,7 +1215,8 @@ boolean twoweap; /* used to restore twoweapon mode if wielded weapon returns */
 					"%s back toward you, hitting your %s!",
 				  Tobjnam(obj, Blind ? "hit" : "fly"),
 				  body_part(ARM));
-			    (void) artifact_hit((struct monst *)0,
+			    if (obj->oartifact)
+				(void) artifact_hit((struct monst *)0,
 						&youmonst, obj, &dmg, 0);
 			    losehp(dmg, xname(obj),
 				obj_is_pname(obj) ? KILLED_BY : KILLED_BY_AN);

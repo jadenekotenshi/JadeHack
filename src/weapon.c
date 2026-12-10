@@ -456,6 +456,18 @@ register struct monst *mtmp;
 	    }
 	}
 
+	/* A thinking monster with hands and a weapon attack that wields an
+	 * aklys throws it, within the thong's reach (BOLT_LIM / 2); it comes
+	 * back, so it is preferred to anything that has to be picked up.
+	 * A cursed one is welded to its hand.
+	 */
+	if ((otmp = MON_WEP(mtmp)) != 0 && otmp->otyp == AKLYS &&
+		!otmp->cursed && attacktype(mtmp->data, AT_WEAP) &&
+		!mindless(mtmp->data) && !is_animal(mtmp->data) &&
+		!nohands(mtmp->data) &&
+		distmin(mtmp->mx, mtmp->my, mtmp->mux, mtmp->muy) <= BOLT_LIM/2)
+	    return otmp;
+
 	/*
 	 * other than these two specific cases, always select the
 	 * most potent ranged weapon to hand.
