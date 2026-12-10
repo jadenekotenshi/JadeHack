@@ -1482,10 +1482,12 @@ int spell;
 	    spellid(spell) == SPE_RESTORE_ABILITY ||
 	    spellid(spell) == SPE_REMOVE_CURSE) splcaster += special;
 
-	/* an athame, a quarterstaff or the wizard staff makes casting come
-	   easier */
+	/* an athame, a quarterstaff, the wizard staff or a school staff makes
+	   casting come easier */
 	if (uwep && (is_athame(uwep) || uwep->otyp == QUARTERSTAFF ||
-		     uwep->otyp == WIZARD_STAFF))
+		     uwep->otyp == WIZARD_STAFF ||
+		     (uwep->otyp >= STAFF_OF_DIVINATION &&
+		      uwep->otyp <= STAFF_OF_ENCHANTMENT)))
 	    splcaster -= 4;
 
 	if (splcaster > 20) splcaster = 20;
