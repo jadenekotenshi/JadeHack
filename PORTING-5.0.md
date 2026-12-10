@@ -3276,7 +3276,7 @@ Checked in wizard mode (clean rebuild; temporary hooks in the build tree, remove
 
 `include/artilist.h`, `artifact.h`, `mondata.h`, `extern.h`, `src/artifact.c`, `monmove.c`, `mhitu.c`, `cmd.c`, `objnam.c`, `dat/gugs.des`.
 
-A new neutral, restricted, never-generated artifact touchstone (artifact 74, `ART_ELDER_SIGN`, `ELDER_WARD` invoke), placed in the vault of the City of the Gugs beside the existing chest hoard (a blessed touchstone on the vault floor at the chest's square, not inside the chest, so the hoard is unchanged; the test found it in the chest: it is created with the chest's contents).  It is a ward, not a shield, against the "eldritch" (`is_eldritch()`: the whole zruty class, shoggoths and giant shoggoths, deep ones):
+A new neutral, restricted, never-generated artifact touchstone (artifact 74, `ART_ELDER_SIGN`, `ELDER_WARD` invoke), placed in the vault chest of the City of the Gugs as one more blessed item beside the existing hoard (which is unchanged).  It is a ward, not a shield, against the "eldritch" (`is_eldritch()`: the whole zruty class, shoggoths and giant shoggoths, deep ones):
 
 - **Carried** (in the pack): a gug's paralysing bite ("The Elder Sign flares and the stiffness passes"), and the corrosion of merozalghi and the acid of shoggoths, cannot hurt you.
 - **Balking** (`distfleeck()`): a hostile eldritch monster next to you is "scared" 2 times in 5 and flees for a while instead of attacking in melee.
