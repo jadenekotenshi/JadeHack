@@ -181,7 +181,7 @@ wildmiss(mtmp, mattk)		/* monster attacked your displaced image */
 	compat = (mattk->adtyp == AD_SEDU || mattk->adtyp == AD_SSEX) &&
 		 could_seduce(mtmp, &youmonst, (struct attack *)0);
 
-	if (!mtmp->mcansee || (Invis && !perceives(mtmp->data))) {
+	if (!mtmp->mcansee || (Invis && !mon_sees_invis(mtmp))) {
 	    const char *swings =
 		mattk->aatyp == AT_BITE ? "snaps" :
 		mattk->aatyp == AT_KICK ? "kicks" :
@@ -548,8 +548,9 @@ mattacku(mtmp)
 	tmp = AC_VALUE(u.uac) + 10;		/* tmp ~= 0 - 20 */
 	if (mtmp->mhexed > 0) tmp -= 4;		/* a witch's hex */
 	tmp += mtmp->m_lev;
+	tmp += mon_ring_bonus(mtmp, RIN_INCREASE_ACCURACY);
 	if(multi < 0) tmp += 4;
-	if((Invis && !perceives(mdat)) || !mtmp->mcansee)
+	if((Invis && !mon_sees_invis(mtmp)) || !mtmp->mcansee)
 		tmp -= 2;
 	if(mtmp->mtrapped) tmp -= 2;
 	if (is_accurate(mdat)) tmp += 5;	  /* eagle-eyed monsters get a bonus */
@@ -1069,6 +1070,8 @@ hitmu(mtmp, mattk)
 /*	Now, adjust damages via resistances or specific attacks */
 	switch(mattk->adtyp) {
 	    case AD_PHYS:
+		/* a ring of increase damage adds to every physical blow */
+		dmg += mon_ring_bonus(mtmp, RIN_INCREASE_DAMAGE);
 		if (mattk->aatyp == AT_HUGS && !sticks(youmonst.data)) {
 		    if(!u.ustuck && rn2(2)) {
 			if (u_slip_free(mtmp, mattk)) {
@@ -2487,7 +2490,7 @@ struct attack *mattk;
 		defperc = (See_invisible != 0);
 		gendef = poly_gender();
 	} else {
-		defperc = perceives(mdef->data);
+		defperc = mon_sees_invis(mdef);
 		gendef = gender(mdef);
 	}
 
@@ -2994,7 +2997,8 @@ register struct attack *mattk;
 		if (u.umonnum == PM_FLOATING_EYE) {
 		    if (!rn2(4)) tmp = 127;
 		    if (mtmp->mcansee && haseyes(mtmp->data) && rn2(3) &&
-				(perceives(mtmp->data) || !Invis)) {
+				(mon_sees_invis(mtmp) || !Invis) &&
+				!mon_free_action(mtmp)) {
 			if (Blind)
 			    pline("As a blind %s, you cannot defend yourself.",
 							youmonst.data->mname);
@@ -3008,7 +3012,7 @@ register struct attack *mattk;
 			    return 3;
 			}
 		    }
-		} else { /* gelatinous cube */
+		} else if (!mon_free_action(mtmp)) { /* gelatinous cube */
 		    pline("%s is frozen by you.", Monnam(mtmp));
 		    mtmp->mcanmove = 0;
 		    mtmp->mfrozen = tmp;

@@ -2502,6 +2502,10 @@ E void FDECL(update_mon_intrinsics,
 E int FDECL(find_mac, (struct monst *));
 E void FDECL(m_dowear, (struct monst *,BOOLEAN_P));
 E struct obj *FDECL(which_armor, (struct monst *,long));
+E struct obj *FDECL(mon_worn_ring, (struct monst *,int));
+E int FDECL(mon_ring_bonus, (struct monst *,int));
+E boolean FDECL(mon_sees_invis, (struct monst *));
+E boolean FDECL(mon_free_action, (struct monst *));
 E void FDECL(mon_break_armor, (struct monst *,BOOLEAN_P));
 E void FDECL(bypass_obj, (struct obj *));
 E void NDECL(clear_bypasses);

@@ -1204,7 +1204,7 @@ boolean your_fault;
 		}
 		break;
 	case POT_PARALYSIS:
-		if (mon->mcanmove) {
+		if (mon->mcanmove && !mon_free_action(mon)) {
 			mon->mcanmove = 0;
 			/* really should be rnd(5) for consistency with players
 			 * breathing potions, but...

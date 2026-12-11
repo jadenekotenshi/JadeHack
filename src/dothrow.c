@@ -1522,7 +1522,7 @@ register struct obj   *obj;
 		if (frostbite_shot(obj)) frost_burst(bx, by, mon);
 		if (otyp == BURST_ARROW) arrow_burst(bx, by, mon);
 		else if (otyp == SLEEP_ARROW && alive && !rn2(2) &&
-			 !resists_sleep(mon)) {
+			 !resists_sleep(mon) && !mon_free_action(mon)) {
 		    if (canseemon(mon))
 			pline("%s falls asleep!", Monnam(mon));
 		    mon->mcanmove = 0;

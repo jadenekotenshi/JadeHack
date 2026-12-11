@@ -1270,7 +1270,7 @@ nexttry:	/* eels prefer the water, but if there is no water nearby,
 	       (lavaok || !is_lava(nx,ny)) &&
 	       (acidok || !is_acid_pool(nx,ny))) {
 		int dispx, dispy;
-		boolean monseeu = (mon->mcansee && (!Invis || perceives(mdat)));
+		boolean monseeu = (mon->mcansee && (!Invis || mon_sees_invis(mon)));
 		boolean checkobj = OBJ_AT(nx,ny);
 
 		/* Displacement also displaces the Elbereth/scare monster,

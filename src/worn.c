@@ -384,9 +384,15 @@ register struct monst *mon;
 	long mwflags = mon->misc_worn_check;
 
 	for (obj = mon->minvent; obj; obj = obj->nobj) {
-	    if (obj->owornmask & mwflags)
+	    if (obj->owornmask & mwflags) {
+		/* worn rings are not armor: only protection helps AC */
+		if (obj->oclass == RING_CLASS) {
+		    if (obj->otyp == RIN_PROTECTION) base -= obj->spe;
+		    continue;
+		}
 		base -= ARM_BONUS(obj);
 		/* since ARM_BONUS is positive, subtracting it increases AC */
+	    }
 	}
 
 	/* Tweak the monster's AC a bit according to its level */
@@ -403,7 +409,140 @@ register struct monst *mon;
 	return base;
 }
 
-/* weapons are handled separately; rings and eyewear aren't used by monsters */
+/* weapons are handled separately; eyewear isn't used by monsters, and the
+   few rings they wear are handled in m_dowear_rings() below */
+
+/* a ring of the given type that the monster is wearing, if any */
+struct obj *
+mon_worn_ring(mon, otyp)
+struct monst *mon;
+int otyp;
+{
+	struct obj *obj;
+
+	for (obj = mon->minvent; obj; obj = obj->nobj)
+	    if (obj->otyp == otyp && (obj->owornmask & W_RING)) return obj;
+	return (struct obj *)0;
+}
+
+/* total enchantment of the worn rings of the given (chargeable) type */
+int
+mon_ring_bonus(mon, otyp)
+struct monst *mon;
+int otyp;
+{
+	struct obj *obj;
+	int n = 0;
+
+	for (obj = mon->minvent; obj; obj = obj->nobj)
+	    if (obj->otyp == otyp && (obj->owornmask & W_RING) && obj->spe > 0)
+		n += obj->spe;
+	return n;
+}
+
+/* can the monster see invisible things?  (inherently, or by a ring) */
+boolean
+mon_sees_invis(mon)
+struct monst *mon;
+{
+	return (boolean)(perceives(mon->data) ||
+			 mon_worn_ring(mon, RIN_SEE_INVISIBLE) != 0);
+}
+
+/* is the monster immune to being paralysed or put to sleep by a ring of
+   free action? */
+boolean
+mon_free_action(mon)
+struct monst *mon;
+{
+	return (boolean)(mon_worn_ring(mon, RIN_FREE_ACTION) != 0);
+}
+
+/* how much a monster wants this ring (0: not at all).  Monsters wear
+   increase accuracy, increase damage and protection only when they are
+   enchanted positively, and don't bother with a property they already have. */
+STATIC_OVL int
+mon_ring_rank(mon, obj)
+struct monst *mon;
+struct obj *obj;
+{
+	if (obj->oclass != RING_CLASS || obj->owornmask) return 0;
+	if (mon_worn_ring(mon, obj->otyp)) return 0;	/* one of each kind */
+	switch (obj->otyp) {
+	    case RIN_PROTECTION:
+		return obj->spe > 0 ? 90 + min(obj->spe, 9) : 0;
+	    case RIN_REGENERATION:
+		return regenerates(mon->data) ? 0 : 80;
+	    case RIN_INCREASE_DAMAGE:
+		return obj->spe > 0 ? 70 + min(obj->spe, 9) : 0;
+	    case RIN_INCREASE_ACCURACY:
+		return obj->spe > 0 ? 60 + min(obj->spe, 9) : 0;
+	    case RIN_FREE_ACTION:
+		return 50;
+	    case RIN_INVISIBILITY:
+		return (mon->minvis || mon->invis_blkd) ? 0 : 45;
+	    case RIN_SEE_INVISIBLE:
+		return perceives(mon->data) ? 0 : 40;
+	    case RIN_POISON_RESISTANCE:
+		return (mon->mintrinsics & MR_POISON) ? 0 : 30;
+	    case RIN_FIRE_RESISTANCE:
+		return (mon->mintrinsics & MR_FIRE) ? 0 : 29;
+	    case RIN_COLD_RESISTANCE:
+		return (mon->mintrinsics & MR_COLD) ? 0 : 28;
+	    case RIN_SHOCK_RESISTANCE:
+		return (mon->mintrinsics & MR_ELEC) ? 0 : 27;
+	    case RIN_ACID_RESISTANCE:
+		return (mon->mintrinsics & MR_ACID) ? 0 : 26;
+	}
+	return 0;
+}
+
+/* put on the best wanted rings, one per turn (both at once on creation) */
+STATIC_OVL void
+m_dowear_rings(mon, creation)
+struct monst *mon;
+boolean creation;
+{
+	static const long slots[2] = { W_RINGL, W_RINGR };
+	struct obj *obj, *best;
+	int i, rank, bestrank;
+	boolean unseen;
+	char nambuf[BUFSZ];
+
+	for (i = 0; i < 2; i++) {
+	    if (mon->mfrozen) return;	/* probably putting previous item on */
+	    if (which_armor(mon, slots[i])) continue;
+	    best = (struct obj *)0;
+	    bestrank = 0;
+	    for (obj = mon->minvent; obj; obj = obj->nobj) {
+		rank = mon_ring_rank(mon, obj);
+		if (rank > bestrank) {
+		    best = obj;
+		    bestrank = rank;
+		}
+	    }
+	    if (!best) return;
+
+	    unseen = !canseemon(mon);
+	    Strcpy(nambuf, See_invisible ? Monnam(mon) : mon_nam(mon));
+	    if (!creation) {
+		if (canseemon(mon))
+		    pline("%s puts on %s.", Monnam(mon),
+			  distant_name(best, doname));
+		mon->mfrozen = 1;	/* it takes a turn */
+		mon->mcanmove = 0;
+	    }
+	    mon->misc_worn_check |= slots[i];
+	    best->owornmask |= slots[i];
+	    update_mon_intrinsics(mon, best, TRUE, creation);
+	    if (!creation && (unseen ^ !canseemon(mon))) {
+		if (mon->minvis && !See_invisible) {
+		    pline("Suddenly you cannot see %s.", nambuf);
+		    makeknown(best->otyp);
+		}
+	    }
+	}
+}
 
 /* Wear the best object of each type that the monster has.  During creation,
  * the monster can put everything on at once; otherwise, wearing takes time.
@@ -456,6 +595,7 @@ boolean creation;
 	    m_dowear_type(mon, W_ARM, creation, FALSE);
 	else
 	    m_dowear_type(mon, W_ARM, creation, RACE_EXCEPTION);
+	m_dowear_rings(mon, creation);
 }
 
 STATIC_OVL void
@@ -761,6 +901,16 @@ boolean polyspot;
 #endif
 	}
 	if (handless_or_tiny) {
+	    int ri;
+
+	    /* no hands to wear rings on */
+	    for (ri = 0; ri < 2; ri++)
+		if ((otmp = which_armor(mon, ri ? W_RINGR : W_RINGL)) != 0) {
+		    if (vis)
+			pline("%s drops %s ring!", Monnam(mon), ppronoun);
+		    if (polyspot) bypass_obj(otmp);
+		    m_lose_armor(mon, otmp);
+		}
 	    /* [caller needs to handle weapon checks] */
 	    if ((otmp = which_armor(mon, W_ARMG)) != 0) {
 		if (vis)

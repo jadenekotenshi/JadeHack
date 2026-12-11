@@ -241,6 +241,7 @@ mattackm(magr, mdef)
 
     /* Calculate the armour class differential. */
     tmp = find_mac(mdef) + magr->m_lev;
+    tmp += mon_ring_bonus(magr, RIN_INCREASE_ACCURACY);
     if (magr->mhexed > 0) tmp -= 4;		/* a witch's hex */
     if (mdef->mconf || !mdef->mcanmove || mdef->msleeping) {
 	tmp += 4;
@@ -487,7 +488,7 @@ gazemm(magr, mdef, mattk)
 	}
 
 	if (magr->mcan || !magr->mcansee ||
-	    (magr->minvis && !perceives(mdef->data)) ||
+	    (magr->minvis && !mon_sees_invis(mdef)) ||
 	    !mdef->mcansee || mdef->msleeping) {
 	    if(vis) pline("but nothing happens.");
 	    return(MM_MISS);
@@ -504,7 +505,7 @@ gazemm(magr, mdef, mattk)
 					"The gaze is reflected away by %s %s.");
 		    return (MM_MISS);
 		}
-		if (mdef->minvis && !perceives(magr->data)) {
+		if (mdef->minvis && !mon_sees_invis(magr)) {
 		    if (canseemon(magr)) {
 			pline("%s doesn't seem to notice that %s gaze was reflected.",
 			      Monnam(magr), mhis(magr));
@@ -736,6 +737,8 @@ mdamagem(magr, mdef, mattk)
 	    case AD_HEAL:
 	    case AD_PHYS:
  physical:
+		/* a ring of increase damage adds to every physical blow */
+		if (tmp > 0) tmp += mon_ring_bonus(magr, RIN_INCREASE_DAMAGE);
 		if (mattk->aatyp == AT_KICK && thick_skinned(pd)) {
 		    tmp = 0;
 		} else if(mattk->aatyp == AT_WEAP) {
@@ -932,7 +935,7 @@ mdamagem(magr, mdef, mattk)
 		}
 		break;
 	    case AD_PLYS:
-		if(!cancelled && mdef->mcanmove) {
+		if(!cancelled && mdef->mcanmove && !mon_free_action(mdef)) {
 		    if (vis) {
 			Strcpy(buf, Monnam(mdef));
 			pline("%s is frozen by %s.", buf, mon_nam(magr));
@@ -1256,7 +1259,7 @@ sleep_monst(mon, amt, how)
 struct monst *mon;
 int amt, how;
 {
-	if (resists_sleep(mon) ||
+	if (resists_sleep(mon) || mon_free_action(mon) ||
 		(how >= 0 && resist(mon, (char)how, 0, NOTELL))) {
 	    shieldeff(mon->mx, mon->my);
 	} else if (mon->mcanmove) {
@@ -1397,7 +1400,8 @@ int mdead;
 		if (mddat == &mons[PM_FLOATING_EYE]) {
 		    if (!rn2(4)) tmp = 127;
 		    if (magr->mcansee && haseyes(madat) && mdef->mcansee &&
-			(perceives(madat) || !mdef->minvis)) {
+			(mon_sees_invis(magr) || !mdef->minvis) &&
+			!mon_free_action(magr)) {
 			Sprintf(buf, "%s gaze is reflected by %%s %%s.",
 				s_suffix(mon_nam(mdef)));
 			if (mon_reflects(magr,
@@ -1411,7 +1415,7 @@ int mdead;
 			magr->mfrozen = tmp;
 			return (mdead|mhit);
 		    }
-		} else { /* gelatinous cube */
+		} else if (!mon_free_action(magr)) { /* gelatinous cube */
 		    Strcpy(buf, Monnam(magr));
 		    if(canseemon(magr))
 			pline("%s is frozen by %s.", buf, mon_nam(mdef));

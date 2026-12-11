@@ -1524,7 +1524,7 @@ struct monst *mon;
 {
 	if (mon == &youmonst) return FALSE;
 	return (boolean)(mon->msleeping || !mon->mcanmove || !mon->mcansee ||
-			 mon->mflee || (Invis && !perceives(mon->data)));
+			 mon->mflee || (Invis && !mon_sees_invis(mon)));
 }
 
 /* Function used when someone attacks someone else with an artifact

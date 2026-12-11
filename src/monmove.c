@@ -175,7 +175,8 @@ struct monst *mon;
 boolean digest_meal;
 {
 	if (mon->mhp < mon->mhpmax &&
-	    (moves % 20 == 0 || regenerates(mon->data))) mon->mhp++;
+	    (moves % 20 == 0 || regenerates(mon->data) ||
+	     mon_worn_ring(mon, RIN_REGENERATION))) mon->mhp++;
 	if (mon->mspec_used) mon->mspec_used--;
 	if (digest_meal) {
 	    if (mon->meating) mon->meating--;
@@ -294,7 +295,7 @@ int *inrange, *nearby, *scared;
 	 * running into you by accident but possibly attacking the spot
 	 * where it guesses you are.
 	 */
-	if (!mtmp->mcansee || (Invis && !perceives(mtmp->data))) {
+	if (!mtmp->mcansee || (Invis && !mon_sees_invis(mtmp))) {
 		seescaryx = mtmp->mux;
 		seescaryy = mtmp->muy;
 	} else {
@@ -451,7 +452,7 @@ struct monst *mtmp;
 	for (mt = fmon; mt; mt = mt->nmon) {
 	    if (mt == mtmp || DEADMONSTER(mt) || mt->data != &mons[rival])
 		continue;
-	    if (mt->minvis && !perceives(mtmp->data)) continue;
+	    if (mt->minvis && !mon_sees_invis(mtmp)) continue;
 	    d = dist2(mx, my, mt->mx, mt->my);
 	    if (d < best && m_cansee(mtmp, mt->mx, mt->my)) {
 		best = d;
@@ -1015,7 +1016,7 @@ not_special:
 				      (dist2(omx, omy, gx, gy) <= 36));
 
 		if (!mtmp->mcansee ||
-		    (should_see && Invis && !perceives(ptr) && rn2(11)) ||
+		    (should_see && Invis && !mon_sees_invis(mtmp) && rn2(11)) ||
 		    (youmonst.m_ap_type == M_AP_OBJECT && youmonst.mappearance == STRANGE_OBJECT) || u.uundetected ||
 		    (youmonst.m_ap_type == M_AP_OBJECT && youmonst.mappearance == GOLD_PIECE && !likes_gold(ptr)) ||
 		    (mtmp->mpeaceful && !mtmp->isshk) ||  /* allow shks to follow */
@@ -1564,7 +1565,7 @@ register struct monst *mtmp;
 	   if you haven't moved away */
 	if (mx == u.ux && my == u.uy) goto found_you;
 
-	notseen = (!mtmp->mcansee || (Invis && !perceives(mtmp->data)));
+	notseen = (!mtmp->mcansee || (Invis && !mon_sees_invis(mtmp)));
 	/* add cases as required.  eg. Displacement ... */
 	if (notseen || Underwater) {
 	    /* Xorns can smell valuable metal like gold, treat as seen */

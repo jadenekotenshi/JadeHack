@@ -3404,3 +3404,19 @@ Checked in wizard mode by level-teleporting (`^V`, `?`, the quest page of the me
 
 Checked in wizard mode by giving each item the warning property: leather gloves, high boots, a dwarvish iron helm and a long sword all say "of warning"; gauntlets of power and a cloak of protection say "and warning".  The `use` and `items` stress tests survived.
 
+## Batch 365: monsters wear rings
+
+`src/worn.c` (`m_dowear_rings()`, `mon_ring_rank()` and four small helpers), `src/monmove.c`, `src/mhitu.c`, `src/mhitm.c`, `src/mcastu.c`, `src/mon.c`, `src/dogmove.c`, `src/apply.c`, `src/artifact.c`, `src/polyself.c`, `src/uhitm.c`, `src/potion.c`, `src/dothrow.c`, `include/vision.h`, `include/extern.h`.  No data layout changed (the ring slots are the `W_RINGL`/`W_RINGR` bits of a monster's `misc_worn_check`), so saves are unaffected.
+
+Monsters that can wear armor (hands, not an animal, not mindless unless it is creation) now put on up to two rings, one per turn ("The gnome lord puts on a tungsten ring."), picked from: protection, regeneration, increase damage, increase accuracy, free action, invisibility, see invisible and poison, fire, cold, shock and acid resistance, in about that order of preference.  **Protection, increase damage and increase accuracy are worn only if enchanted above +0.**  A monster wears one ring of each kind, and skips a ring whose property it already has (a regenerating troll leaves a ring of regeneration alone, a cold-resistant monster a ring of cold resistance, an invisible one a ring of invisibility, a monster that sees invisible one of see invisible).  Monsters that lose their hands in a polymorph drop their rings.  They still have to find the rings first: only monsters that like magic items pick rings up (`M2_MAGIC`), as before.
+
+Effects:
+- **Resistances:** through `update_mon_intrinsics()` as for worn armor.  **Invisibility** makes the monster invisible ("Suddenly you cannot see the gnome lord." and the ring is identified).
+- **Protection:** the ring's enchantment improves the monster's AC in `find_mac()`; other worn rings add nothing to AC.
+- **Regeneration:** a monster with the ring heals a point every turn, like a regenerating monster (`mon_regen()`).
+- **Increase accuracy:** adds its enchantment to the monster's to-hit against the hero (`mattacku()`) and against other monsters (`mattackm()`).  **Increase damage:** adds its enchantment to every physical blow, against the hero (`hitmu()`) and other monsters (`mdamagem()`).
+- **See invisible:** `mon_sees_invis()` replaces the old species-only `perceives()` wherever a monster looks for an invisible hero or monster (movement, attacks, spell casting, displacement and so on, including `m_canseeu()`).
+- **Free action:** a monster with the ring can't be put to sleep or paralysed by a sleep ray or wand, a sleeping arrow, a potion of paralysis, a paralysing touch, a floating eye's gaze, a gelatinous cube's passive freeze, or the hero's own paralysing attacks.
+
+Tested in wizard mode with temporary hooks (removed): each requested ring on its own gnome lord was worn, and the others (adornment, searching, stealth, warning, gain strength, conflict) were not; zero and negative accuracy, damage and protection rings were not worn; a protection +3 ring took AC 10 to 7; with six rings given the gnome lord wore protection and regeneration; two rings of free action gave one worn; a troll skipped regeneration; a regenerating gnome lord went from 1 to 11 HP in 10 turns (1 without); sleep_monst returned 0 with free action and 1 without; against another monster 600 attacks hit 228 times with no ring, 494 with +9 accuracy, and damage went from 1-8 to 6-13 with +5 damage; against the hero, +5 damage raised the minimum from 1 to 5 (the wizard's cloak takes a point), and +9 accuracy raised hits from 98 of 120 to 120 of 120; a see-invisible ring let a gnome lord see an invisible hero.  The `use`, `items` and `corpse` stress tests survived.
+
