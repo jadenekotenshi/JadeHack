@@ -3332,3 +3332,14 @@ Since 1.0.0: the Elder Sign (Batch 352), the shield and ring of acid resistance 
 `src/uhitm.c` (`hmon_hitmon()`).  The Rogue's backstab (`rnd(level)` extra damage against a fleeing monster, melee only) used to be skipped whenever `u.twoweap`, because the whole "special bonuses" branch was.  The `u.twoweap` test is now only on the weapon-shattering bonus (which it always guarded), so a Rogue fighting with two weapons backstabs with each of the two hits.  The Ninja and Pirate sneak attack was never blocked by two-weapon combat.
 
 Checked in wizard mode: a level 12 Rogue with a stiletto and daggers in two-weapon combat against a fleeing, much slower giant turtle (temporary hook, removed): "You strike ... from behind!" appeared on 5 of 30 attacks.  `use` stress test survived.
+
+## Batch 356: critical hits
+
+`src/uhitm.c` (`hmon_hitmon()`), `src/weapon.c` (`weapon_dice()`, `dmgval_dice()`), `include/extern.h`.
+
+There was no critical-hit mechanic before.  Now a weapon hit (`WEAPON_CLASS` or weapon-tool, melee, thrown or fired) whose to-hit roll `dieroll` is a natural 20 is a critical hit.  Note the roll still has to hit: a natural 20 only beats the to-hit total once it is above 20, as before.
+
+- **Damage:** `dmgval_dice()` rolls just the weapon's own damage dice against that monster size (the part of `dmgval()` that precedes enchantment and bonuses, now factored out as `weapon_dice()`) and adds it once; weapons of the axe, pick-axe and hammer skills (`oc_skill` is `P_AXE`, `P_PICK_AXE` or `P_HAMMER`: axes, battle-axes, pick-axes, dwarvish mattocks, war hammers and so on) add it twice, so their dice are tripled.  Enchantment, Strength, silver, blessed, backstab, artifact and every other bonus are not repeated.  It adds nothing against what the weapon cannot hurt anyway (thick-skinned creatures versus soft weapons, shades versus non-silver weapons).
+- **Message:** "You critically hit <monster>!" replaces the usual hit message, or "<Monster> gets whacked!" for a rabite, silktail or stinkbite.
+
+Checked in wizard mode (temporary hooks, removed): a level 30 Samurai with Luck 10 against a helpless giant turtle landed 7 crits in 150 attacks (about 5%); with every hit forced to crit, the extra dice against a large monster were 2 to 6 for a pick-axe (d3, tripled), up to 15 for a fighting axe, up to 11 for a war hammer and up to 12 for a long sword (d12, doubled), and a rabite got "gets whacked!".  `use`, `items` and `corpse` stress tests survived.

@@ -224,16 +224,14 @@ struct obj *otmp;
 			 ammo_and_launcher(otmp, uwep));
 }
 
-int
-dmgval(otmp, mon)
+/* the weapon's own damage dice against a monster of this size (no
+   enchantment, no bonuses); see dmgval() */
+STATIC_OVL int
+weapon_dice(otmp, ptr)
 struct obj *otmp;
-struct monst *mon;
+struct permonst *ptr;
 {
 	int tmp = 0, otyp = otmp->otyp;
-	struct permonst *ptr = mon->data;
-	boolean Is_weapon = (otmp->oclass == WEAPON_CLASS || is_weptool(otmp));
-
-	if (otyp == CREAM_PIE) return 0;
 
 	if (bigmonst(ptr)) {
 	    if (objects[otyp].oc_wldam)
@@ -310,6 +308,41 @@ struct monst *mon;
 		case ACID_VENOM:	tmp += rnd(6); break;
 	    }
 	}
+	return tmp;
+}
+
+/* a second roll of just the weapon's damage dice, for a critical hit: none
+   of the enchantment, bonuses or special damage, and nothing against
+   creatures the weapon cannot hurt anyway */
+int
+dmgval_dice(otmp, mon)
+struct obj *otmp;
+struct monst *mon;
+{
+	struct permonst *ptr = mon->data;
+	int otyp = otmp->otyp;
+
+	if (otyp == CREAM_PIE) return 0;
+	if (objects[otyp].oc_material <= LEATHER && thick_skinned(ptr))
+	    return 0;
+	if (ptr == &mons[PM_SHADE] && objects[otyp].oc_material != SILVER &&
+		!heartseeker_shot(otmp))
+	    return 0;
+	return weapon_dice(otmp, ptr);
+}
+
+int
+dmgval(otmp, mon)
+struct obj *otmp;
+struct monst *mon;
+{
+	int tmp = 0, otyp = otmp->otyp;
+	struct permonst *ptr = mon->data;
+	boolean Is_weapon = (otmp->oclass == WEAPON_CLASS || is_weptool(otmp));
+
+	if (otyp == CREAM_PIE) return 0;
+
+	tmp = weapon_dice(otmp, ptr);
 	if (Is_weapon) {
 		tmp += otmp->spe;
 		/* negative enchantment mustn't produce negative damage */

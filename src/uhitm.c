@@ -745,6 +745,30 @@ int dieroll;
 		    tmp = dmgval(obj, mon);
 		    /* a minimal hit doesn't exercise proficiency */
 		    valid_weapon_attack = (tmp > 1);
+		    /* a natural 20 is a critical hit: the weapon's damage
+		       dice (only) are rolled a second time */
+		    if (dieroll == 20 && (obj->oclass == WEAPON_CLASS ||
+					  is_weptool(obj))) {
+			int extra = dmgval_dice(obj, mon);
+
+			/* weapons of the axe, pick-axe and hammer skills, which
+			   tend to be overlooked, have their dice tripled,
+			   not doubled */
+			if (extra > 0 && (objects[obj->otyp].oc_skill == P_AXE ||
+					  objects[obj->otyp].oc_skill == P_PICK_AXE ||
+					  objects[obj->otyp].oc_skill == P_HAMMER))
+			    extra += dmgval_dice(obj, mon);
+			if (extra > 0) {
+			    tmp += extra;
+			    if (mdat == &mons[PM_RABITE] ||
+				mdat == &mons[PM_SILKTAIL] ||
+				mdat == &mons[PM_STINKBITE])
+				pline("%s gets whacked!", Monnam(mon));
+			    else
+				You("critically hit %s!", mon_nam(mon));
+			    hittxt = TRUE;
+			}
+		    }
 		    /* pirates and ninjas: a lesser backstab with a blade
 		       against a fleeing or helpless monster */
 		    if (valid_weapon_attack && !thrown && !Upolyd &&
