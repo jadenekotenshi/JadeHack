@@ -199,6 +199,14 @@ nh_timeout()
 	}
 	if(u.ucreamed) u.ucreamed--;
 
+	/* The AC penalty from acid rain wears off all at once. */
+	if (u.uacdebuff && --u.uacdebufftime <= 0) {
+	    u.uacdebuff = 0;
+	    u.uacdebufftime = 0;
+	    find_ac();
+	    You_feel("less vulnerable.");
+	}
+
 	/* Dissipate spell-based protection. */
 	if (u.usptime) {
 	    if (--u.usptime == 0 && u.uspellprot) {

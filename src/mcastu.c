@@ -53,6 +53,14 @@ STATIC_DCL void FDECL(cast_fly,(struct monst *));
 
 extern const char * const flash_types[];	/* from zap.c */
 
+/* does your gear turn acid rain aside?  (see destroy_item()) */
+STATIC_OVL boolean
+acid_rain_protected()
+{
+	return (boolean)((EAcid_resistance != 0L ||
+			  (uarmc && uarmc->otyp == DWARVISH_CLOAK)) && rn2(10));
+}
+
 /* feedback when frustrated monster couldn't cast a spell */
 STATIC_OVL
 void
@@ -217,6 +225,41 @@ castmu(mtmp, mattk, thinks_it_foundyou, foundyou)
 	int	dmg, ml = mtmp->m_lev;
 	int ret;
 	int spellnum = 0;
+
+	/* acid rain is an innate power, not a learned spell: no spell to
+	   choose, no fumbling, and it just waits out its cooldown */
+	if (mattk->adtyp == AD_RAIN) {
+	    if (!foundyou || mtmp->mcan || mtmp->mspec_used || !ml)
+		return 0;
+	    mtmp->mspec_used = 4;
+	    nomul(0, 0);
+	    pline("Acid rains down on you!");
+	    dmg = d(1, 8);
+	    if (Half_spell_damage) dmg = (dmg+1) / 2;
+	    if (how_resistant(ACID_RES) == 100) {
+		shieldeff(u.ux, u.uy);
+		pline("But the acid doesn't harm you.");
+		monstseesu(M_SEEN_ACID);
+		dmg = 0;
+	    } else
+		dmg = resist_reduce(dmg, ACID_RES);
+	    /* your armor weakens a little more, for longer */
+	    if (u.uacdebuff < 5) u.uacdebuff++;
+	    u.uacdebufftime += d(4, 4);
+	    find_ac();
+	    You_feel("vulnerable.");
+	    /* the acid sometimes eats at what you wear and wield; as for
+	       other elemental attacks, extrinsic acid resistance or a worn
+	       dwarvish cloak turns it aside nine times in ten */
+	    if (!rn2(20) && !acid_rain_protected())
+		(void) hurtarmor(AD_ACID);
+	    if (!rn2(20) && !acid_rain_protected()) {
+		if (uwep) (void) _erode_obj(uwep, AD_ACID);
+		if (u.twoweap && uswapwep) (void) _erode_obj(uswapwep, AD_ACID);
+	    }
+	    if (dmg) mdamageu(mtmp, dmg);
+	    return 1;
+	}
 
 	/* Three cases:
 	 * -- monster is attacking you.  Search for a useful spell.

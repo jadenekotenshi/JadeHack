@@ -792,6 +792,7 @@ u_init_roll()
 	    u.uenmax = 5;
 	u.uen = u.uenmax;
 	u.uspellprot = 0;
+	u.uacdebuff = u.uacdebufftime = 0;
 	adjabil(0,1);
 	u.ulevel = u.ulevelmax = 1;
 

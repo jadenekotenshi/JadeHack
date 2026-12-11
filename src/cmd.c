@@ -1211,6 +1211,8 @@ int final;	/* 0 => still in progress; 1 => over, survived; 2 => dead */
 	}
 	if (elder_sign_carried())
 	    you_are("warded against the eldritch by the Elder Sign");
+	if (u.uacdebuff)
+	    you_are("vulnerable to attacks");
 	if (u.uspellprot || Protection) {
 	    int prot = 0;
 
@@ -1586,6 +1588,8 @@ int final;
 	}
 	if (elder_sign_carried())
 	    dump("  ", "You were warded against the eldritch by the Elder Sign");
+	if (u.uacdebuff)
+	    dump(youwere, "vulnerable to attacks");
 	if (u.uspellprot || Protection) {
 	    int prot = 0;
 

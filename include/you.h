@@ -345,6 +345,8 @@ struct you {
 	uchar	uspellprot;		/* protection by SPE_PROTECTION */
 	uchar	usptime;		/* #moves until uspellprot-- */
 	uchar	uspmtime;		/* #moves between uspellprot-- */
+	uchar	uacdebuff;		/* AC penalty from acid rain, 0 to 5 */
+	int	uacdebufftime;		/* #moves until the penalty ends */
 	int	uhp,uhpmax;
 	int	uen, uenmax;		/* magical energy - M. Stephenson */
 	int ugangr;			/* if the gods are angry at you */

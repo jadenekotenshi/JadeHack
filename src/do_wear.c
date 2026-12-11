@@ -2116,6 +2116,7 @@ find_ac()
 	if(uright && uright->otyp == RIN_PROTECTION) uac -= uright->spe;
 	if (HProtection & INTRINSIC) uac -= u.ublessed;
 	uac -= u.uspellprot;
+	uac += u.uacdebuff;		/* acid rain weakens your armor */
 	uac += dex_ac_mod(ACURR(A_DEX));
 	/* a witch's hat is worth a point more on a witch */
 	if (uarmh && uarmh->otyp == WITCH_S_HAT && Role_if(PM_WITCH)) uac -= 1;

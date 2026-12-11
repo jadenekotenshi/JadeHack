@@ -28,7 +28,6 @@ STATIC_DCL void FDECL(mswings,(struct monst *,struct obj *));
 STATIC_DCL void FDECL(wildmiss, (struct monst *,struct attack *));
 STATIC_DCL int FDECL(mon_scream, (struct monst*,struct attack*));
 
-STATIC_DCL void FDECL(hurtarmor,(int));
 STATIC_DCL void FDECL(hitmsg,(struct monst *,struct attack *));
 
 /* See comment in mhitm.c.  If we use this a lot it probably should be */
@@ -772,7 +771,12 @@ mattacku(mtmp)
 			}
 			break;
 		case AT_MAGC:
-			if (range2)
+			if (mattk->adtyp == AD_RAIN) {
+			    /* acid rain falls on you from any distance, so
+			       long as the caster can see you */
+			    if (!range2 || m_canseeu(mtmp))
+				sum[i] = castmu(mtmp, mattk, TRUE, foundyou);
+			} else if (range2)
 			    sum[i] = buzzmu(mtmp, mattk);
 			else {
 			    if (foundyou)
@@ -823,7 +827,7 @@ mattacku(mtmp)
  * helper function for some compilers that have trouble with hitmu
  */
 
-STATIC_OVL void
+void
 hurtarmor(attk)
 int attk;
 {
