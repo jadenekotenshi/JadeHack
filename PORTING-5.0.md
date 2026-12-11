@@ -3361,3 +3361,9 @@ Checked by starting Priests in wizard mode: every one had a blessed healing book
 `src/objects.c`.  The early game was stingy with identify, so each of the other 27 scrolls that can be generated (blank paper included, mail never is) gives up 1 point of probability and the scroll of identify takes the 27: its probability goes from 93 to 120 (9.3% to 12.0% of random scrolls), and the scroll class still sums to 1000.  Only generation odds change, so saves and bones are unaffected.
 
 Checked: 40000 random scrolls in wizard mode gave 4956 identify (12.4%) and 223 punishment (0.56%, expected 0.6%); `items` stress test survived.
+
+## Batch 360: fewer bad amulets
+
+`src/objects.c`.  The three bad amulets each lose 20 points of probability: **strangulation 95 to 75, restful sleep 95 to 75, change 90 to 70**.  The 60 points go 20 each to **power 90 to 110, guarding 75 to 95 and wound closure 70 to 90**.  The amulet class still sums to 1000; only generation odds change, so saves and bones are unaffected.
+
+Checked with 40000 random amulets in wizard mode: power 4289 (11.0% expected), guarding 3846 (9.5%), wound closure 3654 (9.0%), strangulation 2974 (7.5%), restful sleep 2979 (7.5%), change 2791 (7.0%); `items` stress test survived.
