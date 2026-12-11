@@ -3367,3 +3367,7 @@ Checked: 40000 random scrolls in wizard mode gave 4956 identify (12.4%) and 223 
 `src/objects.c`.  The three bad amulets each lose 20 points of probability: **strangulation 95 to 75, restful sleep 95 to 75, change 90 to 70**.  The 60 points go 20 each to **power 90 to 110, guarding 75 to 95 and wound closure 70 to 90**.  The amulet class still sums to 1000; only generation odds change, so saves and bones are unaffected.
 
 Checked with 40000 random amulets in wizard mode: power 4289 (11.0% expected), guarding 3846 (9.5%), wound closure 3654 (9.0%), strangulation 2974 (7.5%), restful sleep 2979 (7.5%), change 2791 (7.0%); `items` stress test survived.
+
+## Batch 361: version number on the splash screen
+
+`win/curses/cursinit.c`, `win/tty/wintty.c`.  The start-up splash now shows the version ("  Version 1.0.1", from `version_string()`, so it follows `patchlevel.h`) on a line under the copyright banner, in the curses interface (below the logo, above "Press a key") and in the tty start-up banner.  Checked by starting the game with `windowtype:curses`: the line shows under "See license for details."

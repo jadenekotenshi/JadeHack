@@ -322,6 +322,12 @@ char** argv;
     tty_putstr(BASE_WINDOW, 0, COPYRIGHT_BANNER_A);
     tty_putstr(BASE_WINDOW, 0, COPYRIGHT_BANNER_B);
     tty_putstr(BASE_WINDOW, 0, COPYRIGHT_BANNER_C);
+    {
+	char vbuf[BUFSZ], vline[BUFSZ];
+
+	Sprintf(vline, "  Version %s", version_string(vbuf));
+	tty_putstr(BASE_WINDOW, 0, vline);
+    }
     tty_putstr(BASE_WINDOW, 0, "");
     tty_display_nhwindow(BASE_WINDOW, FALSE);
 }

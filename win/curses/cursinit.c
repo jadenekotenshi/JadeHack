@@ -644,6 +644,13 @@ curses_display_splash_window()
     mvaddstr(y_start, x_start, COPYRIGHT_BANNER_D);
     y_start++;
 #endif
+    {   /* the version number, under the banner */
+        char vbuf[BUFSZ], vline[BUFSZ];
+
+        Sprintf(vline, "  Version %s", version_string(vbuf));
+        mvaddstr(y_start, x_start, vline);
+        y_start++;
+    }
     curses_toggle_color_attr(stdscr, MORECOLOR, NONE, ON);
     mvaddstr(y_start, x_start, "  Press a key.  >>");
     curses_toggle_color_attr(stdscr, MORECOLOR, NONE, OFF);
