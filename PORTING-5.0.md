@@ -3355,3 +3355,9 @@ Checked in wizard mode (temporary hook, removed): in one game, with the special 
 `src/u_init.c`.  A Priest used to start with two random spellbooks (level 3 or lower, random beatitude) from the schools the Priest is not restricted in.  Now the starting spellbooks are a **blessed spellbook of healing** plus **two random blessed books** from those same schools (clerical, divination, healing, attack and matter; escape and enchantment are restricted for Priests, `Skill_P`), never a second book of healing.  The only changes are the guaranteed healing book, blessing on all three and the exclusion of a duplicate healing book.
 
 Checked by starting Priests in wizard mode: every one had a blessed healing book and two other blessed books (cure blindness, create monster, light, obtain food, remove curse, stone to flesh, extra healing, force bolt, chain lightning, magic missile, create familiar, clairvoyance, restore ability, detect unseen and identify turned up; none from the escape or enchantment schools).  `use` and `items` stress tests survived.
+
+## Batch 359: more scrolls of identify
+
+`src/objects.c`.  The early game was stingy with identify, so each of the other 27 scrolls that can be generated (blank paper included, mail never is) gives up 1 point of probability and the scroll of identify takes the 27: its probability goes from 93 to 120 (9.3% to 12.0% of random scrolls), and the scroll class still sums to 1000.  Only generation odds change, so saves and bones are unaffected.
+
+Checked: 40000 random scrolls in wizard mode gave 4956 identify (12.4%) and 223 punishment (0.56%, expected 0.6%); `items` stress test survived.
