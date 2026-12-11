@@ -3398,3 +3398,9 @@ Tested in wizard mode with temporary hooks: with each ring worn the hunger over 
 
 Checked in wizard mode by level-teleporting (`^V`, `?`, the quest page of the menu) to `Pir-goal` and `Brd-goal` and listing the monsters' inventories: Blackbeard's Ghost and Aglaope each hold a Bell of Opening.  `grep` over `dat/*.des` shows all 17 roles' goal levels now place one.  The `use` stress test survived.
 
+## Batch 364: "of warning" on plain pairs of gloves and boots
+
+`src/objnam.c`, `oprop_suffix()`.  A known object property is written " and <property>" after a name that already has an " of " in it ("cloak of protection and warning") and " of <property>" otherwise ("long sword of warning").  The test looked at the whole name, so the "pair of" in "pair of leather gloves" and "pair of high boots" counted, and those read "pair of leather gloves **and** warning".  The leading "pair of " is now skipped, so plain pairs say "pair of leather gloves of warning" while "pair of gauntlets of power and warning" is unchanged.
+
+Checked in wizard mode by giving each item the warning property: leather gloves, high boots, a dwarvish iron helm and a long sword all say "of warning"; gauntlets of power and a cloak of protection say "and warning".  The `use` and `items` stress tests survived.
+

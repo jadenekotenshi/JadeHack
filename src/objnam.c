@@ -259,7 +259,10 @@ struct obj *obj;
 	};
 	int i;
 	boolean armor = (obj->oclass == ARMOR_CLASS);
-	boolean has_of = (strstri(buf, " of ") != 0);
+	/* "pair of leather gloves" is not an "of" name; "pair of gauntlets of
+	   power" is */
+	boolean has_of = (strstri(!strncmp(buf, "pair of ", 8) ? buf + 8 : buf,
+				  " of ") != 0);
 	long p = obj->oprops & obj->oprops_known;
 
 	for (i = 0; i < SIZE(pn); i++)
