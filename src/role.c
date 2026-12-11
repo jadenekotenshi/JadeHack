@@ -98,7 +98,7 @@ const struct Role roles[] = {
 	/* Init   Lower  Higher */
 	{ 10, 0,  0,10,  1, 0 },	/* Hit points */
 	{  1, 4,  0, 1,  0, 2 },10,	/* Energy */
-	10, 3,-1, 2,  6, A_CHA, SPE_SLEEP,   -4
+	10, 3,-1, 2,  6, A_CHA, SPE_CAUSE_FEAR,   -4
 },
 {	{"Caveman", "Cavewoman"}, {
 	{"Troglodyte",  0},

@@ -3343,3 +3343,9 @@ There was no critical-hit mechanic before.  Now a weapon hit (`WEAPON_CLASS` or 
 - **Message:** "You critically hit <monster>!" replaces the usual hit message, or "<Monster> gets whacked!" for a rabite, silktail or stinkbite.
 
 Checked in wizard mode (temporary hooks, removed): a level 30 Samurai with Luck 10 against a helpless giant turtle landed 7 crits in 150 attacks (about 5%); with every hit forced to crit, the extra dice against a large monster were 2 to 6 for a pick-axe (d3, tripled), up to 15 for a fighting axe, up to 11 for a war hammer and up to 12 for a long sword (d12, doubled), and a rabite got "gets whacked!".  `use`, `items` and `corpse` stress tests survived.
+
+## Batch 357: the Bard's special spell is Cause Fear
+
+`src/role.c`.  The Bard's `spelspec` (the one spell it casts with a bonus, `spelsbon` of -4 off the casting penalty and a lighter shield penalty) is now **Cause Fear** (level 3) instead of Sleep (level 1), which was easy enough already.  The Bard still starts with the spellbook of sleep.
+
+Checked in wizard mode (temporary hook, removed): in one game, with the special spell switched at run time, a new Bard's Cause Fear failed 100% with Sleep special and 97% with Cause Fear special.  `use` and `items` stress tests survived.
