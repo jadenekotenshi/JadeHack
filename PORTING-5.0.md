@@ -3420,3 +3420,10 @@ Effects:
 
 Tested in wizard mode with temporary hooks (removed): each requested ring on its own gnome lord was worn, and the others (adornment, searching, stealth, warning, gain strength, conflict) were not; zero and negative accuracy, damage and protection rings were not worn; a protection +3 ring took AC 10 to 7; with six rings given the gnome lord wore protection and regeneration; two rings of free action gave one worn; a troll skipped regeneration; a regenerating gnome lord went from 1 to 11 HP in 10 turns (1 without); sleep_monst returned 0 with free action and 1 without; against another monster 600 attacks hit 228 times with no ring, 494 with +9 accuracy, and damage went from 1-8 to 6-13 with +5 damage; against the hero, +5 damage raised the minimum from 1 to 5 (the wizard's cloak takes a point), and +9 accuracy raised hits from 98 of 120 to 120 of 120; a see-invisible ring let a gnome lord see an invisible hero.  The `use`, `items` and `corpse` stress tests survived.
 
+## Release 1.0.3
+
+`include/patchlevel.h` is now **JadeHack 1.0.3** (`PATCHLEVEL 3`) and `VERSION_COMPATIBILITY` is `0x01000300L`: the three new rings add objects, so **saves and bones from 1.0.2 and earlier will not load** (the game already refused them because the object count changed; the new marker makes the refusal explicit).  The install directory names that follow the version are `jadehack-1.0.3` in `config.h`, `sys/unix/Makefile.src`, `sys/unix/Makefile.top`, `install-to-chroot.sh` and `jadehack.nsi` (installer `jadehack-1.0.3_setup.exe`); `README` and `NEWFEATURES.md` say 1.0.3, with 505 objects.
+
+Since 1.0.2: rings of celerity, carrying and energy (Batch 362), the Bell of Opening for the Pirate and Bard quests (363), "of warning" on plain pairs of gloves and boots (364) and monsters wearing rings (365).  The OS/2 makefile needs no change: no new level files were added.
+
+Tested with a clean rebuild of the build tree: the banner reads "JadeHack Version 1.0.3", and the `use`, `items` and `corpse` stress tests passed.

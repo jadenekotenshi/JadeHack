@@ -96,7 +96,7 @@ Interface
 B.  What JadeHack adds
 ----------------------
 
-Version: JadeHack 1.0.2, derived from SporkHack 0.7.0 (include/patchlevel.h).
+Version: JadeHack 1.0.3, derived from SporkHack 0.7.0 (include/patchlevel.h).
 
 Ported from NetHack 3.6.x and 5.0 (see PORTING-5.0.md for the full list):
   * Several hundred crash, memory safety and bug fixes (pline and option
