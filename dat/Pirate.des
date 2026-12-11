@@ -286,7 +286,9 @@ REGION:(00,00,75,17),unlit,"ordinary"
 STAIR:(06,05),up
 NON_DIGGABLE:(00,00,75,17)
 OBJECT:('(',"chest"),(38,09),blessed,0,NAME:"The Treasury of Proteus"
-MONSTER:('@',"Blackbeard's Ghost"),(38,09)
+MONSTER:('@',"Blackbeard's Ghost"),(38,09) {
+  OBJECT:('(', "Bell of Opening"),uncursed
+}
 GOLD:475,(41,10)
 GOLD:245,(36,09)
 GOLD:887,(43,08)

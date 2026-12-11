@@ -256,6 +256,7 @@ DOOR:random,(54,05)
 DOOR:random,(55,11)
 OBJECT:('(',"wooden harp"),(30,08),blessed,0,NAME:"The Lyre of Orpheus"
 MONSTER:('n',"Aglaope"),(30,08),asleep {
+  OBJECT:('(', "Bell of Opening"),uncursed
   OBJECT:('[',"water walking boots")
 }
 LOOP [8 + 1d6] {

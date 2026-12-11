@@ -3392,3 +3392,9 @@ Tested with a clean rebuild of the build tree: the banner reads "JadeHack Versio
 
 Tested in wizard mode with temporary hooks: with each ring worn the hunger over 200 turns was 310 for celerity, energy and regeneration alike (200 without any ring); celerity gave Very_fast and the on/off messages; energy set Energy_regeneration; a +3 ring of carrying took a 725 capacity to 833, and a -4 one to 580; reading a blessed scroll of charging on a worn +1 ring made it +3 and the capacity rose from 682 to 747; all four sink messages showed; 30000 random rings gave about 810 of each new kind (probabilities 27 each).  A clean rebuild passed the `use` and `items` stress tests.
 
+## Batch 363: the Pirate and Bard quests now give the Bell of Opening
+
+`dat/Pirate.des`, `dat/Bard.des`.  Every other role's quest nemesis carries the Bell of Opening (the Invocation needs it, and the leader's text says "the silver bell which was hoarded by <nemesis>"), but **Blackbeard's Ghost and Aglaope never had one**, so a Pirate or Bard who killed the nemesis could not get the Bell at all.  Each now carries `OBJECT:('(', "Bell of Opening"),uncursed` in its inventory, as the other goal levels do.  Only quest levels generated from now on are affected; a goal level already visited stays as it was.
+
+Checked in wizard mode by level-teleporting (`^V`, `?`, the quest page of the menu) to `Pir-goal` and `Brd-goal` and listing the monsters' inventories: Blackbeard's Ghost and Aglaope each hold a Bell of Opening.  `grep` over `dat/*.des` shows all 17 roles' goal levels now place one.  The `use` stress test survived.
+
