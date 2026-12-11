@@ -1,4 +1,4 @@
-# JadeHack 1.0.1: what is new
+# JadeHack 1.0.2: what is new
 
 JadeHack is SporkHack (itself a NetHack 3.4.3 variant) with a large amount of
 material ported from NetHack 5.0 and other variants (SLASH'EM, SlashTHEM,
@@ -9,7 +9,7 @@ source at the time of writing, and `PORTING-5.0.md` has the full design notes
 for every change ("Batch N" below refers to its sections).
 
 Counts against the SporkHack baseline: monsters 404 to 564 (about 160 new),
-artifacts 38 to 74, objects 428 to 502 (counts as of 1.0.1), seven new dungeon branches, and four new
+artifacts 38 to 74, objects 428 to 502 (counts as of 1.0.2), seven new dungeon branches, and four new
 roles (Bard, Pirate, Ninja, Witch) with their quests.
 
 **Save compatibility:** the monster, object and artifact tables changed many

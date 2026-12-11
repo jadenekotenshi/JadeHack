@@ -2,13 +2,13 @@
 /* Copyright (c) Stichting Mathematisch Centrum, Amsterdam, 1985. */
 /* NetHack may be freely redistributed.  See license for details. */
 
-/* JadeHack 1.0.1 (derived from SporkHack 0.7.0) */
+/* JadeHack 1.0.2 (derived from SporkHack 0.7.0) */
 #define VERSION_MAJOR	1
 #define VERSION_MINOR	0
 /*
  * PATCHLEVEL is updated for each release.
  */
-#define PATCHLEVEL	1
+#define PATCHLEVEL	2
 /*
  * Incrementing EDITLEVEL can be used to force invalidation of old bones
  * and save files.

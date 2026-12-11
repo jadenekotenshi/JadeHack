@@ -3371,3 +3371,11 @@ Checked with 40000 random amulets in wizard mode: power 4289 (11.0% expected), g
 ## Batch 361: version number on the splash screen
 
 `win/curses/cursinit.c`, `win/tty/wintty.c`.  The start-up splash now shows the version ("  Version 1.0.1", from `version_string()`, so it follows `patchlevel.h`) on a line under the copyright banner, in the curses interface (below the logo, above "Press a key") and in the tty start-up banner.  Checked by starting the game with `windowtype:curses`: the line shows under "See license for details."
+
+## Release 1.0.2
+
+`include/patchlevel.h` is now **JadeHack 1.0.2** (`PATCHLEVEL 2`).  `VERSION_COMPATIBILITY` stays `0x01000100L`: nothing in the object, monster, artifact or level tables changed since 1.0.1, so **saves and bones from 1.0.1 still load**.  The install directory names that follow the version are `jadehack-1.0.2` in `config.h`, `sys/unix/Makefile.src`, `sys/unix/Makefile.top`, `install-to-chroot.sh` and `jadehack.nsi` (installer `jadehack-1.0.2_setup.exe`); `README` and `NEWFEATURES.md` say 1.0.2.
+
+Since 1.0.1: critical hits on a natural 20 (Batch 356), the Rogue's backstab while two-weaponing (355), the Bard's special spell now Cause Fear (357), the Priest's starting spellbooks (358), more scrolls of identify (359), fewer bad amulets (360) and the version number on the splash screen (361).  The OS/2 makefile needs no change: no new level files were added.
+
+Tested with a clean rebuild of the build tree: the banner reads "JadeHack Version 1.0.2", and the `use`, `items` and `corpse` stress tests passed.
