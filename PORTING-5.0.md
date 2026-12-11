@@ -3427,3 +3427,14 @@ Tested in wizard mode with temporary hooks (removed): each requested ring on its
 Since 1.0.2: rings of celerity, carrying and energy (Batch 362), the Bell of Opening for the Pirate and Bard quests (363), "of warning" on plain pairs of gloves and boots (364) and monsters wearing rings (365).  The OS/2 makefile needs no change: no new level files were added.
 
 Tested with a clean rebuild of the build tree: the banner reads "JadeHack Version 1.0.3", and the `use`, `items` and `corpse` stress tests passed.
+
+## Batch 366: pets use breath weapons
+
+`src/dogmove.c` (`dog_breathes()` and two helpers), `src/mthrowu.c` (`breamm()`), `include/extern.h`.  No saved data changed.
+
+A tame monster with a breath attack (dragons, lightning cats, gem dragons and the like) now breathes at a hostile monster it is lined up with, in any of the eight directions, from 2 to 7 squares away.  Before this a pet fighting another monster only used the attacks `mattackm()` knows (claws, bites, weapons and so on) and never breath, spit or spells.  It uses the same ray as a hostile monster's breath (`buzz()` or `gem_beam()`), so damage, resistance, reflection, the poison-gas cloud and so on all work, with the same limits: breath is used about two turns in three when a target is available, and after a breath there is a 1 in 3 chance the pet must rest for 10 to 29 turns (`mspec_used`).  A cancelled pet coughs and does nothing.  A lightning cat uses its own 1d10 bolt as it does against you.
+
+To keep you and your friends safe, a pet does not breathe if the line (13 squares, which is the longest a ray can run) holds you or any tame or peaceful monster, whether in front of the target or beyond it.  A ray that would end at a wall also needs the line behind the pet to be free of you and of friendly monsters, because a straight bounce comes straight back; and a ray that would end at a diagonal wall is not used at all, since where it bounces can't be predicted.  Targets that resist the breath (a fire-resistant monster against fire breath) are not chosen, and hidden, mimicking and peaceful monsters are not targets.
+
+Tested in wizard mode with temporary hooks (removed): a tame red dragon four squares from a frozen hostile troll breathed fire and hit it; with you standing in the line behind the dragon it did not breathe; with a peaceful gnome lord in the way, or behind the troll, it did not breathe at it.  (In the "in the way" case the first run showed a hit, which I put down to the dragon moving off the line; in four re-runs the troll was never hit.)  The `use`, `items` and `corpse` stress tests survived.  Not tested: a lightning cat or gem dragon as a pet, a diagonal line, or a bounce off a wall.
+

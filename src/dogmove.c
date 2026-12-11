@@ -521,6 +521,105 @@ int after, udist, whappr;
 }
 
 /* return 0 (no move), 1 (move) or 2 (dead) */
+/* does the breath `typ' do the monster `mon' any harm? */
+STATIC_OVL boolean
+breath_harms(mon, typ)
+struct monst *mon;
+int typ;
+{
+	switch (typ) {
+	case AD_MAGM: return !resists_magm(mon);
+	case AD_FIRE: return !resists_fire(mon);
+	case AD_COLD: return !resists_cold(mon);
+	case AD_SLEE: return !resists_sleep(mon);
+	case AD_DISN: return !resists_disint(mon);
+	case AD_ELEC: return !resists_elec(mon);
+	case AD_DRST: return !resists_poison(mon);
+	case AD_ACID: return !resists_acid(mon);
+	}
+	return TRUE;	/* rainbow and gem breath: let it try */
+}
+
+/* is the square (x,y) occupied by something a breath must not touch: you,
+   or a monster that is tame or peaceful? */
+STATIC_OVL boolean
+breath_friend_at(x, y)
+int x, y;
+{
+	struct monst *m;
+
+	if (x == u.ux && y == u.uy) return TRUE;
+	m = m_at(x, y);
+	return (boolean)(m && (m->mtame || m->mpeaceful));
+}
+
+/*
+ * A pet with a breath weapon breathes at a hostile monster it is lined up
+ * with.  The line must not hold you or any tame or peaceful monster, in
+ * front of or (for a ray that bounces straight back) behind the pet, and a
+ * ray that would hit a wall on a diagonal is not used (its bounce can't be
+ * predicted).  Returns TRUE if the pet used its turn breathing.
+ */
+STATIC_OVL boolean
+dog_breathes(mtmp)
+struct monst *mtmp;
+{
+	struct attack *mattk = (struct attack *)0;
+	int i, d, k, ndirs = 0, bdx = 0, bdy = 0;
+
+	for (i = 0; i < NATTK; i++)
+	    if (mtmp->data->mattk[i].aatyp == AT_BREA) {
+		mattk = &mtmp->data->mattk[i];
+		break;
+	    }
+	if (!mattk || mtmp->mcan || mtmp->mspec_used || !mtmp->mcanmove ||
+	    mtmp->msleeping || mtmp->mconf || u.uswallow || mtmp == u.usteed ||
+	    !rn2(3))
+	    return FALSE;
+
+	for (d = 0; d < 8; d++) {
+	    int dx = xdir[d], dy = ydir[d];
+	    int x = mtmp->mx, y = mtmp->my;
+	    boolean found = FALSE, bad = FALSE, hitwall = FALSE;
+	    int typ = (mattk->adtyp == AD_RBRE) ? 0 : mattk->adtyp;
+
+	    for (k = 1; k <= 13; k++) {
+		struct monst *m;
+
+		x += dx; y += dy;
+		if (!isok(x, y) || !ZAP_POS(levl[x][y].typ) ||
+		    closed_door(x, y)) {
+		    hitwall = TRUE;
+		    break;
+		}
+		if (breath_friend_at(x, y)) { bad = TRUE; break; }
+		m = m_at(x, y);
+		if (m && k >= 2 && k < BOLT_LIM && !found && !m->mundetected &&
+		    !m->m_ap_type && !m->mpeaceful && !m->mtame &&
+		    (typ == 0 || breath_harms(m, typ)))
+		    found = TRUE;
+	    }
+	    if (!found || bad) continue;
+	    if (hitwall) {
+		/* a bounce off a diagonal wall can go anywhere; one off a
+		   straight wall comes back along the line */
+		if (dx && dy) continue;
+		x = mtmp->mx; y = mtmp->my;
+		for (k = 1; k <= 13; k++) {
+		    x -= dx; y -= dy;
+		    if (!isok(x, y) || !ZAP_POS(levl[x][y].typ) ||
+			closed_door(x, y))
+			break;
+		    if (breath_friend_at(x, y)) { bad = TRUE; break; }
+		}
+		if (bad) continue;
+	    }
+	    if (!rn2(++ndirs)) { bdx = dx; bdy = dy; }
+	}
+	if (!ndirs) return FALSE;
+	return (boolean)(breamm(mtmp, mattk, bdx, bdy) != 0);
+}
+
 int
 dog_move(mtmp, after)
 register struct monst *mtmp;
@@ -581,6 +680,9 @@ register int after;	/* this is extra fast monster movement */
 	    whappr = (monstermoves - edog->whistletime < 5);
 	} else
 	    whappr = 0;
+
+	/* a pet with a breath weapon uses it on a hostile in line */
+	if (!mtmp->isminion && dog_breathes(mtmp)) return 0;
 
 	appr = dog_goal(mtmp, has_edog ? edog : (struct edog *)0,
 							after, udist, whappr);

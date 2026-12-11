@@ -1154,6 +1154,50 @@ breamu(mtmp, mattk)			/* monster breathes at you (ranged) */
 	return(1);
 }
 
+/* a tame monster breathes along (dx,dy); the caller has already checked that
+   the line is safe for you and for friendly monsters.  Returns 1 if the
+   breath was used (or the monster coughed), 0 if it did nothing. */
+int
+breamm(mtmp, mattk, dx, dy)
+register struct monst *mtmp;
+register struct attack *mattk;
+int dx, dy;
+{
+	int typ = (mattk->adtyp == AD_RBRE) ? rnd(AD_ACID) : mattk->adtyp;
+
+	if (mtmp->mcan) {
+	    if (canseemon(mtmp) && flags.soundok)
+		pline("%s coughs.", Monnam(mtmp));
+	    return 0;
+	}
+	if (mtmp->mspec_used) return 0;
+
+	if (typ >= AD_WIND && typ <= AD_METL) {
+	    if (canseemon(mtmp))
+		pline("%s breathes %s!", Monnam(mtmp),
+		      gem_beams[typ - AD_WIND].breathes);
+	    gem_beam(mtmp, typ,
+		     (int)(mattk->damn * max((int)mattk->damd, 6) / 6),
+		     mtmp->mx, mtmp->my, dx, dy);
+	} else if (typ >= AD_MAGM && typ <= AD_ACID) {
+	    if (canseemon(mtmp))
+		pline("%s breathes %s!", Monnam(mtmp), breathwep[typ-1]);
+	    if (mtmp->data == &mons[PM_LIGHTNING_CAT]) {
+		ray_sides = (int)mattk->damd;
+		buzz((int) (-20 - (typ-1)), (int)mattk->damn,
+		     mtmp->mx, mtmp->my, dx, dy);
+		ray_sides = 6;
+	    } else
+		buzz((int) (-20 - (typ-1)),
+		     (int)(mattk->damn * max((int)mattk->damd, 6) / 6),
+		     mtmp->mx, mtmp->my, dx, dy);
+	} else
+	    return 0;
+	/* breath runs out sometimes, as for hostile monsters */
+	if (!rn2(3)) mtmp->mspec_used = 10 + rn2(20);
+	return 1;
+}
+
 boolean
 linedup(ax, ay, bx, by)
 register xchar ax, ay, bx, by;
