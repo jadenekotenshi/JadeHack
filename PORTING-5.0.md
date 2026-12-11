@@ -3451,3 +3451,11 @@ The silktail gets a second attack, `ATTK(AT_MAGC, AD_RAIN, 1, 8)`, after its bit
 
 Tested in wizard mode with temporary hooks (removed): a silktail next to the hero cast every fourth turn; the penalty went 1, 2, 3, 4, 5 (AC 7 to 8, 9, 10, 11, 12) and held at 5 while the timer kept growing (10, 23, 36, 45, ... 76); with acid resistance the first cast did no damage and still added the penalty; from two squares away the silktail cast without biting, then waited out its cooldown; over 1500 casts at an iron helm and a dagger the armor corroded 73 times and the dagger 71 (about 5% each), and over 4000 casts with a dwarvish cloak 11 and 19 (about 0.3% and 0.5%).  The `use`, `items` and `corpse` stress tests survived.  Not tested: the cure with extrinsic acid resistance specifically (it takes the same path as the cloak), the "less vulnerable" message on expiry in a live game, two-weapon corrosion, or a silktail's changed difficulty in level generation.
 
+## Release 1.0.4
+
+`include/patchlevel.h` is now **JadeHack 1.0.4** (`PATCHLEVEL 4`) and `VERSION_COMPATIBILITY` is `0x01000400L`: acid rain adds saved fields to `struct you`, so **saves and bones from 1.0.3 and earlier will not load**.  The install directory names that follow the version are `jadehack-1.0.4` in `config.h`, `sys/unix/Makefile.src`, `sys/unix/Makefile.top`, `install-to-chroot.sh` and `jadehack.nsi` (installer `jadehack-1.0.4_setup.exe`); `README` and `NEWFEATURES.md` say 1.0.4.
+
+Since 1.0.3: pets use breath weapons (Batch 366) and silktails cast acid rain (367).  The object count is unchanged at 505.  The OS/2 makefile needs no change: no new level files were added.
+
+Tested with a clean rebuild of the build tree: the banner reads "JadeHack Version 1.0.4", and the `use`, `items` and `corpse` stress tests passed.
+
