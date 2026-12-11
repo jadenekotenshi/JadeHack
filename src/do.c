@@ -422,6 +422,13 @@ giveback:
 	    case RIN_WITCHCRAFT:
 		pline_The("water in the sink bubbles like a cauldron.");
 		break;
+	    case RIN_CELERITY:
+		pline_The("water flow seems faster now.");
+		break;
+	    case RIN_CARRYING:
+		pline_The("water flow seems %s robust now.",
+			(obj->spe<0) ? "less" : "more");
+		break;
 	    case RIN_WIZARDRY:
 		pline_The("water flow seems %s now.",
 			obj->cursed ? "mundane" : "arcane");
@@ -469,6 +476,9 @@ giveback:
 		    break;
 		case RIN_REGENERATION:
 		    pline_The("sink looks as good as new.");
+		    break;
+		case RIN_ENERGY:
+		    pline_The("water glows.");
 		    break;
 		case RIN_INVISIBILITY:
 		    You("don't see anything happen to the sink.");

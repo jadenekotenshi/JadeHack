@@ -717,6 +717,14 @@ RING("witchcraft", 0, "alexandrite",        100, 1, 0, 8, GEMSTONE, CLR_BRIGHT_G
 /* JadeHack: another new object at the end of the ring class; rare (see
    o_init.c) */
 RING("acid resistance", ACID_RES, "tungsten", 150, 1, 0, 7, METAL, HI_METAL),
+/* JadeHack: three more new objects at the end of the ring class: very fast
+   as an extrinsic, a bigger or smaller carrying capacity (enchantable), and
+   faster energy regeneration.  Celerity and energy cost extra hunger, as a
+   ring of regeneration does (see gethungry() in eat.c). */
+RING("celerity", FAST, "palladium",         200, 1, 0, 5, METAL, HI_METAL),
+RING("carrying", 0, "spinel",               150, 1, 1, 8, GEMSTONE, CLR_RED),
+RING("energy", ENERGY_REGENERATION, "crystal",
+					    150, 1, 0, 7, GLASS, HI_GLASS),
 #undef RING
 
 /* amulets ... - THE Amulet comes last because it is special */

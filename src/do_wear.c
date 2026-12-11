@@ -980,7 +980,26 @@ register struct obj *obj;
 	case RIN_FREE_ACTION:                
 	case RIN_SLOW_DIGESTION:
 	case RIN_SUSTAIN_ABILITY:
+	case RIN_ENERGY:
 	case MEAT_RING:
+		break;
+	case RIN_CELERITY:
+		/* like speed boots: very fast, extrinsically */
+		if (!oldprop && !(HFast & TIMEOUT)) {
+		    makeknown(RIN_CELERITY);
+		    You_feel("yourself speed up%s.", HFast ? " a bit more" : "");
+		}
+		break;
+	case RIN_CARRYING:
+		/* the capacity is worked out from the worn rings; show a
+		   changed load, and learn the ring if it does anything */
+		if (obj->spe) {
+		    flags.botl = 1;
+		    makeknown(RIN_CARRYING);
+		    obj->known = 1;
+		    update_inventory();
+		}
+		(void) encumber_msg();
 		break;
 	case RIN_STEALTH:
 		/* NetHack 3.6.0: putting it on never discovered it */
@@ -1106,7 +1125,23 @@ boolean gone;
 	case RIN_FREE_ACTION:                
 	case RIN_SLOW_DIGESTION:
 	case RIN_SUSTAIN_ABILITY:
+	case RIN_ENERGY:
 	case MEAT_RING:
+		break;
+	case RIN_CELERITY:
+		if (!Very_fast) {
+		    makeknown(RIN_CELERITY);
+		    You_feel("yourself slow down%s.", Fast ? " a bit" : "");
+		}
+		break;
+	case RIN_CARRYING:
+		if (obj->spe) {
+		    flags.botl = 1;
+		    makeknown(RIN_CARRYING);
+		    obj->known = 1;
+		    update_inventory();
+		}
+		(void) encumber_msg();
 		break;
 	case RIN_WARNING:
 		see_monsters();

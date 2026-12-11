@@ -2432,6 +2432,19 @@ weight_cap()
 			carrcap = (carrcap * (long)youmonst.data->cwt / WT_HUMAN);
 	}
 
+	/* rings of carrying: 5% more (or less) per point of enchantment */
+	{
+		int pct = 0;
+
+		if (uleft && uleft->otyp == RIN_CARRYING) pct += uleft->spe;
+		if (uright && uright->otyp == RIN_CARRYING) pct += uright->spe;
+		if (pct) {
+			pct = 100 + 5 * pct;
+			if (pct < 0) pct = 0;
+			carrcap = (carrcap * pct) / 100;
+		}
+	}
+
 	if (Levitation || Is_airlevel(&u.uz)    /* pugh@cornell */
 #ifdef STEED
 			|| (u.usteed && strongmonst(u.usteed->data))

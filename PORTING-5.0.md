@@ -3379,3 +3379,16 @@ Checked with 40000 random amulets in wizard mode: power 4289 (11.0% expected), g
 Since 1.0.1: critical hits on a natural 20 (Batch 356), the Rogue's backstab while two-weaponing (355), the Bard's special spell now Cause Fear (357), the Priest's starting spellbooks (358), more scrolls of identify (359), fewer bad amulets (360) and the version number on the splash screen (361).  The OS/2 makefile needs no change: no new level files were added.
 
 Tested with a clean rebuild of the build tree: the banner reads "JadeHack Version 1.0.2", and the `use`, `items` and `corpse` stress tests passed.
+
+## Batch 362: rings of celerity, carrying and energy
+
+`src/objects.c` (three new objects at the end of the ring class, so every later object number shifts by 3 and **old saves and bones will not load**), `src/do_wear.c`, `src/eat.c`, `src/hack.c`, `src/do.c`.
+
+- **Ring of celerity** ("palladium ring", 200 zm, not chargeable): `FAST` extrinsic, so very fast like speed boots.  Putting it on says "You feel yourself speed up." (and identifies it) unless you already have an extrinsic source; taking it off says "You feel yourself slow down."  Sink: "The water flow seems faster now."
+- **Ring of carrying** ("spinel ring", 150 zm, chargeable): `weight_cap()` grows by 5% per point of enchantment (or shrinks by 5% per negative point), summed over both hands; it can be recharged with a scroll of charging in the usual way.  Wearing or removing one with a non-zero enchantment identifies it (as the gain-attribute rings do) and re-checks your burden at once.  Sink: "The water flow seems more robust now." (or "less robust" for a negative ring).
+- **Ring of energy** ("crystal ring", 150 zm, not chargeable): the `ENERGY_REGENERATION` property, the same as an amulet of power (see the regeneration timings in `allmain.c`).  Sink: "The water glows." (needs sight).
+- **Hunger:** a worn ring of celerity and a worn ring of energy each cost one extra point of nutrition on every odd turn, exactly what a ring of regeneration costs (one point per kind of ring, however many are worn), on top of the usual ring hunger.
+- **Generation:** each is an ordinary ring with probability 27 of 1000, like the other rings that are not made rare.
+
+Tested in wizard mode with temporary hooks: with each ring worn the hunger over 200 turns was 310 for celerity, energy and regeneration alike (200 without any ring); celerity gave Very_fast and the on/off messages; energy set Energy_regeneration; a +3 ring of carrying took a 725 capacity to 833, and a -4 one to 580; reading a blessed scroll of charging on a worn +1 ring made it +3 and the capacity rose from 682 to 747; all four sink messages showed; 30000 random rings gave about 810 of each new kind (probabilities 27 each).  A clean rebuild passed the `use` and `items` stress tests.
+

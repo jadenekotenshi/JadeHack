@@ -2416,6 +2416,14 @@ gethungry()	/* as time goes by - called by moveloop() and domove() */
 	    if (HRegeneration || ((ERegeneration & (~W_ART)) &&
 				(ERegeneration != W_WEP || !uwep->oartifact)))
 			u.uhunger--;
+	    /* so do rings of celerity and of energy (one point each, however
+	       many of that kind are worn) */
+	    if ((uleft && uleft->otyp == RIN_CELERITY) ||
+		(uright && uright->otyp == RIN_CELERITY))
+			u.uhunger--;
+	    if ((uleft && uleft->otyp == RIN_ENERGY) ||
+		(uright && uright->otyp == RIN_ENERGY))
+			u.uhunger--;
 	    if (near_capacity() > SLT_ENCUMBER) u.uhunger--;
 	} else {		/* even turns */
 	    if (Hunger) u.uhunger--;
