@@ -163,8 +163,8 @@ static struct trobj Priest[] = {
 	{ CLOVE_OF_GARLIC, 0, FOOD_CLASS, 1, 0 },
 	{ SPRIG_OF_WOLFSBANE, 0, FOOD_CLASS, 1, 0 },
 	{ SPE_HEALING, 0, SPBOOK_CLASS, 1, 1 },
-	/* two more, from the clerical, divination, healing or attack schools
-	   (see priest_book_school()) */
+	/* two more, from any school but enchantment (see
+	   priest_book_school()) */
 	{ UNDEF_TYP, UNDEF_SPE, SPBOOK_CLASS, 2, 1 },
 	{ 0, 0, 0, 0, 0 }
 };
@@ -1521,8 +1521,10 @@ int otyp;
 	    s == P_HEALING_SPELL);
 }
 
-/* a priest's two random starting spellbooks: clerical, divination, healing or
-   attack, and not a second book of healing */
+/* a priest's two random starting spellbooks: any school but enchantment
+   (clerical, divination, healing, attack, matter or escape), and not a second
+   book of healing; this includes the escape school, which is otherwise
+   restricted for Priests */
 STATIC_OVL boolean
 priest_book_school(otyp)
 int otyp;
@@ -1531,7 +1533,8 @@ int otyp;
 
     return (otyp != SPE_HEALING &&
 	    (s == P_CLERIC_SPELL || s == P_DIVINATION_SPELL ||
-	     s == P_HEALING_SPELL || s == P_ATTACK_SPELL));
+	     s == P_HEALING_SPELL || s == P_ATTACK_SPELL ||
+	     s == P_MATTER_SPELL || s == P_ESCAPE_SPELL));
 }
 
 /* skills aren't initialized, so we use the role-specific skill lists */
@@ -1652,7 +1655,8 @@ register struct trobj *trop;
 				   spells in restricted skill categories */
 				|| (obj->oclass == SPBOOK_CLASS &&
 				    (objects[otyp].oc_level > 3 ||
-				    restricted_spell_discipline(otyp) ||
+				    (restricted_spell_discipline(otyp) &&
+				     !Role_if(PM_PRIEST)) ||
 				    (Role_if(PM_WITCH) &&
 				     !witch_book_school(otyp)) ||
 				    (Role_if(PM_PRIEST) &&
