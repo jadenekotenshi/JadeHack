@@ -3349,3 +3349,9 @@ Checked in wizard mode (temporary hooks, removed): a level 30 Samurai with Luck 
 `src/role.c`.  The Bard's `spelspec` (the one spell it casts with a bonus, `spelsbon` of -4 off the casting penalty and a lighter shield penalty) is now **Cause Fear** (level 3) instead of Sleep (level 1), which was easy enough already.  The Bard still starts with the spellbook of sleep.
 
 Checked in wizard mode (temporary hook, removed): in one game, with the special spell switched at run time, a new Bard's Cause Fear failed 100% with Sleep special and 97% with Cause Fear special.  `use` and `items` stress tests survived.
+
+## Batch 358: the Priest's starting spellbooks
+
+`src/u_init.c`.  A Priest used to start with two random spellbooks of any school the Priest skill table allows (level 3 or lower, random beatitude).  Now the starting spellbooks are a **blessed spellbook of healing** plus **two random blessed books** from the clerical, divination, healing or attack schools (`priest_book_school()`, like the Witch's `witch_book_school()`); the random pair never repeats healing.  Matter and escape books, which a Priest used to be able to get, no longer appear.
+
+Checked by starting eight Priests in wizard mode: every one had a blessed healing book and two other blessed books in the allowed schools (force bolt, magic missile, drain life, restore ability, cure blindness, create monster, identify, clairvoyance, protection and remove curse turned up).  `use` and `items` stress tests survived.

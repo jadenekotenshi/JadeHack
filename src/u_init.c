@@ -23,6 +23,7 @@ STATIC_DCL void FDECL(knows_object,(int));
 STATIC_DCL void FDECL(knows_class,(CHAR_P));
 STATIC_DCL boolean FDECL(restricted_spell_discipline, (int));
 STATIC_DCL boolean FDECL(witch_book_school, (int));
+STATIC_DCL boolean FDECL(priest_book_school, (int));
 
 /* random-item exclusions made while choosing a starting inventory;
    forgotten again when the character is rerolled */
@@ -161,7 +162,10 @@ static struct trobj Priest[] = {
 	{ POT_WATER, 0, POTION_CLASS, 4, 1 },	/* holy water */
 	{ CLOVE_OF_GARLIC, 0, FOOD_CLASS, 1, 0 },
 	{ SPRIG_OF_WOLFSBANE, 0, FOOD_CLASS, 1, 0 },
-	{ UNDEF_TYP, UNDEF_SPE, SPBOOK_CLASS, 2, UNDEF_BLESS },
+	{ SPE_HEALING, 0, SPBOOK_CLASS, 1, 1 },
+	/* two more, from the clerical, divination, healing or attack schools
+	   (see priest_book_school()) */
+	{ UNDEF_TYP, UNDEF_SPE, SPBOOK_CLASS, 2, 1 },
 	{ 0, 0, 0, 0, 0 }
 };
 static struct trobj Ranger[] = {
@@ -1517,6 +1521,19 @@ int otyp;
 	    s == P_HEALING_SPELL);
 }
 
+/* a priest's two random starting spellbooks: clerical, divination, healing or
+   attack, and not a second book of healing */
+STATIC_OVL boolean
+priest_book_school(otyp)
+int otyp;
+{
+    int s = spell_skilltype(otyp);
+
+    return (otyp != SPE_HEALING &&
+	    (s == P_CLERIC_SPELL || s == P_DIVINATION_SPELL ||
+	     s == P_HEALING_SPELL || s == P_ATTACK_SPELL));
+}
+
 /* skills aren't initialized, so we use the role-specific skill lists */
 STATIC_OVL boolean
 restricted_spell_discipline(otyp)
@@ -1637,7 +1654,9 @@ register struct trobj *trop;
 				    (objects[otyp].oc_level > 3 ||
 				    restricted_spell_discipline(otyp) ||
 				    (Role_if(PM_WITCH) &&
-				     !witch_book_school(otyp))))
+				     !witch_book_school(otyp)) ||
+				    (Role_if(PM_PRIEST) &&
+				     !priest_book_school(otyp))))
 							) {
 				dealloc_obj(obj);
 				obj = mkobj(trop->trclass, FALSE);
