@@ -28,6 +28,7 @@ STATIC_DCL void FDECL(mkfount,(int,struct mkroom *));
 STATIC_DCL boolean FDECL(themed_free, (int,int));
 STATIC_DCL boolean FDECL(theme_eligible, (int,struct mkroom *));
 STATIC_DCL boolean FDECL(mkthemedroom, (struct mkroom *));
+STATIC_DCL boolean FDECL(mk_bonus_item, (struct mkroom *));
 
 #ifdef SINKS
 STATIC_DCL void FDECL(mksink,(struct mkroom *));
@@ -782,6 +783,102 @@ clear_level_structures()
 	clear_regions();
 }
 
+/*
+ * Bonus items (NetHack 5.0): one ordinary room on each level is chosen to
+ * hold a bonus item, if there is one.
+ *  a) on the level with the Gnomish Mines branch: a fairly filling
+ *     comestible, always;
+ *  b) on levels above the Oracle in the main dungeon: a "supply chest"
+ *     holding an early-game survivability item, SUPPLY_CHEST_CHANCE in 4
+ *     (5.0 uses 2/3 of the time; here a little more often).
+ * Returns TRUE if a supply chest was made, so that the room does not also
+ * get an ordinary box.
+ */
+#define SUPPLY_CHEST_CHANCE 3	/* 3 in 4 levels above the Oracle */
+
+STATIC_OVL boolean
+mk_bonus_item(croom)
+struct mkroom *croom;
+{
+	coord pos;
+	branch *br = Is_branchlev(&u.uz);
+
+	if (!somexyspace(croom, &pos, 0)) return FALSE;
+
+	if (br && u.uz.dnum != mines_dnum &&
+		(br->end1.dnum == mines_dnum || br->end2.dnum == mines_dnum)) {
+	    (void) mksobj_at((rn2(5) < 3) ? FOOD_RATION :
+			     rn2(2) ? CRAM_RATION : LEMBAS_WAFER,
+			     pos.x, pos.y, TRUE, FALSE);
+	} else if (u.uz.dnum == oracle_level.dnum &&
+		   u.uz.dlevel < oracle_level.dlevel &&
+		   rn2(4) < SUPPLY_CHEST_CHANCE) {
+	    static const int supply_items[] = {
+		POT_EXTRA_HEALING, POT_SPEED, POT_GAIN_ENERGY,
+		SCR_ENCHANT_WEAPON, SCR_ENCHANT_ARMOR, SCR_CONFUSE_MONSTER,
+		SCR_SCARE_MONSTER, SCR_IDENTIFY, WAN_DIGGING, SPE_HEALING
+	    };
+	    static const int extra_classes[] = {
+		FOOD_CLASS, WEAPON_CLASS, ARMOR_CLASS, GEM_CLASS,
+		SCROLL_CLASS, POTION_CLASS, RING_CLASS,
+		SPBOOK_CLASS, SPBOOK_CLASS, SPBOOK_CLASS
+	    };
+	    struct obj *otmp, *chest;
+	    int otyp, tryct = 0;
+	    boolean cursed;
+
+	    /* twice as likely a chest as a large box (the other way round
+	       from ordinary boxes), and usually locked */
+	    chest = mksobj_at(rn2(3) ? CHEST : LARGE_BOX, pos.x, pos.y,
+			      FALSE, FALSE);
+	    chest->olocked = !!rn2(6);
+
+	    do {
+		/* half of the time a potion of healing, half of those two */
+		otyp = rn2(2) ? POT_HEALING :
+			supply_items[rn2(SIZE(supply_items))];
+		otmp = mksobj(otyp, TRUE, FALSE);
+		if (otyp == POT_HEALING && rn2(2)) {
+		    otmp->quan = 2;
+		    otmp->owt = weight(otmp);
+		}
+		cursed = otmp->cursed;
+		(void) add_to_container(chest, otmp);
+		if (++tryct == 50) break;
+		/* at least one noncursed item, and a small chance of more;
+		   a cursed one is kept but another is rolled for */
+	    } while (cursed || !rn2(5));
+
+	    /* maybe a random item as well, favouring low-level spellbooks;
+	       no tools, since a chest does not fit in a chest */
+	    if (rn2(3)) {
+		int oclass = extra_classes[rn2(SIZE(extra_classes))];
+
+		otmp = mkobj(oclass, FALSE);
+		if (oclass == SPBOOK_CLASS) {
+		    int pass, maxpass = (depth(&u.uz) > 2) ? 2 : 3;
+
+		    for (pass = 1; pass <= maxpass; ++pass) {
+			struct obj *o2 = mkobj(oclass, FALSE);
+
+			if (objects[otmp->otyp].oc_level <=
+				objects[o2->otyp].oc_level) {
+			    dealloc_obj(o2);
+			} else {
+			    dealloc_obj(otmp);
+			    otmp = o2;
+			}
+		    }
+		}
+		(void) add_to_container(chest, otmp);
+	    }
+	    chest->owt = weight(chest);
+	    return TRUE;
+	}
+	return FALSE;
+}
+
+
 STATIC_OVL void
 makelevel()
 {
@@ -791,6 +888,8 @@ makelevel()
 	struct monst *tmonst;	/* always put a web with a spider */
 	branch *branchp;
 	int room_threshold, boxtype;
+	boolean skip_box;
+	struct mkroom *bonus_room;
 	coord pos;
 
 	if(wiz1_level.dlevel == 0) init_dungeons();
@@ -974,12 +1073,30 @@ skip0:
 	/* Place multi-dungeon branch. */
 	place_branch(branchp, 0, 0);
 
+	/* choose the one ordinary room that may receive a bonus item */
+	{
+	    int nord = 0, pick;
+
+	    bonus_room = (struct mkroom *) 0;
+	    for (croom = rooms; croom->hx > 0; croom++)
+		if (croom->rtype == OROOM) nord++;
+	    if (nord) {
+		pick = rn2(nord);
+		for (croom = rooms; croom->hx > 0; croom++)
+		    if (croom->rtype == OROOM && pick-- == 0) {
+			bonus_room = croom;
+			break;
+		    }
+	    }
+	}
+
 	/* for each room: put things inside */
 	for(croom = rooms; croom->hx > 0; croom++) {
 	    if (croom->rtype != OROOM && croom->rtype != RNDVAULT) continue;
 	    if (croom->rtype == RNDVAULT && !croom->needfill) continue;
 		/* rarely, an ordinary room gets a themed fill (NetHack 5.0) */
-		if (croom->rtype == OROOM && !rn2(THEMED_ROOM_CHANCE) &&
+		if (croom->rtype == OROOM && croom != bonus_room &&
+		    !rn2(THEMED_ROOM_CHANCE) &&
 		    !has_upstairs(croom) && !has_dnstairs(croom) &&
 		    (croom->hx - croom->lx + 1) * (croom->hy - croom->ly + 1) >= 9 &&
 		    mkthemedroom(croom))
@@ -1037,7 +1154,8 @@ skip0:
 		 *
 		 *  Safes only show up below level 15 since they're not unlockable.
 		 */
-		if(!rn2(nroom * 5 / 2)) {
+		skip_box = (croom == bonus_room && mk_bonus_item(croom));
+		if(!skip_box && !rn2(nroom * 5 / 2)) {
 			i = rn2(5);
 			if (!i && depth(&u.uz) > 15) {
 				boxtype = IRON_SAFE;
