@@ -3527,3 +3527,22 @@ Since 1.1.0: the wand on Sokoban's first level is always a wand of striking (Bat
 
 Tested with a clean rebuild of the build tree: the banner reads "JadeHack Version 1.1.1", and the `use`, `items` and `corpse` stress tests passed.
 
+## Batch 372: spellbooks identified by spell school skill (NetHack 5.0)
+
+`src/spell.c` (new `skill_based_spellbook_id()`), `src/weapon.c` (`skill_advance()`, `skill_init()`), `src/write.c`, `include/extern.h`.  No saved data changes (the discoveries are the usual `oc_name_known` flags), so saves and bones load as before.
+
+From NetHack 5.0 (commit 319dfbda, "Wizards learn what spellbooks look like as they gain skill"): after every skill advance and at the end of `skill_init()`, each spellbook whose school the hero has not restricted and whose level is within the table below is made known with `makeknown()` (no message, as in 5.0).
+
+| Skill | Wizard | Bard, Witch |
+| --- | --- | --- |
+| Unskilled | up to level 1 | none |
+| Basic | up to level 3 | up to level 1 |
+| Skilled | up to level 5 | up to level 3 |
+| Expert or better | up to level 7 | up to level 5 |
+
+The Bard and Witch column is this fork's own lesser version.  The Wizard column is the one in the 5.0 wiki text (the commit itself used levels 2, 4 and 7 for basic, skilled and expert).
+
+`write.c`: the Wizard's better odds for writing something unknown (`rnl(3)` instead of `rnl(15)`, also the second chance that a ring of witchcraft gives) now apply to scrolls only, since a Wizard can write every book the skill table covers by name.  Bards, Witches and everyone else keep the 1 in 15 for unknown books, and nothing changes for scrolls.
+
+Tested in wizard mode with a temporary hook that counted the known spellbooks by school and level and set skills directly.  A new Wizard knew level 1 books in every school, attack levels 1 and 2 and enchantment levels 1 to 3 (basic) and nothing past that; with attack skilled and enchantment expert, attack books to level 5 and a level 6 enchantment book appeared.  A Bard at unskilled knew only the books its inventory gave it; with attack basic it knew level 1, with divination expert levels 1 to 5, with enchantment skilled up to level 3.  A new Witch knew only her starting books.  Not tested: the write odds in play.  The `use`, `items` and `corpse` stress tests passed.
+

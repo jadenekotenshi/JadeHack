@@ -746,6 +746,40 @@ int booktype;
 	return (objects[booktype].oc_skill);
 }
 
+/* Wizards, and to a lesser degree Bards and Witches, learn what spellbooks
+   look like as they gain skill in a spell school (NetHack 5.0): a book is
+   identified once the hero's skill in its school covers its level.
+   Wizards:        unskilled up to level 1, basic 3, skilled 5, expert 7;
+   Bards, Witches: unskilled none, basic 1, skilled 3, expert 5. */
+void
+skill_based_spellbook_id()
+{
+	int booktype, skill, known_up_to;
+	boolean is_wiz = Role_if(PM_WIZARD);
+
+	if (!is_wiz && !Role_if(PM_BARD) && !Role_if(PM_WITCH)) return;
+
+	for (booktype = bases[SPBOOK_CLASS]; booktype < bases[SPBOOK_CLASS + 1];
+	     booktype++) {
+	    if (objects[booktype].oc_class != SPBOOK_CLASS) continue;
+	    skill = spell_skilltype(booktype);
+	    if (skill == P_NONE || P_RESTRICTED(skill)) continue;
+
+	    switch (P_SKILL(skill)) {
+	    case P_UNSKILLED:	known_up_to = is_wiz ? 1 : 0; break;
+	    case P_BASIC:	known_up_to = is_wiz ? 3 : 1; break;
+	    case P_SKILLED:	known_up_to = is_wiz ? 5 : 3; break;
+	    case P_EXPERT:
+	    case P_MASTER:
+	    case P_GRAND_MASTER: known_up_to = is_wiz ? 7 : 5; break;
+	    default:		known_up_to = 0; break;
+	    }
+	    if (objects[booktype].oc_level <= known_up_to &&
+		!objects[booktype].oc_name_known)
+		makeknown(booktype);
+	}
+}
+
 STATIC_OVL void
 cast_protection()
 {

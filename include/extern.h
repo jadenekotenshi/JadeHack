@@ -434,6 +434,7 @@ E int NDECL(armor_dr);
 E int NDECL(ring_dr);
 E int NDECL(ring_wizardry);
 E boolean NDECL(ring_witchcraft);
+E void NDECL(skill_based_spellbook_id);
 E boolean NDECL(elder_sign_carried);
 E boolean FDECL(elder_wards, (struct permonst *));
 E void NDECL(glibr);

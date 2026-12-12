@@ -1043,6 +1043,9 @@ int skill;
     You("are now %s skilled in %s.",
 	P_SKILL(skill) >= P_MAX_SKILL(skill) ? "most" : "more",
 	P_NAME(skill));
+
+    /* a spell school: spellbooks it covers may now be recognized */
+    skill_based_spellbook_id();
 }
 
 const static struct skill_range {
@@ -1698,6 +1701,9 @@ const struct def_skill *class_skill;
 		P_ADVANCE(skill) = practice_needed_to_advance(P_SKILL(skill)-1);
 	    }
 	}
+
+	/* Wizards, Bards and Witches know the spellbooks their skills allow */
+	skill_based_spellbook_id();
 }
 
 void
