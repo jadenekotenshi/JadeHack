@@ -1488,6 +1488,7 @@ encumber_msg()
 	flags.botl = 1;
     }
 
+    encumber_changed = (oldcap != newcap);
     oldcap = newcap;
     return (newcap);
 }

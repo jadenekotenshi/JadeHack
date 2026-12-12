@@ -237,6 +237,7 @@ E NEARDATA long wailmsg;
 E NEARDATA boolean in_mklev;
 E NEARDATA boolean in_mk_rndvault;
 E NEARDATA boolean crit_hit;
+E NEARDATA boolean encumber_changed;	/* last encumber_msg() saw a change */
 E NEARDATA boolean crit_maxdice;
 E NEARDATA boolean roast_kill;
 E NEARDATA boolean stoned;

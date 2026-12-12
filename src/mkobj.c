@@ -688,21 +688,39 @@ boolean artif;
 		break;
 	case RING_CLASS:
 		if(objects[otmp->otyp].oc_charged) {
-		    blessorcurse(otmp, 3);
-		    if(rn2(10)) {
-			if(rn2(10) && bcsign(otmp))
-			    otmp->spe = bcsign(otmp) * rne(3);
-			else otmp->spe = rn2(2) ? rne(3) : -rne(3);
+		    /* chargeable rings: 1/10 cursed, 1/10 blessed, the rest
+		       uncursed.  A blessed ring is always positive, an
+		       uncursed one 3 times in 4, and a cursed one is
+		       negative as before (about 88% of the time). */
+		    int r = rn2(10);
+
+		    if (r == 0) curse(otmp);
+		    else if (r == 1) bless(otmp);
+
+		    if (otmp->blessed) {
+			otmp->spe = rne(3);
+		    } else if (otmp->cursed) {
+			if(rn2(10)) {
+			    if(rn2(10)) otmp->spe = -rne(3);
+			    else otmp->spe = rn2(2) ? rne(3) : -rne(3);
+			}
+			/* make useless +0 rings much less common */
+			if (otmp->spe == 0) otmp->spe = rn2(4) - rn2(3);
+		    } else {
+			otmp->spe = rn2(4) ? rne(3) : -rne(3);
 		    }
-		    /* make useless +0 rings much less common */
-		    if (otmp->spe == 0) otmp->spe = rn2(4) - rn2(3);
-		    /* negative rings are usually cursed */
-		    if (otmp->spe < 0 && rn2(5)) curse(otmp);
-		} else if(rn2(10) && (otmp->otyp == RIN_TELEPORTATION ||
-			  otmp->otyp == RIN_POLYMORPH ||
-			  otmp->otyp == RIN_AGGRAVATE_MONSTER ||
-			  otmp->otyp == RIN_HUNGER || !rn2(9))) {
-			curse(otmp);
+		} else if (otmp->otyp == RIN_TELEPORTATION ||
+			   otmp->otyp == RIN_POLYMORPH ||
+			   otmp->otyp == RIN_AGGRAVATE_MONSTER ||
+			   otmp->otyp == RIN_HUNGER) {
+		    /* the nasty ones: 9 in 10 cursed */
+		    if (rn2(10)) curse(otmp);
+		} else {
+		    /* everything else: 1/12 cursed, 1/12 blessed */
+		    int r = rn2(12);
+
+		    if (r == 0) curse(otmp);
+		    else if (r == 1) bless(otmp);
 		}
 		/* may become Narya or Nenya if the base ring matches */
 		if (artif && !rn2(artifact_chance(25)))

@@ -495,7 +495,10 @@ Gloves_on()
 		case LEATHER_GLOVES:
 		case GAUNTLETS_OF_FORCE:
 		case GAUNTLETS_OF_PROTECTION:
+			break;
 		case GLOVES_OF_EXPERTISE:
+			/* it raises your weapon skills at once: you notice */
+			makeknown(uarmg->otyp);
 			break;
 		case GAUNTLETS_OF_FORTUNE:
 			set_moreluck();
@@ -991,15 +994,15 @@ register struct obj *obj;
 		}
 		break;
 	case RIN_CARRYING:
-		/* the capacity is worked out from the worn rings; show a
-		   changed load, and learn the ring if it does anything */
-		if (obj->spe) {
-		    flags.botl = 1;
+		/* the capacity is worked out from the worn rings; if putting
+		   it on changes your encumbrance level you learn the ring */
+		flags.botl = 1;
+		(void) encumber_msg();
+		if (encumber_changed) {
 		    makeknown(RIN_CARRYING);
 		    obj->known = 1;
 		    update_inventory();
 		}
-		(void) encumber_msg();
 		break;
 	case RIN_STEALTH:
 		/* NetHack 3.6.0: putting it on never discovered it */
@@ -1135,13 +1138,13 @@ boolean gone;
 		}
 		break;
 	case RIN_CARRYING:
-		if (obj->spe) {
-		    flags.botl = 1;
+		flags.botl = 1;
+		(void) encumber_msg();
+		if (encumber_changed) {
 		    makeknown(RIN_CARRYING);
 		    obj->known = 1;
 		    update_inventory();
 		}
-		(void) encumber_msg();
 		break;
 	case RIN_WARNING:
 		see_monsters();

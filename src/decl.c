@@ -126,6 +126,7 @@ NEARDATA boolean in_mklev = FALSE;
 NEARDATA boolean in_mk_rndvault = FALSE;
 
 NEARDATA boolean crit_hit = FALSE;	/* the blow being struck is a critical hit */
+NEARDATA boolean encumber_changed = FALSE;	/* last encumber_msg() saw a change */
 NEARDATA boolean crit_maxdice = FALSE;	/* dmgval() takes maximum weapon dice */
 NEARDATA boolean roast_kill = FALSE;	/* a death by fire or lightning */
 NEARDATA boolean stoned = FALSE;	/* done to monsters hit by 'c' */

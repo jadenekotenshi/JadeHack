@@ -3479,3 +3479,14 @@ Checked in wizard mode with temporary hooks, since removed: the maximum dice of 
 Since 1.0.4: critical hits take the maximum of the weapon and artifact damage dice (Batch 368).  The object count is unchanged at 505.  The OS/2 makefile needs no change: no new level files were added.
 
 Tested with a clean rebuild of the build tree: the banner reads "JadeHack Version 1.0.5", and the `use`, `items` and `corpse` stress tests passed.
+
+## Batch 369: ring generation odds and four more self-identifications
+
+`src/mkobj.c` (`mksobj()`, ring case), `src/do_wear.c` (`Gloves_on()`, `Ring_on()`, `Ring_off_or_gone()`), `src/apply.c` (`jump()`), `src/pickup.c` (`encumber_msg()`), `src/decl.c`/`include/decl.h` (new `encumber_changed`, not saved, so saves are unaffected).
+
+- **Chargeable rings** (protection, increase accuracy and damage, gain strength, constitution, dexterity, intelligence and wisdom, carrying): 1 in 10 cursed, 1 in 10 blessed, 8 in 10 uncursed.  A cursed ring keeps the old enchantment roll (about 88% negative, and a zero is nudged to a small random value).  A blessed one is always `+rne(3)`.  An uncursed one is `+rne(3)` three times in four and `-rne(3)` one time in four.  The old "negative rings are usually cursed" rule is gone, so a negative uncursed ring stays uncursed.  Before, 47.5% of chargeable rings were negative and 43% cursed.
+- **Teleportation, polymorph, aggravate monster, hunger:** 9 in 10 cursed, as before.  **Every other ring:** 1/12 cursed, 1/12 blessed, 10/12 uncursed (before: 1 in 10 cursed, none blessed).
+- **Ring of carrying** now identifies itself only when putting it on or taking it off changes your encumbrance level (it used to identify whenever its enchantment was not zero).  `encumber_msg()` sets `encumber_changed` for this.
+- **Gloves of expertise** identify when you put them on.  **Jumping boots** identify when you complete a jump with them, unless you already had the jumping intrinsic (Knights).  A jump from the spell does not count.  **Gauntlets of haste** already identified when you speed up (and when you slow down), so they are unchanged.
+
+Tested in wizard mode with temporary hooks: 40000 rings of each kind gave, for protection, 9.7% cursed, 10.1% blessed and 80.2% uncursed, 28.6% negative overall (cursed 88.6% negative, uncursed 25.0%, blessed never) and 0.24% zero; free action 8.3% each of cursed and blessed; teleportation 90.1% cursed.  A Wizard made Burdened by a heavy iron ball who put on a blessed +5 ring of carrying became unburdened and the ring was named, then Burdened again on removal; a +3 ring worn while unencumbered stayed a "ruby ring"; gloves of expertise were named on wearing; jumping boots stayed "riding boots" until a jump, which named them.  The `use`, `items` and `corpse` stress tests passed.  Not tested: a Knight jumping in the boots.

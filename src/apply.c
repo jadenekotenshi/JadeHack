@@ -1398,6 +1398,10 @@ int magic; /* 0=Physical, otherwise skill level */
 		sokoban_guilt();
 
 	    teleds(cc.x, cc.y, TRUE);
+	    /* jumping boots give themselves away to anyone who could not
+	       already jump (that is, anyone but a Knight) */
+	    if (!magic && !HJumping && uarmf && uarmf->otyp == JUMPING_BOOTS)
+		makeknown(JUMPING_BOOTS);
 	    nomul(-1, "jumping around");
 	    nomovemsg = "";
 		 /* Knights get it for cheaper */
