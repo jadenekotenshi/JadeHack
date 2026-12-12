@@ -3511,3 +3511,11 @@ Since 1.0.5: kinder ring generation odds and self-identification of rings of car
 
 Tested with a clean rebuild of the build tree: the banner reads "JadeHack Version 1.1.0", and the `use`, `items` and `corpse` stress tests passed.
 
+## Batch 371: the wand on Sokoban's first level is striking
+
+`dat/sokoban.des`.  No saved data changes; `dat/nhdat` is rebuilt, and a Sokoban already visited keeps the level it was given.
+
+The loot function `soko_loot()` leaves a random wand on every Sokoban level.  A new `soko_loot_first()` is the same except that its wand is `('/',"striking")`, uncursed, and the two first-level maps (`soko4-1` and `soko4-2`) call it.  A wand of striking breaks a boulder (the usual Sokoban Luck penalty applies) and deals with a monster, so it is a way out of trouble like the scrolls of earth the level already gives.
+
+Tested in wizard mode with a temporary hook that jumped straight to the first Sokoban level: in six games, covering both variants, the level held exactly one wand, a wand of striking with 5 to 8 charges, beside its two scrolls of earth.  The second level's random wand is unchanged.
+

@@ -44,6 +44,19 @@ FUNCTION soko_loot()
   OBJECT:'/',random
 }
 
+# The first level's loot: the wand is always a wand of striking, which
+# breaks a trapped boulder (at a luck penalty) and gets you out of trouble
+# the way the scrolls of earth do
+FUNCTION soko_loot_first()
+{
+  OBJECT:'%',random
+  OBJECT:'%',random
+  OBJECT:'%',random
+  OBJECT:'%',random
+  OBJECT:'=',random
+  OBJECT:('/',"striking"),random,uncursed
+}
+
 # Unused temporarily.
 #FUNCTION soko_prize()
 #{
@@ -112,7 +125,7 @@ TRAP:"pit",(07,10)
 OBJECT:('?',"earth"),(02,11)
 OBJECT:('?',"earth"),(03,11)
 
-soko_loot()
+soko_loot_first()
 
 
 LEVEL:"soko4-2"
@@ -171,7 +184,7 @@ TRAP:"pit",(06,08)
 OBJECT:('?',"earth"),(01,09)
 OBJECT:('?',"earth"),(02,09)
 
-soko_loot()
+soko_loot_first()
 
 
 ### Second level ###
