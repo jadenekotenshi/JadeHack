@@ -3471,3 +3471,11 @@ A critical hit (a natural 20 with a weapon, Batch 356) used to roll the weapon's
 - Two new globals (`crit_hit`, `crit_maxdice`, `decl.c`) are not saved, so this does not affect saves.
 
 Checked in wizard mode with temporary hooks, since removed: the maximum dice of ten weapons against a newt and an owlbear (long sword +2: 10 and 14; battle-axe +2: 26 and 30; pick-axe +2: 14 and 8; war hammer +2: 18 and 14; dwarvish mattock +2: 26 and 42; two-handed sword +2: 14 and 20; dagger 6 and 5; mace 9 and 8), each equal to the highest of 400 normal rolls, or doubled for axes; ten artifacts' bonus dice (Gungnir 16, Pernicimordax 16, Reaver 16, Kiku-Ichimonji 12, Luck Blade 6, Fuma-itto 16, Vorpal Blade 8 against a normal 2 to 25, Kas 7, Sunsword 6) with `crit_hit` cleared afterward; and with every blow forced to be a crit, a Wizard's war hammer +2 did the same 16 damage to a grid bug each hit (18 less the unskilled penalty), Gungnir 22 and the Vorpal Blade 9 each time.  The `use` and `items` stress tests survived.  Not tested: thrown or fired weapons landing a crit, and the Fuma-itto shadow strike.
+
+## Release 1.0.5
+
+`include/patchlevel.h` is now **JadeHack 1.0.5** (`PATCHLEVEL 5`).  `VERSION_COMPATIBILITY` stays `0x01000400L`: the critical-hit change adds no saved data, so **saves and bones from 1.0.4 still load**.  The install directory names that follow the version are `jadehack-1.0.5` in `config.h`, `sys/unix/Makefile.src`, `sys/unix/Makefile.top`, `install-to-chroot.sh` and `jadehack.nsi` (installer `jadehack-1.0.5_setup.exe`); `README` and `NEWFEATURES.md` say 1.0.5.
+
+Since 1.0.4: critical hits take the maximum of the weapon and artifact damage dice (Batch 368).  The object count is unchanged at 505.  The OS/2 makefile needs no change: no new level files were added.
+
+Tested with a clean rebuild of the build tree: the banner reads "JadeHack Version 1.0.5", and the `use`, `items` and `corpse` stress tests passed.
