@@ -3503,3 +3503,11 @@ Read from the NetHack 5.0 source (`mklev.c`, `fill_ordinary_room()`): each level
 
 Tested in wizard mode with a temporary hook that regenerated 240 levels (depths 1 to 4) and counted the results: 142 supply chests on the 180 levels without the Mines branch (79%, expected 75%), a large box 41 times of those (29%, expected 33%), locked 114 times (80%, expected 83%), and the Mines food on all 60 branch levels.  The chests held healing potions (155 counting double potions), speed, gain energy, enchant weapon and armor, confuse and scare monster, identify, the other supply items, and the extra random weapons, armor, rings, a banana and spellbooks.  The `use`, `items` and `corpse` stress tests passed.
 
+## Release 1.1.0
+
+`include/patchlevel.h` is now **JadeHack 1.1.0** (`VERSION_MINOR` 1, `PATCHLEVEL` 0).  `VERSION_COMPATIBILITY` stays `0x01000400L`: nothing since 1.0.5 adds saved data, so **saves and bones from 1.0.4 and 1.0.5 still load**.  The install directory names that follow the version are `jadehack-1.1.0` in `config.h`, `sys/unix/Makefile.src`, `sys/unix/Makefile.top`, `install-to-chroot.sh` and `jadehack.nsi` (installer `jadehack-1.1.0_setup.exe`); `README` and `NEWFEATURES.md` say 1.1.0.
+
+Since 1.0.5: kinder ring generation odds and self-identification of rings of carrying, gloves of expertise and jumping boots (Batch 369), and NetHack 5.0's supply chests above the Oracle with a food bonus on the Mines branch level (Batch 370).  The object count is unchanged at 505.  The OS/2 makefile needs no change: no new level files were added.
+
+Tested with a clean rebuild of the build tree: the banner reads "JadeHack Version 1.1.0", and the `use`, `items` and `corpse` stress tests passed.
+
