@@ -224,6 +224,11 @@ struct obj *otmp;
 			 ammo_and_launcher(otmp, uwep));
 }
 
+/* a critical hit takes the maximum of each weapon damage die instead of
+   rolling it (crit_maxdice is set around the dmgval() call) */
+#define CRND(x) (crit_maxdice ? (x) : rnd(x))
+#define CDD(n,s) (crit_maxdice ? (n) * (s) : d(n,s))
+
 /* the weapon's own damage dice against a monster of this size (no
    enchantment, no bonuses); see dmgval() */
 STATIC_OVL int
@@ -235,7 +240,7 @@ struct permonst *ptr;
 
 	if (bigmonst(ptr)) {
 	    if (objects[otyp].oc_wldam)
-		tmp = rnd(objects[otyp].oc_wldam);
+		tmp = CRND(objects[otyp].oc_wldam);
 	    switch (otyp) {
 		case IRON_CHAIN:
 		case CROSSBOW_BOLT:
@@ -245,17 +250,17 @@ struct permonst *ptr;
 		case FLAIL:
 		case BROADSWORD:	/* d6+d4 */
 		case RUNESWORD:		/* d6+d4 */
-					tmp += rnd(4); break;
+					tmp += CRND(4); break;
 
-		case ACID_VENOM:	tmp += rnd(6); break;
+		case ACID_VENOM:	tmp += CRND(6); break;
 
 		case BATTLE_AXE:
-		case TRIDENT:		tmp += d(2,4); break;
+		case TRIDENT:		tmp += CDD(2,4); break;
 
 		case TSURUGI:
 		case DWARVISH_MATTOCK:
 		case KRIEGSMESSER:	/* d6+2d6 */
-		case TWO_HANDED_SWORD:	tmp += d(2,6); break;
+		case TWO_HANDED_SWORD:	tmp += CDD(2,6); break;
 
 		case RANSEUR:		/* 2d8 */
 		case BARDICHE:		/* 2d8 */
@@ -268,14 +273,14 @@ struct permonst *ptr;
 		case GUISARME:		/* 2d8 */
 		case BILL_GUISARME:	/* 2d8 */
 		case LUCERN_HAMMER:	/* 2d8 */
-		case BEC_DE_CORBIN:	tmp += rnd(8); break;	/* 2d8 */
-		case ELVEN_BROADSWORD:	tmp += rnd(6); break;	/* 2d6 */
-		case DAO:		tmp += rnd(4); break;	/* d6+d4 */
+		case BEC_DE_CORBIN:	tmp += CRND(8); break;	/* 2d8 */
+		case ELVEN_BROADSWORD:	tmp += CRND(6); break;	/* 2d6 */
+		case DAO:		tmp += CRND(4); break;	/* d6+d4 */
 		case CRYSTEEL_FALCHION:	tmp++; break;
 	    }
 	} else {
 	    if (objects[otyp].oc_wsdam)
-		tmp = rnd(objects[otyp].oc_wsdam);
+		tmp = CRND(objects[otyp].oc_wsdam);
 	    switch (otyp) {
 		case IRON_CHAIN:
 		case CROSSBOW_BOLT:
@@ -289,7 +294,7 @@ struct permonst *ptr;
 		case BROADSWORD:
 		case ELVEN_BROADSWORD:
 		case RUNESWORD:
-		case DAO:		tmp += rnd(4); break;
+		case DAO:		tmp += CRND(4); break;
 
 		case CRYSTEEL_FALCHION:	tmp++; break;
 		case RANSEUR:		/* 2d8 */
@@ -304,16 +309,16 @@ struct permonst *ptr;
 		case GUISARME:		/* 2d8 */
 		case BILL_GUISARME:	/* 2d8 */
 		case LUCERN_HAMMER:	/* 2d8 */
-		case KRIEGSMESSER:	tmp += rnd(8); break;	/* 2d8 */
-		case ACID_VENOM:	tmp += rnd(6); break;
+		case KRIEGSMESSER:	tmp += CRND(8); break;	/* 2d8 */
+		case ACID_VENOM:	tmp += CRND(6); break;
 	    }
 	}
 	return tmp;
 }
 
-/* a second roll of just the weapon's damage dice, for a critical hit: none
-   of the enchantment, bonuses or special damage, and nothing against
-   creatures the weapon cannot hurt anyway */
+/* whether the weapon's damage dice can hurt this creature at all, so that a
+   critical hit is worth announcing: just the dice, none of the enchantment,
+   bonuses or special damage (callers use crit_maxdice for a fixed value) */
 int
 dmgval_dice(otmp, mon)
 struct obj *otmp;
@@ -343,6 +348,13 @@ struct monst *mon;
 	if (otyp == CREAM_PIE) return 0;
 
 	tmp = weapon_dice(otmp, ptr);
+	/* a critical hit with a weapon of the axe, pick-axe or hammer skills,
+	   which tend to be overlooked, counts its maximum dice twice */
+	if (crit_maxdice && tmp > 0 &&
+		(objects[otyp].oc_skill == P_AXE ||
+		 objects[otyp].oc_skill == P_PICK_AXE ||
+		 objects[otyp].oc_skill == P_HAMMER))
+	    tmp *= 2;
 	if (Is_weapon) {
 		tmp += otmp->spe;
 		/* negative enchantment mustn't produce negative damage */
@@ -362,7 +374,7 @@ struct monst *mon;
 
 	    if ((int)otmp->owt > wt) {
 		wt = ((int)otmp->owt - wt) / 160;
-		tmp += rnd(4 * wt);
+		tmp += CRND(4 * wt);
 		if (tmp > 25) tmp = 25;	/* objects[].oc_wldam */
 	    }
 	}

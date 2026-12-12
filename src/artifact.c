@@ -41,10 +41,17 @@ STATIC_DCL boolean FDECL(Mb_hit, (struct monst *magr,struct monst *mdef,
 
 #ifndef OVLB
 STATIC_DCL int spec_dbon_applies;
+STATIC_DCL boolean spec_maximize;
 STATIC_DCL xchar artidisco[NROFARTIFACTS];
 #else	/* OVLB */
 /* coordinate effects from spec_dbon() with messages in artifact_hit() */
 STATIC_OVL int spec_dbon_applies = 0;
+
+/* the hero's critical hit: an artifact's damage dice are all taken at their
+   maximum (set around artifact_hit()'s own dice and its spec_dbon() call) */
+STATIC_OVL boolean spec_maximize = FALSE;
+#define ARND(x) (spec_maximize ? (x) : rnd(x))
+#define ADD(n,s) (spec_maximize ? (n) * (s) : d(n,s))
 
 /* flags including which artifacts have already been created */
 static boolean artiexist[1+NROFARTIFACTS+1];
@@ -1233,23 +1240,25 @@ int tmp;
 	if (spec_dbon_applies && otmp->oartifact) {
 	    /* flat damage bonuses */
 	    switch (otmp->oartifact) {
-		case ART_LUCK_BLADE:	return rnd(6);
+		case ART_LUCK_BLADE:	return ARND(6);
 		case ART_QUICKSILVER:
 		case ART_SPINESEEKER:	return 4;
-		case ART_GUNGNIR:	return d(2,8);
-		case ART_PERNICIMORDAX:	return d(4,4);
-		case ART_KIKU_ICHIMONJI: return d(2,6);
+		case ART_GUNGNIR:	return ADD(2,8);
+		case ART_PERNICIMORDAX:	return ADD(4,4);
+		case ART_KIKU_ICHIMONJI: return ADD(2,6);
 		case ART_VAMPIRE_KILLER:
-		    return rnd(8) + (vampire_killer_foe(mon) ? d(2,10) : 0);
-		case ART_VORPAL_BLADE:	return exploding_dice(2,4);
-		case ART_REAVER:	return d(2,8);
-		case ART_GRAYSWANDIR:	return d(2,8);
-		case ART_FUMA_ITTO_NO_KEN:	return d(2,8);
+		    return ARND(8) + (vampire_killer_foe(mon) ? ADD(2,10) : 0);
+		/* a maximum roll doesn't explode: the dice are rolled only once */
+		case ART_VORPAL_BLADE:
+		    return spec_maximize ? 8 : exploding_dice(2,4);
+		case ART_REAVER:	return ADD(2,8);
+		case ART_GRAYSWANDIR:	return ADD(2,8);
+		case ART_FUMA_ITTO_NO_KEN:	return ADD(2,8);
 		default: break;
 	    }
 	}
 	if (spec_dbon_applies)
-	    return weap->attk.damd ? rnd((int)weap->attk.damd) : max(tmp,1);
+	    return weap->attk.damd ? ARND((int)weap->attk.damd) : max(tmp,1);
 	return 0;
 }
 
@@ -1535,12 +1544,33 @@ struct monst *mon;
  * extension: change the killer so that when an orc kills you with
  * Stormbringer it's "killed by Stormbringer" instead of "killed by an orc".
  */
+STATIC_DCL boolean FDECL(artifact_hit_body, (struct monst *,struct monst *,
+				    struct obj *,int *,int));
+
 boolean
 artifact_hit(magr, mdef, otmp, dmgptr, dieroll)
 struct monst *magr, *mdef;
 struct obj *otmp;
 int *dmgptr;
 int dieroll; /* needed for Magicbane and vorpal blades */
+{
+	boolean res;
+
+	/* the hero's critical hit maximizes the artifact's damage dice too;
+	   the flag is consumed here, whatever happens in the body */
+	spec_maximize = (magr == &youmonst && crit_hit);
+	crit_hit = FALSE;
+	res = artifact_hit_body(magr, mdef, otmp, dmgptr, dieroll);
+	spec_maximize = FALSE;
+	return res;
+}
+
+STATIC_OVL boolean
+artifact_hit_body(magr, mdef, otmp, dmgptr, dieroll)
+struct monst *magr, *mdef;
+struct obj *otmp;
+int *dmgptr;
+int dieroll;
 {
 	boolean youattack = (magr == &youmonst);
 	boolean youdefend = (mdef == &youmonst);
@@ -1567,7 +1597,7 @@ int dieroll; /* needed for Magicbane and vorpal blades */
 	   foe that cannot defend itself properly */
 	if (otmp->oartifact == ART_FUMA_ITTO_NO_KEN && youattack &&
 		shadow_strike_foe(mdef)) {
-	    *dmgptr += d(4,8);
+	    *dmgptr += ADD(4,8);
 	    You("strike from the shadows!");
 	}
 
@@ -1584,7 +1614,7 @@ int dieroll; /* needed for Magicbane and vorpal blades */
 	    if (mdef->data == &mons[PM_VECNA]) *dmgptr *= 3;
 	    else if (mdef->data->mlet == S_LICH && !spec_dbon_applies)
 		*dmgptr *= 2;
-	    if (!resists_poison(mdef)) *dmgptr += rnd(6);
+	    if (!resists_poison(mdef)) *dmgptr += ARND(6);
 	    if (youattack && u.ualign.type == A_LAWFUL) {
 		You("dishonorably use a poisoned weapon!");
 		adjalign(-1);
@@ -1661,7 +1691,7 @@ int dieroll; /* needed for Magicbane and vorpal blades */
 	/* Sunsword burns anything that is not fire resistant */
 	if (otmp->oartifact == ART_SUNSWORD &&
 		!(youdefend ? (how_resistant(FIRE_RES) > 99) : resists_fire(mdef)))
-	    *dmgptr += rnd(6);
+	    *dmgptr += ARND(6);
 
 	/* Ichigeki: 1/20 chance to strike a fatal weakness in anything that
 	   has a definite shape (not shapeless, oozy or incorporeal) */
@@ -1682,7 +1712,7 @@ int dieroll; /* needed for Magicbane and vorpal blades */
 	if (otmp->oartifact == ART_MOUSER_S_SCALPEL && !youdefend && !rn2(5)) {
 	    int blows = 0;
 	    do {
-		*dmgptr += rnd(8) + 1 + otmp->spe;
+		*dmgptr += ARND(8) + 1 + otmp->spe;
 		blows++;
 	    } while (blows < 6 && rn2(11) < 5);
 	    if (youattack || canseemon(mdef))
@@ -1707,7 +1737,7 @@ int dieroll; /* needed for Magicbane and vorpal blades */
 	if (otmp->oartifact == ART_LUCK_BLADE && youattack &&
 		!rn2(max(1, 14 - Luck))) {
 	    You("strike deep into %s!", mon_nam(mdef));
-	    *dmgptr += d(2,8);
+	    *dmgptr += ADD(2,8);
 	    return TRUE;
 	}
 
@@ -1724,7 +1754,7 @@ int dieroll; /* needed for Magicbane and vorpal blades */
 		    slowed = TRUE;
 		}
 	    }
-	    if (!rn2(3)) { *dmgptr += rnd(10); hurt = TRUE; }
+	    if (!rn2(3)) { *dmgptr += ARND(10); hurt = TRUE; }
 	    if (!rn2(5)) {
 		if (youdefend) {
 		    if (!Blind_resistance && !Blind) {

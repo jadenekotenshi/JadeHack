@@ -3459,3 +3459,15 @@ Since 1.0.3: pets use breath weapons (Batch 366) and silktails cast acid rain (3
 
 Tested with a clean rebuild of the build tree: the banner reads "JadeHack Version 1.0.4", and the `use`, `items` and `corpse` stress tests passed.
 
+
+## Batch 368: critical hits take maximum dice
+
+A critical hit (a natural 20 with a weapon, Batch 356) used to roll the weapon's damage dice a second time, or two extra times for axes, pick-axes and hammers.  It now **rolls them once and always takes the maximum**.
+
+- **Weapon dice** (`weapon_dice()` in `weapon.c`): while `crit_maxdice` is set, every die is its maximum: the base die, the extra dice of two-dice weapons and larger-monster damage, acid venom and the heavy iron ball's weight dice.  Enchantment, Strength, skill and erosion apply as before.  `hmon_hitmon()` decides the crit first (natural 20, weapon or weapon-tool, and the weapon's dice can hurt the target, which `dmgval_dice()` now only answers), then calls `dmgval()` once with `crit_maxdice` set.  The old extra roll is gone.
+- **Axe, pick-axe and hammer skills** (as chosen: max dice x2): `dmgval()` doubles the maximum dice, so an axe crit counts its highest roll twice where other weapons count it once.
+- **Artifact dice** (`artifact.c`): `artifact_hit()` is now a wrapper that consumes `crit_hit` (set by `hmon_hitmon()`), sets `spec_maximize` for the hero's crit, runs `artifact_hit_body()` and clears the flag.  `spec_dbon()` and the dice inside the body (Fuma-itto's shadow strike 4d8, the Sword of Kas poison d6, Sunsword d6, Mouser's Scalpel blows, Luck Blade's deep strike 2d8, Ravenbrand d10) use their maximum.  The Vorpal Blade's 2d4 is 8: a maximum roll doesn't explode.  Doubling and tripling artifacts (Kusanagi and so on) are unchanged.
+- **Not maximized:** blessed damage against undead and demons (d4), silver damage (2d6), the Lancea's d6, an axe against wooden creatures, and Rogue, Pirate and Ninja backstab and sneak-attack dice.
+- Two new globals (`crit_hit`, `crit_maxdice`, `decl.c`) are not saved, so this does not affect saves.
+
+Checked in wizard mode with temporary hooks, since removed: the maximum dice of ten weapons against a newt and an owlbear (long sword +2: 10 and 14; battle-axe +2: 26 and 30; pick-axe +2: 14 and 8; war hammer +2: 18 and 14; dwarvish mattock +2: 26 and 42; two-handed sword +2: 14 and 20; dagger 6 and 5; mace 9 and 8), each equal to the highest of 400 normal rolls, or doubled for axes; ten artifacts' bonus dice (Gungnir 16, Pernicimordax 16, Reaver 16, Kiku-Ichimonji 12, Luck Blade 6, Fuma-itto 16, Vorpal Blade 8 against a normal 2 to 25, Kas 7, Sunsword 6) with `crit_hit` cleared afterward; and with every blow forced to be a crit, a Wizard's war hammer +2 did the same 16 damage to a grid bug each hit (18 less the unskilled penalty), Gungnir 22 and the Vorpal Blade 9 each time.  The `use` and `items` stress tests survived.  Not tested: thrown or fired weapons landing a crit, and the Fuma-itto shadow strike.

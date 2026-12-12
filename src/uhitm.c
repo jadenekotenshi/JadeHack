@@ -742,32 +742,29 @@ int dieroll;
 			    tmp++;
 		    }
 		} else {
-		    tmp = dmgval(obj, mon);
-		    /* a minimal hit doesn't exercise proficiency */
-		    valid_weapon_attack = (tmp > 1);
-		    /* a natural 20 is a critical hit: the weapon's damage
-		       dice (only) are rolled a second time */
+		    /* a natural 20 is a critical hit: the weapon's damage dice
+		       (and an artifact's) are rolled once, at their maximum;
+		       enchantment, blessed and silver damage are as usual */
+		    crit_hit = FALSE;
 		    if (dieroll == 20 && (obj->oclass == WEAPON_CLASS ||
 					  is_weptool(obj))) {
-			int extra = dmgval_dice(obj, mon);
-
-			/* weapons of the axe, pick-axe and hammer skills, which
-			   tend to be overlooked, have their dice tripled,
-			   not doubled */
-			if (extra > 0 && (objects[obj->otyp].oc_skill == P_AXE ||
-					  objects[obj->otyp].oc_skill == P_PICK_AXE ||
-					  objects[obj->otyp].oc_skill == P_HAMMER))
-			    extra += dmgval_dice(obj, mon);
-			if (extra > 0) {
-			    tmp += extra;
-			    if (mdat == &mons[PM_RABITE] ||
-				mdat == &mons[PM_SILKTAIL] ||
-				mdat == &mons[PM_STINKBITE])
-				pline("%s gets whacked!", Monnam(mon));
-			    else
-				You("critically hit %s!", mon_nam(mon));
-			    hittxt = TRUE;
-			}
+			crit_maxdice = TRUE;
+			crit_hit = (dmgval_dice(obj, mon) > 0);
+			crit_maxdice = FALSE;
+		    }
+		    crit_maxdice = crit_hit;
+		    tmp = dmgval(obj, mon);
+		    crit_maxdice = FALSE;
+		    /* a minimal hit doesn't exercise proficiency */
+		    valid_weapon_attack = (tmp > 1);
+		    if (crit_hit) {
+			if (mdat == &mons[PM_RABITE] ||
+			    mdat == &mons[PM_SILKTAIL] ||
+			    mdat == &mons[PM_STINKBITE])
+			    pline("%s gets whacked!", Monnam(mon));
+			else
+			    You("critically hit %s!", mon_nam(mon));
+			hittxt = TRUE;
 		    }
 		    /* pirates and ninjas: a lesser backstab with a blade
 		       against a fleeing or helpless monster */
