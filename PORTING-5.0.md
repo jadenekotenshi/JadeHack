@@ -3519,3 +3519,11 @@ The loot function `soko_loot()` leaves a random wand on every Sokoban level.  A 
 
 Tested in wizard mode with a temporary hook that jumped straight to the first Sokoban level: in six games, covering both variants, the level held exactly one wand, a wand of striking with 5 to 8 charges, beside its two scrolls of earth.  The second level's random wand is unchanged.
 
+## Release 1.1.1
+
+`include/patchlevel.h` is now **JadeHack 1.1.1** (`PATCHLEVEL` 1).  `VERSION_COMPATIBILITY` stays `0x01000400L`: the Sokoban change adds no saved data, so **saves and bones from 1.0.4 through 1.1.0 still load**.  The install directory names that follow the version are `jadehack-1.1.1` in `config.h`, `sys/unix/Makefile.src`, `sys/unix/Makefile.top`, `install-to-chroot.sh` and `jadehack.nsi` (installer `jadehack-1.1.1_setup.exe`); `README` and `NEWFEATURES.md` say 1.1.1.
+
+Since 1.1.0: the wand on Sokoban's first level is always a wand of striking (Batch 371).  The object count is unchanged at 505.  The OS/2 makefile needs no change: no new level files were added.
+
+Tested with a clean rebuild of the build tree: the banner reads "JadeHack Version 1.1.1", and the `use`, `items` and `corpse` stress tests passed.
+
