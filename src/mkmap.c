@@ -396,6 +396,36 @@ finish_map(fg_typ, bg_typ, lit, walled)
 		    levl[i][j].lit = TRUE;
 }
 
+/* the Mines are not all one or the other: broad pools of light in the dark
+   (or the reverse) */
+STATIC_OVL void
+patchy_light(walled)
+	boolean walled;
+{
+	int i, j, b, nb = rn1(3, 3);
+	boolean inverse = (rn2(3) == 0);	/* dark holes in a lit level */
+
+	for (i = 1; i < COLNO; i++)
+	    for (j = 0; j < ROWNO; j++)
+		if (!IS_ROCK(levl[i][j].typ) || (walled && IS_WALL(levl[i][j].typ)))
+		    levl[i][j].lit = inverse ? 1 : 0;
+	for (b = 0; b < nb; b++) {
+	    int cx = rn1(COLNO - 10, 5), cy = rn1(ROWNO - 4, 2);
+	    int rx = rn1(9, 8), ry = rn1(4, 4);
+
+	    for (i = cx - rx; i <= cx + rx; i++)
+		for (j = cy - ry; j <= cy + ry; j++) {
+		    long dx = (long)(i - cx) * ry, dy = (long)(j - cy) * rx;
+
+		    if (!isok(i, j)) continue;
+		    if (dx * dx + dy * dy > (long) rx * rx * ry * ry) continue;
+		    if (IS_ROCK(levl[i][j].typ) &&
+			    !(walled && IS_WALL(levl[i][j].typ))) continue;
+		    levl[i][j].lit = inverse ? 0 : 1;
+		}
+	}
+}
+
 /*
  * When level processed by join_map is overlaid by a MAP, some rooms may no
  * longer be valid.  All rooms in the region lx <= x < hx, ly <= y < hy are
@@ -479,9 +509,12 @@ mkmap(init_lev)
 	xchar   lit = init_lev->lit,
 		walled = init_lev->walled;
 	int i;
+	boolean patchy = FALSE;
 
-	if(lit < 0)
+	if(lit < 0) {
 	    lit = (rnd(1+abs(depth(&u.uz))) < 11 && rn2(77)) ? 1 : 0;
+	    patchy = (In_mines(&u.uz) && rn2(2));
+	}
 
 	new_locations = (char *)alloc((WIDTH+1) * HEIGHT);
 
@@ -503,6 +536,7 @@ mkmap(init_lev)
 	    join_map(bg_typ, fg_typ);
 
 	finish_map(fg_typ, bg_typ, (boolean)lit, (boolean)walled);
+	if (patchy) patchy_light((boolean)walled);
 	/* a walled, joined level is cavernous, not mazelike -dlc
 	 *
 	 * also, caverns have a defined "inside" and "outside"; the outside

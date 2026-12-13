@@ -24,6 +24,8 @@ STATIC_DCL void FDECL(gods_upset,(ALIGNTYP_P));
 STATIC_DCL void FDECL(consume_offering,(struct obj *));
 STATIC_DCL boolean FDECL(water_prayer,(BOOLEAN_P));
 STATIC_DCL boolean FDECL(blocked_boulder,(int,int));
+STATIC_DCL boolean NDECL(hell_blocks);
+extern const int monstr[];
 
 /* simplify a few tests */
 #define Cursed_obj(obj,typ) ((obj) && (obj)->otyp == (typ) && (obj)->cursed)
@@ -1027,7 +1029,53 @@ pleased(g_align)
 
     if(pat_on_head && (Role_if(PM_CAVEMAN) ? rn2(5) : 1))
 	switch(rn2((Luck + 6)>>1)) {
-	case 0:	break;
+	case 0:
+	    /* hemmed in by more than you can handle, your god takes you
+	       out of it */
+	    {
+		struct monst *cm;
+		int threat = 0;
+
+		for (cm = fmon; cm; cm = cm->nmon)
+		    if (!DEADMONSTER(cm) && !cm->mpeaceful && !cm->mtame &&
+			    canspotmon(cm) && distu(cm->mx, cm->my) <= 25)
+			threat += (int) monstr[monsndx(cm->data)] + 1;
+		if (threat > 2 * u.ulevel + 12) {
+		    if (!level.flags.noteleport && !u.uhave.amulet) {
+			int tries, bx = 0, by = 0;
+			boolean found = FALSE;
+
+			for (tries = 0; tries < 200 && !found; tries++) {
+			    int tx = rn1(COLNO - 2, 1), ty = rn1(ROWNO - 2, 1);
+
+			    if (!goodpos(tx, ty, &youmonst, 0) || t_at(tx, ty)) continue;
+			    found = TRUE;
+			    for (cm = fmon; cm; cm = cm->nmon)
+				if (!DEADMONSTER(cm) && !cm->mpeaceful &&
+					dist2(cm->mx, cm->my, tx, ty) < 64) {
+				    found = FALSE;
+				    break;
+				}
+			    bx = tx; by = ty;
+			}
+			if (found) {
+			    pline("A divine hand sweeps you away from your foes!");
+			    teleds(bx, by, FALSE);
+			    break;
+			}
+		    } else if (Can_rise_up(u.ux, u.uy, &u.uz)) {
+			d_level newlevel;
+
+			get_level(&newlevel, depth(&u.uz) - 1);
+			if (!on_level(&newlevel, &u.uz)) {
+			    You("are lifted up, through the %s!",
+				ceiling(u.ux, u.uy));
+			    goto_level(&newlevel, FALSE, FALSE, FALSE);
+			}
+		    }
+		}
+	    }
+	    break;
 	case 1:
 	    if (uwep && (welded(uwep) || uwep->oclass == WEAPON_CLASS ||
 			 is_weptool(uwep))) {
@@ -1594,7 +1642,7 @@ dosacrifice()
 	    /* An unaligned altar in Gehennom will always elicit rejection. */
 	    if (ugod_is_angry() || (altaralign == A_NONE && Inhell)) {
 		if(u.ualignbase[A_CURRENT] == u.ualignbase[A_ORIGINAL] &&
-		   altaralign != A_NONE) {
+		   altaralign != A_NONE && !u.uevent.uhand_of_elbereth) {
 		    You("have a strong feeling that %s is angry...", u_gname());
 		    consume_offering(otmp);
 		    pline("%s accepts your allegiance.", cap_gname(a_gname()));
@@ -1626,7 +1674,12 @@ dosacrifice()
 		consume_offering(otmp);
 		You("sense a conflict between %s and %s.",
 		    u_gname(), a_gname());
-		if (rn2(8 + u.ulevel) > 5) {
+		if (Inhell && rn2(3)) {
+		    /* Moloch seizes the altar in the middle of it */
+		    pline("But %s seizes the altar for his own!", Moloch);
+		    levl[u.ux][u.uy].altarmask = AM_NONE;
+		    change_luck(-1);
+		} else if (rn2(8 + u.ulevel) > 5) {
 		    struct monst *pri;
 		    You_feel("the power of %s increase.", u_gname());
 		    exercise(A_WIS, TRUE);
@@ -1852,7 +1905,16 @@ boolean praying;	/* false means no messages should be given */
        return value a non-deterministic approximation for enlightenment.
        This case should be uncommon enough to live with... */
 
-    return !praying ? (boolean)(p_type == 3 && !Inhell) : TRUE;
+    return !praying ? (boolean)(p_type == 3 && !hell_blocks()) : TRUE;
+}
+
+/* in Gehennom no god hears you, except at an altar of your own */
+STATIC_OVL boolean
+hell_blocks()
+{
+    if (!Inhell) return FALSE;
+    return (boolean)!(on_altar() && u.ualign.type != A_NONE &&
+		      a_align(u.ux, u.uy) == u.ualign.type);
 }
 
 int
@@ -1892,7 +1954,7 @@ dopray()
     nomovemsg = "You finish your prayer.";
     afternmv = prayer_done;
 
-    if(p_type == 3 && !Inhell) {
+    if(p_type == 3 && !hell_blocks()) {
 	/* if you've been true to your god you can't die while you pray */
 	if (!Blind)
 	    You("are surrounded by a shimmering light.");
@@ -1920,7 +1982,7 @@ prayer_done()		/* M. Stephenson (1.0.3b) */
 	exercise(A_CON, FALSE);
 	return(1);
     }
-    if (Inhell) {
+    if (hell_blocks()) {
 	pline("Since you are in Gehennom, %s won't help you.",
 	      align_gname(alignment));
 	/* haltingly aligned is least likely to anger */

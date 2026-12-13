@@ -256,6 +256,8 @@ struct you {
 	short uhpinc[MAXULEV];	/* HP gained going from level N to N+1 */
 	short ueninc[MAXULEV];	/* Pw gained going from level N to N+1 */
 	int ulevelmax;
+	int umud;		/* turns sunk in mud (see mud_effects()) */
+	xchar umudx, umudy;	/* ... at this spot */
 	unsigned utrap;		/* trap timeout */
 	unsigned utraptype;	/* defined if utrap nonzero */
 #define TT_BEARTRAP	0

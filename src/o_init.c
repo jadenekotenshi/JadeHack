@@ -198,6 +198,8 @@ register char oclass;
 	shuffle_tiles();
 #endif
 	objects[WAN_NOTHING].oc_dir = rn2(2) ? IMMEDIATE : NODIR;
+	/* every role knows blank paper when it sees it */
+	objects[SCR_BLANK_PAPER].oc_name_known = 1;
 }
 
 STATIC_OVL void

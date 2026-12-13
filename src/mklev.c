@@ -636,9 +636,11 @@ int trap_type;
 		dosdoor(xx, yy, aroom, SDOOR);
 	    } else {
 		rm->typ = CORR;
-		if(rn2(7))
+		if(rn2(7)) {
 		    dosdoor(xx, yy, aroom, rn2(5) ? SDOOR : DOOR);
-		else {
+		    /* now and then someone has left something in the closet */
+		    if (!rn2(14)) (void) mkobj_at(0, xx, yy+dy, TRUE);
+		} else {
 		    if (!rn2(2) && IS_WALL(levl[xx][yy].typ)) {
 			levl[xx][yy].typ = IRONBARS;
 			if (rn2(3))
@@ -1430,6 +1432,21 @@ mklev()
 	if(getbones()) return;
 	in_mklev = TRUE;
 	makelevel();
+	/* Gehennom's plain levels may hold an altar to one of the other
+	   gods: the only place down there where prayer can be heard */
+	if (Inhell && !Is_special(&u.uz) && !rn2(5)) {
+	    int tries;
+
+	    for (tries = 0; tries < 200; tries++) {
+		int ax = rn1(COLNO - 4, 2), ay = rn1(ROWNO - 4, 2);
+
+		if (levl[ax][ay].typ != ROOM || t_at(ax, ay) ||
+			sobj_at(BOULDER, ax, ay) || m_at(ax, ay)) continue;
+		levl[ax][ay].typ = ALTAR;
+		levl[ax][ay].altarmask = Align2amask(rn2((int)A_LAWFUL + 2) - 1);
+		break;
+	    }
+	}
 	mkshallows();
 	bound_digging();
 	mineralize();

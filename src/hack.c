@@ -571,7 +571,7 @@ int mode;
     /*
      *  Check for physical obstacles.  First, the place we are going.
      */
-    if (IS_ROCK(tmpr->typ) || tmpr->typ == IRONBARS) {
+    if (IS_ROCK(tmpr->typ) || tmpr->typ == IRONBARS || tmpr->typ == HEDGE) {
 	if (Blind && mode == DO_MOVE) feel_location(x,y);
 	if (Passes_walls && may_passwall(x,y)) {
 	    ;	/* do nothing */
@@ -1319,6 +1319,12 @@ domove()
 		return;
 	}
 
+	/* sunk deep in mud: you may not be able to pull free */
+	if (u.umud >= 6 && (x != u.ux || y != u.uy) && mud_holds()) {
+		nomul(0, 0);
+		return;
+	}
+
 	if (!test_move(u.ux, u.uy, x-u.ux, y-u.uy, DO_MOVE)) {
 		if (!door_opened) {
  			flags.move = 0;
@@ -1604,6 +1610,81 @@ wading_effects()
 		    is_rottable(uarmf)) && !uarmf->oerodeproof && !rn2(3))
 		(void) _erode_obj(uarmf, AD_ACID);
 	}
+}
+
+/* once per turn: standing on red-hot iron burns you, and may burn your things */
+void
+hot_floor_burn()
+{
+	int dmg;
+
+	if (!IS_HOTFLOOR(levl[u.ux][u.uy].typ) || Levitation || Flying ||
+	    u.uinwater || u.uswallow || u.uinvulnerable)
+	    return;
+	/* extrinsic fire resistance keeps your things safe; intrinsic does
+	   not (though it spares you the pain), and a dwarvish cloak helps as
+	   it does against any fire */
+	if (!EFire_resistance) {
+	    destroy_item(SCROLL_CLASS, AD_FIRE, 0);
+	    destroy_item(POTION_CLASS, AD_FIRE, 0);
+	    destroy_item(SPBOOK_CLASS, AD_FIRE, 0);
+	}
+	if (Fire_resistance) {
+	    monstseesu(M_SEEN_FIRE);
+	    return;
+	}
+	dmg = rnd(6);
+	if (uarmf) dmg = (dmg + 1) / 2;		/* boots help a little */
+	pline("The red-hot iron scorches you!");
+	losehp(dmg, "standing on red-hot iron", KILLED_BY);
+}
+
+/* once per turn: standing still in mud, you sink */
+void
+mud_effects()
+{
+	if (!IS_MUD(levl[u.ux][u.uy].typ) || Levitation || Flying ||
+	    u.uinwater || u.uswallow) {
+	    u.umud = 0;
+	    return;
+	}
+	if (u.umudx != u.ux || u.umudy != u.uy) {
+	    u.umudx = u.ux; u.umudy = u.uy;
+	    u.umud = 0;
+	    return;
+	}
+	if (++u.umud == 6)
+	    You("start to sink into the mud.");
+	else if (u.umud == 12)
+	    pline_The("mud is up to your waist!");
+	else if (u.umud == 18)
+	    pline_The("mud is closing over your head!");
+	else if (u.umud >= 24) {
+	    if (Breathless || Amphibious) {
+		u.umud = 18;	/* you can hold out */
+		return;
+	    }
+	    You("sink below the surface and suffocate.");
+	    killer_format = KILLED_BY;
+	    killer = "sinking in mud";
+	    done(DROWNING);
+	}
+}
+
+/* trying to move while sunk in mud: returns TRUE if you stay stuck */
+boolean
+mud_holds()
+{
+	if (u.umud < 12 && rn2(12) < 12 - u.umud) {
+	    You("pull yourself free of the mud.");
+	    u.umud = 0;
+	    return FALSE;
+	}
+	if (u.umud >= 12)
+	    You("are stuck fast in the mud!");
+	else
+	    You("struggle in the mud, but you do not get free.");
+	return TRUE;
 }
 
 /* once per turn: standing in an acid pool burns you */

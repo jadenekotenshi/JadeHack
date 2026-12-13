@@ -518,9 +518,11 @@ register struct monst *mtmp;
 		if (mtmp->msleeping || (mtmp->mstrategy & STRAT_WAITMASK)) {
 		    mtmp->msleeping = 0;
 		    mtmp->mstrategy &= ~STRAT_WAITMASK;
-		    if (canspotmon(mtmp))
+		    if (canspotmon(mtmp)) {
 			pline("%s awakens from %s meditation!", Monnam(mtmp),
 			      mhis(mtmp));
+			verbalize("When I claim the Amulet of Yendor, even Asmodeus will be forced to bow to me, and I'm not about to let you get in my way!");
+		    }
 		}
 	    } else if (mtmp->mhp == mtmp->mhpmax) {
 		mtmp->msleeping = 1;

@@ -517,8 +517,9 @@ int curse_bless;
 	    int s = is_blessed ? rnd(3) : is_cursed ? -rnd(2) : 1;
 	    boolean is_on = (obj == uleft || obj == uright);
 
-	    /* destruction depends on current state, not adjustment */
-	    if (obj->spe > rn2(6)+3 || (is_cursed && obj->spe <= -5)) {
+	    /* destruction depends on current state, not adjustment: a ring
+	       that has already given warning goes, however it is charged */
+	    if (obj->otrapped || (is_cursed && obj->spe <= -5)) {
 		Your("%s %s momentarily, then %s!",
 		     xname(obj), otense(obj,"pulsate"), otense(obj,"explode"));
 		if (is_on) Ring_gone(obj);
@@ -533,6 +534,20 @@ int curse_bless;
 		/* cause attributes and/or properties to be updated */
 		if (is_on) Ring_off(obj);
 		obj->spe += s;	/* update the ring while it's off */
+		if (s < 0) {
+		    /* each point lost may undo the flaw */
+		    int pts;
+
+		    for (pts = -s; pts > 0; pts--)
+			if (obj->otrapped && rn2(2)) obj->otrapped = 0;
+		} else if (obj->spe > 0 && rn2(7) < obj->spe) {
+		    /* a warning, like a vibrating weapon; it does not hurt,
+		       but the ring is now flawed and will not take another
+		       charge */
+		    Your("%s %s unexpectedly.", xname(obj),
+			 otense(obj, "vibrate"));
+		    obj->otrapped = 1;
+		}
 		if (is_on) setworn(obj, mask), Ring_on(obj);
 		/* oartifact: if a touch-sensitive artifact ring is
 		   ever created the above will need to be revised  */
@@ -1506,6 +1521,13 @@ register struct obj	*sobj;
 	case SCR_GENOCIDE:
 		You("have found a scroll of genocide!");
 		known = TRUE;
+		if (Confusion && !sobj->cursed) {
+		    /* no more monsters will be born on this level, and no
+		       risk to yourself */
+		    level.flags.nospawn = 1;
+		    pline("A hush falls over the area.");
+		    break;
+		}
 		if (sobj->blessed) do_class_genocide();
 		else do_genocide(!sobj->cursed | (2 * !!Confusion));
 		break;

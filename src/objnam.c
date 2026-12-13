@@ -761,8 +761,9 @@ plus:
 			    Strcpy(tmpbuf, "no");
 			else
 			    Sprintf(tmpbuf, "%d", obj->spe);
-			Sprintf(eos(bp), " (%s candle%s%s)",
-				tmpbuf, plur(obj->spe),
+			Sprintf(eos(bp), " (%s%s candle%s%s)",
+				tmpbuf, !obj->lamplit ? "/7" : "",
+				plur(obj->spe),
 				!obj->lamplit ? " attached" : ", lit");
 			break;
 		} else if (obj->otyp == OIL_LAMP || obj->otyp == MAGIC_LAMP ||
@@ -862,6 +863,8 @@ ring:
 		else
 			Strcat(bp, " (alternate weapon; not wielded)");
 	}
+	if (obj->lknown && Is_box(obj) && !obj->obroken)
+		Strcat(bp, obj->olocked ? " (locked)" : " (unlocked)");
 	if(obj->owornmask & W_QUIVER) Strcat(bp, " (in quiver)");
 	if(obj->owornmask & W_LAUNCHER) Strcat(bp, " (chosen ranged weapon)");
 	if(obj->unpaid) {

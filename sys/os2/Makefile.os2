@@ -517,7 +517,7 @@ DATHELP = \
 
 SPEC_LEVS = \
  asmodeus.lev baalz.lev    bigrm-1.lev  hellfill.lev dispater.lev \
- yeenoghu.lev geryon.lev   demogorg.lev \
+ yeenoghu.lev geryon.lev   demogorg.lev mephisto.lev \
  bigrm-2.lev  bigrm-3.lev  bigrm-4.lev  bigrm-5.lev  bigrm-6.lev  bigrm-7.lev \
  bigrm-8.lev  bigrm-9.lev  bigrm-10.lev bigrm-11.lev \
  castle.lev   fakewiz1.lev fakewiz2.lev \
@@ -1163,6 +1163,7 @@ dlb_yup : dlb
 	-$(RM) $(GAMEDIR)\yeenoghu.lev
 	-$(RM) $(GAMEDIR)\geryon.lev
 	-$(RM) $(GAMEDIR)\demogorg.lev
+	-$(RM) $(GAMEDIR)\mephisto.lev
 	-$(RM) $(GAMEDIR)\mall.lev
 	-$(RM) $(GAMEDIR)\sewers.lev
 	-$(RM) $(GAMEDIR)\vecna?.lev
@@ -1404,6 +1405,7 @@ $(GAMEDIR)\valley.lev : $(DAT)\gehennom.des $(TEMP)\lev_comp.exe
 	$(CP) yeenoghu.lev $(GAMEDIR)
 	$(CP) geryon.lev $(GAMEDIR)
 	$(CP) demogorg.lev $(GAMEDIR)
+	$(CP) mephisto.lev $(GAMEDIR)
 	$(CP) hellfill.lev $(GAMEDIR)
 	$(CP) juiblex.lev $(GAMEDIR)
 	$(CP) orcus.lev $(GAMEDIR)
@@ -1415,6 +1417,7 @@ $(GAMEDIR)\valley.lev : $(DAT)\gehennom.des $(TEMP)\lev_comp.exe
 	$(RM) yeenoghu.lev
 	$(RM) geryon.lev
 	$(RM) demogorg.lev
+	$(RM) mephisto.lev
 	$(RM) hellfill.lev
 	$(RM) juiblex.lev
 	$(RM) orcus.lev

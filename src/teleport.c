@@ -1294,6 +1294,11 @@ struct monst *mtmp;
 boolean give_feedback;
 {
 	coord cc;
+	boolean seen_before = canspotmon(mtmp);
+	char vname[BUFSZ];
+
+	vname[0] = '\0';
+	if (seen_before) Strcpy(vname, Monnam(mtmp));
 
 	if (mtmp->ispriest && *in_rooms(mtmp->mx, mtmp->my, TEMPLE)) {
 	    if (give_feedback)
@@ -1309,6 +1314,9 @@ boolean give_feedback;
 	    rloc_to(mtmp, cc.x, cc.y);
 	else
 	    (void) rloc(mtmp, FALSE);
+	/* seen to vanish */
+	if (seen_before && give_feedback && !u.uswallow && !canspotmon(mtmp))
+	    pline("%s disappears!", vname);
 	return TRUE;
 }
 

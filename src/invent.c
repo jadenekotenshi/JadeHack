@@ -252,6 +252,9 @@ addinv_core1(obj)
 struct obj *obj;
 {
 	char buf[512];
+
+	if (obj->otyp == CRYSKNIFE && obj->timed)
+	    (void) stop_timer(CRYSKNIFE_DECAY, (genericptr_t) obj);
 	if (obj->oclass == COIN_CLASS) {
 #ifndef GOLDOBJ
 		u.ugold += obj->quan;

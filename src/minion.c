@@ -103,6 +103,8 @@ struct monst *mon;
 		/* alignment should match the summoner */
 		EPRI(mtmp)->shralign = atyp;
 	    }
+	    if (mon && mtmp && is_demon(mon->data) && canspotmon(mtmp))
+		pline("%s gates in %s!", Monnam(mon), a_monnam(mtmp));
 	    cnt--;
 	}
 }

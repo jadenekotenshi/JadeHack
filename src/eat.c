@@ -1953,6 +1953,45 @@ register struct obj *otmp;
 	    case CARROT:
 		make_blinded((long)u.ucreamed,TRUE);
 		break;
+	    case APPLE:
+		exercise(A_CON, TRUE);
+		break;
+	    case PEAR:
+		/* a modest tonic */
+		if (!otmp->cursed) {
+		    int heal = rnd(3);
+
+		    if (Upolyd) u.mh = min(u.mh + heal, u.mhmax);
+		    else u.uhp = min(u.uhp + heal, u.uhpmax);
+		    flags.botl = 1;
+		}
+		break;
+	    case ORANGE:
+		/* gives back one lost point of an ability */
+		if (!otmp->cursed) {
+		    int tries = 6, at;
+
+		    while (tries-- > 0) {
+			at = rn2(A_MAX);
+			if (ABASE(at) < AMAX(at)) {
+			    ABASE(at)++;
+			    You_feel("%s again.", (at == A_STR) ? "stronger" :
+				     (at == A_INT) ? "smarter" :
+				     (at == A_WIS) ? "wiser" :
+				     (at == A_DEX) ? "nimble" :
+				     (at == A_CON) ? "healthier" : "charming");
+			    flags.botl = 1;
+			    break;
+			}
+		    }
+		}
+		break;
+	    case BANANA:
+		if (Stunned) {
+		    make_stunned(0L, TRUE);
+		    You_feel("steadier.");
+		}
+		break;
 	    case FORTUNE_COOKIE:
 		outrumor(bcsign(otmp), BY_COOKIE);
 		if (!Blind) u.uconduct.literate++;
@@ -2408,6 +2447,10 @@ bite()
 		lesshungry(1);
 		consume_oeaten(victual.piece, -1);		  /* -= 1 */
 	}
+	/* a barbarian gets more out of a carcass */
+	if (Role_if(PM_BARBARIAN) && victual.piece &&
+		victual.piece->otyp == CORPSE && victual.nmod < 0)
+	    lesshungry((-victual.nmod + 3) / 4);
 	force_save_hs = FALSE;
 	recalc_wt();
 	return 0;

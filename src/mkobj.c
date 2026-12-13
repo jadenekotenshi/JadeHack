@@ -43,14 +43,14 @@ const struct icp mkobjprobs[] = {
 };
 
 const struct icp boxiprobs[] = {
-{18, GEM_CLASS},
-{15, FOOD_CLASS},
-{18, POTION_CLASS},
-{18, SCROLL_CLASS},
+{20, GEM_CLASS},
+{20, POTION_CLASS},
+{20, SCROLL_CLASS},
 {12, SPBOOK_CLASS},
 { 7, COIN_CLASS},
 { 6, WAND_CLASS},
 { 5, RING_CLASS},
+{ 9, TOOL_CLASS},
 { 1, AMULET_CLASS}
 };
 
@@ -204,6 +204,13 @@ struct obj *box;
 				;
 
 			if (!(otmp = mkobj(iprobs->iclass, TRUE))) continue;
+
+			/* no boxes inside boxes */
+			if (otmp->oclass == TOOL_CLASS && Is_container(otmp)) {
+				delete_contents(otmp);
+				obfree(otmp,(struct obj*) 0);
+				continue;
+			}
 
 			/* handle a couple of special cases */
 			if (otmp->oclass == COIN_CLASS) {

@@ -24,6 +24,7 @@
 #define MGC_FIRE_BOLT   14
 #define MGC_ICE_BOLT    15
 #define MGC_SUMMON_UNDEAD 16
+#define MGC_SUMMON_RANDOM 17
 
 /* monster cleric spells */
 #define CLC_OPEN_WOUNDS	 0
@@ -132,8 +133,9 @@ int spellval;
 			return MGC_CURSE_ITEMS;
 		case 10:
 		case 9:
-		case 8:
 			return MGC_DESTRY_ARMR;
+		case 8:
+			return MGC_SUMMON_RANDOM;
 		case 7:
 		case 6:
 			return MGC_WEAKEN_YOU;
@@ -541,6 +543,29 @@ int spellnum;
 	    else
 		pline("%s from nowhere!", mappear);
 	}
+	dmg = 0;
+	break;
+    }
+    case MGC_SUMMON_RANDOM:
+    {
+	/* ordinary monsters of the level's difficulty, not the nasty
+	   ones: a lesser caster's version of the spell */
+	int count = 0, n = 1 + rn2(2);
+
+	while (n-- > 0) {
+	    struct monst *sm = makemon((struct permonst *)0, u.ux, u.uy,
+				       MM_ADJACENTOK);
+
+	    if (sm) {
+		sm->msleeping = sm->mpeaceful = sm->mtame = 0;
+		set_malign(sm);
+		count++;
+	    }
+	}
+	if (count)
+	    pline("%s appear%s from nowhere!",
+		  (count == 1) ? "A monster" : "Monsters",
+		  (count == 1) ? "s" : "");
 	dmg = 0;
 	break;
     }
@@ -980,6 +1005,7 @@ int spellnum;
 	switch (spellnum) {
 	case MGC_CLONE_WIZ:
 	case MGC_SUMMON_MONS:
+	case MGC_SUMMON_RANDOM:
 	case MGC_SUMMON_UNDEAD:
 	case MGC_AGGRAVATION:
 	case MGC_DISAPPEAR:
@@ -1051,6 +1077,7 @@ int spellnum;
 		/* aggravate monsters, etc. won't be cast by peaceful monsters */
 		if (mtmp->mpeaceful && (spellnum == MGC_AGGRAVATION ||
 			spellnum == MGC_SUMMON_MONS || spellnum == MGC_CLONE_WIZ ||
+			spellnum == MGC_SUMMON_RANDOM ||
 			spellnum == MGC_SUMMON_UNDEAD))
 			return TRUE;
 		/* haste self when already fast */
@@ -1070,6 +1097,7 @@ int spellnum;
 			return TRUE;
 		/* don't summon monsters if it doesn't think you're around */
 		if (!mcouldseeu && (spellnum == MGC_SUMMON_MONS ||
+			spellnum == MGC_SUMMON_RANDOM ||
 			spellnum == MGC_SUMMON_UNDEAD ||
 			(!mtmp->iswiz && spellnum == MGC_CLONE_WIZ)))
 			return TRUE;

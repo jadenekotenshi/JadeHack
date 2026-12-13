@@ -56,11 +56,67 @@ static const char *random_mesg[] = {
 	"The words of the prophets are written on the subway walls and tenement halls", /* Simon & Garfunkel */
 };
 
+/* a bit of hard information someone scratched on a wall: what a scroll
+   label or a potion shade really is, or where something on the way down
+   can be found */
+STATIC_OVL boolean
+useful_graffiti(buf)
+char *buf;
+{
+	static const char classes[] = { SCROLL_CLASS, POTION_CLASS, RING_CLASS,
+					WAND_CLASS, SPBOOK_CLASS, AMULET_CLASS };
+	static const char *cnames[] = { "scroll", "potion", "ring", "wand",
+					"spellbook", "amulet" };
+	int kind = rn2(4);
+
+	if (kind == 0) {
+	    s_level *sl = find_level("oracle");
+
+	    if (!sl) return FALSE;
+	    Sprintf(buf, "The Oracle is on level %d", (int) depth(&sl->dlevel));
+	    return TRUE;
+	} else if (kind == 1) {
+	    s_level *sl = find_level("bigrm");
+
+	    if (!sl) sl = find_level("bigrm-1");
+	    if (!sl) return FALSE;
+	    Sprintf(buf, "The Big Room is on level %d", (int) depth(&sl->dlevel));
+	    return TRUE;
+	} else {
+	    int tries, ci = rn2(SIZE(classes));
+
+	    for (tries = 0; tries < 200; tries++) {
+		int otyp = rn1(NUM_OBJECTS - 1, 1);
+
+		if (objects[otyp].oc_class != classes[ci]) continue;
+		if (!OBJ_NAME(objects[otyp]) || !OBJ_DESCR(objects[otyp]) ||
+			objects[otyp].oc_name_known)
+		    continue;
+		if (otyp == SCR_BLANK_PAPER) continue;
+		if (classes[ci] == SPBOOK_CLASS && otyp == SPE_BLANK_PAPER)
+		    continue;
+		Sprintf(buf, "%s is %s %s of %s",
+			OBJ_DESCR(objects[otyp]),
+			index(vowels, *cnames[ci]) ? "an" : "a",
+			cnames[ci], OBJ_NAME(objects[otyp]));
+		/* a label may be written, a shade of potion merely scribbled */
+		return TRUE;
+	    }
+	    return FALSE;
+	}
+}
+
 char *
 random_engraving(outbuf)
 char *outbuf;
 {
 	const char *rumor;
+
+	/* now and then the scrawl is actually useful */
+	if (!rn2(10) && useful_graffiti(outbuf)) {
+	    wipeout_text(outbuf, (int)(strlen(outbuf) / 8), 0);
+	    return outbuf;
+	}
 
 	/* a random engraving may come from the "rumors" file,
 	   or from the list above */

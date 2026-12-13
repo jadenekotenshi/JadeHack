@@ -292,6 +292,21 @@ fnd:
 	    }
 	    return;
 	}
+	{
+	    /* the name of a lord of the Abyss or of Gehennom gives him
+	       second thoughts, as though you had not spoken at all */
+	    int mi;
+
+	    for (mi = LOW_PM; mi < SPECIAL_PM; mi++) {
+		if ((is_dlord(&mons[mi]) || is_dprince(&mons[mi])) &&
+			!strcmpi(buf, mons[mi].mname)) {
+		    verbalize("My lord!  I... I did not see you there.  Pray excuse me!");
+		    verbalize("I'll be back when you're ready to speak to me!");
+		    mongone(guard);
+		    return;
+		}
+	    }
+	}
 	verbalize("I don't know you.");
 #ifndef GOLDOBJ
 	if (!u.ugold && !hidden_gold())

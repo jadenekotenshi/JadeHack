@@ -1379,7 +1379,13 @@ boolean telekinesis;	/* not picking it up directly by hand */
 	    if (obj->blessed) obj->blessed = 0;
 	    else if (!obj->spe && !obj->cursed) obj->spe = 1;
 	    else {
-		pline_The("scroll%s %s to dust as you %s %s up.",
+		if (!objects[SCR_SCARE_MONSTER].oc_name_known)
+		    pline("%s %s to dust as you %s %s up.",
+			The(xname(obj)), otense(obj, "turn"),
+			telekinesis ? "raise" : "pick",
+			(obj->quan == 1L) ? "it" : "them");
+		else
+		    pline_The("scroll%s %s to dust as you %s %s up.",
 			plur(obj->quan), otense(obj, "turn"),
 			telekinesis ? "raise" : "pick",
 			(obj->quan == 1L) ? "it" : "them");
@@ -1600,6 +1606,7 @@ lootcont:
 
 		if (cobj->olocked) {
                     struct obj *unlocktool;
+		    cobj->lknown = 1;
 		    pline("Hmmm, it seems to be locked.");
                     if (flags.autounlock && (unlocktool = carrying(STETHOSCOPE)) != 0) {
                         if (cobj->otyp == IRON_SAFE) {

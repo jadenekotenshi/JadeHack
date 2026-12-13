@@ -655,6 +655,17 @@ mhurtle_step(arg, x, y)
     int x, y;
 {
 	struct monst *mon = (struct monst *)arg;
+	struct monst *other;
+
+	/* a cockatrice knocked into another creature touches it */
+	if (touch_petrifies(mon->data) && isok(x, y) &&
+		(other = m_at(x, y)) != 0 && other != mon &&
+		!resists_ston(other) && !rn2(2)) {
+	    if (canseemon(mon))
+		pline("%s slams into %s!", Monnam(mon), mon_nam(other));
+	    minstapetrify(other, TRUE);
+	    return FALSE;
+	}
 
 	/* TODO: Treat walls, doors, iron bars, etc. specially
 	 * rather than just stopping before.
@@ -1580,6 +1591,9 @@ register struct obj   *obj;
 		    else
 			broken = !rn2(4);
 		    if (obj->blessed && !rnl(4))
+			broken = 0;
+		    /* a ranger knows how to recover her arrows */
+		    if (Role_if(PM_RANGER) && !rn2(3))
 			broken = 0;
 
 		    if (broken) {

@@ -3061,8 +3061,13 @@ do_break_wand(obj)
 	zapnodir(obj);
 	pline(nothing_else_happens);
 	goto discard_broken_wand;
-    case WAN_WISHING:
     case WAN_NOTHING:
+	if (objects[WAN_NOTHING].oc_name_known) {
+	    pline("Predictably, nothing happens.");
+	    goto discard_broken_wand;
+	}
+	/* fall through */
+    case WAN_WISHING:
     case WAN_LOCKING:
     case WAN_PROBING:
     case WAN_ENLIGHTENMENT:

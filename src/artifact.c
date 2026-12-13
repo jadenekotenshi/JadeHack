@@ -274,7 +274,9 @@ aligntyp alignment;	/* target alignment, or A_NONE */
 	    if ((!by_align ? a->otyp == o_typ :
 		    (a->alignment == alignment ||
 			(a->alignment == A_NONE && u.ugifts > 0))) &&
-		(!(a->spfx & SPFX_NOGEN) || unique) && !artiexist[m]) {
+		(!(a->spfx & SPFX_NOGEN) || unique ||
+		 /* a lawful's sacrifice may be rewarded with Excalibur */
+		 (by_align && m == ART_EXCALIBUR)) && !artiexist[m]) {
 		/* Pirates are only ever given the Marauder's Map, and
 		   nobody else is */
 		if (by_align && (Role_if(PM_PIRATE) ?
@@ -2402,6 +2404,26 @@ arti_invoke(obj)
 	case HEALING: {
 	    int healamt = (u.uhpmax + 1 - u.uhp) / 2;
 	    long creamed = (long)u.ucreamed;
+
+	    /* aim it: a creature next to you in that direction gets the
+	       healing instead; at yourself, or at nothing, it is for you */
+	    if (getdir("Heal in which direction?") && (u.dx || u.dy)) {
+		struct monst *hm = m_at(u.ux + u.dx, u.uy + u.dy);
+
+		if (hm && canspotmon(hm)) {
+		    int hamt = (hm->mhpmax + 1 - hm->mhp) / 2;
+
+		    if (hamt <= 0) {
+			pline("%s looks fine already.", Monnam(hm));
+			break;
+		    }
+		    hm->mhp += hamt;
+		    if (hm->mhp > hm->mhpmax) hm->mhp = hm->mhpmax;
+		    if (hm->mblinded) { hm->mblinded = 0; hm->mcansee = 1; }
+		    pline("%s looks better.", Monnam(hm));
+		    break;
+		}
+	    }
 
 	    if (Upolyd) healamt = (u.mhmax + 1 - u.mh) / 2;
 	    if (healamt || Sick || Slimed || Blinded > creamed)

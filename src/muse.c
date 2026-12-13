@@ -638,9 +638,21 @@ mon_tele:
 			}
 			nlev = random_teleport_level();
 			if (nlev == depth(&u.uz)) {
-			    if (vismon)
+			    if (vismon) {
 				pline("%s shudders for a moment.",
 								Monnam(mtmp));
+				/* that much we have seen: name the scroll */
+				if (!objects[SCR_TELEPORTATION].oc_name_known &&
+				    !objects[SCR_TELEPORTATION].oc_uname) {
+				    struct obj pseudo;
+
+				    pseudo = zeroobj;
+				    pseudo.otyp = SCR_TELEPORTATION;
+				    pseudo.oclass = SCROLL_CLASS;
+				    pseudo.dknown = 1;
+				    docall(&pseudo);
+				}
+			    }
 			    return 2;
 			}
 			get_level(&flev, nlev);

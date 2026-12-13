@@ -756,12 +756,12 @@ struct obj *obj;
 	}
 	switch(obj->otyp) {
 	case CRYSKNIFE:
-	    /* KMH -- Fixed crysknives have only 10% chance of reverting */
-	    /* only changes when not held by player or monster */
-	    if (!obj->oerodeproof || !rn2(10)) {
-		obj->otyp = WORM_TOOTH;
-		obj->oerodeproof = 0;
-	    }
+	    /* out of anyone's hands it starts to lose its edge: in 10 to 50
+	       turns it will dull (a fixed one a point at a time) or revert to
+	       a worm tooth; picking it up again stops the timer */
+	    if (!obj->timed)
+		(void) start_timer((long) rn1(41, 10), TIMER_OBJECT,
+				   CRYSKNIFE_DECAY, (genericptr_t) obj);
 	    break;
 	}
 }
@@ -1221,6 +1221,8 @@ boolean at_stairs, falling, portal;
 	u.ustuck = 0;				/* idem */
 	u.uinwater = 0;
 	u.uundetected = 0;	/* not hidden, even if means are available */
+	/* how we leave decides what the ones who follow are said to do */
+	follow_how = (at_stairs && !falling) ? (up ? 1 : 2) : 0;
 	keepdogs(FALSE);
 	if (u.uswallow)				/* idem */
 		u.uswldtim = u.uswallow = 0;
@@ -1406,6 +1408,27 @@ boolean at_stairs, falling, portal;
 	run_timers();
 
 	initrack();
+
+	/* the princes of Gehennom you paid off on the way down may think
+	   better of it when you come back up through their domain */
+	if (up) {
+	    struct monst *pm;
+
+	    for (pm = fmon; pm; pm = pm->nmon) {
+		if (DEADMONSTER(pm) || !pm->mpeaceful || pm->mtame) continue;
+		if (pm->data != &mons[PM_ASMODEUS] &&
+		    pm->data != &mons[PM_BAALZEBUB] &&
+		    pm->data != &mons[PM_DISPATER]) continue;
+		if (rn2(3)) continue;
+		pm->mpeaceful = 0;
+		set_malign(pm);
+		if (canspotmon(pm))
+		    pline("%s sneers, \"Did you think a bribe bought you my forgiveness?\"",
+			  Amonnam(pm));
+		else
+		    You_hear("a snarl of rage.");
+	    }
+	}
 
 	if ((mtmp = m_at(u.ux, u.uy)) != 0
 #ifdef STEED

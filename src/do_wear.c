@@ -398,6 +398,11 @@ Helmet_on()
 		makeknown(uarmh->otyp);
 		break;
 	case HELM_OF_OPPOSITE_ALIGNMENT:
+		if (u.uevent.uhand_of_elbereth) {
+		    /* a crowned hero's allegiance is fixed for good */
+		    pline("The helmet is powerless against your sworn faith.");
+		    break;
+		}
 		if (u.ualign.type == A_NEUTRAL)
 		    u.ualign.type = (uarmh->o_id % 2) ? A_CHAOTIC : A_LAWFUL;
 		else u.ualign.type = -(u.ualign.type);
@@ -2221,6 +2226,20 @@ glibr()
 	int xfl = 0;
 	boolean leftfall, rightfall;
 	const char *otherwep = 0;
+
+	/* greasy fingers can work a cursed weapon loose: about a one in
+	   three chance over the time it lasts */
+	if (uwep && welded(uwep) && !rn2(30)) {
+	    otmp = uwep;
+	    Your("%s slips from your greasy %s!", xname(otmp),
+		 makeplural(body_part(HAND)));
+	    otmp->cursed = 0;	/* long enough to let go */
+	    setuwep((struct obj *)0);
+	    otmp->cursed = 1;
+	    dropx(otmp);
+	    if (u.twoweap) untwoweapon();
+	    return;
+	}
 
 	leftfall = (uleft && !uleft->cursed &&
 		    (!uwep || !welded(uwep) || !bimanual(uwep)));

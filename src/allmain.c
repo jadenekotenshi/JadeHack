@@ -935,7 +935,14 @@ moveloop()
 #endif
 
     flags.moonphase = phase_of_the_moon();
-    if(flags.moonphase == FULL_MOON) {
+    /* the Lady keeps a perpetual full moon for those who follow her */
+    if (u.ualignbase[A_CURRENT] == A_NEUTRAL &&
+	    !strcmp(align_gname(A_NEUTRAL), "The Lady")) {
+	if (flags.moonphase != FULL_MOON)
+	    You("are lucky!  The Lady's moon is always full.");
+	flags.moonphase = FULL_MOON;
+	change_luck(1);
+    } else if(flags.moonphase == FULL_MOON) {
 	You("are lucky!  Full moon tonight.");
 	change_luck(1);
     } else if(flags.moonphase == NEW_MOON) {
@@ -1040,7 +1047,7 @@ moveloop()
 			 if (monclock < 10) { monclock = 10; }
 
 			 /* TODO: adj difficulty in makemon */
-		    if(!rn2(monclock)) {
+		    if(!rn2(monclock) && !level.flags.nospawn) {
 				 if (u.uevent.udemigod && xupstair && rn2(10)) {
 					(void) makemon((struct permonst *)0, xupstair, yupstair, MM_ADJACENTOK);
 				 } else {
@@ -1120,6 +1127,8 @@ moveloop()
 		    if (u.ublesscnt)  u.ublesscnt--;
 		    if (u.ubroom) broom_check();
 		    acid_pool_burn();
+		    hot_floor_burn();
+		    mud_effects();
 		    if(flags.time && !flags.run)
 			flags.botl = 1;
 

@@ -195,6 +195,8 @@ struct obj *otmp;
 			break;	/* skip makeknown */
 		} else if (u.uswallow || rnd(20) < 10 + find_mac(mtmp)) {
 			dmg = d(2,12);
+			/* a wielded wand of striking hits harder */
+			if (otyp == WAN_STRIKING && otmp == uwep) dmg += rnd(4);
 			if(dbldam) dmg *= 2;
 			if (otyp == SPE_FORCE_BOLT) {
 			    dmg += spell_damage_bonus();
@@ -1210,6 +1212,9 @@ register struct obj *obj;
 
 	/* Drain the object and any implied effects */
 	obj->spe--;
+	/* draining a ring may shake loose whatever was wrong with it */
+	if (obj->oclass == RING_CLASS && obj->otrapped && rn2(2))
+	    obj->otrapped = 0;
 	u_ring = (obj == uleft) || (obj == uright);
 	switch(obj->otyp) {
 	case RIN_GAIN_STRENGTH:
@@ -2975,9 +2980,13 @@ register struct	obj	*obj;
 		 } else if (otyp == SPE_ACID_BLAST) {
 			buzz(ZT_SPELL(ZT_ACID), u.ulevel / 2 + 1, u.ux, u.uy, u.dx, u.dy);
 		 } else if (otyp == WAN_ACID) {
-			buzz(ZT_WAND(ZT_ACID), 6, u.ux, u.uy, u.dx, u.dy);
+			/* a wand you hold in your hand is handled with more
+			   authority: one more die of damage */
+			buzz(ZT_WAND(ZT_ACID), (obj == uwep) ? 7 : 6, u.ux, u.uy, u.dx, u.dy);
 		 } else if (otyp >= WAN_MAGIC_MISSILE && otyp <= WAN_LIGHTNING) {
-			buzz(otyp - WAN_MAGIC_MISSILE, (otyp == WAN_MAGIC_MISSILE) ? 2 : 6,
+			buzz(otyp - WAN_MAGIC_MISSILE,
+			     ((otyp == WAN_MAGIC_MISSILE) ? 2 : 6) +
+				((obj == uwep) ? 1 : 0),
 				u.ux, u.uy, u.dx, u.dy);
 		 } else {
 			impossible("weffects: unexpected spell or wand");
@@ -3294,6 +3303,13 @@ boolean *obj_destroyed;			/* has object been deallocated? Pointer to boolean, ma
 
 	    typ = levl[bhitpos.x][bhitpos.y].typ;
 
+	    /* a hedge is thick: a thrown or fired thing is often stopped */
+	    if ((weapon == THROWN_WEAPON || weapon == KICKED_WEAPON) &&
+		    typ == HEDGE && rn2(3)) {
+		bhitpos.x -= ddx;
+		bhitpos.y -= ddy;
+		break;
+	    }
 	    /* iron bars will block anything big enough */
 	    if ((weapon == THROWN_WEAPON || weapon == KICKED_WEAPON) &&
 		    typ == IRONBARS &&
@@ -4381,7 +4397,11 @@ boolean moncast;
 	int rangemod = 0;
 
 	/* acid (a wand, a spell, a dragon's breath) eats iron bars away */
-	if (abstype == ZT_ACID && lev->typ == IRONBARS) {
+	if (abstype == ZT_ACID && lev->typ == IRONBARS &&
+		(lev->wall_info & W_NONDIGGABLE)) {
+	    if (cansee(x, y)) pline_The("iron bars hiss quietly but remain intact.");
+	    else You_hear("a quiet hissing.");
+	} else if (abstype == ZT_ACID && lev->typ == IRONBARS) {
 	    if (cansee(x, y)) pline_The("iron bars dissolve!");
 	    else You_hear("a hissing sound.");
 	    lev->typ = ROOM;
@@ -4653,6 +4673,8 @@ const char * const destroy_strings[] = {	/* also used in trap.c */
  *    attack destroys fewer of them: 3/2 percent for each point of damage
  *    (at most 33, at least 8), so a small trap or bite rarely does.
  */
+static int oil_blasts = 0;	/* potions of oil that burst into flame */
+
 void
 destroy_item(osym, dmgtyp, dmgstr)
 register int osym, dmgtyp, dmgstr;
@@ -4778,6 +4800,12 @@ register int osym, dmgtyp, dmgstr;
 		    if (!breathless(youmonst.data) || haseyes(youmonst.data))
 		    	potionbreathe(obj);
 		}
+		/* oil that catches goes up in a ball of flame */
+		if (osym == POTION_CLASS && dmgtyp == AD_FIRE &&
+			obj->otyp == POT_OIL) {
+		    /* the blast comes once the inventory is settled */
+		    oil_blasts += (cnt > 3L) ? 3 : (int) cnt;
+		}
 		if (obj->owornmask) {
 		    if (obj->owornmask & W_RING) /* ring being worn */
 			Ring_gone(obj);
@@ -4799,6 +4827,13 @@ register int osym, dmgtyp, dmgstr;
 		    }
 		}
 	    }
+	}
+	if (oil_blasts > 0) {
+	    int nb = oil_blasts;
+
+	    oil_blasts = 0;
+	    while (nb-- > 0 && !u.uinvulnerable)
+		explode(u.ux, u.uy, 11, d(2,6), 0, EXPL_FIERY);
 	}
 	return;
 }

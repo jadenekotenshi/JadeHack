@@ -471,6 +471,36 @@ struct obj *egg;
 	(void) stop_timer(HATCH_EGG, (genericptr_t) egg);
 }
 
+/* timer callback routine: a crysknife left lying about loses its edge */
+void
+crysknife_decay(arg, timeout)
+genericptr_t arg;
+long timeout;
+{
+	struct obj *obj = (struct obj *) arg;
+	boolean seen = FALSE;
+	xchar x, y;
+
+	if (obj->otyp != CRYSKNIFE) return;
+	/* something that has been picked up again keeps its edge */
+	if (obj->where == OBJ_INVENT) return;
+	if (get_obj_location(obj, &x, &y, 0))
+	    seen = cansee(x, y);
+	if (obj->oerodeproof && obj->spe > 0) {
+	    /* a fixed blade wears away a point at a time */
+	    obj->spe--;
+	    if (seen) pline("%s dulls.", The(xname(obj)));
+	    if (obj->spe > 0 || obj->oerodeproof) {
+		(void) start_timer((long) rn1(41, 10), TIMER_OBJECT,
+				   CRYSKNIFE_DECAY, (genericptr_t) obj);
+	    }
+	} else {
+	    obj->otyp = WORM_TOOTH;
+	    obj->oerodeproof = 0;
+	    if (seen) pline("%s reverts to a worm tooth.", The(xname(obj)));
+	}
+}
+
 /* timer callback routine: hatch the given egg */
 void
 hatch_egg(arg, timeout)
@@ -1400,7 +1430,8 @@ static const ttable timeout_funcs[NUM_TIME_FUNCS] = {
     TTAB(revive_mon,	(timeout_proc)0,	"revive_mon"),
     TTAB(burn_object,	cleanup_burn,		"burn_object"),
     TTAB(hatch_egg,	(timeout_proc)0,	"hatch_egg"),
-    TTAB(fig_transform,	(timeout_proc)0,	"fig_transform")
+    TTAB(fig_transform,	(timeout_proc)0,	"fig_transform"),
+    TTAB(crysknife_decay, (timeout_proc)0,	"crysknife_decay")
 };
 #undef TTAB
 

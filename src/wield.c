@@ -969,12 +969,36 @@ register int amount;
 	if (otmp && otmp->oclass == SCROLL_CLASS) otyp = otmp->otyp;
 
 	if(uwep->otyp == WORM_TOOTH && amount >= 0) {
+		/* every extra tooth in the stack is worked into the blade:
+		   one more point apiece, up to +9, ignoring the usual
+		   dangers of overenchanting */
+		long teeth = uwep->quan;
+
 		uwep->otyp = CRYSKNIFE;
 		uwep->oerodeproof = 0;
 		Your("weapon seems sharper now.");
 		uwep->cursed = 0;
+		if (teeth > 1L) {
+		    long nspe = (long) uwep->spe + (teeth - 1L);
+
+		    uwep->quan = 1L;
+		    uwep->owt = weight(uwep);
+		    uwep->spe = (nspe > 9L) ? 9 : (schar) nspe;
+		    Your("teeth fuse into a single blade.");
+		}
 		if (otyp != STRANGE_OBJECT) makeknown(otyp);
 		return(1);
+	}
+
+	if (uwep->otyp == CRYSKNIFE && uwep->quan > 1L && amount >= 0) {
+		/* several crysknives are fused into one before the
+		   enchantment is tried */
+		long nspe = (long) uwep->spe + (uwep->quan - 1L);
+
+		uwep->quan = 1L;
+		uwep->owt = weight(uwep);
+		uwep->spe = (nspe > 9L) ? 9 : (schar) nspe;
+		Your("crysknives fuse into a single blade.");
 	}
 
 	if(uwep->otyp == CRYSKNIFE && amount < 0) {

@@ -334,7 +334,10 @@ dig()
 				goto cleanup;
 			    }
 			}
-			if (IS_TREE(lev->typ)) {
+			if (lev->typ == HEDGE) {
+			    digtxt = "You chop through the hedge.";
+			    lev->typ = ROOM;
+			} else if (IS_TREE(lev->typ)) {
 				if (christmas()) {
 			    digtxt = "You cut down the christmas tree.";
 				 getcoal = TRUE;
@@ -932,7 +935,9 @@ struct obj *obj;
 			} else if (lev->typ == IRONBARS) {
 			    pline("Clang!");
 			    wake_nearby();
-			} else if (IS_TREE(lev->typ))
+			} else if (lev->typ == HEDGE)
+			    You("need an axe to cut through a hedge.");
+			else if (IS_TREE(lev->typ))
 			    You("need an axe to cut down a tree.");
 			else if (IS_ROCK(lev->typ))
 			    You("need a pick to dig rock.");

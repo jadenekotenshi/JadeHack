@@ -648,15 +648,15 @@ MAP
 ..LL..|.|-F-F-|...|-F-F-|................................|-F-F-|...|-F-F-|.|
 ......|.|.....|...|.....|.LLLL.LLLLLLLLLLLLLLLLLLLLLLLLL.|.....|...|.....|.|
 ......|.|.....|...|.....|.L|--S-----------------------|L.|.....|...|.....|.|
-.L....|.|.....|...|.....|.L|.....|..............|.....|L.|.....|...|.....|.|
-....L.|.|.....|...|.....|.L|.....|...F...F......|.....|L.|.....|...|.....|.|
-......|.|--+--|...|--+--|.L|.....|...........F..|--S--|L.|--+--|...|--+--|.|
-......|...................L|.....|..............|.....|L...................|
-......+...................L|.....+..............+.....|L...................|
-......|...................L|.....|..............|.....|L...................|
-......|.|--+--|...|--+--|.L|.....|...........F..|--S--|L.|--+--|...|--+--|.|
-....L.|.|.....|...|.....|.L|.....|...F...F......|.....|L.|.....|...|.....|.|
-.....L|.|.....|...|.....|.L|.....|..............|.....|L.|.....|...|.....|.|
+.L....|.|.....|...|.....|.L|.....|RRRRRRRRRRRRRR|.....|L.|.....|...|.....|.|
+....L.|.|.....|...|.....|.L|.....|RRRFRRRFRRRRRR|.....|L.|.....|...|.....|.|
+......|.|--+--|...|--+--|.L|.....|RRRRRRRRRRRFRR|--S--|L.|--+--|...|--+--|.|
+......|...................L|.....|RRRRRRRRRRRRRR|.....|L...................|
+......+...................L|.....+RRRRRRRRRRRRRR+.....|L...................|
+......|...................L|.....|RRRRRRRRRRRRRR|.....|L...................|
+......|.|--+--|...|--+--|.L|.....|RRRRRRRRRRRFRR|--S--|L.|--+--|...|--+--|.|
+....L.|.|.....|...|.....|.L|.....|RRRFRRRFRRRRRR|.....|L.|.....|...|.....|.|
+.....L|.|.....|...|.....|.L|.....|RRRRRRRRRRRRRR|.....|L.|.....|...|.....|.|
 ......|.|.....|...|.....|.L|--------------------------|L.|.....|...|.....|.|
 ..LL..|.|.....|...|.....|.LLLLLLLLLLLLLLLLLLLLLLLLLLLLLL.|.....|...|.....|.|
 ......|.|-F-F-|...|-F-F-|................................|-F-F-|...|-F-F-|.|
@@ -1603,3 +1603,84 @@ TRAP: random, random
 TRAP: random, random
 TRAP: random, random
 #
+
+# Mephistopheles' fortress.  The lord of the Amulet is not at home: he is in the
+# Sanctum, and in his absence the gugs and the merozalghi of the abyss have
+# taken the place, and their gardens have grown over everything.
+LEVEL:"mephisto"
+FLAGS:noteleport,mazelevel
+INIT_MAP:solidfill,' '
+GEOMETRY:center,center
+MAP
+|--------------------------------------------------------------------------|
+|.....|....................................................................|
+|.....|....................................................................|
+|.YYY.|..YYYY.YYYYYY.YYYYY....................................YYYY.YYY.YYY.|
+|.....|...Y.............Y...---------------------------------...Y.......Y..|
+|.....|...Y.....M.......Y...|..........|RRRRRRRRRRRRRRRRRRR.|...Y.......Y..|
+|.MM..|.....YY......MM......|..........|RFRFRRRRRRRRRRRRRRR.|...Y.M.....Y..|
+|.....|...Y..Y..........Y...|..........|RRRRRRRFRRRFRRRRRRR.|..............|
+|.....|...Y...MMM.......Y...|..........|RRRRRRRRRRRRRRRRRRRR|...Y.......Y..|
+|...M.+...Y...........M.Y...+..........+....................|...Y..MMM..Y..|
+|.....|...Y....YY.MM..M.Y...|..........|RRRRRRRRRRRRRRRRRRR.|...Y.......Y..|
+|.....|...Y...M.........Y...|..........|RRRRRRRFRRRFRRRRRRR.|..............|
+|.MM..|............YYY......|..........|RFRFRRRRRRRRRRRRRRR.|...Y.....M.Y..|
+|.....|...Y......MM.....Y...|..........|RRRRRRRRRRRRRRRRRRR.|...Y..M....Y..|
+|.....|...Y.............Y...---------------------------------...Y.......Y..|
+|.YYY.|..YYYY.YYYYYY.YYYYY....................................YYYY.YYY.YYY.|
+|.....|....................................................................|
+|.....|....................................................................|
+|--------------------------------------------------------------------------|
+ENDMAP
+REGION:(00,00,75,18),unlit,"ordinary"
+REGION:(40,05,58,13),lit,"ordinary"
+NON_DIGGABLE:(00,00,75,18)
+# arrival on the plain, outside the walls
+STAIR:levregion(01,02,05,17),levregion(08,01,74,17),up
+BRANCH:levregion(01,02,05,17),levregion(08,01,74,17)
+TELEPORT_REGION:levregion(01,02,05,17),levregion(08,01,74,17)
+STAIR:(58,09),down
+DOOR:closed,(06,09)
+DOOR:closed,(28,09)
+DOOR:closed,(39,09)
+# his throne, empty
+OBJECT:('\\',"throne"),(57,06)
+# the gugs have the great hall and the forge
+MONSTER:('z',"gug"),(32,07)
+MONSTER:('z',"gug"),(32,11)
+MONSTER:('z',"gug"),(35,09)
+MONSTER:('z',"gug"),(44,09)
+MONSTER:('z',"gug"),(50,09)
+MONSTER:('z',"gug"),(55,10)
+MONSTER:('P',"shoggoth"),(45,07)
+MONSTER:('P',"shoggoth"),(45,11)
+MONSTER[50%]:('P',"giant shoggoth"),(54,07)
+# merozalghi in the gardens and the forge
+MONSTER:('z',"merozalghu"),(18,09)
+MONSTER:('z',"merozalghu"),(66,09)
+MONSTER:('z',"merozalghu"),(48,07)
+MONSTER[50%]:('z',"accursed merozalghu"),(52,12)
+LOOP [5] {
+  MONSTER:('z',"lesser merozalghu"),random
+}
+LOOP [4] {
+  MONSTER:('J',"bandersnatch"),random
+}
+LOOP [3] {
+  MONSTER:('z',"gug"),random
+}
+LOOP [2] {
+  MONSTER:('P',"shoggoth"),random
+}
+# what the abyss left lying about, and what Mephistopheles did not take
+LOOP [10] {
+  OBJECT:random,random
+}
+OBJECT:'[',(56,05)
+OBJECT:'/',(57,05)
+OBJECT:'=',(55,05)
+OBJECT:'"',(58,05)
+# a few traps
+TRAP:random,random
+TRAP:random,random
+TRAP:random,random

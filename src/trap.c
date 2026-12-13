@@ -743,6 +743,29 @@ unsigned trflags;
 		if (thitu(7, dmgval(otmp, &youmonst), otmp, "little dart")) {
 		    if (otmp->opoisoned)
 			poisoned("dart", A_CON, "little dart", -10);
+		    else if (!rn2(8)) {
+			/* some other nasty on the point */
+			switch (rn2(4)) {
+			  case 0:
+			    if (Sleep_resistance) break;
+			    You("feel drowsy...");
+			    fall_asleep(-rnd(10), TRUE);
+			    break;
+			  case 1:
+			    if (Blind) break;
+			    pline("The dart's point stings your eyes!");
+			    make_blinded((long) rn1(20, 10), FALSE);
+			    break;
+			  case 2:
+			    pline("Your head swims strangely.");
+			    make_hallucinated(HHallucination + rn1(50, 30), TRUE, 0L);
+			    break;
+			  default:
+			    pline("A dizzying venom spreads from the wound.");
+			    make_confused(HConfusion + rn1(20, 10), FALSE);
+			    break;
+			}
+		    }
 		    obfree(otmp, (struct obj *)0);
 		} else {
 		    place_object(otmp, u.ux, u.uy);
@@ -1993,6 +2016,9 @@ register struct monst *mtmp;
 			   You_hear("a distant squeak.");
 			/* wake up nearby monsters */
 			wake_nearto(mtmp->mx, mtmp->my, 40);
+			/* and perhaps you, if you are sleeping */
+			if (u.usleep && distu(mtmp->mx, mtmp->my) < 40 && rn2(2))
+			    unmul("You are awakened by a squeak!");
 			break;
 
 		case BEAR_TRAP:
@@ -3883,6 +3909,9 @@ boolean force;
 			return(0);
 		    }
 #endif
+		    /* poking at a lid reveals whether it is locked, whatever
+		       comes of the search for traps */
+		    otmp->lknown = 1;
 		    if((otmp->otrapped && (force || (!confused
 				&& rn2(MAXULEV + 1 - u.ulevel) < 10)))
 		       || (!force && confused && !rn2(3))) {

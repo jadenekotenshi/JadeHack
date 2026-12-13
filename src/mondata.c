@@ -595,6 +595,10 @@ struct monst *mtmp;
 	/* some monsters will follow even while intending to flee from you */
 	if (mtmp->mtame || mtmp->iswiz || is_fshk(mtmp)) return TRUE;
 
+	/* an angry lord or prince of the demons dogs your steps */
+	if (!mtmp->mpeaceful && (is_dlord(mtmp->data) || is_dprince(mtmp->data)))
+	    return TRUE;
+
 	/* stalking types follow, but won't when fleeing unless you hold
 	   the Amulet */
 	return (boolean)((mtmp->data->mflags2 & M2_STALK) &&

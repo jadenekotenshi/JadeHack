@@ -53,6 +53,7 @@ enum {
     DRAWBRIDGE_UP,
     LAVAPOOL,
     IRONBARS,		/* KMH */
+    HEDGE,		/* thick growth: blocks movement, not sight; an axe cuts it */
     DOOR,
     CORR,
     ROOM,
@@ -68,6 +69,8 @@ enum {
     CLOUD,
     SHALLOW_WATER,	/* wadeable water: no drowning, wets things */
     ACID_POOL,		/* wadeable, but the acid burns */
+    HOT_FLOOR,		/* red-hot iron: fire damage to whoever stands on it */
+    MUD,		/* walkable, but if you stay you sink */
     MAX_TYPE
 };
 #define INVALID_TYPE	127
@@ -81,7 +84,7 @@ enum {
 #define IS_STWALL(typ)	((typ) <= DBWALL)	/* STONE <= (typ) <= DBWALL */
 #define IS_ROCK(typ)	((typ) < POOL)		/* absolutely nonaccessible */
 #define IS_DOOR(typ)	((typ) == DOOR)
-#define IS_TREE(typ)	((typ) == TREE || \
+#define IS_TREE(typ)	((typ) == TREE || (typ) == HEDGE || \
 			(level.flags.arboreal && (typ) == STONE))
 #define ACCESSIBLE(typ) ((typ) >= DOOR)		/* good position */
 #define IS_ROOM(typ)	((typ) >= ROOM)		/* ROOM, STAIRS, furniture.. */
@@ -97,6 +100,9 @@ enum {
 #define IS_AIR(typ)	((typ) == AIR || (typ) == CLOUD)
 #define IS_SHALLOW(typ)	((typ) == SHALLOW_WATER)
 #define IS_ACIDPOOL(typ) ((typ) == ACID_POOL)
+#define IS_HOTFLOOR(typ) ((typ) == HOT_FLOOR)
+#define IS_MUD(typ)	((typ) == MUD)
+#define IS_HEDGE(typ)	((typ) == HEDGE)
 #define IS_SOFT(typ)	((typ) == AIR || (typ) == CLOUD || IS_POOL(typ))
 
 /*
@@ -150,6 +156,9 @@ enum {
     S_water,
     S_shallow,
     S_acidpool,
+    S_hotfloor,
+    S_mud,
+    S_hedge,
 
 /* end dungeon characters, begin traps */
 
@@ -488,6 +497,7 @@ struct levelflags {
 	Bitfield(arboreal, 1);		/* Trees replace rock */
 	/* and where it is written "ad aquarium"... */
 	Bitfield(vault_is_aquarium,1);
+	Bitfield(nospawn,1);		/* no more random monsters (confused genocide) */
 };
 
 struct mon_gen_tuple {

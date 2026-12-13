@@ -942,6 +942,9 @@ char c;
 		  case '}'  : return(MOAT);
 		  case 'P'  : return(POOL);
 		  case 'a'  : return(ACID_POOL);
+		  case 'R'  : return(HOT_FLOOR);	/* red-hot */
+		  case 'M'  : return(MUD);
+		  case 'Y'  : return(HEDGE);
 		  case 'w'  : return(SHALLOW_WATER);
 		  case 'L'  : return(LAVAPOOL);
 		  case 'I'  : return(ICE);

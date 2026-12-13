@@ -502,6 +502,8 @@ long nmv;		/* number of moves */
 #ifdef OVL2
 
 /* called when you move to another level */
+int follow_how = 0;	/* 1: up the stairs, 2: down the stairs, 0: other */
+
 void
 keepdogs(pets_only)
 boolean pets_only;	/* true for ascension or final escape */
@@ -559,6 +561,16 @@ boolean pets_only;	/* true for ascension or final escape */
 				m_unleash(mtmp, FALSE);
 			}
 			continue;
+		}
+		if (!pets_only && !mtmp->mtame && mtmp != u.usteed) {
+		    if (mtmp->iswiz && !monnear(mtmp, u.ux, u.uy)) {
+			pline("You are surrounded by a shimmering sphere!");
+			pline("%s grabs your arm as you vanish!", Monnam(mtmp));
+		    } else if (canspotmon(mtmp)) {
+			pline("%s pursues you%s.", Monnam(mtmp),
+			      follow_how == 1 ? " up the stairs" :
+			      follow_how == 2 ? " down the stairs" : "");
+		    }
 		}
 		if (mtmp->isshk)
 			set_residency(mtmp, TRUE);

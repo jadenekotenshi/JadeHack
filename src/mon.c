@@ -1249,6 +1249,9 @@ nexttry:	/* eels prefer the water, but if there is no water nearby,
 	       !((IS_TREE(ntyp) ? (treeok|treewalk) : rockok) && may_dig(nx,ny))) continue;
 	    /* KMH -- Added iron bars */
 	    if (ntyp == IRONBARS && !(flag & ALLOW_BARS)) continue;
+	    /* a hedge stops anything that cannot pass through walls */
+	    if (ntyp == HEDGE &&
+		!((flag & ALLOW_WALL) && may_passwall(nx,ny))) continue;
 	    if(IS_DOOR(ntyp) && !amorphous(mdat) &&
 	       ((levl[nx][ny].doormask & D_CLOSED && !(flag & OPENDOOR)) ||
 		(levl[nx][ny].doormask & D_LOCKED && !(flag & UNLOCKDOOR))) &&
@@ -1450,6 +1453,19 @@ struct monst *magr,	/* monster that is currently deciding where to move */
 		mdef->data == &mons[PM_MEPHISTOPHELES]) ||
 	    (magr->data == &mons[PM_MEPHISTOPHELES] &&
 		mdef->data == &mons[PM_WIZARD_OF_YENDOR]))
+	    return ALLOW_M|ALLOW_TM;
+	/* the demon lords who might follow you down to the Sanctum do not
+	   love Mephistopheles, who means to take the Amulet for himself */
+	if ((magr->data == &mons[PM_MEPHISTOPHELES] &&
+		(mdef->data == &mons[PM_YEENOGHU] ||
+		 mdef->data == &mons[PM_JUIBLEX] ||
+		 mdef->data == &mons[PM_DEMOGORGON] ||
+		 mdef->data == &mons[PM_ORCUS])) ||
+	    (mdef->data == &mons[PM_MEPHISTOPHELES] &&
+		(magr->data == &mons[PM_YEENOGHU] ||
+		 magr->data == &mons[PM_JUIBLEX] ||
+		 magr->data == &mons[PM_DEMOGORGON] ||
+		 magr->data == &mons[PM_ORCUS])))
 	    return ALLOW_M|ALLOW_TM;
 	/* Various other combinations such as dog vs cat, cat vs rat, and
 	   elf vs orc have been suggested.  For the time being we don't
