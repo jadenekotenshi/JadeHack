@@ -137,7 +137,8 @@ struct obj *otmp;
 {
 	boolean wake = TRUE;	/* Most 'zaps' should wake monster */
 	boolean reveal_invis = FALSE;
-	boolean dbldam = FALSE;
+	/* the Staff of the Archmagi doubles the damage of beams */
+	boolean dbldam = (uwep && uwep->oartifact == ART_STAFF_OF_THE_ARCHMAGI);
 	int dmg, otyp = otmp->otyp;
 	int hurtlex,hurtley;
 	const char *zap_type_text = "spell";
@@ -387,6 +388,7 @@ struct obj *otmp;
 	case SPE_HOLY_SMITE:
 		reveal_invis = TRUE;
 		dmg = d(6,12) + spell_damage_bonus();
+		if (dbldam) dmg *= 2;
 		if (dmg < 1) dmg = 1;
 		if (canseemon(mtmp))
 		    pline("%s is smitten by holy fire!", Monnam(mtmp));
@@ -429,6 +431,7 @@ struct obj *otmp;
 		}
 		/* it resists (or cannot be charmed), so its mind burns instead */
 		dmg = d(6,10) + spell_damage_bonus();
+		if (dbldam) dmg *= 2;
 		if (dmg < 1) dmg = 1;
 		if (canseemon(mtmp))
 		    pline("%s mind burns!", s_suffix(Monnam(mtmp)));
@@ -454,6 +457,7 @@ struct obj *otmp;
 		if (is_undead(mtmp->data)) {
 		    if (powerful_undead(mtmp->data)) {
 			dmg = d(6,12) + spell_damage_bonus();
+			if (dbldam) dmg *= 2;
 			if (dmg < 1) dmg = 1;
 			if (canseemon(mtmp))
 			    pline("%s resists being undone, but is blasted!",
@@ -465,6 +469,7 @@ struct obj *otmp;
 		    }
 		} else {
 		    dmg = d(4,8) + spell_damage_bonus();
+		    if (dbldam) dmg *= 2;
 		    if (dmg < 1) dmg = 1;
 		    if (canseemon(mtmp))
 			pline("%s is wracked by the surge!", Monnam(mtmp));
@@ -3605,6 +3610,10 @@ struct obj **ootmp;	/* to return worn armor for caller to disintegrate */
 		break;
 	}
 	if (sho_shieldeff) shieldeff(mon->mx, mon->my);
+	/* a hero's ray is doubled by the Staff of the Archmagi */
+	if (tmp > 0 && type >= 0 && uwep &&
+		uwep->oartifact == ART_STAFF_OF_THE_ARCHMAGI)
+	    tmp *= 2;
 	if (tmp > 0 && type >= 0 &&
 		resist(mon, type < ZT_SPELL(0) ? WAND_CLASS : '\0', 0, NOTELL))
 	    tmp /= 2;

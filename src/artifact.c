@@ -2593,6 +2593,26 @@ arti_invoke(obj)
 		weffects(&pseudo);
 	    break;
 	  }
+	case ENERGY_SURGE: {
+	    /* a potion of gain energy of the staff's own beatitude, but the
+	       maximum is left alone: only missing Pw is made good (a cursed
+	       staff drains it instead) */
+	    int num = (obj->odiluted ? 0 : rnd(75)) + 75 * obj->blessed + 1;
+
+	    if (obj->cursed) {
+		You_feel("lackluster.");
+		u.uen -= num;
+		if (u.uen < 0) u.uen = 0;
+	    } else {
+		if (u.uen >= u.uenmax) goto nothing_special;
+		pline("Magical energies course through your body.");
+		u.uen += num;
+		if (u.uen > u.uenmax) u.uen = u.uenmax;
+	    }
+	    flags.botl = 1;
+	    exercise(A_WIS, TRUE);
+	    break;
+	  }
 	case ELDER_WARD:
 	    elder_ward_burst();
 	    /* a long rest afterwards */

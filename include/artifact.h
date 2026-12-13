@@ -95,5 +95,6 @@ struct artifact {
 #define CREATE_POTION	(LAST_PROP+19)
 #define TIMED_DISPLACE	(LAST_PROP+20)
 #define ELDER_WARD	(LAST_PROP+21)
+#define ENERGY_SURGE	(LAST_PROP+22)
 
 #endif /* ARTIFACT_H */

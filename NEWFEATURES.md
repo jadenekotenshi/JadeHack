@@ -9,7 +9,7 @@ source at the time of writing, and `PORTING-5.0.md` has the full design notes
 for every change ("Batch N" below refers to its sections).
 
 Counts against the SporkHack baseline: monsters 404 to 571 (about 167 new),
-artifacts 38 to 74, objects 428 to 516 (counts as of 1.2.0 plus the five spells), seven new dungeon branches, and four new
+artifacts 38 to 75, objects 428 to 516 (counts as of 1.2.0 plus the five spells), seven new dungeon branches, and four new
 roles (Bard, Pirate, Ninja, Witch) with their quests.
 
 **Save compatibility:** the monster, object and artifact tables changed many
@@ -168,6 +168,7 @@ Artifact weapons and armor made at random (on the floor, in containers or on mon
 | Aegis | dwarvish roundshield | lawful | Reflection and petrification resistance. |
 | Bramblecoat | cloak of thorns | unaligned | Double-strength thorns, extrinsic protection (+1 MC), one point of damage reduction, healthstone effect while worn; `#invoke` for 3d100 turns of displacement. |
 | The Elder Sign | touchstone | neutral | From the vault of the City of the Gugs. While carried: gug paralysis and shoggoth/merozalghu corrosion cannot hurt you, eldritch monsters (the `z` class, shoggoths, deep ones) balk 2 times in 5, `#invoke` throws every one in sight back and makes it flee (long rest). |
+| Staff of the Archmagi | wizard staff | unaligned (Wizards favor it) | Anyone may wield it: +d5 to hit and +d12 damage against everything, the usual wizard-staff casting help, and the damage of every ray and beam you zap or cast (wands, ray spells, force bolt, striking, holy smite, mindburn, power surge) is doubled while it is wielded. `#invoke` is a potion of gain energy of its own beatitude that restores missing Pw without raising the maximum (a cursed staff drains Pw instead). |
 | Arcanos Guard | crystal cuirass | neutral (Healer) | Energy regeneration, easier spellcasting, `#invoke` arcane burst. Survives polymorph and destroy armor. |
 | Narya / Nenya / Vilya | rings | unaligned | The Elven rings: fire, cold, and shock plus warning, with spells and Charisma bonuses.  Narya and Nenya add one d10 to hits (not stacking with each other); Vilya is the defensive ring.  Never lost down a sink. |
 | The Wallet of Perseus | bag of holding | unaligned | Contents weigh a third. Any bag of holding that is generated (random, Sokoban's prize, Perseus's statue on Medusa's level) has a one in twenty chance of being it (Batch 295, 296). |

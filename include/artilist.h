@@ -610,6 +610,19 @@ A("The Elder Sign",		TOUCHSTONE,
 	NO_ATTK,	SPDF_NONE,	NO_CARY,	ELDER_WARD, A_NEUTRAL, NON_PM, NON_PM, 4000L ),
 
 /*
+ *	The Staff of the Archmagi, an unaligned wizard staff, a gift Wizards
+ *	favor.  Anyone may wield it (it is not restricted) and any caster
+ *	profits from it as from any wizard staff.  +d5 to hit and +d12 damage
+ *	against everything.  Wielded, it doubles the damage of the rays and
+ *	beams you zap or cast (zhitm() and bhitm() in zap.c).  #invoke is a
+ *	potion of gain energy of its own beatitude that restores Pw without
+ *	raising the maximum (see the ENERGY_SURGE case in artifact.c).
+ */
+A("Staff of the Archmagi",	WIZARD_STAFF,
+	(SPFX_ATTK), 0, 0,
+	PHYS(5,12),	SPDF_NONE,	NO_CARY,	ENERGY_SURGE, A_NONE, PM_WIZARD, NON_PM, 5000L ),
+
+/*
  *  terminator; otyp must be zero
  */
 A(0, 0, 0, 0, 0, NO_ATTK, SPDF_NONE, NO_CARY, 0, A_NONE, NON_PM, NON_PM, 0L )
