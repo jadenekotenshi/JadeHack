@@ -1695,7 +1695,8 @@ int dieroll;
 
 	/* Ichigeki: 1/20 chance to strike a fatal weakness in anything that
 	   has a definite shape (not shapeless, oozy or incorporeal) */
-	if (otmp->oartifact == ART_ICHIGEKI && !youdefend && !rn2(20) &&
+	if (otmp->oartifact == ART_ICHIGEKI && !youdefend &&
+		(!rn2(20) || true_strike_hit) &&
 		!amorphous(mdef->data) && !noncorporeal(mdef->data) &&
 		!unsolid(mdef->data) && !is_rider(mdef->data) &&
 		mdef->data->mlet != S_PUDDING && mdef->data->mlet != S_JELLY &&
@@ -1908,7 +1909,8 @@ int dieroll;
 	/* We really want "on a natural 20" but Nethack does it in */
 	/* reverse from AD&D. */
 	if (spec_ability(otmp, SPFX_BEHEAD)) {
-	    if (otmp->oartifact == ART_KATANA_OF_MASAMUNE && dieroll == 1) {
+	    if (otmp->oartifact == ART_KATANA_OF_MASAMUNE &&
+		(dieroll == 1 || true_strike_hit)) {
 		wepdesc = "The razor-sharp blade";
 		/* not really beheading, but so close, why add another SPFX */
 		if (youattack && u.uswallow && mdef == u.ustuck) {
@@ -1954,7 +1956,8 @@ int dieroll;
 			return TRUE;
 		}
 	    } else if (otmp->oartifact == ART_VORPAL_BLADE &&
-			(dieroll == 1 || mdef->data == &mons[PM_JABBERWOCK])) {
+			(dieroll == 1 || true_strike_hit ||
+			mdef->data == &mons[PM_JABBERWOCK])) {
 		static const char * const behead_msg[2] = {
 		     "%s beheads %s!",
 		     "%s decapitates %s!"

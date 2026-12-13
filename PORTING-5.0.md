@@ -3629,3 +3629,19 @@ Checked in wizard mode with temporary hooks in the build tree (removed afterward
 ## Release 1.2.0
 
 Version 1.2.0 (`VERSION_MINOR` 2, `PATCHLEVEL` 0). Since 1.1.4: belts, a new armor slot (Batch 376). The object count goes from 505 to 511, so saves and bones from 1.1.4 and earlier do not load (the object count is part of the save check); the save compatibility marker is unchanged (`0x01000400L`). The OS/2 makefile needs no change (no new level files). The data files and the utilities (including `util/dgn_comp` and `util/makedefs`) must be rebuilt. The install directory names that follow the version are `jadehack-1.2.0` in `config.h`, `sys/unix/Makefile.src`, `sys/unix/Makefile.top`, `install-to-chroot.sh` and `jadehack.nsi` (installer `jadehack-1.2.0_setup.exe`); `README` and `NEWFEATURES.md` say 1.2.0.
+
+## Batch 377: five destructive spells outside the attack school
+
+Five new spellbooks after acid blast in `objects.c` (so `SPE_HOLY_SMITE` .. `SPE_POWER_SURGE`, ahead of blank paper), probability 6 each; the 30 points came from force bolt 47 to 39, sleep 46 to 40, magic missile 30 to 24, healing 37 to 31 and create monster 30 to 26.
+
+| Spell | School | Level | Appearance | Effect |
+|---|---|---|---|---|
+| holy smite | clerical | 6 | scorched | aimed; 6d12 + spell damage bonus; 1 in 2 disintegrates unless `resists_disint()`, a Rider, Death, or `resist()` holds (the damage is dealt either way) |
+| true strike | divination | 6 | feathered | sets `u.uevent.truestrike`; the next melee hit that connects (`hmon_hitmon()`, not thrown) does x4 damage after all bonuses, and `true_strike_hit` makes Ichigeki, the Vorpal Blade and the Katana of Masamune always fire their instant kills |
+| mindburn | enchantment | 6 | embossed | aimed; `resist()` then `tamedog()`; a mindless target, a failed or resisted charm burns for 6d10, halved if magic resistance holds |
+| exile | escape | 7 | mildewed | aimed; 1 in 2 kills the target outright with no corpse (not Riders, the Wizard, `MS_LEADER` or `MS_NEMESIS`); otherwise `u_teleport_mon()` as teleport away |
+| power surge | healing | 6 | crackling | aimed; undead are destroyed, except `powerful_undead()` (level 12 and up, lords, princes, uniques) which take 6d12; everything else takes 4d8 |
+
+The four aimed spells are `IMMEDIATE`, handled in `bhitm()` (monsters), `zapyourself()` (cast at yourself: holy smite 4d6, mindburn 3d10 unless you have magic resistance, exile teleports you, power surge hurts only undead forms), the no-effect list in `bhito()`, and the cast list in `spelleffects()`. `bhit()` stops after the first monster for them (`single_target_spell()`). `tamedog()` may replace the monster with a copy that has the pet extension, so `bhitm()` must not touch the old pointer afterwards. Casting true strike is a `NODIR` case in `spelleffects()`.
+
+Checked in wizard mode with temporary hooks in the build tree (removed afterwards, along with a message-silencing switch in `pline.c`): over 100 trials each, holy smite killed 20% of Kuei-jin (half of the 39% that fail the resistance roll, plus the odd one the damage finished), never disintegrated a black dragon and averaged 40 damage on survivors; mindburn charmed every hill orc, 45% of Kuei-jin (the rest took 23 on average), and left a lichen untouched; exile killed 52% and teleported 48% of Kuei-jin and only teleported the Wizard of Yendor; power surge destroyed every kobold zombie and left Kuei-jin alive at 40 damage. The `Z` menu listed all five at the right levels and schools. In play, a true strike on a gnome lord printed "You strike a weakness in the gnome lord!", Ichigeki and the Vorpal Blade fired every time they were wielded under it, and the instant-death artifact blows do not also announce the quadrupled damage. Not exercised: the Katana of Masamune (a cross-aligned wish blasted the hero), casting any of these on yourself, and an exile of a Rider.

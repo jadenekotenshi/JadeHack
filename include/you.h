@@ -61,6 +61,9 @@ struct u_event {
 	   older saves), 1 = the gugs, 2 = one of five demons: see
 	   candelabrum_holder() */
 	Bitfield(candholder,2);
+	/* true strike has been cast and the next melee hit that connects will
+	   strike a weakness for four times the damage */
+	Bitfield(truestrike,1);
 };
 #define CAND_GUGS	(-2)	/* candelabrum_holder(): not a monster */
 

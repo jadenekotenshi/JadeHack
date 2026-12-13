@@ -1122,6 +1122,10 @@ boolean atme;
 	case SPE_SUPERIOR_HEALING:
 	case SPE_DRAIN_LIFE:
 	case SPE_STONE_TO_FLESH:
+	case SPE_HOLY_SMITE:
+	case SPE_MINDBURN:
+	case SPE_EXILE:
+	case SPE_POWER_SURGE:
 		if (!(objects[pseudo->otyp].oc_dir == NODIR)) {
 			if (atme) u.dx = u.dy = u.dz = 0;
 			else if (!getdir((char *)0)) {
@@ -1195,6 +1199,11 @@ boolean atme;
 		break;
 	case SPE_PROTECTION:
 		cast_protection();
+		break;
+	case SPE_TRUE_STRIKE:
+		/* the next melee blow that connects strikes a weakness */
+		u.uevent.truestrike = 1;
+		Your("eyes narrow as you look for a weakness to strike.");
 		break;
 	case SPE_JUMPING:
 		if (!jump(max(role_skill,1)))

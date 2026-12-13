@@ -4,6 +4,9 @@
 
 #include "hack.h"
 
+/* the damage artifact_hit() gives an instant-death blow (see artifact.c) */
+#define FATAL_DAMAGE_MODIFIER 200
+
 STATIC_DCL boolean FDECL(known_hitum, (struct monst *,struct obj *,int *,struct attack *,int));
 STATIC_DCL void FDECL(steal_it, (struct monst *, struct attack *));
 STATIC_DCL boolean FDECL(hitum, (struct monst *,int,struct attack *));
@@ -655,6 +658,9 @@ int dieroll;
 	boolean valid_weapon_attack = FALSE;
 	boolean unarmed = !uwep && !uarm && !wearing_shield();
 	boolean bigpunch = (uarmg && uarmg->otyp == GAUNTLETS_OF_FORCE);
+	/* the spell of true strike: this melee hit strikes a weakness */
+	boolean tstrike = (u.uevent.truestrike && !thrown);
+	boolean artfatal = FALSE;
 #ifdef STEED
 	int jousting = 0;
 	int joustdmg;
@@ -825,13 +831,27 @@ int dieroll;
 			hittxt = TRUE;
 		    }
 
-		    if ((obj->oartifact || /* special case for rocks fired from giantslayer */
-					((obj->oclass == GEM_CLASS) && uwep && uwep->oartifact == ART_GIANTSLAYER)) &&
-					artifact_hit(&youmonst, mon, obj, &tmp, dieroll)) {
-			if(mon->mhp <= 0) /* artifact killed monster */
-			    return FALSE;
-			if (tmp == 0) return TRUE;
-			hittxt = TRUE;
+		    if (obj->oartifact || /* special case for rocks fired from giantslayer */
+					((obj->oclass == GEM_CLASS) && uwep && uwep->oartifact == ART_GIANTSLAYER)) {
+			boolean arthit;
+
+			/* a true strike always springs the instant-death
+			   blows of Ichigeki, the Vorpal Blade and the Katana
+			   of Masamune */
+			true_strike_hit = tstrike;
+			arthit = artifact_hit(&youmonst, mon, obj, &tmp, dieroll);
+			true_strike_hit = FALSE;
+			/* the instant-death blows leave nothing to quadruple */
+			if (arthit && tmp >= 2 * mon->mhp + FATAL_DAMAGE_MODIFIER)
+			    artfatal = TRUE;
+			if (arthit) {
+			    if(mon->mhp <= 0) { /* artifact killed monster */
+				if (tstrike) u.uevent.truestrike = 0;
+				return FALSE;
+			    }
+			    if (tmp == 0) return TRUE;
+			    hittxt = TRUE;
+			}
 		    }
 		    if (obj->oprops) oprop_hit(&youmonst, mon, obj, &tmp);
 		    if ((objects[obj->otyp].oc_material == SILVER ||
@@ -1194,6 +1214,17 @@ int dieroll;
 		}
 	    } else {
 		if (get_dmg_bonus) tmp = 1;
+	    }
+	}
+
+	/* true strike: the first melee blow that connects strikes a weakness
+	   and does four times the damage, all bonuses included */
+	if (tstrike) {
+	    u.uevent.truestrike = 0;
+	    if (tmp > 0 && mdat != &mons[PM_SHADE] && !artfatal) {
+		tmp *= 4;
+		pline("You strike a weakness in %s%s", mon_nam(mon), exclam(tmp));
+		hittxt = TRUE;
 	    }
 	}
 

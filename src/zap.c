@@ -108,6 +108,31 @@ const char * const flash_types[] = {	/* also used in buzzmu(mcastu.c) */
 	""
 };
 
+/* undead too strong to be destroyed outright by a power surge: the greater
+   vampires (Kuei-jin, Vlad), liches from the demilich up, anything unique */
+#define powerful_undead(ptr) \
+	((ptr)->mlevel >= 12 || is_lord(ptr) || is_prince(ptr) || \
+	 ((ptr)->geno & G_UNIQ) != 0)
+
+/* the four single-target spells that stop at the first monster in line */
+#define single_target_spell(otyp) \
+	((otyp) == SPE_HOLY_SMITE || (otyp) == SPE_MINDBURN || \
+	 (otyp) == SPE_EXILE || (otyp) == SPE_POWER_SURGE)
+
+/* a spell does dmg points to mtmp; returns TRUE if that killed it */
+STATIC_OVL boolean
+spell_hurt_mon(mtmp, dmg)
+struct monst *mtmp;
+int dmg;
+{
+	(void) damage_mon(mtmp, dmg, AD_PHYS);
+	if (mtmp->mhp < 1) {
+	    xkilled(mtmp, 0);
+	    return TRUE;
+	}
+	return FALSE;
+}
+
 /* Routines for IMMEDIATE wands and spells. */
 /* bhitm: monster mtmp was hit by the effect of wand or spell otmp */
 int
@@ -362,6 +387,93 @@ struct obj *otmp;
 			if (canseemon(mtmp))
 			    pline("%s suddenly seems weaker!", Monnam(mtmp));
 		    }
+		}
+		break;
+	case SPE_HOLY_SMITE:
+		reveal_invis = TRUE;
+		dmg = d(6,12) + spell_damage_bonus();
+		if (dmg < 1) dmg = 1;
+		if (canseemon(mtmp))
+		    pline("%s is smitten by holy fire!", Monnam(mtmp));
+		/* half the time it unmakes its target, unless that is
+		   disintegration resistant or the target's magic resistance
+		   holds; either way the blow itself is felt */
+		if (rn2(2)) {
+		    if (resists_disint(mtmp) || is_rider(mtmp->data) ||
+			    mtmp->data == &mons[PM_DEATH]) {
+			shieldeff(mtmp->mx, mtmp->my);
+		    } else if (!resist(mtmp, otmp->oclass, 0, TELL)) {
+			if (canseemon(mtmp))
+			    pline("%s is disintegrated!", Monnam(mtmp));
+			xkilled(mtmp, 3);
+			break;
+		    }
+		}
+		(void) spell_hurt_mon(mtmp, dmg);
+		break;
+	case SPE_MINDBURN:
+		reveal_invis = TRUE;
+		if (mindless(mtmp->data)) {
+		    shieldeff(mtmp->mx, mtmp->my);
+		    if (canseemon(mtmp))
+			pline("%s has no mind to affect.", Monnam(mtmp));
+		    break;
+		}
+		if (!resist(mtmp, otmp->oclass, 0, NOTELL)) {
+		    /* (tamedog() may replace the monster by a copy with the
+		       pet extension, so mtmp must not be used afterwards) */
+		    struct monst *pet = tamedog(mtmp, (struct obj *)0);
+
+		    if (pet) {
+			if (canseemon(pet))
+			    pline("%s is charmed!", Monnam(pet));
+			wake = FALSE;
+			reveal_invis = FALSE;
+			break;
+		    }
+		}
+		/* it resists (or cannot be charmed), so its mind burns instead */
+		dmg = d(6,10) + spell_damage_bonus();
+		if (dmg < 1) dmg = 1;
+		if (canseemon(mtmp))
+		    pline("%s mind burns!", s_suffix(Monnam(mtmp)));
+		(void) resist(mtmp, otmp->oclass, dmg, TELL);
+		break;
+	case SPE_EXILE:
+		reveal_invis = TRUE;
+		/* half the time the target is banished to nowhere at all (the
+		   Riders, the Wizard and the quest leaders and nemeses are
+		   too grand for that and are teleported like any other) */
+		if (rn2(2) && !is_rider(mtmp->data) && !mtmp->iswiz &&
+			mtmp->data->msound != MS_LEADER &&
+			mtmp->data->msound != MS_NEMESIS) {
+		    if (canseemon(mtmp))
+			pline("%s is exiled to nowhere!", Monnam(mtmp));
+		    xkilled(mtmp, 3);
+		    break;
+		}
+		reveal_invis = !u_teleport_mon(mtmp, TRUE);
+		break;
+	case SPE_POWER_SURGE:
+		reveal_invis = TRUE;
+		if (is_undead(mtmp->data)) {
+		    if (powerful_undead(mtmp->data)) {
+			dmg = d(6,12) + spell_damage_bonus();
+			if (dmg < 1) dmg = 1;
+			if (canseemon(mtmp))
+			    pline("%s resists being undone, but is blasted!",
+				  Monnam(mtmp));
+			(void) spell_hurt_mon(mtmp, dmg);
+		    } else {
+			xkilled(mtmp, 0);	/* "You destroy it!" */
+			break;
+		    }
+		} else {
+		    dmg = d(4,8) + spell_damage_bonus();
+		    if (dmg < 1) dmg = 1;
+		    if (canseemon(mtmp))
+			pline("%s is wracked by the surge!", Monnam(mtmp));
+		    (void) spell_hurt_mon(mtmp, dmg);
 		}
 		break;
 	case WAN_WIND: {
@@ -1728,6 +1840,10 @@ struct obj *obj, *otmp;
 	case SPE_EXTRA_HEALING:
 	case SPE_SUPERIOR_HEALING:
 	case SPE_POLYMORPH_CREATURE:
+	case SPE_HOLY_SMITE:
+	case SPE_MINDBURN:
+	case SPE_EXILE:
+	case SPE_POWER_SURGE:
 		res = 0;
 		break;
 	case SPE_STONE_TO_FLESH:
@@ -2343,6 +2459,31 @@ boolean ordinary;
 		    if (!Reflecting)
 			poisoned("blast", A_DEX, "poisoned blast", 15);
 		    (void) create_gas_cloud(u.ux, u.uy, 1, 8);
+		    break;
+		case SPE_HOLY_SMITE:
+		    You("are smitten by holy fire!");
+		    damage = d(4,6);
+		    break;
+		case SPE_MINDBURN:
+		    if (Antimagic) {
+			shieldeff(u.ux, u.uy);
+			You_feel("a headache coming on, but it passes.");
+			monstseesu(M_SEEN_MAGR);
+		    } else {
+			Your("mind burns!");
+			damage = d(3,10);
+		    }
+		    break;
+		case SPE_EXILE:
+		    You_feel("very unsettled for a moment.");
+		    tele();
+		    break;
+		case SPE_POWER_SURGE:
+		    if (is_undead(youmonst.data)) {
+			You("are wracked by the surge!");
+			damage = d(4,8);
+		    } else
+			You_feel("a surge of power, which passes.");
 		    break;
 		default: impossible("object %d used?",obj->otyp);
 		    break;
@@ -3100,6 +3241,10 @@ boolean *obj_destroyed;			/* has object been deallocated? Pointer to boolean, ma
 			if (weapon != INVIS_BEAM) {
 			    (*fhitm)(mtmp, obj);
 			    range -= 3;
+			    /* these spells stop at the first monster in line */
+			    if (weapon == ZAPPED_WAND && obj &&
+				    single_target_spell(obj->otyp))
+				range = 0;
 			}
 		} else {
 		    /* FLASHED_LIGHT hitting invisible monster
