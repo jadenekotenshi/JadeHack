@@ -82,7 +82,7 @@ int shotlimit;
 	int multishot = 1;
 	schar skill;
 	long wep_mask;
-	boolean twoweap;
+	boolean twoweap, endless;
 
 	/* ask "in what direction?" */
 #ifndef GOLDOBJ
@@ -205,14 +205,18 @@ int shotlimit;
 	    }
 	}
 
-	if ((long)multishot > obj->quan) multishot = (int)obj->quan;
+	/* the Longbow of Diana conjures what it shoots: the quiver is a
+	   pattern, and is never used up */
+	endless = (uwep && uwep->oartifact == ART_LONGBOW_OF_DIANA &&
+		   ammo_and_launcher(obj, uwep) && !obj->oartifact);
+	if (!endless && (long)multishot > obj->quan) multishot = (int)obj->quan;
 	multishot = rnd(multishot);
 	/* Heartseeker: silver arrows have an even chance of an extra shot */
 	if (uwep && uwep->oartifact == ART_HEARTSEEKER &&
 		obj->otyp == SILVER_ARROW && ammo_and_launcher(obj, uwep) &&
 		!(Confusion || Stunned) && !rn2(2)) {
 	    multishot++;
-	    if ((long)multishot > obj->quan) multishot = (int)obj->quan;
+	    if (!endless && (long)multishot > obj->quan) multishot = (int)obj->quan;
 	}
 	if (shotlimit > 0 && multishot > shotlimit) multishot = shotlimit;
 
@@ -232,6 +236,29 @@ int shotlimit;
 	m_shot.n = multishot;
 	for (m_shot.i = 1; m_shot.i <= m_shot.n; m_shot.i++) {
 	    twoweap = u.twoweap;
+	    if (endless) {
+		/* a copy of one arrow, which will not outlast the shot */
+		otmp = newobj(obj->oxlth + obj->onamelth);
+		*otmp = *obj;
+		otmp->o_id = flags.ident++;
+		otmp->timed = 0;
+		otmp->lamplit = 0;
+		otmp->owornmask = 0L;
+		otmp->quan = 1L;
+		otmp->owt = weight(otmp);
+		otmp->nobj = otmp->nexthere = (struct obj *)0;
+		otmp->where = OBJ_FREE;
+		otmp->unpaid = 0;
+		otmp->no_charge = 1;
+		otmp->ocopy = 1;
+		if (obj->oxlth)
+		    (void) memcpy((genericptr_t)otmp->oextra,
+				  (genericptr_t)obj->oextra, obj->oxlth);
+		if (obj->onamelth)
+		    (void) strncpy(ONAME(otmp), ONAME(obj), (int)obj->onamelth);
+		throwit(otmp, wep_mask, twoweap);
+		continue;
+	    }
 	    /* split this object off from its slot if necessary */
 	    if (obj->quan > 1L) {
 		otmp = splitobj(obj, 1L);
@@ -1283,6 +1310,12 @@ boolean twoweap; /* used to restore twoweapon mode if wielded weapon returns */
 		    breakobj(obj, bhitpos.x, bhitpos.y, TRUE, TRUE);
 		    return;
 		}
+		if (obj->ocopy) {
+		    /* a conjured arrow that comes to rest simply fades */
+		    thrownobj = (struct obj*)0;
+		    obfree(obj, (struct obj *)0);
+		    return;
+		}
 		if(flooreffects(obj,bhitpos.x,bhitpos.y,"fall")) return;
 		obj_no_longer_held(obj);
 		if (mon && mon->isshk && is_pick(obj)) {
@@ -1577,6 +1610,13 @@ register struct obj   *obj;
 		exercise(A_DEX, TRUE);
 		/* projectiles other than magic stones
 		   sometimes disappear when thrown */
+		if (obj->ocopy) {
+		    /* conjured ammunition always spends itself */
+		    if (*u.ushops)
+			check_shop_obj(obj, bhitpos.x,bhitpos.y, TRUE);
+		    obfree(obj, (struct obj *)0);
+		    return 1;
+		}
 		if (objects[otyp].oc_skill < P_NONE &&
 				objects[otyp].oc_skill > -P_BOOMERANG &&
 				!objects[otyp].oc_magic) {
