@@ -348,6 +348,11 @@ struct monst *mon;
 	if (otyp == CREAM_PIE) return 0;
 
 	tmp = weapon_dice(otmp, ptr);
+	/* barbarians and cavemen are practiced brawlers: a 1 on the die is
+	   rolled again (for a single die; stacked dice are left alone) */
+	if (tmp == 1 && !crit_maxdice && !flags.mon_moving &&
+		(Role_if(PM_BARBARIAN) || Role_if(PM_CAVEMAN)))
+	    tmp = weapon_dice(otmp, ptr);
 	/* a critical hit with a weapon of the axe, pick-axe or hammer skills,
 	   which tend to be overlooked, counts its maximum dice twice */
 	if (crit_maxdice && tmp > 0 &&

@@ -474,11 +474,19 @@ register struct monst *priest;
 		pline("%s is not interested.", Monnam(priest));
 	    return;
 	} else {
-	    long offer;
+	    long offer, gold0;
 
 	    pline("%s asks you for a contribution for the temple.",
 			Monnam(priest));
-	    if((offer = bribe(priest)) == 0) {
+#ifndef GOLDOBJ
+	    gold0 = u.ugold;
+#else
+	    gold0 = money_cnt(invent);
+#endif
+	    offer = bribe(priest);
+	    if (offer > 0L && offer * 10L == gold0)
+		You("pay your tithe.");	/* exactly a tenth of your gold */
+	    if(offer == 0) {
 		verbalize("Thou shalt regret thine action!");
 		if(coaligned) venial_sin();
 	    } else if(offer < (u.ulevel * 200)) {

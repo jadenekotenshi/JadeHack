@@ -219,6 +219,8 @@ disturb(mtmp)
 			|| (!rn2(7) && mtmp->m_ap_type != M_AP_FURNITURE &&
 				mtmp->m_ap_type != M_AP_OBJECT) )) {
 		mtmp->msleeping = 0;
+		if (canspotmon(mtmp))
+		    pline("%s is roused.", Monnam(mtmp));
 		return(1);
 	}
 	return(0);

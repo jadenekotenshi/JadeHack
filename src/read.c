@@ -225,7 +225,15 @@ doread()
 	    pline("\"%s\"", buf);
 	    return 1;
         } else if (scroll->otyp == TIN) {
-	    if (scroll->o_id % 3) {
+	    static const char *tin_jokes[] = {
+		"Tuna Fish - expires Feb 6, 1989",
+		"Water Chestnuts - be sure to eat while underwater",
+		"Yendorian Brand Applesauce",
+		"This Tin Is Not Booby-Trapped",
+		"Fresh Tinned Adventurer Meat",
+		"Rare Meat of a Genocided %s"
+	    };
+	    if (scroll->spe == -1) {	/* made at home: no label */
 		pline("This %s has no label.", singular(scroll, xname));
 		return(0);
 	    } else {
@@ -233,10 +241,41 @@ doread()
 		    You_cant("feel any Braille writing.");
 		    return 0;
 		}
-		pline("The label reads: \"%s\"", tin_content_text(scroll));
+		/* the same tin always says the same thing: either the truth,
+		   or something that has nothing to do with what is inside */
+		if (scroll->o_id % 2) {
+		    pline("The label reads: \"%s\"", tin_content_text(scroll));
+		} else {
+		    unsigned j = (scroll->o_id / 2) % SIZE(tin_jokes);
+		    char buf[BUFSZ];
+
+		    if (j == SIZE(tin_jokes) - 1)
+			Sprintf(buf, tin_jokes[j], rndmonnam());
+		    else
+			Strcpy(buf, tin_jokes[j]);
+		    pline("The label reads: \"%s\"", buf);
+		}
 		u.uconduct.literate++;
 		return 1;
 	    }
+	} else if (scroll->otyp == C_RATION || scroll->otyp == K_RATION) {
+	    static const char *army_foods[] = {
+		"Meat, Beans and Biscuits",	/* more or less authentic */
+		"Ham and Eggs, Chopped",
+		"Beef and Potatoes with Gravy",
+		"Pork Loaf and Crackers",
+		"Chicken and Vegetables",
+		"Spiced Beef and Fruit Bar",
+		"Cheese, Processed, and Cigarettes (4)"
+	    };
+	    if (Blind) {
+		You_cant("feel any Braille writing.");
+		return 0;
+	    }
+	    pline("The label reads: \"%s\"",
+		  army_foods[scroll->o_id % SIZE(army_foods)]);
+	    u.uconduct.literate++;
+	    return 1;
 	} else if (scroll->otyp == CAN_OF_GREASE) {
             pline("This %s has no label.", singular(scroll, xname));
             return(0);
@@ -830,6 +869,31 @@ struct obj *sobj;
 {
 	if (sobj->cursed) {
 	    setmangry(mtmp);
+	} else if (sobj->otyp == SPE_CHARM_MONSTER && !mtmp->isshk) {
+	    /* the spell is a gentler thing than the scroll: it never makes a
+	       pet of an enemy, it only calms it (and how well depends on the
+	       monster's resistance); a monster that is already at peace can be
+	       befriended, depending on how you stack up against it, and a
+	       clumsy attempt may offend one that can understand */
+	    if (!mtmp->mpeaceful) {
+		if (!resist(mtmp, sobj->oclass, 0, NOTELL)) {
+		    mtmp->mpeaceful = 1;
+		    mtmp->mstrategy &= ~STRAT_WAITMASK;
+		    if (canseemon(mtmp))
+			pline("%s calms down.", Monnam(mtmp));
+		} else if (canseemon(mtmp))
+		    pline("%s is unmoved.", Monnam(mtmp));
+	    } else if (mtmp->mtame) {
+		/* already yours */
+	    } else if (rnd(u.ulevel + 10) > mtmp->m_lev + rn2(4)) {
+		(void) tamedog(mtmp, (struct obj *) 0);
+	    } else if (!mindless(mtmp->data) &&
+		       mtmp->data->msound != MS_SILENT) {
+		if (canseemon(mtmp))
+		    pline("%s takes offense at your attempt!", Monnam(mtmp));
+		setmangry(mtmp);
+	    } else if (canseemon(mtmp))
+		pline("%s ignores you.", Monnam(mtmp));
 	} else {
 	    if (mtmp->isshk)
 		make_happy_shk(mtmp, FALSE);
@@ -1309,6 +1373,23 @@ register struct obj	*sobj;
 
 		if (sobj->cursed) {
 		    pline_The("scroll disintegrates.");
+		    /* but not before it does a little good: it frees one
+		       cursed item, picked at random */
+		    if (sobj->otyp == SCR_REMOVE_CURSE) {
+			struct obj *cand = (struct obj *)0;
+			int ncand = 0;
+
+			for (obj = invent; obj; obj = obj->nobj)
+			    if (obj->cursed && obj->oclass != COIN_CLASS &&
+				    obj != sobj && !rn2(++ncand))
+				cand = obj;
+			if (cand) {
+			    uncurse(cand);
+			    if (!Blind)
+				Your("%s softly glows %s.", xname(cand),
+				     hcolor("amber"));
+			}
+		    }
 		} else {
 		    for (obj = invent; obj; obj = obj->nobj) {
 			long wornmask;
@@ -1727,6 +1808,10 @@ register struct obj	*sobj;
 		known = TRUE;
 		if(confused || sobj->blessed) {
 			You_feel("guilty.");
+			if (confused && sobj->cursed && u.ugangr) {
+			    u.ugangr--;
+			    You_feel("a little forgiven.");
+			}
 			break;
 		}
 		punish(sobj);

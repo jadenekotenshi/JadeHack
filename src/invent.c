@@ -267,6 +267,18 @@ struct obj *obj;
                     livelog_write_string("picked up the Amulet of Yendor");
                 }
 #endif
+		if (!achieve.get_amulet) {
+		    /* the first time, tell you what to do with it */
+		    winid awin = create_nhwindow(NHW_TEXT);
+
+		    putstr(awin, 0, "At last, the Amulet of Yendor is yours!");
+		    putstr(awin, 0, "");
+		    putstr(awin, 0, "But the quest is only half done.  You must carry it");
+		    putstr(awin, 0, "back up through the dungeon, all the way to the surface,");
+		    putstr(awin, 0, "and there offer it to your god.");
+		    display_nhwindow(awin, TRUE);
+		    destroy_nhwindow(awin);
+		}
 		achieve.get_amulet = 1;
 #endif
 #ifdef WISH_TRACKER
@@ -1019,6 +1031,8 @@ register const char *let,*word;
 		if ((!strcmp(word, "read") &&
 		    (otmp->otyp == FORTUNE_COOKIE
 		     || otmp->otyp == TIN
+		     || otmp->otyp == C_RATION
+		     || otmp->otyp == K_RATION
 		     || otmp->otyp == CAN_OF_GREASE
 		     || otmp->otyp == CANDY_BAR
 		     || otmp->otyp == ALCHEMY_SMOCK

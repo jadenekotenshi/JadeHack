@@ -894,7 +894,7 @@ struct trap *trap;
 	    return;
 	}
 	if (!Blind)
-	    You("are momentarily blinded by a flash of light.");
+	    You("are dazzled by a flash of light.");
 	else
 	    You("are momentarily disoriented.");
 	deltrap(trap);

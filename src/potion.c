@@ -529,6 +529,19 @@ peffects(otmp)
 				}
 				if(++i >= A_MAX) i = 0;
 		    }
+		    /* it restores your abilities to do things as well as
+		       your scores: legs, balance, wits */
+		    if (Wounded_legs) {
+			heal_legs();
+			Your("legs feel as good as new.");
+		    }
+		    if (Stunned) make_stunned(0L, TRUE);
+		    if (Confusion) make_confused(0L, TRUE);
+		    if (Vomiting) make_vomiting(0L, TRUE);
+		    if (Glib) {
+			Glib = 0;
+			Your("%s are no longer slippery.", makeplural(body_part(FINGER)));
+		    }
 		}
 		break;
 	case POT_HALLUCINATION:
@@ -890,10 +903,15 @@ peffects(otmp)
 			break;
 		}
 		pluslvl(FALSE);
-		if (otmp->blessed)
-			/* blessed potions place you at a random spot in the
-			 * middle of the new level instead of the low point
+		if (otmp->blessed && u.ulevel < MAXULEV) {
+			/* blessed potions place you at least three quarters of
+			 * the way through the new level
 			 */
+			long lo = newuexp(u.ulevel - 1), hi = newuexp(u.ulevel);
+
+			u.uexp = lo + (hi - lo) * 3L / 4L +
+				 (long) rn2((int) ((hi - lo) / 4L) + 1);
+		} else if (otmp->blessed)
 			u.uexp = rndexp(TRUE);
 		break;
 	case POT_HEALING:
@@ -1103,7 +1121,8 @@ boolean your_fault;
 		distance = 0;
 		pline_The("%s crashes on your %s and breaks into shards.",
 			botlnam, body_part(HEAD));
-		losehp(rnd(2), "thrown potion", KILLED_BY_AN);
+		if (!uarmh)		/* a helmet takes the blow */
+		    losehp(rnd(3), "hit in the head by a potion", NO_KILLER_PREFIX);
 	} else {
 		distance = distu(mon->mx,mon->my);
 		if (!cansee(mon->mx,mon->my)) pline("Crash!");
@@ -1160,7 +1179,6 @@ boolean your_fault;
 	case POT_FULL_HEALING:
 		if (mon->data == &mons[PM_PESTILENCE]) goto do_illness;
 		/*FALLTHRU*/
-	case POT_RESTORE_ABILITY:
 	case POT_GAIN_ABILITY:
  do_healing:
 		angermon = FALSE;
@@ -1571,6 +1589,15 @@ register struct obj *obj;
 		return(FALSE);
 	}
 	(void) Shk_Your(Your_buf, obj);
+	/* an oilskin sack keeps its contents dry, and the water says so */
+	if (obj->otyp == OILSKIN_SACK) {
+	    pline_The("water runs off %s, leaving it dry.",
+		      the(OBJ_DESCR(objects[obj->otyp]) &&
+			  objects[obj->otyp].oc_name_known ? "oilskin sack" :
+			  "bag"));
+	    makeknown(OILSKIN_SACK);
+	    return FALSE;
+	}
 	/* (Rusting shop goods ought to be charged for.) */
 	switch (obj->oclass) {
 	    case POTION_CLASS:
@@ -1798,6 +1825,43 @@ dodip()
 	    obj->known = 0;
 	    obj->recharged = 0;
 	    if (obj == uwep) setuwep(obj);	/* it is a different object now */
+	    update_inventory();
+	    goto poof;
+	} else if (obj->otyp == SCR_AMNESIA && potion->otyp != POT_POLYMORPH) {
+	    /* the scroll scrubs the potion of what it was */
+	    pline("%s %s, and the potion forgets itself.", Yname2(obj),
+		  otense(obj, "fade"));
+	    obj->otyp = SCR_BLANK_PAPER;
+	    obj->spe = 0;
+	    potion->otyp = POT_WATER;
+	    potion->odiluted = 0;
+	    potion->blessed = potion->cursed = 0;
+	    potion->dknown = 0;
+	    update_inventory();
+	    potion->in_use = FALSE;
+	    return 1;
+	} else if (obj->oclass == SPBOOK_CLASS && potion->otyp == POT_GAIN_LEVEL &&
+		   obj->otyp != SPE_BLANK_PAPER &&
+		   obj->otyp != SPE_BOOK_OF_THE_DEAD) {
+	    /* the book gains a level of its own */
+	    int want = objects[obj->otyp].oc_level + 1, i, n = 0, pick = 0;
+
+	    if (want > 7) {
+		pline("Interesting...");
+		goto poof;
+	    }
+	    for (i = SPE_DIG; i < SPE_BLANK_PAPER; i++)
+		if (objects[i].oc_level == want && OBJ_NAME(objects[i]) &&
+			!rn2(++n))
+		    pick = i;
+	    if (!pick) {
+		pline("Interesting...");
+		goto poof;
+	    }
+	    pline("%s %s and rewrites %s.", Yname2(obj), otense(obj, "shimmer"),
+		  obj->quan > 1L ? "themselves" : "itself");
+	    obj->otyp = pick;
+	    obj->dknown = 0;
 	    update_inventory();
 	    goto poof;
 	} else if (obj->otyp == POT_POLYMORPH ||

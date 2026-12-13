@@ -843,7 +843,15 @@ dokick()
 			    maploc->doormask == D_NODOOR)
 			    unblock_point(x,y);	/* vision */
 			return(1);
-		    } else goto ouch;
+		    } else {
+			/* the door holds, but the kick sounds hollow: it is
+			   revealed, and you are not hurt */
+			cvt_sdoor_to_door(maploc);
+			pline("WHAMM!");
+			if (Blind) feel_location(x,y);
+			else newsym(x,y);
+			return(1);
+		    }
 		}
 		if(maploc->typ == SCORR) {
 		    if(!Levitation && rn2(30) < avrg_attrib) {

@@ -32,6 +32,7 @@ STATIC_DCL void FDECL(givit, (int,struct permonst *));
 STATIC_DCL void FDECL(cpostfx, (int));
 STATIC_DCL void FDECL(start_tin, (struct obj *));
 STATIC_DCL int FDECL(eatcorpse, (struct obj *));
+STATIC_DCL boolean NDECL(Poison_resistance_extrinsic_amulet);
 STATIC_DCL void FDECL(start_eating, (struct obj *));
 STATIC_DCL void FDECL(fprefx, (struct obj *));
 STATIC_DCL void FDECL(accessory_has_effect, (struct obj *));
@@ -1345,6 +1346,9 @@ struct obj *obj;
 		if (Hallucination) You_feel("rather trippy.");
 		else You_feel("rather %s.", body_part(LIGHT_HEADED));
 		make_confused(HConfusion + d(2,4),FALSE);
+	} else if (!obj->cursed && obj->otyp != CORPSE && !obj->orotten) {
+		/* perfectly good (if elderly) uncursed food: at worst a queasy
+		   head, never blindness or a faint */
 	} else if(!rn2(4) && !Blind) {
 		pline("Everything suddenly goes dark.");
 		make_blinded((long)d(2,10),FALSE);
@@ -1370,6 +1374,13 @@ struct obj *obj;
 		return(1);
 	}
 	return(0);
+}
+
+/* only an amulet versus poison keeps food poisoning away */
+STATIC_OVL boolean
+Poison_resistance_extrinsic_amulet()
+{
+	return (boolean)(uamul && uamul->otyp == AMULET_VERSUS_POISON);
 }
 
 STATIC_OVL int
@@ -1404,7 +1415,7 @@ eatcorpse(otmp)		/* called when a corpse is selected as food */
 		      mons[mnum].mlet == S_FUNGUS ? "fungoid vegetation" :
 		      !vegetarian(&mons[mnum]) ? "meat" : "protoplasm",
 		      cannibal ? " cannibal" : "");
-		if (Sick_resistance) {
+		if (Poison_resistance_extrinsic_amulet()) {
 			pline("It doesn't seem at all sickening, though...");
 		} else {
 			char buf[BUFSZ];
@@ -1442,6 +1453,10 @@ eatcorpse(otmp)		/* called when a corpse is selected as food */
 		tp++;
 		You_feel("%ssick.", (Sick) ? "very " : "");
 		losehp(rnd(8), "cadaver", KILLED_BY_AN);
+		if (!rn2(4)) {		/* it may come straight back up */
+		    pline("Your stomach heaves!");
+		    vomit();
+		}
 	}
 
 	/* delay is weight dependent */
@@ -2778,6 +2793,8 @@ vomit()		/* A good idea from David Neves */
 {
 	make_sick(0L, (char *) 0, TRUE, SICK_VOMITABLE);
 	nomul(-2, "vomiting");
+	/* being sick costs you part of what was in your stomach */
+	if (u.uhunger > 150) u.uhunger -= u.uhunger / 8;
 	/* vomiting on an altar is rather impolite (NetHack 5.0) */
 	if (IS_ALTAR(levl[u.ux][u.uy].typ))
 	    altar_wrath(u.ux, u.uy);

@@ -264,6 +264,15 @@ nh_timeout()
 			make_vomiting(0L, TRUE);
 			break;
 		case SICK:
+			/* food poisoning sometimes comes back up in time */
+			if ((u.usick_type & SICK_VOMITABLE) && !rn2(5)) {
+			    You("vomit up the poison!");
+			    make_sick(0L, (char *) 0, FALSE, SICK_VOMITABLE);
+			    if (u.uhunger > 50) u.uhunger -= u.uhunger / 2;
+			    make_stunned(HStun + (long) d(5, 12), TRUE);
+			    nomul(-2, "vomiting");
+			    break;
+			}
 			You("die from your illness.");
 			killer_format = KILLED_BY_AN;
 			killer = u.usick_cause;

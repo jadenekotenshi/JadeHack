@@ -1044,6 +1044,7 @@ doup()
 		return(0);
 	}
 	at_ladder = (boolean) (levl[u.ux][u.uy].typ == LADDER);
+	if (near_capacity() > UNENCUMBERED) exercise(A_STR, TRUE); /* hauling */
 	prev_level(TRUE);
 	at_ladder = FALSE;
 	return(1);

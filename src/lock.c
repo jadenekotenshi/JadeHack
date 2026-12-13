@@ -968,8 +968,24 @@ int x, y;
 	case WAN_OPENING:
 	case SPE_KNOCK:
 	    if (door->doormask & D_LOCKED) {
-		msg = "The door unlocks!";
-		door->doormask = D_CLOSED | (door->doormask & D_TRAPPED);
+		/* a practised knock unlocks and opens in one go */
+		if (otmp->otyp == SPE_KNOCK && P_SKILL(P_MATTER_SPELL) >= P_SKILLED &&
+			!(door->doormask & D_TRAPPED)) {
+		    msg = "The door unlocks and swings open!";
+		    door->doormask = D_ISOPEN;
+		    unblock_point(x,y);
+		    newsym(x,y);
+		} else {
+		    msg = "The door unlocks!";
+		    door->doormask = D_CLOSED | (door->doormask & D_TRAPPED);
+		}
+	    } else if ((door->doormask & D_CLOSED) &&
+		       !(door->doormask & D_TRAPPED)) {
+		/* already unlocked: opening pushes it open */
+		msg = "The door swings open!";
+		door->doormask = D_ISOPEN;
+		unblock_point(x,y);
+		newsym(x,y);
 	    } else res = FALSE;
 	    break;
 	case WAN_STRIKING:

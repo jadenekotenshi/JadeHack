@@ -235,7 +235,7 @@ const struct symdef defsyms[MAXPCHARS] = {
 	{'<', "ladder up",	C(CLR_BROWN)},	/* upladder */
 	{'>', "ladder down",	C(CLR_BROWN)},	/* dnladder */
 	{'_', "altar",		C(CLR_GRAY)},	/* altar */
-	{'|', "grave",      C(CLR_GRAY)},   /* grave */
+	{'|', "grave",      C(CLR_WHITE)},   /* grave */
 #ifdef SINKS
 	{'#', "sink",		C(CLR_GRAY)},	/* sink */
 #else

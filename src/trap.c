@@ -352,7 +352,8 @@ register int x, y, typ;
 		unearth_objs(x, y);
 		break;
 	}
-	if (ttmp->ttyp == HOLE) ttmp->tseen = 1;  /* You can't hide a hole */
+	if (ttmp->ttyp == HOLE || ttmp->ttyp == MAGIC_PORTAL)
+	    ttmp->tseen = 1;  /* You can't hide a hole, nor a magic portal */
 	else ttmp->tseen = 0;
 	ttmp->once = 0;
 	ttmp->madeby_u = 0;

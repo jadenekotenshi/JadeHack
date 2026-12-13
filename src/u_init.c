@@ -171,7 +171,7 @@ static struct trobj Ranger[] = {
 #define RAN_BOW			1
 #define RAN_TWO_ARROWS	2
 #define RAN_ZERO_ARROWS	3
-	{ DAGGER, 1, WEAPON_CLASS, 1, UNDEF_BLESS },
+	{ MESSER, 1, WEAPON_CLASS, 1, UNDEF_BLESS },
 	{ BOW, 1, WEAPON_CLASS, 1, UNDEF_BLESS },
 	{ ARROW, 2, WEAPON_CLASS, 50, UNDEF_BLESS },
 	{ ARROW, 0, WEAPON_CLASS, 30, UNDEF_BLESS },
@@ -334,7 +334,7 @@ static struct inv_sub { short race_pm, item_otyp, subs_otyp; } inv_subs[] = {
     { PM_ELF,	BOW,			ELVEN_BOW	      },
     { PM_ELF,	ARROW,			ELVEN_ARROW	      },
     { PM_ELF,	HELMET,			ELVEN_LEATHER_HELM    },
- /* { PM_ELF,	SMALL_SHIELD,		ELVEN_SHIELD	      }, */
+ { PM_ELF,	SMALL_SHIELD,		ELVEN_SHIELD	      },
     { PM_ELF,	CLOAK_OF_DISPLACEMENT,	ELVEN_CLOAK	      },
     { PM_ELF,	CRAM_RATION,		LEMBAS_WAFER	      },
     { PM_ELF,	KNIFE,			ELVEN_DAGGER	      },
@@ -352,7 +352,7 @@ static struct inv_sub { short race_pm, item_otyp, subs_otyp; } inv_subs[] = {
     { PM_DWARF, SHORT_SWORD,		DWARVISH_SHORT_SWORD  },
     { PM_DWARF, HELMET,			DWARVISH_IRON_HELM    },
     { PM_DWARF, LONG_SWORD,		DWARVISH_BEARDED_AXE  },
- /* { PM_DWARF, SMALL_SHIELD,		DWARVISH_ROUNDSHIELD  }, */
+ { PM_DWARF, SMALL_SHIELD,		DWARVISH_ROUNDSHIELD  },
  /* { PM_DWARF, PICK_AXE,		DWARVISH_MATTOCK      }, */
     { PM_GNOME, BOW,			CROSSBOW	      },
     { PM_GNOME, ARROW,			CROSSBOW_BOLT	      },
@@ -450,6 +450,7 @@ static const struct def_skill Skill_H[] = {
     { P_UNICORN_HORN, P_EXPERT },
     { P_HEALING_SPELL, P_EXPERT }, { P_ATTACK_SPELL, P_BASIC },
     { P_MATTER_SPELL, P_BASIC },
+    { P_ENCHANTMENT_SPELL, P_BASIC },
     { P_CLERIC_SPELL, P_SKILLED },
     { P_BARE_HANDED_COMBAT, P_BASIC },
     { P_BROOMSTICK, P_BASIC },
@@ -565,13 +566,13 @@ static const struct def_skill Skill_R[] = {
 };
 
 static const struct def_skill Skill_Ran[] = {
-    { P_DAGGER, P_EXPERT },
+    { P_DAGGER, P_BASIC },
     { P_AXE, P_SKILLED },	 { P_PICK_AXE, P_BASIC },
     { P_SHORT_SWORD, P_SKILLED }, { P_LONG_SWORD, P_BASIC },
     { P_FLAIL, P_SKILLED },	 { P_HAMMER, P_BASIC },
     { P_QUARTERSTAFF, P_BASIC }, { P_POLEARMS, P_SKILLED },
     { P_SPEAR, P_EXPERT },	 
-    { P_CURVED_SWORD, P_SKILLED },
+    { P_CURVED_SWORD, P_EXPERT },
     { P_BOW, P_EXPERT },
     { P_SLING, P_EXPERT },	 { P_CROSSBOW, P_EXPERT },
     { P_DART, P_EXPERT },	 
@@ -1070,6 +1071,7 @@ u_init_roll()
 #ifdef TOURIST
 	case PM_TOURIST:
 		Tourist[T_DARTS].trquan = rn1(20, 21);
+		u.uluck = rnd(2);	/* a tourist starts out with some luck */
 #ifndef GOLDOBJ
 		u.ugold = u.ugold0 = rnd(1000);
 #else

@@ -1903,7 +1903,27 @@ struct obj *obj, *otmp;
 	case SPE_KNOCK:
 	case WAN_LOCKING:
 	case SPE_WIZARD_LOCK:
-		if(Is_box(obj))
+		if (obj->otyp == STATUE &&
+			(otmp->otyp == WAN_OPENING || otmp->otyp == SPE_KNOCK) &&
+			obj->cobj) {
+		    /* the statue opens like a box: its contents spill out and
+		       the statue stays whole */
+		    struct obj *item;
+
+		    if (cansee(obj->ox, obj->oy))
+			pline("%s opens and spills its contents!",
+			      The(xname(obj)));
+		    while ((item = obj->cobj) != 0) {
+			obj_extract_self(item);
+			place_object(item, obj->ox, obj->oy);
+			stackobj(item);
+		    }
+		    newsym(obj->ox, obj->oy);
+		    res = 1;
+		} else if (Is_box(obj) && otmp->otyp == SPE_KNOCK &&
+			   P_SKILL(P_MATTER_SPELL) < P_BASIC)
+			res = 0;	/* too raw to work a lid */
+		else if(Is_box(obj))
 			res = boxlock(obj, otmp);
 		else
 			res = 0;
@@ -2915,7 +2935,9 @@ register struct	obj	*obj;
 	    } else if (u.dz) {
 			disclose = zap_updown(obj);
 	    } else {
-			(void) bhit(u.dx,u.dy, rn1(8,6),ZAPPED_WAND, bhitm,bhito, obj, NULL);
+			/* knock reaches only the adjacent square */
+			(void) bhit(u.dx,u.dy, otyp == SPE_KNOCK ? 1 : rn1(8,6),
+				    ZAPPED_WAND, bhitm,bhito, obj, NULL);
 	    }
 	    /* give a clue if obj_zapped */
 	    if (obj_zapped)
@@ -2934,8 +2956,16 @@ register struct	obj	*obj;
 			  * the same damage as level 4 fire blasts/cold rays, especially since
 			  * almost nothing is magic-missile resistant and many things are fire
 			  * and/or cold resistant */
-			 sp_skill = (P_SKILL(spell_skilltype(SPE_MAGIC_MISSILE)) == P_EXPERT) ? 3 : 4;
-			buzz(AD_MAGM + 9, u.ulevel / sp_skill + 1, u.ux, u.uy, u.dx, u.dy);
+			 /* the damage depends on how well you know the spell,
+			    not on your experience: 2 dice, bigger with skill */
+			 switch (P_SKILL(spell_skilltype(SPE_MAGIC_MISSILE))) {
+			    case P_EXPERT:  ray_sides = 12; break;
+			    case P_SKILLED: ray_sides = 8; break;
+			    case P_BASIC:   ray_sides = 6; break;
+			    default:        ray_sides = 4; break;
+			 }
+			buzz(AD_MAGM + 9, 2, u.ux, u.uy, u.dx, u.dy);
+			ray_sides = 6;
 		 } else if (otyp >= SPE_FLAME && otyp <= SPE_FINGER_OF_DEATH) {
 			buzz(otyp - SPE_MAGIC_MISSILE + 10, u.ulevel / 2 + 1, u.ux, u.uy, u.dx, u.dy);
 		 } else if (otyp == SPE_LIGHTNING_BOLT) {

@@ -960,6 +960,25 @@ int dieroll;
 			}
 			tmp = (obj->corpsenm >= LOW_PM ?
 					mons[obj->corpsenm].msize : 0) + 1;
+			/* the corpse of a gazer of fire, ice or lightning is still
+			   dangerous to touch */
+			if (obj->corpsenm >= LOW_PM) {
+			    const char *burn = (char *)0;
+			    int elem_dmg = d(2, 4);
+
+			    if (obj->corpsenm == PM_PYROLISK) {
+				if (!resists_fire(mon)) burn = "scorched";
+			    } else if (!strcmp(mons[obj->corpsenm].mname, "cryolisk")) {
+				if (!resists_cold(mon)) burn = "frozen";
+			    } else if (!strcmp(mons[obj->corpsenm].mname, "electrolisk")) {
+				if (!resists_elec(mon)) burn = "shocked";
+			    }
+			    if (burn) {
+				tmp += elem_dmg;
+				if (canseemon(mon))
+				    pline("%s is %s by the corpse!", Monnam(mon), burn);
+			    }
+			}
 			break;
 		    case ORANGE:
 		    case GRAPEFRUIT:

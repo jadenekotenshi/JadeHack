@@ -1174,6 +1174,9 @@ boolean atme;
 
 	case SPE_CURE_BLINDNESS:
 		healup(0, 0, FALSE, TRUE);
+		/* clears the head as well as the eyes */
+		if (HHallucination)
+		    (void) make_hallucinated(0L, TRUE, 0L);
 		break;
 	case SPE_CURE_SICKNESS:
 		if (Sick) You("are no longer ill.");

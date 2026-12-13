@@ -363,6 +363,8 @@ register struct monst *mtmp;
 	}
 	if (mtmp->minvis)
 		Strcat(buf, "invisible ");
+	if (mtmp->mtame && !distorted && killer_format == KILLED_BY_AN)
+		Strcat(buf, "tame ");
 	if (distorted)
 		Strcat(buf, "hallucinogen-distorted ");
 
@@ -932,6 +934,8 @@ die:
 	}
 	if (how == ESCAPED || how == PANICKED)
 		killer_format = NO_KILLER_PREFIX;
+	if (how == ESCAPED && !Is_astralevel(&u.uz) && !program_state.panicking)
+		pline("You escape the dungeon, never to return again.");
 
 	if (how != PANICKED) {
 	    /* these affect score and/or bones, but avoid them during panic */
