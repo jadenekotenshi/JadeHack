@@ -2,9 +2,9 @@
 /* Copyright (c) Stichting Mathematisch Centrum, Amsterdam, 1985. */
 /* NetHack may be freely redistributed.  See license for details. */
 
-/* JadeHack 1.2.0 (derived from SporkHack 0.7.0) */
+/* JadeHack 1.3.0 (derived from SporkHack 0.7.0) */
 #define VERSION_MAJOR	1
-#define VERSION_MINOR	2
+#define VERSION_MINOR	3
 /*
  * PATCHLEVEL is updated for each release.
  */

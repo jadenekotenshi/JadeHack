@@ -3655,3 +3655,7 @@ Wielded, it doubles ray and beam damage: `zhitm()` doubles the damage of a hero'
 `#invoke` (`ENERGY_SURGE`, `LAST_PROP+22`) is a potion of gain energy of the staff's own beatitude with the maximum left alone: it restores `rnd(75)+1` Pw (plus 75 if blessed), or drains that much if the staff is cursed, never past the maximum; at full Pw it "does nothing special" and the staff does not tire.
 
 Checked in wizard mode with temporary hooks in the build tree (removed afterwards): a blessed staff invoked at 100 Pw gave 245, an uncursed one 170 and a cursed one 94, each with the matching message and a "ignoring you" cool-down on the next try; with the staff wielded force bolt averaged about 28 against 13 without it (hill orc, 8 casts each), and a wand of cold about 45 against 19. A few casts in each series did no damage, which is the rays and bolts missing (or the test harness), not the doubling. Not tested: the full-Pw "nothing special" invoke and the artifact turning up as a Wizard's sacrifice gift.
+
+## Release 1.3.0
+
+Version 1.3.0 (`VERSION_MINOR` 3, `PATCHLEVEL` 0). Since 1.2.0: five destructive spells outside the attack school, holy smite, true strike, mindburn, exile and power surge (Batch 377), and the Staff of the Archmagi (Batch 378). The object count goes from 511 to 516 and the artifact count from 74 to 75, so saves and bones from 1.2.0 and earlier do not load (both counts are part of the save check); the save compatibility marker is unchanged (`0x01000400L`).
