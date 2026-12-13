@@ -3546,3 +3546,10 @@ The Bard and Witch column is this fork's own lesser version.  The Wizard column 
 
 Tested in wizard mode with a temporary hook that counted the known spellbooks by school and level and set skills directly.  A new Wizard knew level 1 books in every school, attack levels 1 and 2 and enchantment levels 1 to 3 (basic) and nothing past that; with attack skilled and enchantment expert, attack books to level 5 and a level 6 enchantment book appeared.  A Bard at unskilled knew only the books its inventory gave it; with attack basic it knew level 1, with divination expert levels 1 to 5, with enchantment skilled up to level 3.  A new Witch knew only her starting books.  Not tested: the write odds in play.  The `use`, `items` and `corpse` stress tests passed.
 
+## Release 1.1.2
+
+`include/patchlevel.h` is now **JadeHack 1.1.2** (`PATCHLEVEL` 2).  `VERSION_COMPATIBILITY` stays `0x01000400L`: the spellbook change adds no saved data (the discoveries are the usual `oc_name_known` flags), so **saves and bones from 1.0.4 through 1.1.1 still load**.
+
+Since 1.1.1: Wizards, and in a lesser form Bards and Witches, learn what spellbooks look like as they gain spell school skill (Batch 372).  The object count is unchanged at 505.  The OS/2 makefile needs no change: no new level files were added.
+
+Tested with a clean rebuild of the build tree: the banner reads "JadeHack Version 1.1.2", and the `use`, `items` and `corpse` stress tests passed.
