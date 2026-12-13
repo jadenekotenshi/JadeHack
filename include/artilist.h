@@ -63,7 +63,7 @@ A("Stormbringer",		RUNESWORD,
  * to be generated in Vlad's hands anyway, so this isn't such a big deal.
  * It's two-handed so players (hopefully) won't really want to use it...
  */
-A("Lifestealer",		TWO_HANDED_SWORD,
+A("Lifestealer",		GREATSWORD,
 	(SPFX_NOGEN|SPFX_RESTR|SPFX_ATTK|SPFX_DEFN|SPFX_INTEL|SPFX_DRLI), 0, 0,
 	DRLI(5,2),	SPDF_DRAIN,	NO_CARY,	0, A_CHAOTIC, NON_PM, NON_PM, 8000L ),
 /*
@@ -548,7 +548,7 @@ A("Fuma-itto no Ken",		BROADSWORD,
  *	lawful hero pays for the poison in alignment).  The Hand and the Eye of Vecna are Vecna's death drops, one
  *	or the other; neither is ever generated otherwise.
  */
-A("The Sword of Kas",		TWO_HANDED_SWORD,
+A("The Sword of Kas",		GREATSWORD,
 	(SPFX_NOGEN|SPFX_DALIGN), 0, 0,
 	PHYS(10,0),	SPDF_NONE,	NO_CARY,	0, A_CHAOTIC, NON_PM, NON_PM, 15000L ),
 

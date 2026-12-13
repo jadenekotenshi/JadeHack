@@ -245,6 +245,9 @@ shuffle_all()
 	/* shuffle the cloaks */
 	shuffle(CLOAK_OF_PROTECTION, CLOAK_OF_CHARISMA, FALSE);
 
+	/* shuffle the looks of the school staves */
+	shuffle(STAFF_OF_DIVINATION, STAFF_OF_ENCHANTMENT, FALSE);
+
 	/* shuffle the belts */
 	shuffle(BELT_OF_POWER, KIDNEY_BELT, FALSE);
 

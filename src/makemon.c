@@ -547,7 +547,7 @@ register struct monst *mtmp;
 	    case S_GREMLIN:
 		/* only the gargoyle knight is armed */
 		if (mm == PM_GARGOYLE_KNIGHT && rn2(6)) switch (rn2(6)) {
-		    case 0: (void) mongets(mtmp, TWO_HANDED_SWORD); break;
+		    case 0: (void) mongets(mtmp, GREATSWORD); break;
 		    case 1: (void) mongets(mtmp, TSURUGI); break;
 		    case 2: (void) mongets(mtmp, LONG_SWORD); break;
 		    case 3: (void) mongets(mtmp, KATANA); break;
@@ -611,7 +611,7 @@ register struct monst *mtmp;
 		if (mm == PM_KAS) {
 		    struct obj *armor;
 
-		    mk_mon_artifact(mtmp, TWO_HANDED_SWORD, ART_SWORD_OF_KAS);
+		    mk_mon_artifact(mtmp, GREATSWORD, ART_SWORD_OF_KAS);
 		    (void)mongets(mtmp, STEEL_CUIRASS);
 		    (void)mongets(mtmp, HELMET);
 		    (void)mongets(mtmp, LEATHER_GLOVES);
@@ -635,7 +635,7 @@ register struct monst *mtmp;
 		if (mm == PM_MEROZALGHU_CAPTAIN) {
 		    /* half carry a dao */
 		    static const int swords[] = { LONG_SWORD, BROADSWORD,
-			SCIMITAR, FALCHION, KATANA, TWO_HANDED_SWORD, RAPIER,
+			SCIMITAR, FALCHION, KATANA, GREATSWORD, RAPIER,
 			SABER };
 		    (void)mongets(mtmp, BRONZE_CUIRASS);
 		    (void)mongets(mtmp, rn2(2) ? DAO :
@@ -797,7 +797,7 @@ register struct monst *mtmp;
 			break;
 		    case 2:
 			if(strongmonst(ptr))
-			    (void) mongets(mtmp, TWO_HANDED_SWORD);
+			    (void) mongets(mtmp, GREATSWORD);
 			else {
 			    (void) mongets(mtmp, CROSSBOW);
 			    m_initthrow(mtmp, CROSSBOW_BOLT, 12);
@@ -858,6 +858,13 @@ register struct	monst	*mtmp;
 	/* the Candelabrum of Invocation (see wizard.c); a monster that a level
 	   file gives an inventory loses this, so it is done again afterwards */
 	candelabrum_stock(mtmp);
+	/* Croesus has a little bling besides his gold: two amulets and five rings */
+	if (ptr == &mons[PM_CROESUS]) {
+	    for (cnt = 0; cnt < 2; cnt++)
+		(void) mpickobj(mtmp, mkobj(AMULET_CLASS, TRUE));
+	    for (cnt = 0; cnt < 5; cnt++)
+		(void) mpickobj(mtmp, mkobj(RING_CLASS, TRUE));
+	}
 /*
  *	Soldiers get armour & rations - armour approximates their ac.
  *	Nymphs may get mirror or potion of object detection.
@@ -2028,7 +2035,7 @@ register int otyp;
 	if (!otyp) return 0;
 	otmp = mksobj(otyp, TRUE, FALSE);
 	/* special case for Vlad's new sword */
-	if (mtmp->mnum == PM_VLAD_THE_IMPALER && otyp == TWO_HANDED_SWORD) {
+	if (mtmp->mnum == PM_VLAD_THE_IMPALER && otyp == GREATSWORD) {
 		otmp = mk_artifact(otmp,(aligntyp)A_NONE);
 	}
 	if (otmp) {
@@ -2293,6 +2300,15 @@ register struct monst *mtmp;
 			if (s_sym == RANDOM_CLASS)
 				s_sym = syms[rn2((int)sizeof(syms)-2) + 2];
 			goto assign_sym;
+		}
+	} else if (!rn2(8)) {
+		/* now and then a sink or a throne */
+		if (rn2(2)) {
+		    ap_type = M_AP_FURNITURE;
+		    appear = S_sink;
+		} else {
+		    ap_type = M_AP_OBJECT;
+		    appear = FUR_THRONE;
 		}
 	} else {
 		s_sym = syms[rn2((int)sizeof(syms))];

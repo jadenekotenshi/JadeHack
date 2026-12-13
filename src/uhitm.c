@@ -763,6 +763,9 @@ int dieroll;
 		    crit_maxdice = crit_hit;
 		    tmp = dmgval(obj, mon);
 		    crit_maxdice = FALSE;
+		    /* an atlatl adds its enchantment to the damage */
+		    if (thrown && atlatl_shot(obj) && uwep->spe > 0)
+			tmp += uwep->spe;
 		    /* a minimal hit doesn't exercise proficiency */
 		    valid_weapon_attack = (tmp > 1);
 		    if (crit_hit) {

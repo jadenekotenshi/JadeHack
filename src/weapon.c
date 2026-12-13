@@ -48,7 +48,7 @@ STATIC_DCL NEARDATA const char *barehands_or_martial[];
 STATIC_VAR NEARDATA const short skill_names_indices[P_NUM_SKILLS] = {
 	0,                DAGGER,         PN_AXE,
 	PICK_AXE,         SHORT_SWORD,    LONG_SWORD,
-	TWO_HANDED_SWORD, PN_CURVED_SWORD,
+	GREATSWORD, PN_CURVED_SWORD,
 	MACE,             FLAIL,
 	PN_HAMMER,        QUARTERSTAFF,   PN_POLEARMS,  SPEAR,
 	LANCE,            BOW,
@@ -260,7 +260,7 @@ struct permonst *ptr;
 		case TSURUGI:
 		case DWARVISH_MATTOCK:
 		case KRIEGSMESSER:	/* d6+2d6 */
-		case TWO_HANDED_SWORD:	tmp += CDD(2,6); break;
+		case GREATSWORD:	tmp += CDD(2,6); break;
 
 		case RANSEUR:		/* 2d8 */
 		case BARDICHE:		/* 2d8 */
@@ -582,7 +582,7 @@ register struct monst *mtmp;
 /* Weapons in order of preference */
 static const NEARDATA short hwep[] = {
 	  CORPSE,  /* cockatrice corpse */
-	  TSURUGI, RUNESWORD, DWARVISH_MATTOCK, TWO_HANDED_SWORD, BATTLE_AXE,
+	  TSURUGI, RUNESWORD, DWARVISH_MATTOCK, GREATSWORD, BATTLE_AXE,
 	  KATANA, UNICORN_HORN, CRYSKNIFE, TRIDENT, LONG_SWORD, RAPIER, DAO,
 	  ELVEN_BROADSWORD, BROADSWORD, SCIMITAR, SILVER_SABER,
 	  MORNING_STAR, FIGHTING_AXE, ELVEN_SHORT_SWORD, DWARVISH_SHORT_SWORD, SHORT_SWORD, SWORDBREAKER,

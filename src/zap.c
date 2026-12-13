@@ -239,7 +239,11 @@ struct obj *otmp;
 			}
 			flags.bypasses = TRUE;	/* for make_corpse() */
 			if (!resist(mtmp, otmp->oclass, dmg, NOTELL)) {
-			    if (mtmp->mhp > 0) monflee(mtmp, 0, FALSE, TRUE);
+			    if (mtmp->mhp > 0) {
+				turning_fear = TRUE;
+				monflee(mtmp, 0, FALSE, TRUE);
+				turning_fear = FALSE;
+			    }
 			}
 		}
 		break;
@@ -3449,20 +3453,19 @@ boolean *obj_destroyed;			/* has object been deallocated? Pointer to boolean, ma
 	return (struct monst *)0;
 }
 
-struct monst *
-boomhit(dx, dy, type)
-int dx, dy, type;
+/* where a boomerang is in its flight, so that it can fly on past a monster
+   it has hit (see throwit()) */
+static struct { int i, ct, dx, dy, type, boom; boolean active; } bm;
+
+STATIC_OVL struct monst *
+boomhit_run()
 {
-	register int i, ct;
-	int boom = S_boomleft;	/* showsym[] index  */
+	register int i = bm.i, ct, dx = bm.dx, dy = bm.dy;
+	int boom = bm.boom, type = bm.type;
 	struct monst *mtmp;
 
-	bhitpos.x = u.ux;
-	bhitpos.y = u.uy;
-
-	for (i = 0; i < 8; i++) if (xdir[i] == dx && ydir[i] == dy) break;
-	tmp_at(DISP_FLASH, cmap_to_glyph(boom));
-	for (ct = 0; ct < 10; ct++) {
+	bm.active = FALSE;
+	for (ct = bm.ct; ct < 10; ct++) {
 		if(i == 8) i = 0;
 		boom = (boom == S_boomleft) ? S_boomright : S_boomleft;
 		tmp_at(DISP_CHANGE, cmap_to_glyph(boom));/* change glyph */
@@ -3490,6 +3493,13 @@ int dx, dy, type;
 			mtmp = m_at(bhitpos.x,bhitpos.y);
 			m_respond(mtmp);
 			tmp_at(DISP_END, 0);
+			/* remember how to go on from here */
+			bm.i = (ct % 5 != 0) ? i + 1 : i;
+			bm.ct = ct + 1;
+			bm.dx = dx;
+			bm.dy = dy;
+			bm.boom = boom;
+			bm.active = TRUE;
 			return(mtmp);
 		}
 		if(!ZAP_POS(levl[bhitpos.x][bhitpos.y].typ) ||
@@ -3520,6 +3530,37 @@ int dx, dy, type;
 	}
 	tmp_at(DISP_END, 0);	/* do not leave last symbol */
 	return (struct monst *)0;
+}
+
+struct monst *
+boomhit(dx, dy, type)
+int dx, dy, type;
+{
+	register int i;
+
+	bhitpos.x = u.ux;
+	bhitpos.y = u.uy;
+
+	for (i = 0; i < 8; i++) if (xdir[i] == dx && ydir[i] == dy) break;
+	bm.i = i;
+	bm.ct = 0;
+	bm.dx = dx;
+	bm.dy = dy;
+	bm.type = type;
+	bm.boom = S_boomleft;
+	bm.active = FALSE;
+	tmp_at(DISP_FLASH, cmap_to_glyph(S_boomleft));
+	return boomhit_run();
+}
+
+/* a boomerang that has hit a monster flies on: the next monster in its path
+   (NULL if it is done flying, &youmonst if you catch it) */
+struct monst *
+boomhit_resume()
+{
+	if (!bm.active) return (struct monst *)0;
+	tmp_at(DISP_FLASH, cmap_to_glyph(bm.boom));
+	return boomhit_run();
 }
 
 STATIC_OVL int

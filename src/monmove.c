@@ -143,6 +143,7 @@ struct monst *mtmp;
 
 	if (mtmp->isshk || mtmp->isgd || mtmp->iswiz || !mtmp->mcansee ||
 	    mtmp->mpeaceful || mtmp->data->mlet == S_HUMAN ||
+	    (mindless(mtmp->data) && is_undead(mtmp->data)) ||
 	    is_lminion(mtmp) || mtmp->data == &mons[PM_ANGEL] ||
 	    is_rider(mtmp->data) || mtmp->data == &mons[PM_MINOTAUR] ||
 		 mtmp->mnum == quest_info(MS_NEMESIS) || mtmp->mnum == PM_VLAD_THE_IMPALER)
@@ -226,6 +227,8 @@ disturb(mtmp)
 /* monster begins fleeing for the specified time, 0 means untimed flee
  * if first, only adds fleetime if monster isn't already fleeing
  * if fleemsg, prints a message about new flight, otherwise, caller should */
+boolean turning_fear = FALSE;	/* set while undead are being turned */
+
 void
 monflee(mtmp, fleetime, first, fleemsg)
 struct monst *mtmp;
@@ -234,6 +237,10 @@ boolean first;
 boolean fleemsg;
 {
 	struct monst* mtmp2;
+
+	/* mindless undead know no fear (except of being turned) */
+	if (mindless(mtmp->data) && is_undead(mtmp->data) && !turning_fear)
+	    return;
 
 	if (u.ustuck == mtmp) {
 	    if (u.uswallow)

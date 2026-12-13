@@ -634,6 +634,21 @@ mdamagem(magr, mdef, mattk)
 	int armpro, num, tmp = d((int)mattk->damn, (int)mattk->damd);
 	boolean cancelled;
 
+	/* a butt with horns behind it hurts more */
+	if (mattk->aatyp == AT_BUTT && has_horns(pa)) tmp += rnd(4);
+
+	/* a piercer bites straight through a golem of its own material */
+	if (mattk->aatyp == AT_BITE &&
+	    ((pa == &mons[PM_ROCK_PIERCER] && pd == &mons[PM_STONE_GOLEM]) ||
+	     (pa == &mons[PM_GLASS_PIERCER] && pd == &mons[PM_GLASS_GOLEM]) ||
+	     (pa == &mons[PM_IRON_PIERCER] && pd == &mons[PM_IRON_GOLEM]))) {
+	    if (vis) pline("%s pierces %s through and through!", Monnam(magr), mon_nam(mdef));
+	    mdef->mhp = 0;
+	    monkilled(mdef, "", (int)mattk->adtyp);
+	    if (mdef->mhp > 0) return 0;	/* lifesaved */
+	    return (MM_DEF_DIED | (grow_up(magr,mdef) ? 0 : MM_AGR_DIED));
+	}
+
 	if (touch_petrifies(pd) && !resists_ston(magr)) {
 	    long protector = attk_protection((int)mattk->aatyp),
 		 wornitems = magr->misc_worn_check;
@@ -1058,6 +1073,13 @@ mdamagem(magr, mdef, mattk)
 		    (void) rloc(magr, FALSE);
 		    if (vis && !canspotmon(magr))
 			pline("%s suddenly disappears!", buf);
+		}
+		break;
+	    case AD_DRHP:
+		/* the biter heals by as much as it drains */
+		if (!cancelled && tmp > 0 && magr->mhp < magr->mhpmax) {
+		    magr->mhp += tmp;
+		    if (magr->mhp > magr->mhpmax) magr->mhp = magr->mhpmax;
 		}
 		break;
 	    case AD_DRLI:

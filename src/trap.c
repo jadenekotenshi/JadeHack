@@ -3413,7 +3413,7 @@ struct trap *ttmp;
 	struct obj *otmp;
 	
 	/* "That must have been a claymore mine."  -- DSR */
-	if (otyp == LAND_MINE && rn2(2)) { otyp = TWO_HANDED_SWORD; }
+	if (otyp == LAND_MINE && rn2(2)) { otyp = GREATSWORD; }
 	otmp = mksobj(otyp, TRUE, FALSE);
 	otmp->quan=cnt;
 	otmp->owt = weight(otmp);

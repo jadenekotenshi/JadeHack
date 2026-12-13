@@ -28,7 +28,7 @@ LADDER:(11,05),down
 # The lord and his court
 OBJECT:('\',"throne"),(06,05)
 MONSTER:('V',"Vlad the Impaler"),(06,05) {
-  OBJECT:(')',"two-handed sword"),1d3,NAME:"Lifestealer",cursed,erodeproof
+  OBJECT:(')',"greatsword"),1d3,NAME:"Lifestealer",cursed,erodeproof
   OBJECT[30%]:('/',"sleep")
   OBJECT[30%]:('/',"wind")
   OBJECT[30%]:('/',"stinking fog")
@@ -90,7 +90,7 @@ SHUFFLE:$place
 LADDER:$place[0],down
 OBJECT:('\',"throne"),$place[1]
 MONSTER:('V',"Vlad the Impaler"),$place[2] {
-  OBJECT:(')',"two-handed sword"),1d3,NAME:"Lifestealer",cursed,erodeproof
+  OBJECT:(')',"greatsword"),1d3,NAME:"Lifestealer",cursed,erodeproof
   OBJECT[30%]:('/',"sleep")
   OBJECT[30%]:('/',"wind")
   OBJECT[30%]:('/',"stinking fog")
@@ -142,7 +142,7 @@ SHUFFLE:$closet
 LADDER:(07,07),down
 OBJECT:('\',"throne"),(07,03)
 MONSTER:('V',"Vlad the Impaler"),(07,03) {
-  OBJECT:(')',"two-handed sword"),1d3,NAME:"Lifestealer",cursed,erodeproof
+  OBJECT:(')',"greatsword"),1d3,NAME:"Lifestealer",cursed,erodeproof
   OBJECT[30%]:('/',"sleep")
   OBJECT[30%]:('/',"wind")
   OBJECT[30%]:('/',"stinking fog")
@@ -207,7 +207,7 @@ ENDMAP
 LADDER:(07,05),down
 OBJECT:('\',"throne"),(07,01)
 MONSTER:('V',"Vlad the Impaler"),(07,01) {
-  OBJECT:(')',"two-handed sword"),1d3,NAME:"Lifestealer",cursed,erodeproof
+  OBJECT:(')',"greatsword"),1d3,NAME:"Lifestealer",cursed,erodeproof
   OBJECT[30%]:('/',"sleep")
   OBJECT[30%]:('/',"wind")
   OBJECT[30%]:('/',"stinking fog")

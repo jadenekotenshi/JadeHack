@@ -2794,7 +2794,8 @@ use_pole (obj)
 
 	/* Calculate range */
 	typ = uwep_skill_type();
-	if (typ == P_NONE || P_SKILL(typ) <= P_BASIC) max_range = 4;
+	if (is_spear(uwep)) max_range = 4;	/* exactly two squares, straight */
+	else if (typ == P_NONE || P_SKILL(typ) <= P_BASIC) max_range = 4;
 	else if (P_SKILL(typ) == P_SKILLED) max_range = 5;
 	else max_range = 8;
 	if (distu(cc.x, cc.y) > max_range) {
@@ -3460,7 +3461,7 @@ doapply()
 		break;
 	default:
 		/* Pole-weapons can strike at a distance */
-		if (is_pole(obj)) {
+		if (is_pole(obj) || is_spear(obj)) {
 			res = use_pole(obj);
 			break;
 		} else if (obj->otyp == DWARVISH_BEARDED_AXE) {

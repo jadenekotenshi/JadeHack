@@ -1422,6 +1422,12 @@ struct monst *magr,	/* monster that is currently deciding where to move */
 	if (magr->data == &mons[PM_GRUE] && mdef->data != &mons[PM_GRUE] &&
 	    !grue_lit(magr->mx, magr->my))
 	    return ALLOW_M|ALLOW_TM;
+	/* a vault guard has a grudge against leprechauns, and a vampire against
+	   werecreatures */
+	if (magr->data == &mons[PM_GUARD] && mdef->data == &mons[PM_LEPRECHAUN])
+	    return ALLOW_M|ALLOW_TM;
+	if (magr->data->mlet == S_VAMPIRE && is_were(mdef->data))
+	    return ALLOW_M|ALLOW_TM;
 	/* merozalghi cannot leave felines alone */
 	if (is_merozalghu(magr->data) && mdef->data->mlet == S_FELINE)
 	    return ALLOW_M|ALLOW_TM;
@@ -2710,7 +2716,31 @@ pick_animal()
 	return animal_list[rn2(animal_list_count)];
 }
 
+STATIC_OVL /* what a sandestin that can see you turns into: something that your lack of
+   some resistance leaves you weak to (NON_PM if you seem to be well covered) */
 STATIC_OVL int
+sandestin_form()
+{
+	short pool[24];
+	int n = 0;
+
+#define ADDF(a,b,c) do { pool[n++] = a; pool[n++] = b; pool[n++] = c; } while (0)
+	if (!Fire_resistance) ADDF(PM_RED_DRAGON, PM_HELL_HOUND, PM_FIRE_ELEMENTAL);
+	if (!Cold_resistance) ADDF(PM_WHITE_DRAGON, PM_WINTER_WOLF, PM_ICE_VORTEX);
+	if (!Shock_resistance) ADDF(PM_BLUE_DRAGON, PM_ENERGY_VORTEX, PM_ENERGY_VORTEX);
+	if (!Poison_resistance) ADDF(PM_GREEN_DRAGON, PM_GIANT_SPIDER, PM_COBRA);
+	if (!Sleep_resistance) ADDF(PM_ORANGE_DRAGON, PM_ORANGE_DRAGON, PM_ORANGE_DRAGON);
+	if (!Disint_resistance) ADDF(PM_BLACK_DRAGON, PM_BLACK_DRAGON, PM_BLACK_DRAGON);
+	if (!Acid_resistance) ADDF(PM_YELLOW_DRAGON, PM_YELLOW_DRAGON, PM_YELLOW_DRAGON);
+	if (!Antimagic) ADDF(PM_GRAY_DRAGON, PM_GRAY_DRAGON, PM_GRAY_DRAGON);
+	if (!Free_action) ADDF(PM_GHOUL, PM_GELATINOUS_CUBE, PM_GHOUL);
+	if (!uarmh) ADDF(PM_OWLBEAR, PM_TITANOTHERE, PM_ROCK_PIERCER);
+#undef ADDF
+	if (!n) return NON_PM;
+	return pool[rn2(n)];
+}
+
+int
 select_newcham_form(mon)
 struct monst *mon;
 {
@@ -2718,7 +2748,10 @@ struct monst *mon;
 
 	switch (mon->cham) {
 	    case CHAM_SANDESTIN:
-		if (rn2(7)) mndx = pick_nasty();
+		/* a sandestin that can see you studies what you wear and what
+		   you have and takes the shape of something you are weak to */
+		if (m_canseeu(mon)) mndx = sandestin_form();
+		if (mndx == NON_PM && rn2(7)) mndx = pick_nasty();
 		break;
 	    case CHAM_DOPPELGANGER:
 		if (!rn2(7)) mndx = pick_nasty();
@@ -2727,6 +2760,18 @@ struct monst *mon;
 		break;
 	    case CHAM_CHAMELEON:
 		if (!rn2(3)) mndx = pick_animal();
+		else {
+		    /* a chameleon is limited to monsters up to the level
+		       difficulty plus your experience level */
+		    int tries = 0, lim = level_difficulty() + u.ulevel;
+
+		    do {
+			mndx = rn1(SPECIAL_PM - LOW_PM, LOW_PM);
+		    } while (++tries < 100 && (mons[mndx].mlevel > lim ||
+				(mons[mndx].geno & G_UNIQ) ||
+				!polyok(&mons[mndx])));
+		    if (tries >= 100) mndx = NON_PM;
+		}
 		break;
 	    case CHAM_ORDINARY:
 	      {
@@ -3169,6 +3214,9 @@ int type;
 		amount *= 1.5;
 	}
 	mon->mhp -= amount;
+	if (type == AD_FIRE && amount > 0 && mon->data == &mons[PM_FOX] &&
+	    canseemon(mon))
+	    pline("That fox is on fire.  Mozilla Firefox!");
 	return (mon->mhp < 1);
 }
 

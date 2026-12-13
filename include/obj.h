@@ -166,6 +166,12 @@ struct obj {
 #define ammo_and_launcher(otmp,ltmp) \
 			 (is_ammo(otmp) && (ltmp) && \
 			 objects[(otmp)->otyp].oc_skill == -objects[(ltmp)->otyp].oc_skill)
+/* a dart, spear or javelin thrown from an atlatl (strength does not count) */
+#define atlatl_shot(otmp) (uwep && uwep->otyp == ATLATL && \
+			 (otmp)->oclass == WEAPON_CLASS && \
+			 (objects[(otmp)->otyp].oc_skill == P_SPEAR || \
+			  objects[(otmp)->otyp].oc_skill == P_DART || \
+			  objects[(otmp)->otyp].oc_skill == -P_DART))
 /* a bolt fired from Frostbite */
 #define frostbite_shot(otmp) (uwep && uwep->oartifact == ART_FROSTBITE && \
 			      (otmp)->oclass == WEAPON_CLASS && \

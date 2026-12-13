@@ -1578,12 +1578,21 @@ invocation_message()
 #endif /* OVL3 */
 #ifdef OVL2
 
+/* boots that look like "mud boots" keep shallow water off you */
+boolean
+mud_boots_worn()
+{
+	return (boolean)(uarmf && OBJ_DESCR(objects[uarmf->otyp]) &&
+			 !strcmp(OBJ_DESCR(objects[uarmf->otyp]), "mud boots"));
+}
+
 /* wading through shallow water or acid wets or corrodes your boots */
 STATIC_OVL void
 wading_effects()
 {
 	if (Levitation || Flying || u.uinwater) return;
 	if (is_shallow(u.ux, u.uy)) {
+	    if (mud_boots_worn()) return;
 	    if (!Wwalking && flags.verbose && !is_shallow(u.ux0, u.uy0) &&
 		    (u.ux != u.ux0 || u.uy != u.uy0))
 		You("wade into the shallow water.");
@@ -1591,7 +1600,7 @@ wading_effects()
 		    !uarmf->oerodeproof && !rn2(8))
 		(void) _erode_obj(uarmf, AD_RUST);
 	} else if (is_acid_pool(u.ux, u.uy)) {
-	    if (!Wwalking && uarmf && (is_corrodeable(uarmf) ||
+	    if (!Wwalking && !EAcid_resistance && uarmf && (is_corrodeable(uarmf) ||
 		    is_rottable(uarmf)) && !uarmf->oerodeproof && !rn2(3))
 		(void) _erode_obj(uarmf, AD_ACID);
 	}
@@ -1609,7 +1618,7 @@ acid_pool_burn()
 	/* the splashing eats at a shield and at body armor (or at the cloak
 	   covering it), resistant or not; water walking boots keep it from
 	   splashing up (they do not stop the burn itself) */
-	if (!Wwalking) {
+	if (!Wwalking && !EAcid_resistance) {
 	    struct obj *pieces[2];
 	    int i;
 

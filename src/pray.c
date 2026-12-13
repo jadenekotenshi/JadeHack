@@ -2046,7 +2046,9 @@ doturn()
 			    } /* else flee */
 			    /*FALLTHRU*/
 			default:
+			    turning_fear = TRUE;
 			    monflee(mtmp, 0, FALSE, TRUE);
+			    turning_fear = FALSE;
 			    break;
 			}
 		    }

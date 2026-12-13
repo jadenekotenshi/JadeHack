@@ -1057,6 +1057,8 @@ hitmu(mtmp, mattk)
 
 	/*	First determine the base damage done */
 	dmg = d((int)mattk->damn, (int)mattk->damd);
+	/* a butt with horns behind it hurts more */
+	if (mattk->aatyp == AT_BUTT && has_horns(mdat)) dmg += rnd(4);
 
 	/* undead do extra damage in the witching hour;
 	 * berserk monsters always do extra damage;
@@ -1302,6 +1304,16 @@ dopois:
 			nomul(-rnd(10), "paralyzed by a monster");
 			exercise(A_DEX, FALSE);
 		    }
+		}
+		break;
+	    case AD_DRHP:
+		hitmsg(mtmp, mattk);
+		/* the biter heals by as much as it drains */
+		if (uncancelled && dmg > 0 && mtmp->mhp < mtmp->mhpmax) {
+		    mtmp->mhp += dmg;
+		    if (mtmp->mhp > mtmp->mhpmax) mtmp->mhp = mtmp->mhpmax;
+		    if (canseemon(mtmp) && !rn2(4))
+			pline("%s drinks your blood!", Monnam(mtmp));
 		}
 		break;
 	    case AD_DRLI:

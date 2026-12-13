@@ -1087,7 +1087,14 @@ boolean twoweap; /* used to restore twoweapon mode if wielded weapon returns */
 		}
 		if (range < 1) range = 1;
 
-		if (is_ammo(obj)) {
+		if (atlatl_shot(obj)) {
+			/* the atlatl does the throwing, not your arm: the range is
+			   the same for the weak and the strong, and its beatitude
+			   lengthens it */
+			range = 8 - (int)(obj->owt/40);
+			if (range < 1) range = 1;
+			range += uwep->blessed ? 3 : uwep->cursed ? 0 : 2;
+		} else if (is_ammo(obj)) {
 			/* stuff that's fired from a proper launcher should have
 			 * a noticeably longer range than stuff that was just
 			 * flung (like daggers, darts, etc.) */
@@ -1171,6 +1178,30 @@ boolean twoweap; /* used to restore twoweapon mode if wielded weapon returns */
 		    hot_pursuit(mon);
 
 		if (obj_gone) return;
+
+		/* a boomerang does not stop at what it hits: it flies on, and
+		   may hit the next monster in its path, or come back to you */
+		if (obj->otyp == BOOMERANG && !Underwater) {
+		    struct monst *nxt = boomhit_resume();
+
+		    while (nxt && nxt != &youmonst) {
+			notonhead = (bhitpos.x != nxt->mx || bhitpos.y != nxt->my);
+			if (thitmonst(nxt, obj)) return;
+			nxt = boomhit_resume();
+		    }
+		    if (nxt == &youmonst) {	/* the thing was caught */
+			exercise(A_DEX, TRUE);
+			obj = addinv(obj);
+			(void) encumber_msg();
+			if (wep_mask && !(obj->owornmask & wep_mask)) {
+			    setworn(obj, wep_mask);
+			    u.twoweap = twoweap;
+			}
+			thrownobj = (struct obj*)0;
+			return;
+		    }
+		    mon = (struct monst *)0;
+		}
 	}
 
 	/* Mjollnir and Gungnir come back 99% of the time, and so does a
@@ -1454,6 +1485,8 @@ register struct obj   *obj;
 	}
 
 	dieroll = rnd(20);
+	/* an atlatl adds its enchantment to the aim */
+	if (atlatl_shot(obj)) tmp += uwep->spe - greatest_erosion(uwep);
 	/* lucky arrows roll to hit twice and keep the better result */
 	if (obj->otyp == LUCKY_ARROW) {
 	    int dieroll2 = rnd(20);

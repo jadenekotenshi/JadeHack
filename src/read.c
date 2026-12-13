@@ -1464,10 +1464,6 @@ register struct obj	*sobj;
 			pline("A food ration appears at your feet!");
 			mksobj_at(FOOD_RATION,u.ux,u.uy,TRUE,FALSE);
 		}
-	case SCR_FOOD_DETECTION:
-		if (food_detect(sobj))
-			return(1);	/* nothing detected */
-		break;
 	case SPE_IDENTIFY:
 		cval = rn2(5);
 		goto id;
