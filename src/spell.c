@@ -912,6 +912,7 @@ casting_focus(obj)
 struct obj *obj;
 {
 	return (boolean)(obj && (is_athame(obj) || obj->otyp == QUARTERSTAFF ||
+		obj->otyp == SILVERED_STAFF ||
 		obj->otyp == WIZARD_STAFF ||
 		(obj->otyp >= STAFF_OF_DIVINATION &&
 		 obj->otyp <= STAFF_OF_ENCHANTMENT)));
@@ -1566,6 +1567,7 @@ int spell;
 	/* an athame, a quarterstaff, the wizard staff, a school staff, or the
 	   Boline or Besom makes casting come easier */
 	if (uwep && (is_athame(uwep) || uwep->otyp == QUARTERSTAFF ||
+		     uwep->otyp == SILVERED_STAFF ||
 		     uwep->otyp == WIZARD_STAFF ||
 		     (uwep->otyp >= STAFF_OF_DIVINATION &&
 		      uwep->otyp <= STAFF_OF_ENCHANTMENT) ||

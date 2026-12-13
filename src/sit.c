@@ -250,9 +250,27 @@ dosit()
 			break;
 		    case 12:
 			You("are granted an insight!");
-			if (invent) {
-			    /* rn2(5) agrees w/seffects() */
-			    identify_pack(rn2(5));
+			{
+			    struct obj *iobj;
+			    boolean unid = FALSE;
+
+			    for (iobj = invent; iobj; iobj = iobj->nobj)
+				if (not_fully_identified(iobj)) {
+				    unid = TRUE;
+				    break;
+				}
+			    if (unid) {
+				/* rn2(5) agrees w/seffects() */
+				identify_pack(rn2(5));
+			    } else {
+				/* nothing left to identify: the throne shows
+				   you yourself, as a wand of enlightenment */
+				You_feel("self-knowledgeable...");
+				display_nhwindow(WIN_MESSAGE, FALSE);
+				enlightenment(FALSE);
+				pline_The("feeling subsides.");
+				exercise(A_WIS, TRUE);
+			    }
 			}
 			break;
 		    case 13:

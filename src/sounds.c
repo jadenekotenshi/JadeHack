@@ -536,6 +536,8 @@ register struct monst *mtmp;
 	    			"I vant to suck your %s!",
 	    			"I vill come after %s without regret!",
 		    	       /* other famous vampire quotes can follow here if desired */
+	    			"All living things are born to die.  No one can defeat me!!",
+	    			"Kick or be kicked, lickboy.  I know which I'm going to do.",
 	    		};
 			if (kindred)
 			    verbl_msg = "This is my hunting ground that you dare to prowl!";

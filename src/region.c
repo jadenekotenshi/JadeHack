@@ -19,6 +19,10 @@ static int max_regions = 0;
 
 boolean FDECL(inside_gas_cloud, (genericptr,genericptr));
 boolean FDECL(expire_gas_cloud, (genericptr,genericptr));
+boolean FDECL(inside_acid_mist, (genericptr,genericptr));
+boolean FDECL(inside_fire_mist, (genericptr,genericptr));
+boolean FDECL(inside_cold_mist, (genericptr,genericptr));
+boolean FDECL(expire_mist, (genericptr,genericptr));
 boolean FDECL(inside_rect, (NhRect *,int,int));
 boolean FDECL(inside_region, (NhRegion *,int,int));
 NhRegion *FDECL(create_region, (NhRect *,int));
@@ -49,7 +53,15 @@ static callback_proc callbacks[] = {
 #define INSIDE_GAS_CLOUD 0
     inside_gas_cloud,
 #define EXPIRE_GAS_CLOUD 1
-    expire_gas_cloud
+    expire_gas_cloud,
+#define INSIDE_ACID_MIST 2
+    inside_acid_mist,
+#define INSIDE_FIRE_MIST 3
+    inside_fire_mist,
+#define INSIDE_COLD_MIST 4
+    inside_cold_mist,
+#define EXPIRE_MIST 5
+    expire_mist
 };
 
 /* Should be inlined. */
@@ -982,6 +994,227 @@ size_t damage;
     cloud->glyph = cmap_to_glyph(S_cloud);
     add_region(cloud);
     return cloud;
+}
+
+/*--------------------------------------------------------------*
+ *								*
+ *	Mist clouds: acidic mist, pyroclastic cloud, cryogenic mist	*
+ *								*
+ *--------------------------------------------------------------*/
+
+/* a mist just thins out and goes away (or never does, with a ttl of -1) */
+boolean
+expire_mist(p1, p2)
+genericptr_t p1;
+genericptr_t p2;
+{
+    return TRUE;
+}
+
+/* does the hero's gear keep a mist of this kind off her inventory?
+   An extrinsic resistance always does, a dwarvish cloak nine times in ten. */
+STATIC_OVL boolean
+mist_protects_pack(adtyp)
+int adtyp;
+{
+    boolean ext = FALSE;
+
+    switch (adtyp) {
+	case AD_ACID: ext = (EAcid_resistance != 0L); break;
+	case AD_FIRE: ext = (EFire_resistance != 0L); break;
+	case AD_COLD: ext = (ECold_resistance != 0L); break;
+    }
+    if (ext) return TRUE;
+    return (boolean)(uarmc && uarmc->otyp == DWARVISH_CLOAK && rn2(10));
+}
+
+/* one turn of the hero standing in a mist; returns nothing of interest */
+STATIC_OVL void
+mist_hits_hero(reg, adtyp)
+NhRegion *reg;
+int adtyp;
+{
+    int dam = (size_t) reg->arg, res, n, pick;
+    const char *what, *killer_txt;
+    struct obj *obj;
+
+    switch (adtyp) {
+	case AD_ACID: res = ACID_RES; what = "acidic mist"; killer_txt = "acidic mist"; break;
+	case AD_FIRE: res = FIRE_RES; what = "pyroclastic cloud"; killer_txt = "pyroclastic cloud"; break;
+	default:      res = COLD_RES; what = "cryogenic mist"; killer_txt = "cryogenic mist"; break;
+    }
+    if (how_resistant(res) >= 100) {
+	monstseesu(adtyp == AD_ACID ? M_SEEN_ACID :
+		   adtyp == AD_FIRE ? M_SEEN_FIRE : M_SEEN_COLD);
+	You("are surrounded by %s, but it doesn't hurt you.", an(what));
+    } else {
+	You("are %s by %s!", adtyp == AD_ACID ? "eaten at" :
+		adtyp == AD_FIRE ? "scorched" : "chilled", an(what));
+	losehp(resist_reduce(rnd(dam), res), killer_txt, KILLED_BY_AN);
+    }
+    /* now and then the mist gets at what you carry */
+    if (!invent || rn2(5) || mist_protects_pack(adtyp)) return;
+    for (n = 0, obj = invent; obj; obj = obj->nobj) n++;
+    pick = rn2(n);
+    for (obj = invent; pick-- > 0; obj = obj->nobj) ;
+    if (adtyp == AD_COLD) {
+	/* it freezes a potion solid, which shatters */
+	for (n = 0, obj = invent; obj; obj = obj->nobj)
+	    if (obj->oclass == POTION_CLASS) n++;
+	if (!n) return;
+	pick = rn2(n);
+	for (obj = invent; obj; obj = obj->nobj)
+	    if (obj->oclass == POTION_CLASS && pick-- == 0) break;
+	if (!obj) return;
+	Your("%s freezes and shatters!", xname(obj));
+	useup(obj);
+    } else {
+	(void) _erode_obj(obj, adtyp);
+    }
+}
+
+STATIC_OVL boolean
+inside_mist(p1, p2, adtyp)
+genericptr_t p1;
+genericptr_t p2;
+int adtyp;
+{
+    NhRegion *reg = (NhRegion *) p1;
+    struct monst *mtmp;
+    int dam = (size_t) reg->arg;
+    boolean res;
+
+    if (p2 == NULL) {		/* the hero */
+	mist_hits_hero(reg, adtyp);
+	return FALSE;
+    }
+    mtmp = (struct monst *) p2;
+    res = (adtyp == AD_ACID) ? resists_acid(mtmp) :
+	  (adtyp == AD_FIRE) ? resists_fire(mtmp) : resists_cold(mtmp);
+    if (res) return FALSE;
+    if (heros_fault(reg)) setmangry(mtmp);
+    damage_mon(mtmp, rnd(dam), adtyp);
+    if (mtmp->mhp <= 0) {
+	if (heros_fault(reg))
+	    killed(mtmp);
+	else
+	    monkilled(mtmp, adtyp == AD_ACID ? "acidic mist" :
+			    adtyp == AD_FIRE ? "pyroclastic cloud" :
+			    "cryogenic mist", adtyp);
+	if (mtmp->mhp <= 0) return TRUE;	/* not lifesaved */
+    }
+    return FALSE;
+}
+
+boolean
+inside_acid_mist(p1, p2)
+genericptr_t p1;
+genericptr_t p2;
+{
+    return inside_mist(p1, p2, AD_ACID);
+}
+
+boolean
+inside_fire_mist(p1, p2)
+genericptr_t p1;
+genericptr_t p2;
+{
+    return inside_mist(p1, p2, AD_FIRE);
+}
+
+boolean
+inside_cold_mist(p1, p2)
+genericptr_t p1;
+genericptr_t p2;
+{
+    return inside_mist(p1, p2, AD_COLD);
+}
+
+/*
+ * A mist of the given kind (MIST_ACID, MIST_FIRE or MIST_COLD) around (x,y),
+ * "radius" as for a gas cloud; damage is the largest roll it deals each
+ * turn.  A ttl of -1 makes it last for ever.
+ */
+NhRegion *
+create_mist(x, y, radius, damage, kind, ttl)
+xchar x, y;
+int radius;
+size_t damage;
+int kind, ttl;
+{
+    NhRegion *cloud;
+    int i, nrect;
+    NhRect tmprect;
+
+    cloud = create_region((NhRect *) 0, 0);
+    nrect = radius;
+    tmprect.lx = x;
+    tmprect.hx = x;
+    tmprect.ly = y - (radius - 1);
+    tmprect.hy = y + (radius - 1);
+    for (i = 0; i < nrect; i++) {
+	add_rect_to_reg(cloud, &tmprect);
+	tmprect.lx--;
+	tmprect.hx++;
+	tmprect.ly++;
+	tmprect.hy--;
+    }
+    cloud->ttl = ttl;
+    if (!in_mklev && !flags.mon_moving)
+	set_heros_fault(cloud);
+    cloud->inside_f = (kind == MIST_ACID) ? INSIDE_ACID_MIST :
+		      (kind == MIST_FIRE) ? INSIDE_FIRE_MIST :
+					    INSIDE_COLD_MIST;
+    cloud->expire_f = EXPIRE_MIST;
+    cloud->arg = (genericptr_t) damage;
+    cloud->visible = TRUE;
+    cloud->glyph = cmap_to_glyph(S_cloud);
+    add_region(cloud);
+    return cloud;
+}
+
+/*
+ * Some of the special levels have permanent patches of mist lying about:
+ * acidic mist in the Citadel of Miralt, pyroclastic clouds on Baalzebub's,
+ * Dispater's and Asmodeus's levels (two chances in three, so not every
+ * time), cryogenic mist on Geryon's level and in the Sanctum.  "name" is
+ * the special level's file name.  Called when the level has just been made.
+ */
+void
+level_mist_patches(name)
+const char *name;
+{
+    int kind, dmg, patches, tries, x, y, r, i, dx, dy;
+    boolean near_stair;
+
+    if (!strcmp(name, "citadel")) { kind = MIST_ACID; dmg = 6; patches = rn1(3,4); }
+    else if (!strcmp(name, "baalz") || !strcmp(name, "dispater") ||
+	     !strcmp(name, "asmodeus")) {
+	if (!rn2(3)) return;
+	kind = MIST_FIRE; dmg = 8; patches = rn1(3,3);
+    } else if (!strcmp(name, "geryon") || !strcmp(name, "sanctum")) {
+	kind = MIST_COLD; dmg = 6; patches = rn1(3,3);
+    } else return;
+
+    for (i = 0; i < patches; i++) {
+	for (tries = 0; tries < 200; tries++) {
+	    x = rn1(COLNO-4, 2);
+	    y = rn1(ROWNO-2, 1);
+	    if (!isok(x,y) || !ACCESSIBLE(levl[x][y].typ) ||
+		    is_pool(x,y) || is_lava(x,y) || IS_FURNITURE(levl[x][y].typ))
+		continue;
+	    /* keep clear of the stairs, so that you do not arrive in one */
+	    near_stair = FALSE;
+	    if (distmin(x, y, xupstair, yupstair) < 6 ||
+		(xdnstair && distmin(x, y, xdnstair, ydnstair) < 6) ||
+		(sstairs.sx && distmin(x, y, sstairs.sx, sstairs.sy) < 6))
+		near_stair = TRUE;
+	    if (near_stair) continue;
+	    r = rn1(2,2);	/* radius 2 or 3 */
+	    (void) create_mist(x, y, r, (size_t) dmg, kind, -1);
+	    break;
+	}
+    }
 }
 
 /*region.c*/

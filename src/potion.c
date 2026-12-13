@@ -1780,6 +1780,26 @@ dodip()
 		} else
 			if (get_wet(obj))
 			    goto poof;
+	} else if (obj->otyp == WAN_NOTHING && potion->otyp == POT_GAIN_ABILITY) {
+	    /* a wand of nothing soaks up the potion's potential and becomes
+	       some other wand (never a wand of wishing) */
+	    int newtyp;
+
+	    do {
+		newtyp = rn1(WAN_STINKING_FOG - WAN_LIGHT + 1, WAN_LIGHT);
+	    } while (newtyp == WAN_NOTHING || newtyp == WAN_WISHING);
+	    if (!Blind) {
+		(void) Shk_Your(Your_buf, obj);
+		pline("%s %s, flickers and changes!", Your_buf,
+		      aobjnam(obj, "shimmer"));
+	    }
+	    obj->otyp = newtyp;
+	    obj->spe = (objects[newtyp].oc_dir == NODIR) ? rn1(5,11) : rn1(5,4);
+	    obj->known = 0;
+	    obj->recharged = 0;
+	    if (obj == uwep) setuwep(obj);	/* it is a different object now */
+	    update_inventory();
+	    goto poof;
 	} else if (obj->otyp == POT_POLYMORPH ||
 		potion->otyp == POT_POLYMORPH) {
 	    /* some objects can't be polymorphed */

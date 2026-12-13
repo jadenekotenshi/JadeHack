@@ -151,7 +151,10 @@ WEAPON("athame of enchantment", "athame", 0, 0, 0, 1, 10, 300,  4,  3, 2, S, P_D
 WEAPON("scalpel", (char *)0,
 	1, 1, 0,  0,  5,  6,  3,  3, 2, S,   P_DAGGER, METAL, HI_METAL),
 WEAPON("knife", (char *)0,
-	1, 1, 0, 13,  5,  4,  4,  3, 0, P|S, P_DAGGER, IRON, HI_METAL),
+	1, 1, 0, 10,  5,  4,  4,  3, 0, P|S, P_DAGGER, IRON, HI_METAL),
+/* a curved Gurkha blade: a dagger that cuts like a short sword */
+WEAPON("kukri", (char *)0,
+	1, 1, 0,  3, 10,  8,  6,  6, 2, S,   P_DAGGER, IRON, HI_METAL),
 WEAPON("main gauche", (char *)0,
 	1, 1, 0, 11, 10,  6,  4,  3, 0, P|S, P_DAGGER, IRON, HI_METAL),
 WEAPON("stiletto", (char *)0,
@@ -308,7 +311,9 @@ WEAPON("club", (char *)0,
 WEAPON("rubber hose", (char *)0,
 	1, 0, 0,  0, 20,  3,  4,  3, 0, B,   P_WHIP, PLASTIC, CLR_BROWN),
 #endif
-WEAPON("quarterstaff", "staff", 0, 0, 1, 15, 40,  5,  8,  8, 0, B,   P_QUARTERSTAFF, WOOD, HI_WOOD),
+WEAPON("quarterstaff", "staff", 0, 0, 1, 13, 40,  5,  8,  8, 0, B,   P_QUARTERSTAFF, WOOD, HI_WOOD),
+/* the same, but silver (and so a bane of werecreatures, vampires and demons) */
+WEAPON("silvered staff", (char *)0, 1, 0, 1,  2, 40, 120,  8,  8, 0, B,   P_QUARTERSTAFF, SILVER, HI_SILVER),
 /* spell school staves */
 WEAPON("staff of divination", "staff", 0, 0, 1, 5, 40, 400,  6,  6, 0, B, P_QUARTERSTAFF, WOOD, HI_WOOD),
 WEAPON("staff of healing",    "staff", 0, 0, 1, 5, 40, 400,  6,  6, 0, B, P_QUARTERSTAFF, WOOD, HI_WOOD),
@@ -1045,6 +1050,7 @@ POTION("water", "clear",                0, 0,          92, 100, CLR_CYAN),
 	SCROLL("tempest",		"HOCUS CADABRA",        1,  19, 100),
 	SCROLL((char *)0,		"ABRA CA POCUS",        1,   0, 100),
 	SCROLL((char *)0,		"WILBA WUNKA WAIN",     1,   0, 100),
+	SCROLL((char *)0,		"XYZZY",                1,   0, 100),
 	/* these must come last because they have special descriptions */
 #ifdef MAIL
 	SCROLL("mail",                  "stamped",          0,   0,   0),

@@ -1647,6 +1647,7 @@ int dieroll;
 	    if (!rn2(4)) (void) destroy_mitem(mdef, SCROLL_CLASS, AD_FIRE);
 	    if (!rn2(7)) (void) destroy_mitem(mdef, SPBOOK_CLASS, AD_FIRE);
 	    if (youdefend && Slimed) burn_away_slime();
+	    if (!youdefend && spec_dbon_applies) troll_thermal_shift(mdef, FALSE);
 	    return realizes_damage;
 	}
 	if (attacks(AD_COLD, otmp)) {
@@ -1655,6 +1656,7 @@ int dieroll;
 			!spec_dbon_applies ? "hits" : "freezes",
 			hittee, !spec_dbon_applies ? '.' : '!');
 	    if (!rn2(4)) (void) destroy_mitem(mdef, POTION_CLASS, AD_COLD);
+	    if (!youdefend && spec_dbon_applies) troll_thermal_shift(mdef, TRUE);
 	    return realizes_damage;
 	}
 	if (attacks(AD_ELEC, otmp)) {

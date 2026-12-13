@@ -52,6 +52,8 @@ static const char *random_mesg[] = {
 	"X marks the spot",
 	"X <--- You are here.",
 	"You are the one millionth visitor to this place!  Please wait 200 turns for your wand of wishing.",
+	"ERAU QSSI DLRO WEHT", /* "the words of the prophets", mirrored */
+	"The words of the prophets are written on the subway walls and tenement halls", /* Simon & Garfunkel */
 };
 
 char *
@@ -1304,6 +1306,9 @@ struct engr *ep;
 static const char *epitaphs[] = {
 	"Rest in peace",
 	"R.I.P.",
+	"Casper the Friendly Boy",
+	"Cyrus sleeps here, avenged by his friend Glenn.",
+	"Sun Microsystems, 1982-2010. Rest with the Oracle.",
 	"Rest In Pieces",
 	"Note -- there are NO valuable items in this grave",
 	"1994-1995. The Longest-Lived Hacker Ever",

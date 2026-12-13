@@ -1374,6 +1374,8 @@ register struct obj   *obj;
 	else if (ACURR(A_DEX) < 6) tmp -= 2;
 	else if (ACURR(A_DEX) < 8) tmp -= 1;
 	else if (ACURR(A_DEX) >= 14) tmp += (ACURR(A_DEX) - 14);
+	/* fencing gloves help you hit */
+	if (glove_look(uarmg, "fencing gloves")) tmp += 3;
 
 	/* Modify to-hit depending on distance; but keep it sane.
 	 * Polearms get a distance penalty even when wielded; it's
@@ -2046,10 +2048,16 @@ struct obj *obj;
 	if(u.dz) {
 		if (u.dz < 0 && !Is_airlevel(&u.uz) &&
 					!Underwater && !Is_waterlevel(&u.uz)) {
+		    if (obj->quan == 1L) {
+			/* a single coin tossed up is a coin toss */
+			pline_The("coin comes up %s!",
+				  rn2(2) ? "heads" : "tails");
+		    } else {
 	pline_The("gold hits the %s, then falls back on top of your %s.",
 		    ceiling(u.ux,u.uy), body_part(HEAD));
 		    /* some self damage? */
 		    if(uarmh) pline("Fortunately, you are wearing a helmet!");
+		    }
 		}
 		bhitpos.x = u.ux;
 		bhitpos.y = u.uy;

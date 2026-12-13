@@ -108,6 +108,41 @@ const char * const flash_types[] = {	/* also used in buzzmu(mcastu.c) */
 	""
 };
 
+/* level of the monster whose breath weapon is being fired (mthrowu.c) */
+int breath_lvl = 0;
+
+/* what a hallucinating hero thinks a dragon's breath is made of */
+static const char * const hallu_breath[] = {
+	"gleaming, icy gust of wind",
+	"blast of broken glass",
+	"swarm of butterflies",
+	"blast of chaos",
+	"blast of cotton candy",
+	"blast of dark matter",
+	"shower of flowers",
+	"blast of gelatin",
+	"blast of gravity",
+	"blast of holy light",
+	"swarm of hornets",
+	"blast of inertia",
+	"blast of laser beams",
+	"shower of meteors",
+	"blast of mold spores",
+	"blast of nether",
+	"blast of nexus",
+	"blast of oil",
+	"blast of plasma",
+	"blast of prismatic light",
+	"blast of salt",
+	"blast of sand",
+	"blast of scorching gas",
+	"cloud of soap bubbles",
+	"blast of steam",
+	"blast of toxic waste",
+	"blast of water",
+	"blast of wind"
+};
+
 /* undead too strong to be destroyed outright by a power surge: the greater
    vampires (Kuei-jin, Vlad), liches from the demilich up, anything unique */
 #define powerful_undead(ptr) \
@@ -216,6 +251,45 @@ struct obj *otmp;
 		       it guard against involuntary polymorph attacks too... */
 		    shieldeff(mtmp->mx, mtmp->my);
 		} else if (!resist(mtmp, otmp->oclass, 0, NOTELL)) {
+		    /* a skilled polymorph spell, cast with polymorph control,
+		       lets you name the new form; the odds fall off with the
+		       difference between its level and the target's */
+		    if (otyp == SPE_POLYMORPH_CREATURE && Polymorph_control &&
+			P_SKILL(spell_skilltype(SPE_POLYMORPH_CREATURE)) >=
+								P_SKILLED) {
+			char cbuf[BUFSZ];
+			int tries = 0, cmndx = NON_PM;
+
+			cbuf[0] = 0;
+			do {
+			    getlin("Turn it into what kind of monster? [type the name]", cbuf);
+			    stripctrl(cbuf);
+			    trim(cbuf);
+			    if (cbuf[0] == '\033' || !cbuf[0]) break;
+			    cmndx = name_to_mon(cbuf);
+			    if (cmndx < LOW_PM) {
+				pline("I've never heard of such monsters.");
+				cmndx = NON_PM;
+			    } else if (!polyok(&mons[cmndx])) {
+				You("cannot polymorph it into that.");
+				cmndx = NON_PM;
+			    } else break;
+			} while (++tries < 5);
+			if (cmndx >= LOW_PM) {
+			    int diff = abs((int) mons[cmndx].mlevel -
+					   (int) mtmp->m_lev);
+			    int chance = 100 - 8 * diff;
+
+			    if (chance < 5) chance = 5;
+			    if (rn2(100) < chance) {
+				if (newcham(mtmp, &mons[cmndx], TRUE, FALSE) &&
+				    !Hallucination && canspotmon(mtmp))
+				    makeknown(otyp);
+				break;
+			    }
+			    pline_The("spell slips from your control!");
+			}
+		    }
 		    /* natural shapechangers aren't affected by system shock
 		       (unless protection from shapechangers is interfering
 		       with their metabolism...) */
@@ -3147,7 +3221,7 @@ boolean *obj_destroyed;			/* has object been deallocated? Pointer to boolean, ma
 {
 	struct monst *mtmp;
 	uchar typ;
-	boolean shopdoor = FALSE, point_blank = TRUE;
+	boolean shopdoor = FALSE, point_blank = TRUE, acidpot = FALSE;
 	if (obj_destroyed) { *obj_destroyed = FALSE; }
 
 	if (weapon == KICKED_WEAPON) {
@@ -3189,8 +3263,19 @@ boolean *obj_destroyed;			/* has object been deallocated? Pointer to boolean, ma
 	    /* iron bars will block anything big enough */
 	    if ((weapon == THROWN_WEAPON || weapon == KICKED_WEAPON) &&
 		    typ == IRONBARS &&
+		    (acidpot = (obj && obj->otyp == POT_ACID), TRUE) &&
 		    hits_bars(&obj, x - ddx, y - ddy,
-			      point_blank ? 0 : !rn2(5), 1)) {
+			      acidpot ? 1 : point_blank ? 0 : !rn2(5), 1)) {
+		/* a potion of acid that breaks on the bars eats them away */
+		if (acidpot && obj == NULL) {
+		    if (cansee(bhitpos.x, bhitpos.y))
+			pline_The("iron bars dissolve!");
+		    else You_hear("a hissing sound.");
+		    levl[bhitpos.x][bhitpos.y].typ = ROOM;
+		    del_engr_at(bhitpos.x, bhitpos.y);
+		    newsym(bhitpos.x, bhitpos.y);
+		    unblock_point(bhitpos.x, bhitpos.y);
+		}
 		/* caveat: obj might now be null... */
 		if (obj == NULL && obj_destroyed) { *obj_destroyed = TRUE; }
 		bhitpos.x -= ddx;
@@ -3622,6 +3707,11 @@ struct obj **ootmp;	/* to return worn armor for caller to disintegrate */
 	pline("zapped monster hp = %d (= %d - %d)", mon->mhp-tmp,mon->mhp,tmp);
 #endif
 	damage_mon(mon,tmp,abstype);
+	/* trolls feel the heat and the cold */
+	if (type >= 0 && tmp > 0) {
+	    if (abstype == ZT_COLD) troll_thermal_shift(mon, TRUE);
+	    else if (abstype == ZT_FIRE) troll_thermal_shift(mon, FALSE);
+	}
 	return(tmp);
 }
 
@@ -3879,7 +3969,7 @@ register int dx,dy;
     struct monst *mon;
     coord save_bhitpos;
     boolean shopdamage = FALSE;
-    register const char *fltxt;
+    register const char *fltxt, *realtxt;
     struct obj *otmp;
     int spell_type;
 	 boolean is_wand = (type >= 0 && type <= 9);
@@ -3897,7 +3987,10 @@ register int dx,dy;
 		 (abstype == ZT_POISON_GAS) ? SPE_POISON_BLAST :
 		 SPE_MAGIC_MISSILE + abstype;
 
-    fltxt = flash_types[(type <= -30) ? abstype : abs(type)];
+    fltxt = realtxt = flash_types[(type <= -30) ? abstype : abs(type)];
+    /* dragon breath is a hallucination too */
+    if (Hallucination && abs(type) >= 20 && abs(type) < 30)
+	fltxt = hallu_breath[rn2(SIZE(hallu_breath))];
     if(u.uswallow) {
 	register int tmp;
 
@@ -3949,6 +4042,15 @@ register int dx,dy;
 	if ((abs(type) >= 20 || type == ZT_SPELL(ZT_POISON_GAS)) &&
 	    abstype == ZT_POISON_GAS)
 	    (void) create_gas_cloud(sx, sy, 1, 4);
+	/* acid breath (yellow dragons, accursed merozalghi, Miralt) leaves
+	   acidic mist behind it, the breath of the white dragon and of
+	   other cold breathers of its strength a cryogenic mist */
+	if (abs(type) >= 20 && abs(type) < 30) {
+	    if (abstype == ZT_ACID)
+		(void) create_mist(sx, sy, 1, 6, MIST_ACID, rn1(3,4));
+	    else if (abstype == ZT_COLD && (type > 0 || breath_lvl >= 15))
+		(void) create_mist(sx, sy, 1, 6, MIST_COLD, rn1(3,4));
+	}
 
 	if (mon) {
 	    if (type == ZT_SPELL(ZT_FIRE)) break;
@@ -4028,7 +4130,7 @@ register int dx,dy;
 			roast_kill = (abstype == ZT_FIRE ||
 				      abstype == ZT_LIGHTNING);
 			if(type < 0)
-			    monkilled(mon, fltxt, AD_RBRE);
+			    monkilled(mon, realtxt, AD_RBRE);
 			else
 			    killed(mon);
 			roast_kill = FALSE;
@@ -4077,7 +4179,7 @@ register int dx,dy;
 				nd /= 2;
 				monstseesu(M_SEEN_REFL);
 			} 
-			zhitu(type, nd, fltxt, sx, sy);
+			zhitu(type, nd, realtxt, sx, sy);
 	    } else {
 		pline("%s whizzes by you!", The(fltxt));
 	    }
@@ -4206,6 +4308,16 @@ boolean moncast;
 	int abstype = abs(type) % 10;
 	struct rm *lev = &levl[x][y];
 	int rangemod = 0;
+
+	/* acid (a wand, a spell, a dragon's breath) eats iron bars away */
+	if (abstype == ZT_ACID && lev->typ == IRONBARS) {
+	    if (cansee(x, y)) pline_The("iron bars dissolve!");
+	    else You_hear("a hissing sound.");
+	    lev->typ = ROOM;
+	    del_engr_at(x, y);
+	    newsym(x, y);
+	    unblock_point(x, y);
+	}
 
 	if(abstype == ZT_FIRE) {
 	    struct trap *t = t_at(x, y);

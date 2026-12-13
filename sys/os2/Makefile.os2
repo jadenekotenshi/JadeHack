@@ -525,7 +525,7 @@ SPEC_LEVS = \
  medusa-5.lev medusa-6.lev minend-1.lev minend-2.lev \
  minend-3.lev minefill.lev minetn-1.lev minetn-2.lev minetn-3.lev minetn-4.lev \
  minetn-5.lev minetn-6.lev minetn-7.lev oracle.lev   orcus.lev    sanctum.lev \
- tower1.lev   tower2.lev   tower3.lev valley.lev   wizard1.lev  wizard2.lev \
+ tower1-1.lev tower1-2.lev tower1-3.lev tower1-4.lev tower2.lev   tower3.lev valley.lev   wizard1.lev  wizard2.lev \
  wizard3.lev  astral.lev   air.lev earth.lev    fire.lev     water.lev \
  soko1-1.lev  soko1-2.lev  soko2-1.lev  soko2-2.lev  \
  soko3-1.lev  soko3-2.lev  soko4-1.lev  soko4-2.lev \
@@ -1139,6 +1139,7 @@ dlb_yup : dlb
 	-$(RM) $(GAMEDIR)\orcus.lev
 	-$(RM) $(GAMEDIR)\sanctum.lev
 	-$(RM) $(GAMEDIR)\tower?.lev
+	-$(RM) $(GAMEDIR)\tower1-?.lev
 	-$(RM) $(GAMEDIR)\valley.lev
 	-$(RM) $(GAMEDIR)\wizard?.lev
 	-$(RM) $(GAMEDIR)\astral.lev
@@ -1334,7 +1335,7 @@ XFILES = $(AFILES) $(BFILES) $(BDFILES) $(CFILES) $(HFILES) $(KFILES) \
 
 spec_lev : $(GAMEDIR)\astral.lev $(GAMEDIR)\bigrm-1.lev $(GAMEDIR)\castle.lev \
 	   $(GAMEDIR)\knox.lev $(GAMEDIR)\medusa-1.lev $(GAMEDIR)\minefill.lev \
-	   $(GAMEDIR)\oracle.lev $(GAMEDIR)\tower1.lev $(GAMEDIR)\valley.lev \
+	   $(GAMEDIR)\oracle.lev $(GAMEDIR)\tower1-1.lev $(GAMEDIR)\valley.lev \
 	   $(GAMEDIR)\wizard1.lev $(GAMEDIR)\soko1-1.lev \
 	   $(GAMEDIR)\mall.lev $(GAMEDIR)\vecna1.lev $(GAMEDIR)\spiders.lev \
 	   $(GAMEDIR)\merofill.lev $(GAMEDIR)\gugs.lev $(GAMEDIR)\vlt-0000.lev \
@@ -1388,10 +1389,12 @@ $(GAMEDIR)\minefill.lev : $(DAT)\mines.des $(TEMP)\lev_comp.exe
 	$(RM) minefill.lev
 	$(RM) minetn-?.lev
 
-$(GAMEDIR)\tower1.lev : $(DAT)\tower.des $(TEMP)\lev_comp.exe
+$(GAMEDIR)\tower1-1.lev : $(DAT)\tower.des $(TEMP)\lev_comp.exe
 	$(TEMP)\lev_comp $(DAT)\tower.des
 	$(CP) tower?.lev $(GAMEDIR)
+	$(CP) tower1-?.lev $(GAMEDIR)
 	$(RM) tower?.lev
+	$(RM) tower1-?.lev
 
 $(GAMEDIR)\valley.lev : $(DAT)\gehennom.des $(TEMP)\lev_comp.exe
 	$(TEMP)\lev_comp $(DAT)\gehennom.des

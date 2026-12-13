@@ -978,6 +978,8 @@ mdamagem(magr, mdef, mattk)
 		}
 		break;
 	    case AD_BLND:
+		if (mattk->aatyp == AT_EXPL)
+		    light_flash_gremlins(magr->mx, magr->my);
 		if (can_blnd(magr, mdef, mattk->aatyp, (struct obj*)0)) {
 		    register unsigned rnd_tmp;
 

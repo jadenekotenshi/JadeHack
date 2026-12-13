@@ -5,6 +5,7 @@
 #include "hack.h"
 
 extern int ray_sides;	/* zap.c */
+extern int breath_lvl;	/* zap.c */
 
 STATIC_DCL int FDECL(drop_throw,(struct obj *,BOOLEAN_P,int,int));
 
@@ -1026,6 +1027,9 @@ int dx, dy;
 		delay_output();
 	    }
 	    bhitpos.x = sx; bhitpos.y = sy;
+	    /* molten metal and hellfire leave pyroclastic clouds behind */
+	    if (typ == AD_HELL || typ == AD_METL)
+		(void) create_mist(sx, sy, 1, 8, MIST_FIRE, rn1(3,4));
 
 	    if (mon && mon != mtmp) {
 		if (!mtmp) mon->mstrategy &= ~STRAT_WAITMASK;
@@ -1130,6 +1134,7 @@ breamu(mtmp, mattk)			/* monster breathes at you (ranged) */
 				if(canseemon(mtmp))
 					pline("%s breathes %s!", Monnam(mtmp),
 				breathwep[typ-1]);
+				breath_lvl = mtmp->m_lev;
 				if (mtmp->data == &mons[PM_LIGHTNING_CAT]) {
 				    /* a real 1d10, not the scaled number of d6 */
 				    ray_sides = (int)mattk->damd;
@@ -1182,6 +1187,7 @@ int dx, dy;
 	} else if (typ >= AD_MAGM && typ <= AD_ACID) {
 	    if (canseemon(mtmp))
 		pline("%s breathes %s!", Monnam(mtmp), breathwep[typ-1]);
+	    breath_lvl = mtmp->m_lev;
 	    if (mtmp->data == &mons[PM_LIGHTNING_CAT]) {
 		ray_sides = (int)mattk->damd;
 		buzz((int) (-20 - (typ-1)), (int)mattk->damn,

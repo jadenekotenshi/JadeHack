@@ -136,7 +136,7 @@ PROTOFILE:	"tower"
 DESCRIPTION:	mazelike
 ALIGNMENT:	chaotic
 ENTRY:		-1
-LEVEL:		"tower1" "none" @ (1, 0)
+RNDLEVEL:	"tower1" "none" @ (1, 0) 4
 
 #
 #	The Endgame levels

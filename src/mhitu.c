@@ -2097,6 +2097,7 @@ common:
 		break;
 
 	    case AD_BLND:
+		light_flash_gremlins(mtmp->mx, mtmp->my);
 		not_affected = resists_blnd(&youmonst);
 		if (!not_affected) {
 		    /* sometimes you're affected even if it's invisible */

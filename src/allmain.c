@@ -1115,6 +1115,7 @@ moveloop()
 		    if(Glib) glibr();
 		    nh_timeout();
 		    run_regions();
+		    wander_shoes();
 
 		    if (u.ublesscnt)  u.ublesscnt--;
 		    if (u.ubroom) broom_check();

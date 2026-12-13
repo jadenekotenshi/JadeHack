@@ -841,19 +841,59 @@ place_candelabrum_marks()
 	/* Vlad and the demons made by a level file got their inventory from the
 	   file, not from the code that gives them the Candelabrum */
 	for (mtmp = fmon; mtmp; mtmp = mtmp->nmon) candelabrum_stock(mtmp);
-	if (!strcmp(sp->proto, "tower1") && holder != PM_VLAD_THE_IMPALER &&
-		holder != CAND_GUGS) {
+	if (!strcmp(sp->proto, "tower1")) {
+	    struct obj *throne, *otmp, *fc = (struct obj *) 0;
 	    char buf[BUFSZ];
+	    int i, ex, ey;
+	    static const int ddx[4] = { -1, 1, 0, 0 }, ddy[4] = { 0, 0, 1, -1 };
 
-	    struct obj *throne;
-
-	    for (throne = fobj; throne; throne = throne->nobj)
-		if (throne->otyp == FUR_THRONE) {
-		    Sprintf(buf, "I now hold the Candelabrum, since you're a fool - %s",
-			    mons[holder].mname);
-		    make_engr_at(throne->ox - 1, throne->oy, buf, 0L, BURN);
-		    return;
+	    /* the "Court room" layout has a Candelabrum standing in for the
+	       real one in one of its closets: it is the real one half the
+	       time Vlad has it, and goes away otherwise */
+	    if (tower_layout == 3) {
+		for (otmp = fobj; otmp; otmp = otmp->nobj)
+		    if (otmp->otyp == CANDELABRUM_OF_INVOCATION) { fc = otmp; break; }
+		if (fc) {
+		    if (holder == PM_VLAD_THE_IMPALER && rn2(2)) {
+			for (mtmp = fmon; mtmp; mtmp = mtmp->nmon)
+			    if (mtmp->data == &mons[PM_VLAD_THE_IMPALER]) {
+				for (otmp = mtmp->minvent; otmp; otmp = otmp->nobj)
+				    if (otmp->otyp == CANDELABRUM_OF_INVOCATION) {
+					m_useup(mtmp, otmp);
+					break;
+				    }
+				break;
+			    }
+			fc->spe = 0;
+			fc->age = 0L;
+			fc->lamplit = FALSE;
+			fc->blessed = fc->cursed = FALSE;
+		    } else {
+			/* (delobj() will not touch the Candelabrum) */
+			obj_extract_self(fc);
+			obfree(fc, (struct obj *) 0);
+		    }
 		}
+	    }
+	    if (holder != PM_VLAD_THE_IMPALER && holder != CAND_GUGS) {
+		for (throne = fobj; throne; throne = throne->nobj)
+		    if (throne->otyp == FUR_THRONE) {
+			Sprintf(buf, "I now hold the Candelabrum, since you're a fool - %s",
+				mons[holder].mname);
+			/* beside the throne if there is floor there to write
+			   on, and on its own square if it stands in a closet */
+			ex = throne->ox; ey = throne->oy;
+			for (i = 0; i < 4; i++)
+			    if (isok(throne->ox + ddx[i], throne->oy + ddy[i]) &&
+				ACCESSIBLE(levl[throne->ox + ddx[i]][throne->oy + ddy[i]].typ)) {
+				ex = throne->ox + ddx[i];
+				ey = throne->oy + ddy[i];
+				break;
+			    }
+			make_engr_at(ex, ey, buf, 0L, BURN);
+			return;
+		    }
+	    }
 	} else if (!strcmp(sp->proto, "gugs") && holder == CAND_GUGS) {
 	    struct obj *chest, *otmp, *cand;
 

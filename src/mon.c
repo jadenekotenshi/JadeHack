@@ -2763,6 +2763,41 @@ struct monst *mon;
 }
 
 /* make a chameleon look like a new monster; returns 1 if it actually changed */
+/* A yellow light's explosion is a flash of bright light: every gremlin that
+   can see the spot where it went off, within a few squares, is burnt by it. */
+void
+light_flash_gremlins(x, y)
+int x, y;
+{
+	struct monst *mtmp, *nmtmp;
+
+	for (mtmp = fmon; mtmp; mtmp = nmtmp) {
+	    nmtmp = mtmp->nmon;
+	    if (mtmp->data != &mons[PM_GREMLIN] || mtmp->mhp <= 0) continue;
+	    if (!mtmp->mcansee || mtmp->msleeping) continue;
+	    if (dist2(mtmp->mx, mtmp->my, x, y) > 36) continue;
+	    if (!clear_path(mtmp->mx, mtmp->my, x, y)) continue;
+	    if (canseemon(mtmp))
+		pline("%s shrieks in the glare!", Monnam(mtmp));
+	    damage_mon(mtmp, d(3,6), AD_BLND);
+	    if (mtmp->mhp <= 0) monkilled(mtmp, "", AD_BLND);
+	}
+}
+
+/* A water troll hit by cold may freeze into an ice troll; an ice troll hit
+   by fire may thaw into a water troll (one chance in three each time). */
+void
+troll_thermal_shift(mtmp, cold)
+struct monst *mtmp;
+boolean cold;
+{
+	if (!mtmp || mtmp->mhp <= 0 || rn2(3)) return;
+	if (cold && mtmp->data == &mons[PM_WATER_TROLL])
+	    (void) newcham(mtmp, &mons[PM_ICE_TROLL], FALSE, TRUE);
+	else if (!cold && mtmp->data == &mons[PM_ICE_TROLL])
+	    (void) newcham(mtmp, &mons[PM_WATER_TROLL], FALSE, TRUE);
+}
+
 int
 newcham(mtmp, mdat, polyspot, msg)
 struct monst *mtmp;

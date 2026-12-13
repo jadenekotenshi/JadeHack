@@ -77,11 +77,13 @@ struct objclass {
 
 /* primary damage: fire/rust/--- */
 /* is_flammable(otmp), is_rottable(otmp) in mkobj.c */
-#define is_rustprone(otmp)	(objects[otmp->otyp].oc_material == IRON)
+#define is_rustprone(otmp)	(objects[otmp->otyp].oc_material == IRON && \
+				 !glove_look(otmp, "old gloves"))
 #define is_meltable(otmp)	(objects[otmp->otyp].oc_material == COPPER || objects[otmp->otyp].oc_material == GOLD)
 
 /* secondary damage: rot/acid/acid */
-#define is_corrodeable(otmp)	(objects[otmp->otyp].oc_material == COPPER || objects[otmp->otyp].oc_material == IRON)
+#define is_corrodeable(otmp)	((objects[otmp->otyp].oc_material == COPPER || objects[otmp->otyp].oc_material == IRON) && \
+				 !glove_look(otmp, "old gloves"))
 
 #define is_damageable(otmp) (is_rustprone(otmp) || is_flammable(otmp) || \
 				is_rottable(otmp) || is_corrodeable(otmp))

@@ -491,6 +491,8 @@ fixup_special()
     num_lregions = 0;
 }
 
+int tower_layout = 0;	/* the layout of the top of Vlad's tower being made */
+
 void
 makemaz(s)
 register const char *s;
@@ -544,14 +546,22 @@ register const char *s;
 	    }
 	}
 #endif
+	/* which of the four layouts of the top of Vlad's tower this is */
+	tower_layout = 0;
+	if (!strncmp(protofile, "tower1-", 7)) tower_layout = atoi(protofile + 7);
+
 	/* remember which Medusa map this is (a wizard may have chosen) */
 	if (Is_medusa_level(&u.uz) && *protofile && rindex(protofile, '-'))
 	    medusa_pick = (xchar) atoi(rindex(protofile, '-') + 1);
 
 	if(*protofile) {
+	    char levname[20];
+
+	    Strcpy(levname, protofile);
 	    Strcat(protofile, LEV_EXT);
 	    if(load_special(protofile)) {
 		fixup_special();
+		level_mist_patches(levname);
 		/* some levels can end up with monsters
 		   on dead mon list, including light source monsters */
 		dmonsfree();

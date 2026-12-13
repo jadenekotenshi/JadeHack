@@ -21,6 +21,11 @@ typedef boolean FDECL((*callback_proc), (genericptr_t, genericptr_t));
  *	 3.4.0 bug of falsely claiming that the current game's hero is
  *	 responsible for the dead former hero's stinking clouds.
  */
+/* the kinds of mist cloud (see create_mist() in region.c) */
+#define MIST_ACID	0	/* acidic mist */
+#define MIST_FIRE	1	/* pyroclastic cloud */
+#define MIST_COLD	2	/* cryogenic mist */
+
 #define REG_HERO_INSIDE	1
 #define REG_NOT_HEROS	2
 #define hero_inside(r)	((unsigned)(r)->player_flags & REG_HERO_INSIDE)

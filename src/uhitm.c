@@ -237,6 +237,8 @@ register struct monst *mtmp;
 
 	tmp = 1 + (Luck/3) + abon() + find_mac(mtmp) + u.uhitinc +
 		maybe_polyd(youmonst.data->mlevel, (u.ulevel > 20 ? 20 : u.ulevel));
+	/* fencing gloves help you hit */
+	if (glove_look(uarmg, "fencing gloves")) tmp += 3;
 
 	check_caitiff(mtmp);
 

@@ -2,8 +2,12 @@
 #	Copyright (c) 1989 by Jean-Christophe Collet
 # NetHack may be freely redistributed.  See license for details.
 #
-# Upper stage of Vlad's tower
-LEVEL:"tower1"
+# Upper stage of Vlad's tower.  There are four layouts for it, chosen when the
+# tower is first made: the classic one (tower1-1) and three more (tower1-2
+# "Find me!", tower1-3 "Court room", tower1-4 "Crossfire") from Red kangaroo's
+# YANI page on the NetHack wiki.  Whichever one it is, Vlad has the Candelabrum
+# unless a demon or the gugs have it (see place_candelabrum_marks() in wizard.c).
+LEVEL:"tower1-1"
 FLAGS: noteleport,hardfloor,mazelevel
 INIT_MAP:solidfill,' '
 GEOMETRY:half-left,center
@@ -56,6 +60,193 @@ OBJECT:('(',"chest"),(03,01)
 OBJECT:('(',"chest"),(07,01)
 OBJECT:('(',"chest"),(11,01)
 # We have to protect the tower against outside attacks
+NON_DIGGABLE:(00,00,14,10)
+
+
+# "Find me!": ten closets, each with a chest, a secret door onto the corridor
+# that rings the level.  One closet has the ladder down instead of a chest,
+# one has the throne, and Vlad stands over one of the chests; a random V
+# stands over each of the other seven.
+LEVEL:"tower1-2"
+FLAGS: noteleport,hardfloor,mazelevel
+INIT_MAP:solidfill,' '
+GEOMETRY:half-left,center
+MAP
+  --- --- ---  
+  |.| |.| |.|  
+---S---S---S---
+|.S.........S.|
+---.-------.---
+  |.|     |.|  
+---.-------.---
+|.S.........S.|
+---S---S---S---
+  |.| |.| |.|  
+  --- --- ---  
+ENDMAP
+$place = { (03,01),(07,01),(11,01),(01,03),(13,03),
+	      (01,07),(13,07),(03,09),(07,09),(11,09) }
+SHUFFLE:$place
+LADDER:$place[0],down
+OBJECT:('\',"throne"),$place[1]
+MONSTER:('V',"Vlad the Impaler"),$place[2] {
+  OBJECT:(')',"two-handed sword"),1d3,NAME:"Lifestealer",cursed,erodeproof
+  OBJECT[30%]:('/',"sleep")
+  OBJECT[30%]:('/',"wind")
+  OBJECT[30%]:('/',"stinking fog")
+}
+OBJECT:('(',"chest"),$place[2]
+OBJECT:('(',"chest"),$place[3]
+MONSTER:'V',$place[3]
+OBJECT:('(',"chest"),$place[4]
+MONSTER:'V',$place[4]
+OBJECT:('(',"chest"),$place[5]
+MONSTER:'V',$place[5]
+OBJECT:('(',"chest"),$place[6]
+MONSTER:'V',$place[6]
+OBJECT:('(',"chest"),$place[7]
+MONSTER:'V',$place[7]
+OBJECT:('(',"chest"),$place[8]
+MONSTER:'V',$place[8]
+OBJECT:('(',"chest"),$place[9]
+MONSTER:'V',$place[9]
+NON_DIGGABLE:(00,00,14,10)
+
+
+# "Court room": Vlad on his throne in the middle of a great hall, the ladder
+# down at the other end of it.  Six closets lie behind secret doors; one of
+# them has a Kuei-jin for a guard and, half the time that Vlad has the
+# Candelabrum, the Candelabrum instead of Vlad (a marker object stands for it
+# here: place_candelabrum_marks() in wizard.c takes it away again when it is
+# not wanted).  The other closets have a chest and/or a random V, by chance.
+# The four chests in the corners of the hall are bait.
+LEVEL:"tower1-3"
+FLAGS: noteleport,hardfloor,mazelevel
+INIT_MAP:solidfill,' '
+GEOMETRY:half-left,center
+MAP
+  --- --- ---  
+  |.| |.| |.|  
+---S---S---S---
+|.............|
+---.........---
+  |.........|  
+---.........---
+|.............|
+---S---S---S---
+  |.| |.| |.|  
+  --- --- ---  
+ENDMAP
+$closet = { (03,01),(07,01),(11,01),(03,09),(07,09),(11,09) }
+SHUFFLE:$closet
+LADDER:(07,07),down
+OBJECT:('\',"throne"),(07,03)
+MONSTER:('V',"Vlad the Impaler"),(07,03) {
+  OBJECT:(')',"two-handed sword"),1d3,NAME:"Lifestealer",cursed,erodeproof
+  OBJECT[30%]:('/',"sleep")
+  OBJECT[30%]:('/',"wind")
+  OBJECT[30%]:('/',"stinking fog")
+}
+# a weapon lying about in the hall, for the wielding
+OBJECT:')',(05,05)
+OBJECT:('(',"Candelabrum of Invocation"),$closet[0]
+MONSTER:('V',"Kuei-jin"),$closet[0]
+OBJECT[50%]:('(',"chest"),$closet[1]
+MONSTER[50%]:'V',$closet[1]
+OBJECT[50%]:('(',"chest"),$closet[2]
+MONSTER[50%]:'V',$closet[2]
+OBJECT[50%]:('(',"chest"),$closet[3]
+MONSTER[50%]:'V',$closet[3]
+OBJECT[50%]:('(',"chest"),$closet[4]
+MONSTER[50%]:'V',$closet[4]
+OBJECT[50%]:('(',"chest"),$closet[5]
+MONSTER[50%]:'V',$closet[5]
+CONTAINER:('(',"chest"),(01,03) {
+  OBJECT:('?',"punishment"),cursed
+  OBJECT:('!',"sleeping"),cursed
+}
+CONTAINER:('(',"chest"),(13,03) {
+  OBJECT:('"',"amulet of strangulation"),cursed
+  OBJECT:('=',"teleportation"),cursed
+}
+CONTAINER:('(',"chest"),(01,07) {
+  OBJECT:('?',"amnesia"),cursed
+  OBJECT:('/',"nothing")
+}
+CONTAINER:('(',"chest"),(13,07) {
+  OBJECT:('!',"hallucination"),cursed
+  OBJECT:('?',"fire"),cursed
+}
+DOOR:closed,(03,02)
+DOOR:closed,(07,02)
+DOOR:closed,(11,02)
+NON_DIGGABLE:(00,00,14,10)
+
+
+# "Crossfire": Vlad on his throne at the head of a long corridor, with iron
+# bars at either end of it, and behind the bars, in cages, a pair of
+# monsters that breathe.  The ladder down is in a closet at the other end
+# of the level, behind doors.
+LEVEL:"tower1-4"
+FLAGS: noteleport,hardfloor,mazelevel
+INIT_MAP:solidfill,' '
+GEOMETRY:half-left,center
+MAP
+  --- --- ---  
+  |.| |.| |.|  
+---.---.---.---
+|.F.........F.|
+---...---...---
+  |...|.|...|  
+---S---+---S---
+|.+.........+.|
+---S---+---S---
+  |.| |.| |.|  
+  --- --- ---  
+ENDMAP
+LADDER:(07,05),down
+OBJECT:('\',"throne"),(07,01)
+MONSTER:('V',"Vlad the Impaler"),(07,01) {
+  OBJECT:(')',"two-handed sword"),1d3,NAME:"Lifestealer",cursed,erodeproof
+  OBJECT[30%]:('/',"sleep")
+  OBJECT[30%]:('/',"wind")
+  OBJECT[30%]:('/',"stinking fog")
+}
+OBJECT:('(',"chest"),(03,01)
+OBJECT:('(',"chest"),(11,01)
+# the caged monsters: dragons or merozalghi
+IF [50%] {
+  MONSTER:'D',(01,03)
+} ELSE {
+  IF [60%] {
+    MONSTER:('z',"accursed merozalghu"),(01,03)
+  } ELSE {
+    MONSTER:('z',"merozalghu warlock"),(01,03)
+  }
+}
+IF [50%] {
+  MONSTER:'D',(13,03)
+} ELSE {
+  IF [60%] {
+    MONSTER:('z',"accursed merozalghu"),(13,03)
+  } ELSE {
+    MONSTER:('z',"merozalghu warlock"),(13,03)
+  }
+}
+MONSTER:'V',(01,07)
+MONSTER:'V',(13,07)
+MONSTER:'V',(03,09)
+MONSTER:'V',(07,09)
+MONSTER:'V',(11,09)
+OBJECT[50%]:('(',"chest"),(01,07)
+OBJECT[50%]:('(',"chest"),(13,07)
+OBJECT[50%]:('(',"chest"),(03,09)
+OBJECT[50%]:('(',"chest"),(07,09)
+OBJECT[50%]:('(',"chest"),(11,09)
+DOOR:locked,(02,07)
+DOOR:locked,(12,07)
+DOOR:closed,(07,06)
+DOOR:closed,(07,08)
 NON_DIGGABLE:(00,00,14,10)
 
 

@@ -1238,6 +1238,70 @@ const char *nm;
 	return(otmp);
 }
 
+/* the look of a pair of gloves matters: is this a pair that appears as
+   "look" (old, padded or fencing gloves; the appearance is shuffled among
+   the leather gloves and the gauntlets of fumbling, power and dexterity)? */
+boolean
+glove_look(otmp, look)
+register struct obj *otmp;
+const char *look;
+{
+	const char *descr;
+
+	if (!otmp || otmp->oclass != ARMOR_CLASS ||
+	    objects[otmp->otyp].oc_armcat != ARM_GLOVES) return FALSE;
+	descr = OBJ_DESCR(objects[otmp->otyp]);
+	return (boolean)(descr && !strcmp(descr, look));
+}
+
+/* padded gloves add a point of armor class */
+int
+glove_look_ac(otmp)
+register struct obj *otmp;
+{
+	return glove_look(otmp, "padded gloves") ? 1 : 0;
+}
+
+/* Walking shoes (low boots) lying on the floor now and then walk off a
+   square in some direction of their own choosing (never out of a shop,
+   into water or lava, or through anything solid). */
+void
+wander_shoes()
+{
+	struct obj *obj, *nobj;
+	int dx, dy, nx, ny, tries;
+
+	for (obj = fobj; obj; obj = nobj) {
+	    nobj = obj->nobj;
+	    if (obj->otyp != LOW_BOOTS || obj->where != OBJ_FLOOR || rn2(100))
+		continue;
+	    if (*in_rooms(obj->ox, obj->oy, SHOPBASE)) continue;
+	    for (tries = 0; tries < 8; tries++) {
+		dx = rn2(3) - 1;
+		dy = rn2(3) - 1;
+		if (!dx && !dy) continue;
+		nx = obj->ox + dx;
+		ny = obj->oy + dy;
+		if (!isok(nx, ny) || !ACCESSIBLE(levl[nx][ny].typ) ||
+		    is_pool(nx, ny) || is_lava(nx, ny) ||
+		    sobj_at(BOULDER, nx, ny) || *in_rooms(nx, ny, SHOPBASE))
+		    continue;
+		if (cansee(obj->ox, obj->oy))
+		    pline("%s %s away.", The(xname(obj)),
+			  rn2(2) ? "shuffles" : "walks");
+		{
+		    int ox = obj->ox, oy = obj->oy;
+
+		    obj_extract_self(obj);
+		    place_object(obj, nx, ny);
+		    newsym(ox, oy);
+		    newsym(nx, ny);
+		}
+		break;
+	    }
+	}
+}
+
 boolean
 is_flammable(otmp)
 register struct obj *otmp;
@@ -1247,6 +1311,7 @@ register struct obj *otmp;
 
 	if (objects[otyp].oc_oprop == FIRE_RES || otyp == WAN_FIRE)
 		return FALSE;
+	if (glove_look(otmp, "old gloves")) return FALSE;
 
 	return((boolean)((omat <= WOOD && omat != LIQUID) || omat == PLASTIC));
 }
@@ -1257,6 +1322,7 @@ register struct obj *otmp;
 {
 	int otyp = otmp->otyp;
 
+	if (glove_look(otmp, "old gloves")) return FALSE;
 	return((boolean)(objects[otyp].oc_material <= WOOD &&
 			objects[otyp].oc_material != LIQUID));
 }
