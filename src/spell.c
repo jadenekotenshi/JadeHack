@@ -29,6 +29,7 @@ STATIC_DCL boolean FDECL(getspell, (int *));
 STATIC_DCL boolean FDECL(dospellmenu, (const char *,int,int *));
 STATIC_DCL int FDECL(percent_success, (int));
 STATIC_DCL int NDECL(throwspell);
+extern boolean notonhead;	/* for long worms */
 STATIC_DCL void NDECL(cast_protection);
 STATIC_DCL void FDECL(spell_backfire, (int));
 STATIC_DCL const char *FDECL(spelltypemnemonic, (int));
@@ -1122,10 +1123,6 @@ boolean atme;
 	case SPE_SUPERIOR_HEALING:
 	case SPE_DRAIN_LIFE:
 	case SPE_STONE_TO_FLESH:
-	case SPE_HOLY_SMITE:
-	case SPE_MINDBURN:
-	case SPE_EXILE:
-	case SPE_POWER_SURGE:
 		if (!(objects[pseudo->otyp].oc_dir == NODIR)) {
 			if (atme) u.dx = u.dy = u.dz = 0;
 			else if (!getdir((char *)0)) {
@@ -1200,6 +1197,42 @@ boolean atme;
 	case SPE_PROTECTION:
 		cast_protection();
 		break;
+	/* the targeted spells: pick a monster or a square in view and the
+	   spell takes effect on whatever is there */
+	case SPE_HOLY_SMITE:
+	case SPE_MINDBURN:
+	case SPE_EXILE:
+	case SPE_POWER_SURGE:
+	    {
+		struct monst *mtmp = (struct monst *)0;
+		int tx, ty;
+
+		if (u.uswallow) {
+		    mtmp = u.ustuck;
+		    tx = mtmp->mx; ty = mtmp->my;
+		} else {
+		    if (!throwspell()) break;
+		    tx = u.dx; ty = u.dy;
+		    if (tx == u.ux && ty == u.uy) {
+			/* a spell cast on yourself */
+			if ((damage = zapyourself(pseudo, TRUE)) != 0) {
+			    char buf[BUFSZ];
+			    Sprintf(buf, "zapped %sself with a spell", uhim());
+			    losehp(damage, buf, NO_KILLER_PREFIX);
+			}
+			break;
+		    }
+		    mtmp = m_at(tx, ty);
+		}
+		if (!mtmp) {
+		    pline_The("spell finds nothing there.");
+		    break;
+		}
+		bhitpos.x = tx; bhitpos.y = ty;
+		notonhead = (tx != mtmp->mx || ty != mtmp->my);
+		(void) bhitm(mtmp, pseudo);
+		break;
+	    }
 	case SPE_TRUE_STRIKE:
 		/* the next melee blow that connects strikes a weakness */
 		u.uevent.truestrike = 1;

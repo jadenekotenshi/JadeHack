@@ -114,11 +114,6 @@ const char * const flash_types[] = {	/* also used in buzzmu(mcastu.c) */
 	((ptr)->mlevel >= 12 || is_lord(ptr) || is_prince(ptr) || \
 	 ((ptr)->geno & G_UNIQ) != 0)
 
-/* the four single-target spells that stop at the first monster in line */
-#define single_target_spell(otyp) \
-	((otyp) == SPE_HOLY_SMITE || (otyp) == SPE_MINDBURN || \
-	 (otyp) == SPE_EXILE || (otyp) == SPE_POWER_SURGE)
-
 /* a spell does dmg points to mtmp; returns TRUE if that killed it */
 STATIC_OVL boolean
 spell_hurt_mon(mtmp, dmg)
@@ -3241,10 +3236,6 @@ boolean *obj_destroyed;			/* has object been deallocated? Pointer to boolean, ma
 			if (weapon != INVIS_BEAM) {
 			    (*fhitm)(mtmp, obj);
 			    range -= 3;
-			    /* these spells stop at the first monster in line */
-			    if (weapon == ZAPPED_WAND && obj &&
-				    single_target_spell(obj->otyp))
-				range = 0;
 			}
 		} else {
 		    /* FLASHED_LIGHT hitting invisible monster
