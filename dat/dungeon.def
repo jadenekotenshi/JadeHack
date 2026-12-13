@@ -50,7 +50,7 @@ BRANCH:		"The Elemental Planes" @ (1, 0) no_down up
 #		monsters can properly migrate here under certain
 #		circumstances.
 #
-DUNGEON:	"Gehennom" "G" (18, 4)
+DUNGEON:	"Gehennom" "G" (21, 4)
 DESCRIPTION:	mazelike
 DESCRIPTION:	hellish
 ALIGNMENT:	noalign
@@ -62,13 +62,16 @@ LEVEL:		"valley" "V" @ (1, 0)
 CHAINBRANCH:	"Vecna's Domain" "valley" + (1, 0) portal
 LEVEL:		"sanctum" "none" @ (-1, 0)
 LEVEL:		"juiblex" "J" @ (4, 4)
-LEVEL:		"baalz" "B" @ (6, 4)
-LEVEL:		"dispater" "D" @ (8, 5)
+LEVEL:		"yeenoghu" "H" @ (5, 4)
+LEVEL:		"orcus" "O" @ (7, 4)
+LEVEL:		"geryon" "S" @ (9, 4)
+LEVEL:		"dispater" "D" @ (11, 4)
+LEVEL:		"baalz" "B" @ (12, 4)
+LEVEL:		"demogorg" "W" @ (14, 3)
 LEVEL:		"asmodeus" "A" @ (-3, 0)
 LEVEL:		"wizard1" "none" @ (-9, 4)
 CHAINLEVEL:	"wizard2" "X" "wizard1" + (1, 0)
 CHAINLEVEL:	"wizard3" "Y" "wizard1" + (2, 0)
-LEVEL:		"orcus" "O" @ (10, 6)
 LEVEL:		"fakewiz1" "F" @ (-6,3)
 LEVEL:		"fakewiz2" "G" @ (-6,3)
 

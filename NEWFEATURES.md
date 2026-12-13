@@ -47,9 +47,11 @@ the Luck Blade (Tourist) and Reaver (Pirate).
 
 ## Dungeon branches and levels
 
-The Dungeons of Doom are 30 to 40 levels long (the Castle is on the last one) and Gehennom is 18 to 21 levels, so the Sanctum is at depth 48 to 61 (Batch 328). The filler levels between Medusa and the Castle are ordinary rooms-and-corridors levels, not mazes.
+The Dungeons of Doom are 30 to 40 levels long (the Castle is on the last one) and Gehennom is 21 to 24 levels, so the Sanctum is at depth 51 to 64 (Batches 328 and 373). The filler levels between Medusa and the Castle are ordinary rooms-and-corridors levels, not mazes.
 
-Gehennom has a new special level, **the City of Dis** (Gehennom level 8 to 12): the iron city of the arch-devil **Dispater**, a walled city of devils with a lava-ringed fortress in the middle, his throne hall and treasure vaults (Batch 329).
+Gehennom has a new special level, **the City of Dis** (Gehennom level 11 to 14): the iron city of the arch-devil **Dispater**, a walled city of devils with a lava-ringed fortress in the middle, his throne hall and treasure vaults (Batch 329).
+
+Three more demon lords have lairs of their own, so every lord and prince of Gehennom now has one (Batch 373). They are placed roughly in order of their strength: Juiblex (Gehennom level 4 to 7), **Yeenoghu** (5 to 8), Orcus (7 to 10), **Geryon** (9 to 12), Dispater (11 to 14), Baalzebub (12 to 15), **Demogorgon** (14 to 16), then the Wizard's Tower, Asmodeus third from last and the Sanctum. **The Death Dells** are Yeenoghu's: a dead wood along a road of skulls, kennels of locked cages (hell hounds, jackals, werejackals, ghouls), a charnel arena where he waits among his ghouls, and a shrine of orcs and vampires with the stairs down. **Stygia** is Geryon's: a frozen shore, a plain of ice with holes and ice traps, and a palace of ice (towers with hoards, a throne hall) with its stairs down out on the glacier behind it. **The Gaping Maw** is Demogorgon's: a black sea full of krakens, eels and sharks, one narrow pier to the twin towers of his fortress, and his court of demons and mind flayers in the great hall in front of the stairs down.
 
 One time in three Medusa's Island is replaced by **Grue's Cavern**, a dark cavern with the **grue** (`z`: invisible and fast in the dark, frightened and bite-only in the light) asleep on the down stairs, a Zork pile with a lantern out of power and a sack holding a saber of lightning (or one time in ten Sunsword), a scroll and a heap of gold, and the remains of an adventurer with an Elvenking corpse and an elven broadsword; the new **moonbeast** (`z`) and merozalghi are enemies. Asmodeus's lair is now always the third-to-last level of Gehennom (Batch 330).
 
