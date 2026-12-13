@@ -945,7 +945,7 @@ dochat()
     }
 
     /* if this monster is waiting for something, prod it into action */
-    mtmp->mstrategy &= ~STRAT_WAITMASK;
+    end_wait(mtmp);
 
     if (mtmp->mtame && mtmp->meating) {
 	if (!canspotmon(mtmp))

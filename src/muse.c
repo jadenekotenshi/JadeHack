@@ -1703,7 +1703,11 @@ struct monst *mtmp;
 	for(obj=mtmp->minvent; obj; obj=obj->nobj) {
 		/* Monsters shouldn't recognize cursed items; this kludge is */
 		/* necessary to prevent serious problems though... */
-		if(obj->otyp == POT_GAIN_LEVEL && (!obj->cursed ||
+		/* (Vlad keeps his cursed potion of gain level: it is his
+		   consolation for not having the Candelabrum) */
+		if(obj->otyp == POT_GAIN_LEVEL &&
+			    mtmp->data != &mons[PM_VLAD_THE_IMPALER] &&
+			    (!obj->cursed ||
 			    (!mtmp->isgd && !mtmp->isshk && !mtmp->ispriest))) {
 			m.misc = obj;
 			m.has_misc = MUSE_POT_GAIN_LEVEL;

@@ -811,6 +811,13 @@ u_init_roll()
 	(void) time(&u.ubirthday);
 #endif
 
+	/* who has the Candelabrum of Invocation: Vlad one time in two, the
+	   gugs one in twenty, and each of five demons nine in a hundred */
+	{
+	    int cand = rn2(100);
+	    u.uevent.candholder = (cand < 50) ? 0 : (cand < 55) ? 1 : 2;
+	}
+
 	/*
 	 *  For now, everyone starts out with a night vision range of 1 and
 	 *  their xray range disabled.

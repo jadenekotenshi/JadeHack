@@ -2870,7 +2870,7 @@ chain_lightning()
 		bhitpos.x = x;
 		bhitpos.y = y;
 		seen = canspotmon(mon);
-		mon->mstrategy &= ~STRAT_WAITMASK;
+		end_wait(mon);
 		tmp = zhitm(mon, ZT_SPELL(ZT_LIGHTNING), 2, &otmp);
 		had_pw = (u.uen > 0);
 		if (had_pw) {
@@ -3806,7 +3806,7 @@ register int dx,dy;
 
 	if (mon) {
 	    if (type == ZT_SPELL(ZT_FIRE)) break;
-	    if (type >= 0) mon->mstrategy &= ~STRAT_WAITMASK;
+	    if (type >= 0) end_wait(mon);
 #ifdef STEED
 	    buzzmonst:
 #endif

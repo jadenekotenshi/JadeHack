@@ -101,7 +101,7 @@ struct obj *wep;	/* uwep for attack(), null for kick_monster() */
 	char qbuf[QBUFSZ];
 
 	/* if you're close enough to attack, alert any waiting monster */
-	mtmp->mstrategy &= ~STRAT_WAITMASK;
+	end_wait(mtmp);
 
 	if (u.uswallow && mtmp == u.ustuck) return FALSE;
 
@@ -440,7 +440,7 @@ register struct monst *mtmp;
 		/* certain "pacifist" monsters don't attack */
 		if(noattacks(youmonst.data)) {
 			You("have no way to attack monsters physically.");
-			mtmp->mstrategy &= ~STRAT_WAITMASK;
+			end_wait(mtmp);
 			goto atk_done;
 		}
 	}
@@ -481,7 +481,7 @@ register struct monst *mtmp;
 	else
 		(void) hitum(mtmp, tmp, youmonst.data->mattk);
 	if (!Upolyd && mtmp->mhp > 0) shield_bash(mtmp);
-	mtmp->mstrategy &= ~STRAT_WAITMASK;
+	end_wait(mtmp);
 
 atk_done:
 	/* see comment in attack_checks() */

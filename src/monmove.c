@@ -471,6 +471,18 @@ struct monst *mtmp;
 	return 1;
 }
 
+/* a monster that was waiting for you is waiting no longer; Vlad tells you who
+   has the Candelabrum if it is not him */
+void
+end_wait(mtmp)
+register struct monst *mtmp;
+{
+	if ((mtmp->mstrategy & STRAT_WAITFORU) &&
+		mtmp->data == &mons[PM_VLAD_THE_IMPALER])
+	    vlad_clue(mtmp);
+	mtmp->mstrategy &= ~STRAT_WAITMASK;
+}
+
 int
 dochug(mtmp)
 register struct monst *mtmp;
@@ -515,8 +527,10 @@ register struct monst *mtmp;
 
 	/* check for waitmask status change */
 	if ((mtmp->mstrategy & STRAT_WAITFORU) &&
-		(m_canseeu(mtmp) || mtmp->mhp < mtmp->mhpmax))
+		(m_canseeu(mtmp) || mtmp->mhp < mtmp->mhpmax)) {
+	    if (mdat == &mons[PM_VLAD_THE_IMPALER]) vlad_clue(mtmp);
 	    mtmp->mstrategy &= ~STRAT_WAITFORU;
+	}
 
 	/* update quest status flags */
 	quest_stat_check(mtmp);

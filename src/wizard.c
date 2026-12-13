@@ -762,6 +762,117 @@ register struct monst	*mtmp;
 	}
 }
 
+/*
+ * The Candelabrum of Invocation is not always in Vlad's tower: when the game
+ * begins it is given to Vlad (one time in two), to the gugs' vault (one in
+ * twenty) or to one of five demons, picked by when the game began.  It goes
+ * into the chosen monster's pack when that monster is created, so a demon who
+ * is gated in elsewhere still has it, and there is only ever one copy.
+ */
+static const int cand_demons[] = {
+	PM_DISPATER, PM_BAALZEBUB, PM_GERYON, PM_DEMOGORGON, PM_ASMODEUS
+};
+
+int
+candelabrum_holder()
+{
+	if (u.uevent.candholder == 1) return CAND_GUGS;
+	if (u.uevent.candholder == 2)
+	    return cand_demons[(unsigned long) u.ubirthday % SIZE(cand_demons)];
+	return PM_VLAD_THE_IMPALER;
+}
+
+/* give the Candelabrum to the monster that is meant to have it; Vlad has it
+   unless a demon (or the gugs) took it, and then he has a cursed potion of
+   gain level instead (and Lifestealer, his sword, as ever) */
+void
+candelabrum_stock(mtmp)
+struct monst *mtmp;
+{
+	struct obj *otmp;
+	boolean has_cand = FALSE, has_gain = FALSE;
+	int mndx = monsndx(mtmp->data);
+	int holder = candelabrum_holder();
+
+	if (mndx != PM_VLAD_THE_IMPALER && mndx != holder) return;
+	for (otmp = mtmp->minvent; otmp; otmp = otmp->nobj) {
+	    if (otmp->otyp == CANDELABRUM_OF_INVOCATION) has_cand = TRUE;
+	    if (otmp->otyp == POT_GAIN_LEVEL && otmp->cursed) has_gain = TRUE;
+	}
+	if (mndx == holder) {
+	    if (!has_cand) (void) mongets(mtmp, CANDELABRUM_OF_INVOCATION);
+	} else if (!has_gain) {
+	    otmp = mksobj(POT_GAIN_LEVEL, TRUE, FALSE);
+	    curse(otmp);
+	    (void) mpickobj(mtmp, otmp);
+	}
+}
+
+/* Vlad, no longer in possession of the Candelabrum, tells you who is */
+void
+vlad_clue(mtmp)
+struct monst *mtmp;
+{
+	int holder = candelabrum_holder();
+	char buf[BUFSZ];
+
+	if (holder == PM_VLAD_THE_IMPALER) return;
+	if (holder == CAND_GUGS)
+	    Strcpy(buf, "Fool!  The Candelabrum is not here.  The gugs carried it off to their city, and they keep it in their vault.");
+	else
+	    Sprintf(buf, "Fool!  The Candelabrum is not here.  %s took it from me, and keeps it still.",
+		    mons[holder].mname);
+	if (canspotmon(mtmp))
+	    pline("%s snarls: \"%s\"", Monnam(mtmp), buf);
+	else
+	    You_hear("a voice snarl: \"%s\"", buf);
+}
+
+/* the demon who took the Candelabrum leaves his mark in Vlad's tower, and the
+   gugs' vault gets it if they have it */
+void
+place_candelabrum_marks()
+{
+	s_level *sp = Is_special(&u.uz);
+	int holder = candelabrum_holder();
+	struct monst *mtmp;
+
+	if (!sp) return;
+	/* Vlad and the demons made by a level file got their inventory from the
+	   file, not from the code that gives them the Candelabrum */
+	for (mtmp = fmon; mtmp; mtmp = mtmp->nmon) candelabrum_stock(mtmp);
+	if (!strcmp(sp->proto, "tower1") && holder != PM_VLAD_THE_IMPALER &&
+		holder != CAND_GUGS) {
+	    char buf[BUFSZ];
+
+	    struct obj *throne;
+
+	    for (throne = fobj; throne; throne = throne->nobj)
+		if (throne->otyp == FUR_THRONE) {
+		    Sprintf(buf, "I now hold the Candelabrum, since you're a fool - %s",
+			    mons[holder].mname);
+		    make_engr_at(throne->ox - 1, throne->oy, buf, 0L, BURN);
+		    return;
+		}
+	} else if (!strcmp(sp->proto, "gugs") && holder == CAND_GUGS) {
+	    struct obj *chest, *otmp, *cand;
+
+	    for (chest = fobj; chest; chest = chest->nobj) {
+		if (!Is_container(chest)) continue;
+		for (otmp = chest->cobj; otmp; otmp = otmp->nobj)
+		    if (otmp->oartifact == ART_ELDER_SIGN) {
+			cand = mksobj(CANDELABRUM_OF_INVOCATION, TRUE, FALSE);
+			cand->spe = 0;
+			cand->age = 0L;
+			cand->lamplit = FALSE;
+			cand->blessed = cand->cursed = FALSE;
+			(void) add_to_container(chest, cand);
+			return;
+		    }
+	    }
+	}
+}
+
 #endif /* OVLB */
 
 /*wizard.c*/

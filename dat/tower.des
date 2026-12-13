@@ -25,7 +25,6 @@ LADDER:(11,05),down
 OBJECT:('\',"throne"),(06,05)
 MONSTER:('V',"Vlad the Impaler"),(06,05) {
   OBJECT:(')',"two-handed sword"),1d3,NAME:"Lifestealer",cursed,erodeproof
-  OBJECT:('(',"Candelabrum of Invocation")
   OBJECT[30%]:('/',"sleep")
   OBJECT[30%]:('/',"wind")
   OBJECT[30%]:('/',"stinking fog")

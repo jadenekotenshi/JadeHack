@@ -471,6 +471,9 @@ fixup_special()
 	    }
     }
 
+    /* the Candelabrum of Invocation: a demon's note in Vlad's tower, or the gugs' vault */
+    place_candelabrum_marks();
+
     if(lev_message) {
 	char *str, *nl;
 	for(str = lev_message; (nl = index(str, '\n')) != 0; str = nl+1) {

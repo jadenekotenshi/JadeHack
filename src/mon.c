@@ -2439,7 +2439,7 @@ void
 setmangry(mtmp)
 register struct monst *mtmp;
 {
-	mtmp->mstrategy &= ~STRAT_WAITMASK;
+	end_wait(mtmp);
 	if(!mtmp->mpeaceful) return;
 	if(mtmp->mtame) return;
 	mtmp->mpeaceful = 0;

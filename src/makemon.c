@@ -836,6 +836,9 @@ register struct	monst	*mtmp;
 #ifdef REINCARNATION
 	if (Is_rogue_level(&u.uz)) return;
 #endif
+	/* the Candelabrum of Invocation (see wizard.c); a monster that a level
+	   file gives an inventory loses this, so it is done again afterwards */
+	candelabrum_stock(mtmp);
 /*
  *	Soldiers get armour & rations - armour approximates their ac.
  *	Nymphs may get mirror or potion of object detection.

@@ -65,6 +65,8 @@ One time in three Medusa's Island is replaced by **Grue's Cavern**, a dark caver
 | **The Giant Caverns** | Gehennom, levels 6-9 | A giant fortress; Hrungnir sits on the throne. |
 | Quest levels | per role | Full quests and text for the Bard, Pirate, Ninja and Witch. |
 
+**The Candelabrum of Invocation is not always Vlad's.** When a game begins the Candelabrum is given to Vlad one time in two, to the gugs' vault (in the Elder Sign's chest) one time in twenty, and to one of Dispater, Baalzebub, Geryon, Demogorgon or Asmodeus nine times in a hundred each. Vlad does not have it unless it is his: he carries Lifestealer and a cursed potion of gain level instead (which he never drinks), and when he first notices you he tells you who holds it, or that the gugs do. If a demon has it, "I now hold the Candelabrum, since you're a fool - <demon>" is burned into the floor beside Vlad's throne; if the gugs have it there is no engraving. The holder is in saved games from this version on; older saves keep Vlad as the holder.
+
 Other level changes: Vlad's Tower gains Kuei-jin and better-equipped Vlad;
 Mephistopheles lives in the Sanctum (Batch 26); themed rooms (ice, spider
 nest, statuary, three altars, garden, ghost, trap room, and more, Batch 17);

@@ -1429,7 +1429,7 @@ register struct obj   *obj;
 	if (quest_arti_hits_leader(obj, mon)) {
 	    /* not wakeup(), which angers non-tame monsters */
 	    mon->msleeping = 0;
-	    mon->mstrategy &= ~STRAT_WAITMASK;
+	    end_wait(mon);
 
 	    if (mon->mcanmove) {
 		pline("%s catches %s.", Monnam(mon), the(xname(obj)));
@@ -1601,7 +1601,7 @@ register struct obj   *obj;
 		/* not tmiss(), which angers non-tame monsters */
 		miss(xname(obj), mon);
 		mon->msleeping = 0;
-		mon->mstrategy &= ~STRAT_WAITMASK;
+		end_wait(mon);
 	    }
 	} else if ((otyp == ORANGE || otyp == GRAPEFRUIT) &&
 		   !guaranteed_hit && tmp >= dieroll) {

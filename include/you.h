@@ -57,7 +57,12 @@ struct u_event {
 	Bitfield(sokoluck1,4);
 	Bitfield(sokoluck2,4);
 	Bitfield(sokoluck3,4);
+	/* who has the Candelabrum of Invocation: 0 = Vlad (also the value in
+	   older saves), 1 = the gugs, 2 = one of five demons: see
+	   candelabrum_holder() */
+	Bitfield(candholder,2);
 };
+#define CAND_GUGS	(-2)	/* candelabrum_holder(): not a monster */
 
 /* KMH, conduct --
  * These are voluntary challenges.  Each field denotes the number of
