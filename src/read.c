@@ -1096,7 +1096,7 @@ register struct obj	*sobj;
 		   worn pieces down (and finishes off one that is already
 		   ruined), blessed lets you pick the piece to destroy, and
 		   cursed destroys a random one */
-		struct obj *worn[7];
+		struct obj *worn[8];
 		int nworn = 0, i, hits;
 
 		if (uarmc) worn[nworn++] = uarmc;
@@ -1108,6 +1108,7 @@ register struct obj	*sobj;
 		if (uarmg) worn[nworn++] = uarmg;
 		if (uarmf) worn[nworn++] = uarmf;
 		if (uarms) worn[nworn++] = uarms;
+		if (uarmb) worn[nworn++] = uarmb;
 		otmp = nworn ? worn[rn2(nworn)] : (struct obj *)0;
 
 		if(confused) {

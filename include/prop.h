@@ -97,11 +97,12 @@ struct prop {
 #	define W_ARMS	    0x00000008L /* Shield */
 #	define W_ARMG	    0x00000010L /* Gloves/gauntlets */
 #	define W_ARMF	    0x00000020L /* Footwear */
+#	define W_ARMB	    0x00000080L /* Belt */
 #ifdef TOURIST
 #	define W_ARMU	    0x00000040L /* Undershirt */
-#	define W_ARMOR	     (W_ARM | W_ARMC | W_ARMH | W_ARMS | W_ARMG | W_ARMF | W_ARMU)
+#	define W_ARMOR	     (W_ARM | W_ARMC | W_ARMH | W_ARMS | W_ARMG | W_ARMF | W_ARMU | W_ARMB)
 #else
-#	define W_ARMOR	     (W_ARM | W_ARMC | W_ARMH | W_ARMS | W_ARMG | W_ARMF)
+#	define W_ARMOR	     (W_ARM | W_ARMC | W_ARMH | W_ARMS | W_ARMG | W_ARMF | W_ARMB)
 #endif
 	/* Weapons and artifacts */
 #	define W_WEP	    0x00000100L /* Wielded weapon */
@@ -151,6 +152,7 @@ struct prop {
 #define WORN_SHIELD	W_ARMS
 #define WORN_GLOVES	W_ARMG
 #define WORN_BOOTS	W_ARMF
+#define WORN_BELT	W_ARMB
 #define WORN_AMUL	W_AMUL
 #define WORN_BLINDF	W_TOOL
 #ifdef TOURIST

@@ -164,6 +164,7 @@ NEARDATA struct obj *invent = (struct obj *)0,
 	*uarmu = (struct obj *)0, /* under-wear, so to speak */
 #endif
 	*uskin = (struct obj *)0, /* dragon armor, if a dragon */
+	*uarmb = (struct obj *)0, /* belt */
 	*uarmc = (struct obj *)0, *uarmh = (struct obj *)0,
 	*uarms = (struct obj *)0, *uarmg = (struct obj *)0,
 	*uarmf = (struct obj *)0, *uamul = (struct obj *)0,

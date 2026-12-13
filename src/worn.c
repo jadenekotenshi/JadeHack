@@ -19,6 +19,7 @@ const struct worn {
 	{ W_ARMS, &uarms },
 	{ W_ARMG, &uarmg },
 	{ W_ARMF, &uarmf },
+	{ W_ARMB, &uarmb },
 #ifdef TOURIST
 	{ W_ARMU, &uarmu },
 #endif

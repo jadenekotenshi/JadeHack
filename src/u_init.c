@@ -1746,6 +1746,8 @@ register struct trobj *trop;
 #endif
 			else if (is_cloak(obj) && !uarmc)
 				setworn(obj, W_ARMC);
+			else if (is_belt(obj) && !uarmb)
+				setworn(obj, W_ARMB);
 			else if (is_boots(obj) && !uarmf)
 				setworn(obj, W_ARMF);
 			else if (is_suit(obj) && !uarm)

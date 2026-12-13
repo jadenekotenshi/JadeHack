@@ -1261,7 +1261,7 @@ register struct obj *otmp;
 boolean
 wearing_armor()
 {
-	return((boolean)(uarm || uarmc || uarmf || uarmg || uarmh || uarms
+	return((boolean)(uarm || uarmc || uarmf || uarmg || uarmh || uarms || uarmb
 #ifdef TOURIST
 		|| uarmu
 #endif
@@ -3044,9 +3044,9 @@ doprarm()
 		You("are not wearing any armor.");
 	else {
 #ifdef TOURIST
-		char lets[8];
+		char lets[9];
 #else
-		char lets[7];
+		char lets[8];
 #endif
 		register int ct = 0;
 
@@ -3059,6 +3059,7 @@ doprarm()
 		if(uarms) lets[ct++] = obj_to_let(uarms);
 		if(uarmg) lets[ct++] = obj_to_let(uarmg);
 		if(uarmf) lets[ct++] = obj_to_let(uarmf);
+		if(uarmb) lets[ct++] = obj_to_let(uarmb);
 		lets[ct] = 0;
 		(void) display_inventory(lets, FALSE);
 	}

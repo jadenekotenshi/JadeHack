@@ -723,7 +723,16 @@ int x;
 	register int tmp = (u.abon.a[x] + u.atemp.a[x] + u.acurr.a[x]);
 
 	if (x == A_STR) {
+		/* a belt of weakness sets your strength to 3, or to 14 if
+		   something else would have made it 25 */
+		if (uarmb && uarmb->otyp == BELT_OF_WEAKNESS) {
+			if ((uarmg && uarmg->otyp == GAUNTLETS_OF_POWER) ||
+			    (uwep && uwep->oartifact == ART_SWORD_OF_KAS))
+				return(14);
+			return(3);
+		}
 		if (uarmg && uarmg->otyp == GAUNTLETS_OF_POWER) return(125);
+		if (uarmb && uarmb->otyp == BELT_OF_POWER) return(125);
 		if (uwep && uwep->oartifact == ART_SWORD_OF_KAS) return(125);
 		if ((uwep && (artilist[uwep->oartifact].spfx & SPFX_STR)) ||
 				(uswapwep && (artilist[uswapwep->oartifact].spfx & SPFX_STR))) {

@@ -245,6 +245,9 @@ shuffle_all()
 	/* shuffle the cloaks */
 	shuffle(CLOAK_OF_PROTECTION, CLOAK_OF_CHARISMA, FALSE);
 
+	/* shuffle the belts */
+	shuffle(BELT_OF_POWER, KIDNEY_BELT, FALSE);
+
 	/* shuffle the boots [if they change, update find_skates() below] */
 	shuffle(SPEED_BOOTS, LEVITATION_BOOTS, FALSE);
 }

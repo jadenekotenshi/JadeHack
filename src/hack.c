@@ -2445,6 +2445,13 @@ weight_cap()
 		}
 	}
 
+	/* a belt of carrying: +25% blessed, +12.5% uncursed, -25% cursed */
+	if (uarmb && uarmb->otyp == BELT_OF_CARRYING) {
+		if (uarmb->blessed) carrcap = (carrcap * 125L) / 100L;
+		else if (uarmb->cursed) carrcap = (carrcap * 75L) / 100L;
+		else carrcap = (carrcap * 1125L) / 1000L;
+	}
+
 	if (Levitation || Is_airlevel(&u.uz)    /* pugh@cornell */
 #ifdef STEED
 			|| (u.usteed && strongmonst(u.usteed->data))
@@ -2491,6 +2498,8 @@ inv_weight()
 			wt += otmp->owt;
 		otmp = otmp->nobj;
 	}
+	/* a worn belt of weight adds 500 to what you carry */
+	if (uarmb && uarmb->otyp == BELT_OF_WEIGHT) wt += 500;
 	wc = weight_cap();
 	return (wt - wc);
 }

@@ -95,6 +95,7 @@ struct objclass {
 #define ARM_BOOTS	4
 #define ARM_CLOAK	5
 #define ARM_SHIRT	6
+#define ARM_BELT	7
 #define ARM_SUIT	0
 
 	uchar	oc_oprop;		/* property (invis, &c.) conveyed */

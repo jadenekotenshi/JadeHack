@@ -3608,3 +3608,20 @@ Checked in wizard mode with temporary hooks in the build tree (removed afterward
 ## Release 1.1.4
 
 Version 1.1.4 (patch level 4). Since 1.1.3: seven more demon lords (Batch 375). The monster count goes from 564 to 571, so saves and bones from 1.1.3 and earlier do not load (the monster count is part of the save check); the save compatibility marker is unchanged (`0x01000400L`). The object count is unchanged at 505, so the OS/2 makefile needs no change. The data files and the utilities (including `util/dgn_comp`) must be rebuilt.
+
+## Batch 376: belts
+
+A new armor slot from dNetHack (`W_ARMB`, `uarmb`, `ARM_BELT`, `is_belt()`), worn and taken off through the ordinary armor commands, independent of cloaks and suits. Six objects after the boots in `objects.c`, 10 points of probability each (60 in all, taken from leather scale armor 85 to 65, banded armor 70 to 55, chain mail 66 to 56, steel cuirass 44 to 34 and scale armor 35 to 30), appearances shuffled among them:
+
+| Belt | Appearance | Material | Price | Effect |
+|---|---|---|---|---|
+| belt of power | segmented | iron | 50 | `acurr(A_STR)` is 125 |
+| belt of weakness | articulated | iron | 50 | strength 3, or 14 beside gauntlets of power or the Sword of Kas |
+| belt of carrying | braced | bone | 50 | `weight_cap()` x1.25 blessed, x1.125 uncursed, x0.75 cursed |
+| belt of weight | lumpy | metal | 30 | `inv_weight()` adds 500 while worn |
+| utility belt | bumpy | leather | 30 | `destroy_item()` skips scrolls, potions and wands from fire, cold and lightning; `water_damage()` skips carried ones |
+| kidney belt | wide | leather | 1 | AC 1, MC1, enchantable |
+
+Weakness and weight are cursed 9 times in 10; power, carrying and utility have the ordinary armor odds of a curse or a blessing but no enchantment; only the kidney belt takes the full armor enchantment roll, and `some_armor()` skips the other belts so a scroll of enchant armor or erosion never picks them. Wearing power or weakness identifies the belt; carrying and weight do when your encumbrance level changes (as with the ring of carrying). `break_armor()` drops a belt when you turn into something that breaks or slips out of armor. The belt is also handled in `destroy_arm()`, the destroy-armor scroll, disintegration, stealing, `remove_worn_item()`, lava burning, `wearing_armor()`, the `A`/`T` commands, `worn.c`, `u_init.c`, and `magic_negation()`/`find_ac()` for the kidney belt. "belt" is also a wishable range.
+
+Checked in wizard mode with temporary hooks in the build tree (removed afterwards): strength 11 to 125 with power, 3 with weakness and 14 with weakness plus gauntlets of power; carrying capacity 625 became 781 blessed, 703 uncursed and 468 cursed; the belt of weight added 500 and burdened the hero; a +3 kidney belt improved AC by 3 (less erosion); a worn utility belt kept 20 scrolls through 30 fire rolls and kept scrolls and potions through water damage, and the same pack went blank and diluted without it; over 3,000 generated belts of each kind the cursed shares were 12% (power, carrying, utility), 90% (weakness, weight) and 13% (kidney, with half of them enchanted); random armor came out 5.9% belts, evenly spread. An unworn cursed belt cannot be taken off, as expected.

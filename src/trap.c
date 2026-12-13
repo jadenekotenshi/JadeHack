@@ -3055,6 +3055,12 @@ register boolean force, here;
 
 		(void) snuff_lit(obj);
 
+		/* a worn utility belt keeps your scrolls, potions and wands dry */
+		if (carried(obj) && uarmb && uarmb->otyp == UTILITY_BELT &&
+		    (obj->oclass == SCROLL_CLASS || obj->oclass == POTION_CLASS ||
+		     obj->oclass == WAND_CLASS))
+			continue;
+
 		if(obj->otyp == CAN_OF_GREASE && obj->spe > 0) {
 			continue;
 		} else if(obj->greased) {
@@ -3138,7 +3144,7 @@ boolean *lostsome;
 		    if (!((obj->otyp == LOADSTONE && obj->cursed) ||
 			  obj == uamul || obj == uleft || obj == uright ||
 			  obj == ublindf || obj == uarm || obj == uarmc ||
-			  obj == uarmg || obj == uarmf ||
+			  obj == uarmg || obj == uarmf || obj == uarmb ||
 #ifdef TOURIST
 			  obj == uarmu ||
 #endif
@@ -4424,6 +4430,7 @@ lava_effects()
 					else if(obj == uarms) (void) Shield_off();
 					else if(obj == uarmg) (void) Gloves_off();
 					else if(obj == uarmf) (void) Boots_off();
+					else if(obj == uarmb) (void) Belt_off();
 #ifdef TOURIST
 					else if(obj == uarmu) setnotworn(obj);
 #endif

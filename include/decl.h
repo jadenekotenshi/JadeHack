@@ -264,7 +264,7 @@ E uchar monsyms[MAXMCLASSES];		/* current class symbols */
 
 #include "obj.h"
 E NEARDATA struct obj *invent,
-	*uarm, *uarmc, *uarmh, *uarms, *uarmg, *uarmf,
+	*uarm, *uarmc, *uarmh, *uarms, *uarmg, *uarmf, *uarmb,
 #ifdef TOURIST
 	*uarmu,				/* under-wear, so to speak */
 #endif

@@ -236,6 +236,8 @@ struct obj {
 			 objects[otmp->otyp].oc_armcat == ARM_CLOAK)
 #define is_shirt(otmp)	(otmp->oclass == ARMOR_CLASS && \
 			 objects[otmp->otyp].oc_armcat == ARM_SHIRT)
+#define is_belt(otmp)	(otmp->oclass == ARMOR_CLASS && \
+			 objects[otmp->otyp].oc_armcat == ARM_BELT)
 #define is_suit(otmp)	(otmp->oclass == ARMOR_CLASS && \
 			 objects[otmp->otyp].oc_armcat == ARM_SUIT)
 #define is_elven_armor(otmp)	((otmp)->otyp == ELVEN_LEATHER_HELM\

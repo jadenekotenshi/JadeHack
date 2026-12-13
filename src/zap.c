@@ -3571,6 +3571,7 @@ xchar sx, sy;
 #ifdef TOURIST
 				if (uarmu) (void) destroy_arm(uarmu);
 #endif
+				if (uarmb) (void) destroy_arm(uarmb);
 			}
 	    } else if (nonliving(youmonst.data) || is_demon(youmonst.data)) {
 			shieldeff(sx, sy);
@@ -4346,6 +4347,12 @@ register int osym, dmgtyp, dmgstr;
 		(dmgtyp == AD_FIRE || dmgtyp == AD_COLD || dmgtyp == AD_ELEC))
 	    protected = TRUE;
 	if (protected && rn2(10)) return;
+	/* a worn utility belt keeps scrolls, potions and wands safe from fire,
+	   cold and lightning */
+	if (uarmb && uarmb->otyp == UTILITY_BELT &&
+		(osym == SCROLL_CLASS || osym == POTION_CLASS || osym == WAND_CLASS) &&
+		(dmgtyp == AD_FIRE || dmgtyp == AD_COLD || dmgtyp == AD_ELEC))
+	    return;
 	if (dmgstr < 0) pct = 33;
 	else {
 	    pct = (dmgstr * 3) / 2;

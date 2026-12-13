@@ -34,7 +34,7 @@ static NEARDATA const char c_armor[]  = "armor",
 			   c_that_[]  = "that";
 
 static NEARDATA const long takeoff_order[] = { WORN_BLINDF, W_WEP,
-	WORN_SHIELD, WORN_GLOVES, LEFT_RING, RIGHT_RING, WORN_CLOAK,
+	WORN_SHIELD, WORN_GLOVES, LEFT_RING, RIGHT_RING, WORN_BELT, WORN_CLOAK,
 	WORN_HELMET, WORN_AMUL, WORN_ARMOR,
 #ifdef TOURIST
 	WORN_SHIRT,
@@ -48,6 +48,7 @@ STATIC_DCL int NDECL(Cloak_on);
 STATIC_PTR int NDECL(Helmet_on);
 STATIC_PTR int NDECL(Gloves_on);
 STATIC_PTR int NDECL(Shield_on);
+STATIC_PTR int NDECL(Belt_on);
 #ifdef TOURIST
 STATIC_PTR int NDECL(Shirt_on);
 #endif
@@ -644,6 +645,71 @@ Shield_off()
 
 	setworn((struct obj *)0, W_ARMS);
 	return 0;
+}
+
+/* belts (from dNetHack): power and weakness set your strength (see acurr()),
+   carrying and weight change how much you can carry (see weight_cap() and
+   inv_weight()); the utility belt works through destroy_item() and
+   water_damage(), the kidney belt through find_ac() and magic_negation() */
+STATIC_PTR
+int
+Belt_on()
+{
+    switch (uarmb->otyp) {
+	case BELT_OF_POWER:
+	case BELT_OF_WEAKNESS:
+		/* the strength change is plain to see */
+		makeknown(uarmb->otyp);
+		uarmb->known = 1;
+		flags.botl = 1;
+		(void) encumber_msg();
+		update_inventory();
+		break;
+	case BELT_OF_CARRYING:
+	case BELT_OF_WEIGHT:
+		/* you learn which it is if your encumbrance level changes */
+		flags.botl = 1;
+		(void) encumber_msg();
+		if (encumber_changed) {
+		    makeknown(uarmb->otyp);
+		    uarmb->known = 1;
+		    update_inventory();
+		}
+		break;
+	case UTILITY_BELT:
+	case KIDNEY_BELT:
+		break;
+	default: impossible(unknown_type, "belt", uarmb->otyp);
+    }
+    return 0;
+}
+
+int
+Belt_off()
+{
+    int otyp = uarmb->otyp;
+
+    takeoff_mask &= ~W_ARMB;
+    setworn((struct obj *)0, W_ARMB);
+    switch (otyp) {
+	case BELT_OF_POWER:
+	case BELT_OF_WEAKNESS:
+		makeknown(otyp);
+		flags.botl = 1;
+		(void) encumber_msg();
+		break;
+	case BELT_OF_CARRYING:
+	case BELT_OF_WEIGHT:
+		flags.botl = 1;
+		(void) encumber_msg();
+		if (encumber_changed) makeknown(otyp);
+		break;
+	case UTILITY_BELT:
+	case KIDNEY_BELT:
+		break;
+	default: impossible(unknown_type, "belt", otyp);
+    }
+    return 0;
 }
 
 #ifdef TOURIST
@@ -1324,6 +1390,7 @@ set_wear()
 	if (uarmg) (void) Gloves_on();
 	if (uarmh) (void) Helmet_on();
 	if (uarms) (void) Shield_on();
+	if (uarmb) (void) Belt_on();
 }
 
 /* check whether the target object is currently being put on (or taken off) */
@@ -1358,6 +1425,8 @@ register struct obj *otmp;
     else if (otmp == uarms)
 	result = (afternmv == Shield_on || afternmv == Shield_off ||
 		  what == WORN_SHIELD);
+    else if (otmp == uarmb)
+	result = (what == WORN_BELT);
 
     return result;
 }
@@ -1393,6 +1462,7 @@ dotakeoff()
 	MOREARM(uarms);
 	MOREARM(uarmg);
 	MOREARM(uarmf);
+	MOREARM(uarmb);
 	if (uarmc) {
 		armorpieces++;
 		otmp = uarmc;
@@ -1459,7 +1529,7 @@ doremring()
 
 	if(!Accessories) {
 		pline("Not wearing any accessories.%s", (iflags.cmdassist &&
-			    (uarm || uarmc ||
+			    (uarm || uarmc || uarmb ||
 #ifdef TOURIST
 			     uarmu ||
 #endif
@@ -1560,6 +1630,8 @@ register struct obj *otmp;
 			(void) Cloak_off();
 		else if(is_shield(otmp))
 			(void) Shield_off();
+		else if(is_belt(otmp))
+			(void) Belt_off();
 		else setworn((struct obj *)0, otmp->owornmask & W_ARMOR);
 		off_msg(otmp);
 	}
@@ -1702,6 +1774,12 @@ boolean noisy;
 	} else
 	    *mask = W_ARMU;
 #endif
+    } else if (is_belt(otmp)) {
+	if (uarmb) {
+	    if (noisy) already_wearing(an("belt"));
+	    err++;
+	} else
+	    *mask = W_ARMB;
     } else if (is_cloak(otmp)) {
 	if (uarmc) {
 	    if (noisy) already_wearing(an(cloak_simple_name(uarmc)));
@@ -1791,6 +1869,7 @@ dowear()
 	} else {
 		if(is_cloak(otmp)) (void) Cloak_on();
 		if (is_shield(otmp)) (void) Shield_on();
+		if (is_belt(otmp)) (void) Belt_on();
 #ifdef TOURIST
 		if (is_shirt(otmp)) (void) Shirt_on();
 #endif
@@ -2115,6 +2194,8 @@ find_ac()
 #ifdef TOURIST
 	if(uarmu) uac -= ARM_BONUS(uarmu);
 #endif
+	/* only the kidney belt is armor in the proper sense */
+	if(uarmb && uarmb->otyp == KIDNEY_BELT) uac -= ARM_BONUS(uarmb);
 	if(uleft && uleft->otyp == RIN_PROTECTION) uac -= uleft->spe;
 	if(uright && uright->otyp == RIN_PROTECTION) uac -= uright->spe;
 	if (HProtection & INTRINSIC) uac -= u.ublessed;
@@ -2218,6 +2299,9 @@ struct monst *victim;
 	if(otmp && (!otmph || !rn2(4))) otmph = otmp;
 	otmp = (victim == &youmonst) ? uarms : which_armor(victim, W_ARMS);
 	if(otmp && (!otmph || !rn2(4))) otmph = otmp;
+	/* only the kidney belt can be enchanted or eroded like armor */
+	otmp = (victim == &youmonst) ? uarmb : which_armor(victim, W_ARMB);
+	if(otmp && otmp->otyp == KIDNEY_BELT && (!otmph || !rn2(4))) otmph = otmp;
 	return(otmph);
 }
 
@@ -2366,6 +2450,7 @@ register struct obj *otmp;
 	else if(otmp == uarmg) takeoff_mask |= WORN_GLOVES;
 	else if(otmp == uarmh) takeoff_mask |= WORN_HELMET;
 	else if(otmp == uarms) takeoff_mask |= WORN_SHIELD;
+	else if(otmp == uarmb) takeoff_mask |= WORN_BELT;
 #ifdef TOURIST
 	else if(otmp == uarmu) takeoff_mask |= WORN_SHIRT;
 #endif
@@ -2422,6 +2507,9 @@ do_takeoff()
 	} else if (taking_off == WORN_SHIELD) {
 	  otmp = uarms;
 	  if(!cursed(otmp)) (void) Shield_off();
+	} else if (taking_off == WORN_BELT) {
+	  otmp = uarmb;
+	  if(!cursed(otmp)) (void) Belt_off();
 #ifdef TOURIST
 	} else if (taking_off == WORN_SHIRT) {
 	  otmp = uarmu;
@@ -2500,6 +2588,8 @@ take_off()
 	  otmp = uarmh;
 	} else if (taking_off == WORN_SHIELD) {
 	  otmp = uarms;
+	} else if (taking_off == WORN_BELT) {
+	  otmp = uarmb;
 #ifdef TOURIST
 	} else if (taking_off == WORN_SHIRT) {
 	  otmp = uarmu;
@@ -2680,6 +2770,10 @@ register struct obj *atmp;
 		if (donning(otmp)) cancel_don();
 		Your("shield crumbles away!");
 		(void) Shield_off();
+		useup(otmp);
+	} else if (DESTROY_ARM(uarmb)) {
+		Your("belt crumbles away!");
+		(void) Belt_off();
 		useup(otmp);
 	} else {
 		return 0;		/* could not destroy anything */

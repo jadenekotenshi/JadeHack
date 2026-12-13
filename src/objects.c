@@ -364,6 +364,8 @@ BOW("crossbow", (char *)0,		  1, 45, 50, 40, 0, WOOD, P_CROSSBOW, HI_WOOD),
 	ARMOR(name,desc,kn,mgc,0,power,prob,delay,wt,cost,ac,can,ARM_GLOVES,metal,c)
 #define BOOTS(name,desc,kn,mgc,power,prob,delay,wt,cost,ac,can,metal,c) \
 	ARMOR(name,desc,kn,mgc,0,power,prob,delay,wt,cost,ac,can,ARM_BOOTS,metal,c)
+#define BELT(name,desc,mgc,prob,cost,ac,can,metal) \
+	ARMOR(name,desc,0,mgc,0,0,prob,0,15,cost,ac,can,ARM_BELT,metal,HI_LEATHER)
 
 /* helmets */
 HELM("elven leather helm", "leather hat",
@@ -463,7 +465,7 @@ DRGN_ARMR("amethyst dragon scales", 0, HALF_SPDAM,        700, 7, CLR_MAGENTA),
 #undef DRGN_ARMR
 
 ARMOR("steel cuirass", (char *)0,
-	1, 0, 1, 0,	44, 5, 350, 300,  2, 1, ARM_SUIT, IRON, HI_METAL),
+	1, 0, 1, 0,	34, 5, 350, 300,  2, 1, ARM_SUIT, IRON, HI_METAL),
 ARMOR("crystal cuirass", (char *)0,
 	1, 0, 1, 0,	22, 5, 150, 820,  2, 3, ARM_SUIT, GEMSTONE, CLR_WHITE),
 #ifdef TOURIST
@@ -476,7 +478,7 @@ ARMOR("bronze cuirass", (char *)0,
 ARMOR("brigandine", (char *)0,
 	1, 0, 1, 0,	70, 5, 250, 200,  4, 1, ARM_SUIT, LEATHER, HI_LEATHER),
 ARMOR("banded armor", (char *)0,
-	1, 0, 1, 0,	70, 5, 300, 100,  4, 0, ARM_SUIT, IRON, HI_METAL),
+	1, 0, 1, 0,	55, 5, 300, 100,  4, 0, ARM_SUIT, IRON, HI_METAL),
 ARMOR("dwarvish mithril-coat", (char *)0,
 	1, 0, 0, 0,	15, 1, 150, 240,  4, 2, ARM_SUIT, MITHRIL, HI_METAL),
 ARMOR("elven mithril-coat", (char *)0,
@@ -484,13 +486,13 @@ ARMOR("elven mithril-coat", (char *)0,
 ARMOR("gnomish suit", "little blue vest",
 	0, 0, 0, 0,	12, 0, 50,  10,  8, 1, ARM_SUIT, CLOTH, CLR_BLUE),
 ARMOR("chain mail", (char *)0,
-	1, 0, 0, 0,	66, 5, 200,  75,  5, 1, ARM_SUIT, IRON, HI_METAL),
+	1, 0, 0, 0,	56, 5, 200,  75,  5, 1, ARM_SUIT, IRON, HI_METAL),
 ARMOR("orcish chain mail", "crude chain mail",
 	0, 0, 0, 0,	50, 5, 200,  75,  6, 1, ARM_SUIT, IRON, CLR_BLACK),
 ARMOR("scale armor", (char *)0,
-	1, 0, 0, 0,	35, 5, 150,  45,  6, 0, ARM_SUIT, IRON, HI_METAL),
+	1, 0, 0, 0,	30, 5, 150,  45,  6, 0, ARM_SUIT, IRON, HI_METAL),
 ARMOR("leather scale armor", (char *)0,
-	1, 0, 0, 0,	85, 3, 100,  35,  7, 1, ARM_SUIT, LEATHER, HI_LEATHER),
+	1, 0, 0, 0,	65, 3, 100,  35,  7, 1, ARM_SUIT, LEATHER, HI_LEATHER),
 ARMOR("buffcoat", (char *)0,
 	1, 0, 0, 0,	20, 5, 100,  25,  7, 0, ARM_SUIT, LEATHER, HI_LEATHER),
 ARMOR("orcish gambeson", "crude gambeson",
@@ -649,6 +651,16 @@ BOOTS("levitation boots", "snow boots",
    wounded legs */
 BOOTS("boots of shielding", "crystal boots",
 		0, 1,  0,		12, 2, 20, 100,  8, 0, GEMSTONE, HI_GLASS),
+/* belts (from dNetHack): their own slot, worn with W like any armor.  They
+   take 60 points of armor probability from the plain body armors above.
+   Only the kidney belt has an armor class or can be enchanted. */
+BELT("belt of power", "segmented belt",   1, 10,  50, 10, 0, IRON),
+BELT("belt of weakness", "articulated belt", 1, 10,  50, 10, 0, IRON),
+BELT("belt of carrying", "braced belt",   1, 10,  50, 10, 0, BONE),
+BELT("belt of weight", "lumpy belt",      1, 10,  30, 10, 0, METAL),
+BELT("utility belt", "bumpy belt",        0, 10,  30, 10, 0, LEATHER),
+BELT("kidney belt", "wide belt",          0, 10,   1,  9, 1, LEATHER),
+#undef BELT
 #undef HELM
 #undef CLOAK
 #undef SHIELD

@@ -651,6 +651,22 @@ boolean artif;
 		blessorcurse(otmp, 17);
 		break;
 	case ARMOR_CLASS:
+		/* belts: only the kidney belt is enchanted like other armor.
+		   Weakness and weight are cursed nine times in ten; the rest
+		   have the usual odds of being cursed or blessed. */
+		if (is_belt(otmp) && otmp->otyp != KIDNEY_BELT) {
+		    if (otmp->otyp == BELT_OF_WEAKNESS || otmp->otyp == BELT_OF_WEIGHT) {
+			if (rn2(10)) curse(otmp);
+			else blessorcurse(otmp, 10);
+		    } else if (rn2(10) && !rn2(11))
+			curse(otmp);
+		    else if (!rn2(10))
+			otmp->blessed = rn2(2);
+		    else
+			blessorcurse(otmp, 10);
+		    if (is_damageable(otmp) && !rn2(10)) otmp->oeroded = rn2(2)+1;
+		    break;
+		}
 		if(rn2(10) && (otmp->otyp == FUMBLE_BOOTS ||
 		   otmp->otyp == LEVITATION_BOOTS ||
 		   otmp->otyp == HELM_OF_OPPOSITE_ALIGNMENT ||

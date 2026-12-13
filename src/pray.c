@@ -240,6 +240,8 @@ worst_cursed_item()
 	otmp = uarmh;
     } else if (uarmf && uarmf->cursed) {		/* boots */
 	otmp = uarmf;
+    } else if (uarmb && uarmb->cursed) {		/* belt */
+	otmp = uarmb;
 #ifdef TOURIST
     } else if (uarmu && uarmu->cursed) {		/* shirt */
 	otmp = uarmu;
@@ -529,6 +531,8 @@ aligntyp resp_god;
 #ifdef TOURIST
 	    if (uarmu && !uarm && !uarmc) (void) destroy_arm(uarmu);
 #endif
+	    if (uarmb && !(EDisint_resistance & W_ARMB))
+		(void) destroy_arm(uarmb);
 	    if (how_resistant(DISINT_RES) < 100)
 			fry_by_god(resp_god);
 	    else {

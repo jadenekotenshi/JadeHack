@@ -635,6 +635,13 @@ break_armor()
 	}
 #endif
     }
+    /* a belt cannot stay on a body this shape either */
+    if ((otmp = uarmb) != 0 && (breakarm(youmonst.data) || sliparm(youmonst.data))) {
+	if (donning(otmp)) cancel_don();
+	Your("belt falls to the %s!", surface(u.ux, u.uy));
+	(void) Belt_off();
+	dropx(otmp);
+    }
     if (has_horns(youmonst.data)) {
 	if ((otmp = uarmh) != 0) {
 	    if (is_flimsy(otmp) && !donning(otmp)) {

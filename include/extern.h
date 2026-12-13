@@ -414,6 +414,7 @@ E int NDECL(Cloak_off);
 E int NDECL(Shield_off);
 #ifdef TOURIST
 E int NDECL(Shirt_off);
+E int NDECL(Belt_off);
 #endif
 E void NDECL(Amulet_off);
 E void FDECL(Ring_on, (struct obj *));

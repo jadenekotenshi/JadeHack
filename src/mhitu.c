@@ -974,6 +974,9 @@ struct monst *mon;
 	armor = (mon == &youmonst) ? uarms : which_armor(mon, W_ARMS);
 	if (armor && armpro < objects[armor->otyp].a_can)
 	    armpro = objects[armor->otyp].a_can;
+	armor = (mon == &youmonst) ? uarmb : which_armor(mon, W_ARMB);
+	if (armor && armpro < objects[armor->otyp].a_can)
+	    armpro = objects[armor->otyp].a_can;
 
 #ifdef STEED
 	/* this one is really a stretch... */
