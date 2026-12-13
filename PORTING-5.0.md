@@ -3719,3 +3719,7 @@ Not done from the list: the ice cavern special room, "item carried by a monster"
 ## Batch 383
 
 **The Longbow of Diana's endless quiver.** While the Longbow of Diana is wielded, shooting an arrow from the quiver fires a copy and leaves the quiver as it was: the quiver is a pattern, and even a single arrow supports a volley of the full multishot. The copy always spends itself: it breaks on a hit, and one that misses or falls short simply fades, so no highly enchanted arrows can be farmed. The invoke (creating arrows) is unchanged. (`src/dothrow.c`; new object bit `ocopy`.) Arrows fired from any other bow behave as before.
+
+## Release 1.4.0
+
+Version 1.4.0 (`VERSION_MINOR` 4, `PATCHLEVEL` 0). Since 1.3.1: the YANI batches 380 to 383. Monster and item rules (vampire hit-point bites, piercers against golems, horns, sandestins, balrog fire); the atlatl, bodkin arrow, thermal shirt, greatsword and the staff looks; boomerangs that keep flying; potions, scrolls, food, spells and role tweaks; red-hot iron floor, mud and hedges; Mephistopheles' fortress and the new behaviour of the demon lords; crysknife and ring-charging rules; and an endless, self-spending quiver for the Longbow of Diana. The object count goes from 519 to 521 and the dungeon file changed, so saves and bones from 1.3.1 do not load.
