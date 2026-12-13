@@ -508,6 +508,9 @@ MONSTER:('&',"Asmodeus"),(12,07) {
   OBJECT:('/',"cold")
   OBJECT:('/',"fire")
 }
+# Abigor, the knight of Hell, and Buer, the physician, each stay half the time
+MONSTER[50%]:('&',"Abigor"),(10,06)
+MONSTER[50%]:('&',"Buer"),(08,08)
 # Some random weapons and armor.
 OBJECT:'[',random
 OBJECT:'[',random
@@ -593,6 +596,8 @@ NON_DIGGABLE:(00,00,46,12)
 STAIR:(44,06),down
 # The fellow in residence
 MONSTER:('&',"Baalzebub"),(35,06)
+# Agares, who rides a crocodile, attends him half the time
+MONSTER[50%]:('&',"Agares"),(30,06)
 # Some random weapons and armor.
 OBJECT:'[',random
 OBJECT:'[',random
@@ -677,6 +682,8 @@ MONSTER:('&',"Dispater"),(46,09) {
   OBJECT:'/'
   OBJECT:'='
 }
+# Focalor, drowner of ships and master of the winds, is in the court half the time
+MONSTER[50%]:('&',"Focalor"),(40,09)
 # his court
 MONSTER:('&',"pit fiend"),(44,08)
 MONSTER:('&',"ice devil"),(43,10)
@@ -1047,6 +1054,8 @@ MONSTER:('&',"Geryon"),(47,09) {
   OBJECT:('/',"cold")
   OBJECT:'='
 }
+# Belial, the worthless, is in the hall half the time
+MONSTER[50%]:('&',"Belial"),(45,08)
 # the court
 MONSTER:('&',"ice devil"),(44,07)
 MONSTER:('&',"ice devil"),(44,11)

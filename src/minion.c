@@ -334,9 +334,24 @@ aligntyp atyp;
 
 	*/
 
-	if (!(mvitals[PM_YEENOGHU].mvflags & G_GONE) && 
-			(atyp == A_NONE || sgn(mons[PM_YEENOGHU].maligntyp) == sgn(atyp))) {
-		return PM_YEENOGHU;
+	/* Yeenoghu, Amdusias and Arioch can be summoned (the other lords are
+	   only found in Gehennom); pick one that is still around and of the
+	   right alignment */
+	{
+	    static const int summonable[] = {
+		PM_YEENOGHU, PM_AMDUSIAS, PM_ARIOCH
+	    };
+	    int i, n = 0, pick = NON_PM;
+
+	    for (i = 0; i < SIZE(summonable); i++) {
+		int pm = summonable[i];
+
+		if (!(mvitals[pm].mvflags & G_GONE) &&
+			(atyp == A_NONE || sgn(mons[pm].maligntyp) == sgn(atyp))
+			&& !rn2(++n))
+		    pick = pm;
+	    }
+	    if (pick != NON_PM) return pick;
 	}
 
 	return(ndemon(atyp));	/* launch the dingus! */

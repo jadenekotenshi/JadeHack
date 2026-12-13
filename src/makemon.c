@@ -755,6 +755,25 @@ register struct monst *mtmp;
 		    case PM_YEENOGHU:
 			(void)mongets(mtmp, FLAIL);
 			break;
+		    case PM_ARIOCH:
+			(void)mongets(mtmp, BROADSWORD);
+			break;
+		    case PM_BELIAL:
+			(void)mongets(mtmp, WAN_FIRE);
+			break;
+		    case PM_FOCALOR:
+			(void)mongets(mtmp, WAN_COLD);
+			break;
+		    case PM_AGARES:
+			(void)mongets(mtmp, SCIMITAR);
+			break;
+		    case PM_ABIGOR:
+			(void)mongets(mtmp, LANCE);
+			(void)mongets(mtmp, LONG_SWORD);
+			break;
+		    case PM_BUER:
+			(void)mongets(mtmp, POT_EXTRA_HEALING);
+			break;
 		}
 		/* prevent djinnis and mail daemons from leaving objects when
 		 * they vanish

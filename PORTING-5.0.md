@@ -3586,3 +3586,21 @@ Vlad is a pushover, so rather than make him stronger the Candelabrum of Invocati
 ## Release 1.1.3
 
 Version 1.1.3 (patch level 3). Since 1.1.2: lairs for Yeenoghu, Geryon and Demogorgon with Gehennom lengthened to 21 to 24 levels (Batch 373), and the Candelabrum of Invocation can be held by a demon or the gugs instead of Vlad (Batch 374). The save compatibility marker is unchanged (`0x01000400L`): no saved structure changed size, so saves and bones from 1.0.4 on still load; a game begun before this version keeps its own dungeon layout and Vlad holds the Candelabrum in it. The object count is unchanged at 505, so the OS/2 makefile needs no change beyond the three new level files already listed.
+
+## Batch 375: seven more demon lords
+
+Seven new unique demon lords follow Yeenoghu in `monst.c` (all `G_HELL|G_NOCORPSE|G_NOGEN|G_UNIQ`, `M2_LORD`, chaotic, `M3_WANTSAMUL`, hostile, no sickness attack, `MR_FIRE|MR_POISON` plus their own element). The order after Yeenoghu does not matter to the prince range (Orcus to Demogorgon is unchanged).
+
+| Lord | Level, speed, AC, MR | Attacks | Notes |
+|---|---|---|---|
+| Amdusias | 52, 15, -5, 75 | butt 3d10, kick 2d10, electric breath 6d6, spell 3d6 | flies, neighs, yellow; fire/shock/poison resistant |
+| Arioch | 54, 12, -6, 80 | weapon 4d8 twice, claw 2d8 drain life | broadsword; flies, magenta |
+| Belial | 51, 12, -6, 75 | weapon 3d8, fire claw 3d6, fire breath 6d6, spell 3d6 | wand of fire; flies, orange |
+| Focalor | 51, 14, -4, 70 | claw 3d8, hug 2d8 (drowning), cold breath 6d6, bite 2d8 | wand of cold; swims, flies, blue; cold/poison resistant |
+| Agares | 50, 12, -4, 70 | weapon 3d8, bite 3d6, claw 2d8, spell 3d6 | scimitar; swims, brown |
+| Abigor | 53, 18, -6, 80 | weapon 4d8, weapon 3d8, kick 2d8, clerical spell 3d6 | lance and long sword; flies |
+| Buer | 50, 15, -4, 65 | claw 3d8, kick 2d8 twice, clerical spell 3d8 | potion of extra healing; regenerates, green |
+
+Every lord is level 50 or above on purpose: `makemon()` gives a monster over level 49 a fixed 2 x (level - 6) hit points, and a first version with Focalor, Agares and Buer at levels 47 to 49 gave them 244 to 264 hit points (against 88 to 100 for the rest). **Placement** (`dat/gehennom.des`, using the `MONSTER[50%]` form): Belial in Geryon's hall (also in `util/gendemons.py`, which generates that level), Focalor in Dispater's court, Agares in Baalzebub's lair, Abigor and Buer (independently) in Asmodeus's great room. **Summoning:** `dlord()` (`minion.c`) now picks at random among the lords that are still around and of the right alignment out of Yeenoghu, Amdusias and Arioch (it was Yeenoghu or nothing), so a lord gating in another lord, or a chaotic sacrifice altar, can call any of the three; a lawful or neutral call is still answered by an ordinary demon. The other four are never made by `dlord()`. Encyclopedia entries added to `dat/data.base`. The monster numbers after Yeenoghu move up by seven (571 monsters), so old saves and bones are not compatible and the data files and utilities must be rebuilt. No tile pictures were made, as for the phytosaur.
+
+Checked in wizard mode with temporary hooks in the build tree (removed afterwards): all seven made without trouble with 88 to 96 hit points; 3,000 calls of `dlord()` gave Yeenoghu 992, Amdusias 977 and Arioch 1,031 (chaotic callers 972, 1,029 and 999; lawful callers always an ordinary demon); the 50% placements came out at 5 of 8 for Belial, Abigor and Buer, 9 of 12 for Focalor and 5 of 7 for Agares, each Asmodeus lord appearing independently; and each lord made next to a hero attacked with the attacks above. The `use`, `items` and `corpse` stress tests survived.

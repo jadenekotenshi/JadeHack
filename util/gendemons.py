@@ -371,6 +371,8 @@ def build_geryon():
     L.w("  OBJECT:('/',\"cold\")")
     L.w("  OBJECT:'='")
     L.w('}')
+    L.w('# Belial, the worthless, is in the hall half the time')
+    L.w('MONSTER[50%]:(\'&\',"Belial"),(45,08)')
     L.w('# the court')
     for (x, y) in [(44, 7), (44, 11), (41, 8), (41, 10)]:
         L.mon('&', 'ice devil', x, y)
