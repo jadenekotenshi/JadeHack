@@ -70,6 +70,23 @@ seconds.  About JadeHack, in the application menu, shows it again.
 4.2's compiler and frameworks lack (it is StepHack's lint, adapted).  Run it
 after changing any of these files.
 
+## The status lines and the map's scroll bars
+
+The status lines are drawn from the same `bot()` calls as the tty's, piece by
+piece at their columns, so the second line shows the dungeon level, gold, HP,
+Pw, AC and so on; with `statuscolors` on (the default) the pieces are coloured
+and styled by the `hpcolor`, `pwcolor` and `statuscolor` rules in the options
+file (`status_color_hook` in `botl.c` hands the colour to the port in place of
+the terminal escape sequences).
+
+When the map is bigger than the window, scroll bars appear in the NeXT
+arrangement: the vertical one on the left, the horizontal one along the
+bottom, the arrows of each at the corner where they meet.  Click an arrow to
+move one cell (hold to repeat), click in the groove to move a page, or drag the
+knob.  The map still follows the hero when they walk out of view.  On OPENSTEP
+the default window is 150 points narrower than the screen, so it does not
+cover the dock.
+
 ## The inventory pane and the window
 
 A new game shows a permanent inventory pane down the right-hand side, built

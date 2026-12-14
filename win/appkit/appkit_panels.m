@@ -97,6 +97,8 @@ NSScrollView *pn_text_scroll(NSRect frame, NSTextView **tv, BOOL wrap)
 	[text setHorizontallyResizable:NO];
 	[text setAutoresizingMask:NSViewWidthSizable];
 	[[text textContainer] setWidthTracksTextView:YES];
+	[[text textContainer] setContainerSize:
+	    NSMakeSize([[scroll contentView] frame].size.width, 1.0e7)];
     } else {
 	[text setHorizontallyResizable:YES];
 	[text setAutoresizingMask:NSViewNotSizable];

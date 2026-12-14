@@ -30,6 +30,8 @@
 #define AK_KEYDOWN       NSKeyDown
 #define AK_LEFTDOWN      NSLeftMouseDown
 #define AK_RIGHTDOWN     NSRightMouseDown
+#define AK_LEFTDRAG      NSLeftMouseDragged
+#define AK_LEFTUP        NSLeftMouseUp
 #define AK_FLAG_SHIFT    NSShiftKeyMask
 #define AK_FLAG_CTRL     NSControlKeyMask
 #define AK_FLAG_ALT      NSAlternateKeyMask
@@ -40,6 +42,8 @@
 #define AK_KEYDOWN       NSEventTypeKeyDown
 #define AK_LEFTDOWN      NSEventTypeLeftMouseDown
 #define AK_RIGHTDOWN     NSEventTypeRightMouseDown
+#define AK_LEFTDRAG      NSEventTypeLeftMouseDragged
+#define AK_LEFTUP        NSEventTypeLeftMouseUp
 #define AK_FLAG_SHIFT    NSEventModifierFlagShift
 #define AK_FLAG_CTRL     NSEventModifierFlagControl
 #define AK_FLAG_ALT      NSEventModifierFlagOption
@@ -484,6 +488,20 @@ int ui_next_event(struct ui_event *ev, int timeout_ms)
 	    ev->y = (int)(vb.size.height - wp.y);
 	    ev->button = ([e type] == AK_RIGHTDOWN
 			  || ([e modifierFlags] & AK_FLAG_CTRL)) ? 2 : 1;
+	    result = 1; done = 1;
+	} else if (([e type] == AK_LEFTDRAG || [e type] == AK_LEFTUP)
+		   && [e window] == akwin) {
+	    /* the map's scroll bars follow the mouse with these */
+	    NSPoint wp;
+	    NSRect vb;
+
+	    wp = [e locationInWindow];
+	    vb = [akview bounds];
+	    memset(ev, 0, sizeof *ev);
+	    ev->type = ([e type] == AK_LEFTDRAG) ? UIEV_DRAG : UIEV_RELEASE;
+	    ev->x = (int)wp.x;
+	    ev->y = (int)(vb.size.height - wp.y);
+	    ev->button = 1;
 	    result = 1; done = 1;
 	} else {
 	    [NSApp sendEvent:e];

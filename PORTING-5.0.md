@@ -3797,3 +3797,7 @@ Version 1.7.0 (`VERSION_MINOR` 7, `PATCHLEVEL` 0). Since 1.6.0: the AppKit inter
 ## Release 1.7.1
 
 Version 1.7.1 (`VERSION_MINOR` 7, `PATCHLEVEL` 1). Since 1.7.0: OPENSTEP build fixes for the AppKit interface's new windows (`dumplog/` is listed with `ls` because OPENSTEP's headers lack `DIR`, and the start-up directory is found with `getwd` where there is no `getcwd`). Because the version marker changed, saves and bones from 1.7.0 do not load.
+
+## Batch 393
+
+**AppKit: status line, scroll bars, window width, help wrap.** The second status line was drawn from the last piece `bot2()` wrote: with `STATUS_COLORS` it puts each piece at its column with `curs()` and `putstr()`, and the port ignored the column, and `apply_color_option()` drops pieces that start past `CO`, which is 0 with no terminal. The port now keeps the text and colour of each character, writes at the cursor column as the tty does, sets `CO` to a wide value, and takes the colour from a new `status_color_hook` in `botl.c` (so `statuscolors`, `hpcolor`, `pwcolor` and `statuscolor` apply). The map gets NeXT-style scroll bars (vertical on the left, horizontal at the bottom, arrows at the corner) when it does not fit, using new drag and release events from `appkit_ui.m`. The default window leaves 150 points for the dock on NeXT. The Help window wraps its text.

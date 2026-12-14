@@ -44,6 +44,10 @@ extern const struct percent_color_option *hp_colors;
 extern const struct percent_color_option *pw_colors;
 extern const struct text_color_option *text_colors;
 
+/* a window port that draws its own status line (appkit) sets this, and gets
+   the colour and attribute bits in place of the terminal escape sequences */
+void FDECL((*status_color_hook), (int,int)) = 0;
+
 struct color_option
 text_color_of(text, color_options)
 const char *text;
@@ -78,6 +82,10 @@ start_color_option(color_option)
 struct color_option color_option;
 {
 	int i;
+	if (status_color_hook) {
+		(*status_color_hook)(color_option.color, color_option.attr_bits);
+		return;
+	}
 	if (color_option.color != NO_COLOR)
 		term_start_color(color_option.color);
 	for (i = 0; (1 << i) <= color_option.attr_bits; ++i)
@@ -90,6 +98,10 @@ end_color_option(color_option)
 struct color_option color_option;
 {
 	int i;
+	if (status_color_hook) {
+		(*status_color_hook)(NO_COLOR, 0);
+		return;
+	}
 	if (color_option.color != NO_COLOR)
 		term_end_color();
 	for (i = 0; (1 << i) <= color_option.attr_bits; ++i)

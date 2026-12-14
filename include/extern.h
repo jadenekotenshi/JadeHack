@@ -141,6 +141,7 @@ E void FDECL(savebones, (struct obj *));
 E int NDECL(getbones);
 
 /* ### botl.c ### */
+E void FDECL((*status_color_hook), (int,int));
 
 E int FDECL(xlev_to_rank, (int));
 E int FDECL(ninja_rank, (int));

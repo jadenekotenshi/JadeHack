@@ -86,7 +86,7 @@ static AKHelp *helpWindow = nil;
     [status setAutoresizingMask:NSViewMinYMargin];
     [v addSubview:status];
 
-    scroll = pn_text_scroll(NSMakeRect(12, 12, HELP_W - 24, HELP_H - 54), &text, NO);
+    scroll = pn_text_scroll(NSMakeRect(12, 12, HELP_W - 24, HELP_H - 54), &text, YES);
     [v addSubview:scroll];
     [window center];
 }
