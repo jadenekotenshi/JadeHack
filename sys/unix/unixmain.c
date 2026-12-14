@@ -88,7 +88,9 @@ char *argv[];
 	hackpid = getpid();
 	(void) umask(0777 & ~FCMASK);
 
-#ifdef APPKIT_GRAPHICS
+/* Only the macOS app is ever started from a Finder bundle (OPENSTEP's
+   libc has no setenv, and appkit_launch_dir() is always null there). */
+#if defined(APPKIT_GRAPHICS) && !(defined(__NeXT__) && !defined(__APPLE__))
 	{
 	    /* started from a Finder .app: play in ~/Library/Application Support */
 	    extern const char *appkit_launch_dir(void);
