@@ -119,6 +119,48 @@ static NSColor *rgbcolor(unsigned rgb)
 }
 @end
 
+/* the About window: the same picture as the start-up splash, in a view of its own */
+@interface AKSplashView : NSView
+@end
+
+@implementation AKSplashView
+- (BOOL)isOpaque { return YES; }
+- (void)drawRect:(NSRect)r
+{
+    NSRect b = [self bounds];
+    curH = (int)b.size.height;
+    dx0 = (int)r.origin.x - 1;
+    dx1 = (int)(r.origin.x + r.size.width) + 2;
+    dy0 = curH - (int)(r.origin.y + r.size.height) - 1;
+    dy1 = curH - (int)r.origin.y + 2;
+    painting = 1;
+#ifndef OPENSTEP
+    [[NSGraphicsContext currentContext] setImageInterpolation:NSImageInterpolationNone];
+#endif
+    core_paint_splash((int)b.size.width, curH);
+    painting = 0;
+    dx0 = dy0 = 0;
+    dx1 = dy1 = 0x7fffffff;
+}
+@end
+
+static NSWindow *aboutwin = nil;
+
+void panel_about(void)
+{
+    if (!aboutwin) {
+	aboutwin = [[NSWindow alloc] initWithContentRect:NSMakeRect(0, 0, 640, 380)
+					       styleMask:(NSTitledWindowMask | NSClosableWindowMask)
+						 backing:NSBackingStoreBuffered
+						   defer:NO];
+	[aboutwin setReleasedWhenClosed:NO];
+	[aboutwin setTitle:@"About JadeHack"];
+	[aboutwin setContentView:[[[AKSplashView alloc] initWithFrame:NSMakeRect(0, 0, 640, 380)] autorelease]];
+	[aboutwin center];
+    }
+    [aboutwin makeKeyAndOrderFront:nil];
+}
+
 /* ---- application and window delegate (menu actions) ---- */
 #ifdef OPENSTEP
 /* OPENSTEP's delegate protocols are informal: no protocol list */
@@ -132,6 +174,9 @@ static NSColor *rgbcolor(unsigned rgb)
 - (void)optionsAction:(id)sender;
 - (void)helpAction:(id)sender;
 - (void)controlsAction:(id)sender;
+- (void)scoresAction:(id)sender;
+- (void)endingsAction:(id)sender;
+- (void)aboutAction:(id)sender;
 @end
 
 @implementation AKDelegate
@@ -142,6 +187,9 @@ static NSColor *rgbcolor(unsigned rgb)
 - (void)optionsAction:(id)sender { panel_options(); }
 - (void)helpAction:(id)sender { panel_help(); }
 - (void)controlsAction:(id)sender { panel_controls(); }
+- (void)scoresAction:(id)sender { panel_scores(); }
+- (void)endingsAction:(id)sender { panel_endings(); }
+- (void)aboutAction:(id)sender { panel_about(); }
 @end
 
 static AKDelegate *akdel = nil;
@@ -165,6 +213,7 @@ static void build_menus(void)
     /* application menu */
     top = [main addItemWithTitle:@"JadeHack" action:NULL keyEquivalent:@""];
     sub = [[NSMenu alloc] initWithTitle:@"JadeHack"];
+    add_item(sub, @"About JadeHack", @selector(aboutAction:), @"", 0);
     add_item(sub, @"Save and Quit JadeHack", @selector(quitAction:), @"q", 0);
     [main setSubmenu:sub forItem:top];
 #ifndef OPENSTEP
@@ -176,6 +225,8 @@ static void build_menus(void)
     sub = [[NSMenu alloc] initWithTitle:@"Game"];
     add_item(sub, @"Options...", @selector(optionsAction:), @"o", 0);
     add_item(sub, @"Controls", @selector(controlsAction:), @"k", 0);
+    add_item(sub, @"Scores...", @selector(scoresAction:), @"", 0);
+    add_item(sub, @"Endings...", @selector(endingsAction:), @"", 0);
     [main setSubmenu:sub forItem:top];
 #ifndef OPENSTEP
     [sub release];	/* OPENSTEP: keep it, the menu lives as long as the app */

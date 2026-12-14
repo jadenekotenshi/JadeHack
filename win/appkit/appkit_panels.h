@@ -44,6 +44,10 @@ int  ak_option_live(const char *name, char *buf, int size);	/* 1 if it fills buf
 void ak_option_apply(const char *opt);		/* "name", "!name" or "name:value" */
 const char *ak_options_file(void);		/* the options file the game reads */
 const char *ak_data_dir(void);			/* the game's data directory */
+const char *ak_player_name(void);
+char *ak_read_file(const char *path);		/* a plain file as a string, or 0 */
+int  ak_dumplogs(char names[][64], long *times, int max);	/* dumplog/ files, newest first */
+void ak_format_time(long t, char *buf, int size);
 char *ak_read_data(const char *name);		/* a data file (nhdat or HACKDIR) as a string, or 0 */
 
 /* A read-only monospaced text area in a scroll view; *tv gets the text view. */

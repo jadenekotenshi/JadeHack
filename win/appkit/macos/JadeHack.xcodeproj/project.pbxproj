@@ -39,6 +39,15 @@
 				A1000009 /* Info.plist */,
 				A100000A /* appkit_ui.m */,
 				A100000B /* winappkit.c */,
+				A1000020 /* appkit_panels.m */,
+				A1000021 /* appkit_panels.h */,
+				A1000022 /* appkit_options.m */,
+				A1000023 /* appkit_help.m */,
+				A1000024 /* appkit_controls.m */,
+				A1000025 /* appkit_scores.m */,
+				A1000026 /* ak_rcfile.c */,
+				A1000027 /* ak_schema.c */,
+				A1000028 /* ak_schema_data.c */,
 			);
 			sourceTree = "<group>";
 		};
@@ -66,6 +75,69 @@
 			lastKnownFileType = sourcecode.c.c;
 			name = "winappkit.c";
 			path = "../winappkit.c";
+			sourceTree = "<group>";
+		};
+		A1000020 /* appkit_panels.m */ = {
+			isa = PBXFileReference;
+			lastKnownFileType = sourcecode.c.objc;
+			name = "appkit_panels.m";
+			path = "../appkit_panels.m";
+			sourceTree = "<group>";
+		};
+		A1000021 /* appkit_panels.h */ = {
+			isa = PBXFileReference;
+			lastKnownFileType = sourcecode.c.h;
+			name = "appkit_panels.h";
+			path = "../appkit_panels.h";
+			sourceTree = "<group>";
+		};
+		A1000022 /* appkit_options.m */ = {
+			isa = PBXFileReference;
+			lastKnownFileType = sourcecode.c.objc;
+			name = "appkit_options.m";
+			path = "../appkit_options.m";
+			sourceTree = "<group>";
+		};
+		A1000023 /* appkit_help.m */ = {
+			isa = PBXFileReference;
+			lastKnownFileType = sourcecode.c.objc;
+			name = "appkit_help.m";
+			path = "../appkit_help.m";
+			sourceTree = "<group>";
+		};
+		A1000024 /* appkit_controls.m */ = {
+			isa = PBXFileReference;
+			lastKnownFileType = sourcecode.c.objc;
+			name = "appkit_controls.m";
+			path = "../appkit_controls.m";
+			sourceTree = "<group>";
+		};
+		A1000025 /* appkit_scores.m */ = {
+			isa = PBXFileReference;
+			lastKnownFileType = sourcecode.c.objc;
+			name = "appkit_scores.m";
+			path = "../appkit_scores.m";
+			sourceTree = "<group>";
+		};
+		A1000026 /* ak_rcfile.c */ = {
+			isa = PBXFileReference;
+			lastKnownFileType = sourcecode.c.c;
+			name = "ak_rcfile.c";
+			path = "../ak_rcfile.c";
+			sourceTree = "<group>";
+		};
+		A1000027 /* ak_schema.c */ = {
+			isa = PBXFileReference;
+			lastKnownFileType = sourcecode.c.c;
+			name = "ak_schema.c";
+			path = "../ak_schema.c";
+			sourceTree = "<group>";
+		};
+		A1000028 /* ak_schema_data.c */ = {
+			isa = PBXFileReference;
+			lastKnownFileType = sourcecode.c.c;
+			name = "ak_schema_data.c";
+			path = "../ak_schema_data.c";
 			sourceTree = "<group>";
 		};
 		A1000004 /* JadeHack */ = {

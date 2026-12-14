@@ -19,7 +19,7 @@ for a in $ARCHS; do archflags="$archflags -arch $a"; done
 cflags="-O2 -fcommon -Wno-format-overflow -I../include -mmacosx-version-min=$MINVER $archflags"
 
 cd "$tree/src"
-touch ../win/appkit/winappkit.c ../win/appkit/appkit_ui.m ../sys/unix/unixmain.c windows.c
+touch ../win/appkit/*.c ../win/appkit/*.m ../sys/unix/unixmain.c windows.c
 make APPKIT=1 CFLAGS="$cflags" LFLAGS="$archflags -mmacosx-version-min=$MINVER" \
      LINK="cc $archflags -mmacosx-version-min=$MINVER"
 cd "$tree/util" && make tile2x11

@@ -89,6 +89,7 @@ void panel_about(void);
 
 /* Implemented by winappkit.c */
 void core_paint(int w, int h);
+void core_paint_splash(int w, int h);	/* the title picture, for the About window */
 void core_resized(int w, int h);
 
 /* Set up the data directory when launched from a Finder .app bundle;

@@ -237,9 +237,10 @@ WINOBJ = $(WINTTYOBJ) $(WINCURSESOBJ)
 WINAPPKITSRC = ../win/appkit/winappkit.c ../win/appkit/appkit_ui.m \
 	../win/appkit/appkit_panels.m ../win/appkit/appkit_options.m \
 	../win/appkit/appkit_help.m ../win/appkit/appkit_controls.m \
+	../win/appkit/appkit_scores.m \
 	../win/appkit/ak_rcfile.c ../win/appkit/ak_schema.c \
 	../win/appkit/ak_schema_data.c tile.c
-WINAPPKITOBJ = winappkit.o appkit_ui.o appkit_panels.o appkit_options.o appkit_help.o appkit_controls.o \
+WINAPPKITOBJ = winappkit.o appkit_ui.o appkit_panels.o appkit_options.o appkit_help.o appkit_controls.o appkit_scores.o \
 	ak_rcfile.o ak_schema.o ak_schema_data.o tile.o
 WINAPPKITLIB = -framework AppKit -framework Foundation
 ifdef APPKIT
@@ -704,6 +705,9 @@ appkit_help.o: ../win/appkit/appkit_help.m ../win/appkit/appkit_panels.h \
 appkit_controls.o: ../win/appkit/appkit_controls.m ../win/appkit/appkit_panels.h \
 		../win/appkit/appkit_ui.h
 	$(CC) $(CFLAGS) -c ../win/appkit/appkit_controls.m
+appkit_scores.o: ../win/appkit/appkit_scores.m ../win/appkit/appkit_panels.h \
+		../win/appkit/appkit_ui.h
+	$(CC) $(CFLAGS) -c ../win/appkit/appkit_scores.m
 ak_rcfile.o: ../win/appkit/ak_rcfile.c ../win/appkit/ak_rcfile.h
 	$(CC) $(CFLAGS) -c ../win/appkit/ak_rcfile.c
 ak_schema.o: ../win/appkit/ak_schema.c ../win/appkit/ak_schema.h \

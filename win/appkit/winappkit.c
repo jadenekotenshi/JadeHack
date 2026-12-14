@@ -19,12 +19,15 @@
  */
 
 #include "hack.h"
+#include "patchlevel.h"
 #include "dlb.h"
 #include "tile2x11.h"
 #include "func_tab.h"
 #include "appkit_ui.h"
 #include <signal.h>
 #include <unistd.h>
+#include <dirent.h>
+#include <sys/stat.h>
 
 /* from tile.c (made by util/tilemap) */
 extern short glyph2tile[];
@@ -156,6 +159,7 @@ struct window_procs appkit_procs = {
 #define OV_NONE     0
 #define OV_MENU     1	/* menu or text window drawn over the map */
 #define OV_GRID     2	/* the character-selection grid, full window */
+#define OV_SPLASH   3	/* the title picture at start-up */
 
 #define BG_RGB      0x101018u
 #define PANEL_RGB   0x202838u
@@ -693,10 +697,129 @@ ak_paint_grid(void)
 	}
 }
 
+/* ---- the title picture ---- */
+
+/* the letters of the title, 5 by 7 */
+static const char *title_font[7][7] = {	/* J A D E H C K, one row of each per line */
+    { "....X", ".XXX.", "XXXX.", "XXXXX", "X...X", ".XXXX", "X...X" },
+    { "....X", "X...X", "X...X", "X....", "X...X", "X....", "X..X." },
+    { "....X", "X...X", "X...X", "X....", "X...X", "X....", "X.X.." },
+    { "....X", "XXXXX", "X...X", "XXXX.", "XXXXX", "X....", "XX..." },
+    { "X...X", "X...X", "X...X", "X....", "X...X", "X....", "X.X.." },
+    { "X...X", "X...X", "X...X", "X....", "X...X", "X....", "X..X." },
+    { ".XXX.", "X...X", "XXXX.", "XXXXX", "X...X", ".XXXX", "X...X" }
+};
+#define TITLE "JADEHACK"
+
+/* The letter whose number in "JADEHCK" is n, in blocks of p pixels at x,y. */
+static void
+ak_title_letter(n, x, y, p, rgb)
+int n, x, y, p;
+unsigned rgb;
+{
+    int r, c;
+
+    for (r = 0; r < 7; r++)
+	for (c = 0; c < 5; c++)
+	    if (title_font[r][n][c] == 'X')
+		ui_fill_rect(x + c * p, y + r * p, p, p, rgb);
+}
+
+/* the picture itself: the title in big pixels over rows of heroes and
+   monsters drawn from the game's own tiles; used at start-up and by About */
+static void
+ak_paint_splash(w, h, prompt)
+int w, h, prompt;
+{
+    static const int order[8] = { 0, 1, 2, 3, 4, 1, 5, 6 };	/* J A D E H A C K */
+    static const short monsters[] = {
+	PM_NEWT, PM_RABITE, PM_SILKTAIL, PM_FLOATING_EYE, PM_COCKATRICE, PM_PURPLE_WORM,
+	PM_MINOTAUR, PM_MASTER_MIND_FLAYER, PM_LICH, PM_MIRALT, PM_VLAD_THE_IMPALER,
+	PM_YEENOGHU, PM_GERYON, PM_DEMOGORGON, PM_SILVER_DRAGON, PM_RED_DRAGON
+    };
+    char line[80];
+    int p, tw, x, y, i, n, tsz = ts, textw;
+    int nmon = (int) (sizeof monsters / sizeof monsters[0]);
+
+    ui_fill_rect(0, 0, w, h, 0x0a0e1cu);
+    p = (w - 60) / 47;
+    if (p > 8) p = 8;
+    if (p < 2) p = 2;
+    tw = 47 * p;
+    x = (w - tw) / 2;
+    /* centre the whole picture up and down */
+    {
+	int total = 7 * p + 2 * chh + chh + 4 + 2 * chh;
+	if (use_tiles && tsz > 0) total += 3 * tsz + tsz / 2;
+	if (prompt) total += 2 * chh;
+	y = (h - total) / 2;
+	if (y < 8) y = 8;
+    }
+    for (i = 0; i < 8; i++) {
+	ak_title_letter(order[i], x + 3 + i * 6 * p, y + 3 + p / 2, p, 0x5a1028u);	/* shadow */
+	ak_title_letter(order[i], x + i * 6 * p, y, p, 0xffc030u);
+    }
+    y += 7 * p + 2 * chh;
+    strcpy(line, "A SporkHack fork with NetHack 5.0 features");
+    textw = (int) strlen(line) * cw;
+    ui_text((w - textw) / 2, y, line, (int) strlen(line), 0xc0c8d8u, 0);
+    y += chh + 4;
+    sprintf(line, "Version %d.%d.%d", VERSION_MAJOR, VERSION_MINOR, PATCHLEVEL);
+    textw = (int) strlen(line) * cw;
+    ui_text((w - textw) / 2, y, line, (int) strlen(line), 0x8890a8u, 0);
+    y += 2 * chh;
+
+    if (use_tiles && tsz > 0) {
+	/* the heroes, then the monsters; as many as fit across */
+	int across = (w - 20) / tsz, shown;
+
+	for (n = 0; roles[n].name.m; n++) continue;
+	shown = n < across ? n : across;
+	x = (w - shown * tsz) / 2;
+	for (i = 0; i < shown; i++) {
+	    int idx = glyph2tile[monnum_to_glyph(roles[i].malenum)];
+	    if (idx < 0 || idx >= ntiles_loaded) idx = 0;
+	    ui_tile(idx, x + i * tsz, y, tsz);
+	}
+	y += tsz + tsz / 2;
+	shown = nmon < across ? nmon : across;
+	x = (w - shown * tsz) / 2;
+	for (i = 0; i < shown; i++) {
+	    int idx = glyph2tile[monnum_to_glyph(monsters[i])];
+	    if (idx < 0 || idx >= ntiles_loaded) idx = 0;
+	    ui_tile(idx, x + i * tsz, y, tsz);
+	}
+	y += tsz;
+	/* a floor under them, as wide as the row of heroes */
+	{
+	    int idx = glyph2tile[cmap_to_glyph(S_room)];
+	    if (idx < 0 || idx >= ntiles_loaded) idx = 0;
+	    n = across < 17 ? across : 17;
+	    x = (w - n * tsz) / 2;
+	    for (i = 0; i < n; i++) ui_tile(idx, x + i * tsz, y, tsz);
+	}
+    }
+    if (prompt) {
+	strcpy(line, "Press a key to begin");
+	textw = (int) strlen(line) * cw;
+	ui_text((w - textw) / 2, y + tsz + 2 * chh, line, (int) strlen(line), 0xffff58u, 0);
+    }
+}
+
+void
+core_paint_splash(int w, int h)
+{
+    ak_paint_splash(w, h, 0);
+}
+
 void
 core_paint(int w, int h)
 {
     W = w; H = h;
+    if (ov_kind == OV_SPLASH) {
+	ak_paint_splash(w, h, 1);
+	return;
+    }
     if (ov_kind == OV_GRID) {
 	ak_paint_grid();
 	return;
@@ -884,6 +1007,100 @@ ak_data_dir()
     return data_dir;
 }
 
+/* the name of the player, for the scores window */
+const char *
+ak_player_name()
+{
+    return plname;
+}
+
+/* a plain file as a string the caller frees; 0 if it cannot be read */
+char *
+ak_read_file(path)
+const char *path;
+{
+    FILE *fp = fopen(path, "r");
+    char *buf = 0, chunk[4096];
+    long len = 0, cap = 0;
+    size_t n;
+
+    if (!fp) return 0;
+    while ((n = fread(chunk, 1, sizeof chunk, fp)) > 0) {
+	if (len + (long) n + 1 > cap) {
+	    char *nb;
+	    cap = (cap ? cap * 2 : 16384);
+	    while (cap < len + (long) n + 1) cap *= 2;
+	    nb = (char *) alloc((unsigned) cap);
+	    if (buf) { memcpy(nb, buf, (size_t) len); free((genericptr_t) buf); }
+	    buf = nb;
+	}
+	memcpy(buf + len, chunk, n);
+	len += (long) n;
+    }
+    fclose(fp);
+    if (!buf) buf = (char *) alloc(1);
+    buf[len] = 0;
+    return buf;
+}
+
+/* the end-of-game dumps in dumplog/, newest first: file names (without the
+   directory) and the times in them; empty files are left out */
+int
+ak_dumplogs(names, times, max)
+char names[][64];
+long *times;
+int max;
+{
+    DIR *d = opendir("dumplog");
+    struct dirent *e;
+    int n = 0, i, j;
+
+    if (!d) return 0;
+    while ((e = readdir(d)) != 0 && n < max) {
+	const char *nm = e->d_name, *dot1, *dot2;
+	struct stat sb;
+	char path[128];
+
+	if (strlen(nm) < 7 || strlen(nm) >= 64 || strcmp(nm + strlen(nm) - 4, ".txt")) continue;
+	sprintf(path, "dumplog/%s", nm);
+	if (stat(path, &sb) != 0 || sb.st_size == 0) continue;
+	dot2 = nm + strlen(nm) - 4;		/* the ".txt" */
+	dot1 = dot2;
+	while (dot1 > nm && dot1[-1] != '.') dot1--;
+	strcpy(names[n], nm);
+	times[n] = atol(dot1);
+	n++;
+    }
+    closedir(d);
+    for (i = 1; i < n; i++) {		/* insertion sort, newest first */
+	char nm[64];
+	long t = times[i];
+	strcpy(nm, names[i]);
+	for (j = i - 1; j >= 0 && times[j] < t; j--) {
+	    strcpy(names[j + 1], names[j]);
+	    times[j + 1] = times[j];
+	}
+	strcpy(names[j + 1], nm);
+	times[j + 1] = t;
+    }
+    return n;
+}
+
+/* a time as "2026-11-15 14:20" */
+void
+ak_format_time(t, buf, size)
+long t;
+char *buf;
+int size;
+{
+    time_t tt = (time_t) t;
+    struct tm *tm = localtime(&tt);
+
+    if (!tm || size < 20) { if (size > 0) buf[0] = 0; return; }
+    sprintf(buf, "%04d-%02d-%02d %02d:%02d", tm->tm_year + 1900, tm->tm_mon + 1,
+	    tm->tm_mday, tm->tm_hour, tm->tm_min);
+}
+
 /* The whole of a data file (read through dlb, so it can be inside nhdat), as
    a string the caller frees; 0 if the game has no such file. */
 char *
@@ -1050,6 +1267,9 @@ ak_wait(int *key, int *mx, int *my, int *button, int *shift, int timeout)
 	    if (!strcmp(tp, "options")) panel_options();
 	    if (!strcmp(tp, "help")) panel_help();
 	    if (!strcmp(tp, "controls")) panel_controls();
+	    if (!strcmp(tp, "about")) panel_about();
+	    if (!strcmp(tp, "scores")) panel_scores();
+	    if (!strcmp(tp, "endings")) panel_endings();
 	    if (!strcmp(tp, "controlspress")) panel_controls_press(7);
 	    if (!strcmp(tp, "optionsave")) panel_options_selftest();
 	}
@@ -1155,6 +1375,8 @@ ak_more(void)
 /* ------------------------------------------------------------------ */
 /* window procedures */
 
+static void ak_splash(void);
+
 void
 ak_init_nhwindows(argcp, argv)
 int *argcp;
@@ -1206,6 +1428,9 @@ char **argv;
     ui_up = 1;
     W = dw; H = dh;
     if (!getcwd(data_dir, sizeof data_dir)) data_dir[0] = 0;
+    /* where the end-of-game dumps go (the game's umask would leave it unusable) */
+    (void) mkdir("dumplog", 0755);
+    (void) chmod("dumplog", 0755);
     if (getenv("JADEHACK_AKTRACE"))
 	fprintf(stderr, "appkit: screen %dx%d window %dx%d tile %dx%d shown at %d cell %dx%d text %dx%d\n",
 		sw, sh, dw, dh, tile_w, tile_h, ts, cell_w, cell_h, cw, chh);
@@ -1231,8 +1456,25 @@ char **argv;
     }
 #endif
     set_wc_option_mod_status(WC_TILED_MAP | WC_ASCII_MAP | WC_HILITE_PET
-			     | WC_TILE_WIDTH, SET_IN_GAME);
+			     | WC_TILE_WIDTH | WC_SPLASH_SCREEN, SET_IN_GAME);
     iflags.window_inited = 1;
+    ak_splash();
+}
+
+/* The title picture at start-up (splash_screen option): until a key, a click
+   or a few seconds pass.  Not shown when keys are already waiting (tests). */
+static void
+ak_splash()
+{
+    int key, mx, my, button, shift, r;
+
+    if (!iflags.wc_splash_screen || keyq_n > 0 || getenv("JADEHACK_NOSPLASH")) return;
+    ov_kind = OV_SPLASH;
+    ak_repaint();
+    r = ak_wait(&key, &mx, &my, &button, &shift, 6000);
+    ov_kind = OV_NONE;
+    ak_repaint();
+    ak_flush();
 }
 
 /* ---- the character grid (player selection, name, raw messages) ---- */

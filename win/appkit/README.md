@@ -18,6 +18,58 @@ the port draws the ASCII map.  The View menu (macOS) or the `tile_width`
 option picks the tile size (1x, 2x, 3x; automatic by default).  Closing the
 window or choosing Quit saves the game, as a hangup does.
 
+Windows made of ordinary controls, each in its own file (`appkit_panels.[hm]`
+has the shared helpers):
+
+- `appkit_options.m` -- Game > Options (Cmd-O).  See below.
+- `appkit_help.m` -- Help > JadeHack Help (Cmd-?).
+- `appkit_controls.m` -- Game > Controls (Cmd-K).
+- `appkit_scores.m` -- Game > Scores and Game > Endings.
+- `ak_rcfile.[ch]`, `ak_schema.[ch]`, `schemas/jadehack.txt`,
+  `tools/gen_schemas.py` -- the options file editor and the option list the
+  options window shows (from StepHack, which runs on OPENSTEP 4.2 too).
+
+## The windows
+
+**Options.**  Switches, pop-up menus and fields grouped by topic.  They show
+the running game's own values where it can say (the true/false options and a
+few others) and the options file's otherwise.  A change is applied to the game
+at once when the game can change that option in play (it is handed to the
+options parser when the game next waits for a command), and is written to the
+options file by Save: only the line of the option touched changes, so the
+comments, other options and layout of the file stay.  Options the game can
+only read at start-up are marked `*`; they take effect next game.  The file is
+`JADEHACKOPTIONS` if that names a file, else `~/.jadehackrc`, else
+`~/.nethackrc` if that is what the game reads, else a new `~/.jadehackrc`.
+The list of options is `schemas/jadehack.txt`; after changing it run
+`python3 win/appkit/tools/gen_schemas.py`, and `tools/check_options.py` reports
+anything the list names that the game does not have and what the game can set
+in play that the list leaves out.
+
+**Help.**  A topic pop-up (Guidebook, what JadeHack adds, README, the game's own
+help files, history, license) and a search box.  The texts are read from
+`nhdat`, which gets `guidebk`, `newfeat` and `readme` (copies of the Guidebook,
+`NEWFEATURES.md` and `README`, made in `dat/`).
+
+**Controls.**  A floating palette with the extended commands (#pray, #loot,
+#enhance and so on) and a pad for the eight directions, wait, stairs and a few
+other keys.  A button types the command into the game, so it works only while
+the game is waiting for a command.
+
+**Scores and Endings.**  Scores lists the games in `xlogfile`, best first, for
+everyone or for the current name.  Endings shows the end-of-game dumps the game
+writes to `dumplog/` (the last map, attributes and inventory of each game); the
+port makes that directory at start-up.
+
+**Splash.**  With the `splash_screen` option (on by default) the window opens
+on a title picture drawn from the game's own tiles, until a key, a click or six
+seconds.  About JadeHack, in the application menu, shows it again.
+`JADEHACK_NOSPLASH` in the environment turns it off.
+
+`tools/lint_openstep.sh` checks the AppKit sources against the things OPENSTEP
+4.2's compiler and frameworks lack (it is StepHack's lint, adapted).  Run it
+after changing any of these files.
+
 ## The inventory pane and the window
 
 A new game shows a permanent inventory pane down the right-hand side, built
