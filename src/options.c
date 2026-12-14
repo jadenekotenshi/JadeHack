@@ -4259,6 +4259,35 @@ int status;
 }
 
 /*
+ * For a window port with an options window of its own: what the game says
+ * about an option.  Returns 0 if there is no such option, 1 if the game can
+ * change it in play, 2 if it can only be set in the options file (or before
+ * the game starts).  *on is the value of a boolean option, and -1 for the
+ * others.
+ */
+int
+option_status(optnam, on)
+const char *optnam;
+int *on;
+{
+	int k;
+
+	*on = -1;
+	for (k = 0; boolopt[k].name; k++)
+	    if (!strcmpi(boolopt[k].name, optnam) && boolopt[k].addr) {
+		*on = *(boolopt[k].addr) ? 1 : 0;
+		return (boolopt[k].optflags == SET_IN_GAME) ? 1 : 2;
+	    }
+	for (k = 0; boolopt[k].name; k++)
+	    if (!strcmpi(boolopt[k].name, optnam))
+		return 2;		/* only in the file on this system */
+	for (k = 0; compopt[k].name; k++)
+	    if (!strcmpi(compopt[k].name, optnam))
+		return (compopt[k].optflags == SET_IN_GAME) ? 1 : 2;
+	return 0;
+}
+
+/*
  * You can set several wc_options in one call to
  * set_wc_option_mod_status() by setting
  * the appropriate bits for each option that you

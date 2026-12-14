@@ -129,6 +129,7 @@ static NSColor *rgbcolor(unsigned rgb)
 - (BOOL)windowShouldClose:(id)sender;
 - (void)quitAction:(id)sender;
 - (void)scaleAction:(id)sender;
+- (void)optionsAction:(id)sender;
 @end
 
 @implementation AKDelegate
@@ -136,6 +137,7 @@ static NSColor *rgbcolor(unsigned rgb)
 - (BOOL)applicationShouldTerminate:(id)sender { post_event(UIEV_QUIT, 0, 0, 0, 0); return NO; }
 - (void)quitAction:(id)sender { post_event(UIEV_QUIT, 0, 0, 0, 0); }
 - (void)scaleAction:(id)sender { post_event(UIEV_SCALE, (int)[sender tag], 0, 0, 0); }
+- (void)optionsAction:(id)sender { panel_options(); }
 @end
 
 static AKDelegate *akdel = nil;
@@ -160,6 +162,15 @@ static void build_menus(void)
     top = [main addItemWithTitle:@"JadeHack" action:NULL keyEquivalent:@""];
     sub = [[NSMenu alloc] initWithTitle:@"JadeHack"];
     add_item(sub, @"Save and Quit JadeHack", @selector(quitAction:), @"q", 0);
+    [main setSubmenu:sub forItem:top];
+#ifndef OPENSTEP
+    [sub release];	/* OPENSTEP: keep it, the menu lives as long as the app */
+#endif
+
+    /* game menu: the windows made of controls */
+    top = [main addItemWithTitle:@"Game" action:NULL keyEquivalent:@""];
+    sub = [[NSMenu alloc] initWithTitle:@"Game"];
+    add_item(sub, @"Options...", @selector(optionsAction:), @"o", 0);
     [main setSubmenu:sub forItem:top];
 #ifndef OPENSTEP
     [sub release];	/* OPENSTEP: keep it, the menu lives as long as the app */
@@ -383,8 +394,9 @@ int ui_next_event(struct ui_event *ev, int timeout_ms)
 
 	if (!e) { [pool release]; return 0; }
 	if ([e type] == AK_KEYDOWN) {
-	    if ([e modifierFlags] & AK_FLAG_CMD) {
-		[NSApp sendEvent:e];		/* menu shortcuts */
+	    if (([e modifierFlags] & AK_FLAG_CMD)
+		|| ([e window] != akwin && [e window] != nil)) {
+		[NSApp sendEvent:e];		/* menu shortcuts, and the other windows */
 	    } else if (key_from_event(e, ev)) {
 		result = 1; done = 1;
 	    }
@@ -425,6 +437,8 @@ int ui_next_event(struct ui_event *ev, int timeout_ms)
 }
 
 void ui_beep(void) { NSBeep(); }
+
+void ui_post_key(int key) { post_event(UIEV_KEY, key, 0, 0, 0); }
 
 void ui_shutdown(void)
 {

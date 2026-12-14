@@ -24,6 +24,7 @@
 #include "func_tab.h"
 #include "appkit_ui.h"
 #include <signal.h>
+#include <unistd.h>
 
 /* from tile.c (made by util/tilemap) */
 extern short glyph2tile[];
@@ -737,6 +738,146 @@ ak_repaint_rect(int x, int y, int w, int h)
     if (ui_up) ui_invalidate_rect(x, y, w, h);
 }
 
+/* ---- what the other windows (appkit_options.m and so on) ask of the game ---- */
+
+#define PENDMAX 16
+static char *pend_opt[PENDMAX];
+static int npend = 0;
+static int in_cmd_wait = 0;	/* the game is waiting for a command, so it can take option changes */
+static char data_dir[1024];
+
+/* the keys of s, typed in the game window */
+void
+ak_type_string(s)
+const char *s;
+{
+    while (*s) ui_post_key((unsigned char) *s++);
+}
+
+int
+ak_option_status(name)
+const char *name;
+{
+    int on;
+
+    return option_status(name, &on);
+}
+
+/* The running game's value of an option in the form the options list uses,
+   for the options it can say; 0 if it cannot. */
+int
+ak_option_live(name, buf, size)
+const char *name;
+char *buf;
+int size;
+{
+    int on;
+    const char *v = 0;
+    static const char burden[6] = { 'u', 'b', 's', 'n', 't', 'l' };
+    char tmp[4];
+
+    if (size < 2 || !option_status(name, &on)) return 0;
+    if (on >= 0) {
+	buf[0] = on ? '1' : '0';
+	buf[1] = 0;
+	return 1;
+    }
+    if (!strcmpi(name, "number_pad")) {
+	tmp[0] = !iflags.num_pad ? '0' : iflags.num_pad_mode ? '2' : '1';
+	tmp[1] = 0;
+	v = tmp;
+    } else if (!strcmpi(name, "runmode")) {
+	v = iflags.runmode == RUN_TPORT ? "teleport" :
+	    iflags.runmode == RUN_LEAP ? "run" :
+	    iflags.runmode == RUN_STEP ? "walk" : "crawl";
+    } else if (!strcmpi(name, "menustyle")) {
+	v = flags.menu_style == MENU_TRADITIONAL ? "traditional" :
+	    flags.menu_style == MENU_COMBINATION ? "combination" :
+	    flags.menu_style == MENU_PARTIAL ? "partial" : "full";
+    } else if (!strcmpi(name, "menu_headings")) {
+	v = iflags.menu_headings == ATR_BOLD ? "bold" :
+	    iflags.menu_headings == ATR_ULINE ? "underline" : "inverse";
+    } else if (!strcmpi(name, "pickup_burden")) {
+	if (flags.pickup_burden < 0 || flags.pickup_burden > 5) return 0;
+	tmp[0] = burden[flags.pickup_burden];
+	tmp[1] = 0;
+	v = tmp;
+    } else if (!strcmpi(name, "sortloot")) {
+	tmp[0] = iflags.sortloot;
+	tmp[1] = 0;
+	v = tmp[0] == 'n' ? "none" : tmp[0] == 'l' ? "loot" :
+	    tmp[0] == 'f' ? "full" : 0;
+    }
+    if (!v || (int) strlen(v) >= size) return 0;
+    strcpy(buf, v);
+    return 1;
+}
+
+static void
+ak_options_flush()
+{
+    int i;
+    char buf[BUFSZ];
+
+    if (npend == 0) return;
+    for (i = 0; i < npend; i++) {
+	strncpy(buf, pend_opt[i], BUFSZ - 1);
+	buf[BUFSZ - 1] = 0;
+	free((genericptr_t) pend_opt[i]);
+	pend_opt[i] = 0;
+	parseoptions(buf, FALSE, FALSE);
+    }
+    npend = 0;
+    docrt();
+    ak_repaint();
+}
+
+/* "name", "!name" or "name:value", for the running game: at once when it is
+   waiting for a command, else as soon as it is. */
+void
+ak_option_apply(opt)
+const char *opt;
+{
+    if (npend < PENDMAX) pend_opt[npend++] = ak_dup(opt);
+    if (in_cmd_wait) ak_options_flush();
+}
+
+/* the options file the game reads: the one JADEHACKOPTIONS names, else
+   ~/.jadehackrc, else the ~/.nethackrc it falls back on, else a new
+   ~/.jadehackrc */
+const char *
+ak_options_file()
+{
+    static char path[1024];
+    const char *e = getenv("JADEHACKOPTIONS"), *home = getenv("HOME");
+    FILE *f;
+
+    if (e && *e == '/') {
+	strncpy(path, e, sizeof path - 1);
+	path[sizeof path - 1] = 0;
+	return path;
+    }
+    if (!home) home = ".";
+    sprintf(path, "%.900s/.jadehackrc", home);
+    if ((f = fopen(path, "r")) != 0) {
+	fclose(f);
+	return path;
+    }
+    sprintf(path, "%.900s/.nethackrc", home);
+    if ((f = fopen(path, "r")) != 0) {
+	fclose(f);
+	return path;
+    }
+    sprintf(path, "%.900s/.jadehackrc", home);
+    return path;
+}
+
+const char *
+ak_data_dir()
+{
+    return data_dir;
+}
+
 /* ---- the permanent inventory ---- */
 
 static void
@@ -862,6 +1003,23 @@ ak_wait(int *key, int *mx, int *my, int *button, int *shift, int timeout)
     struct ui_event ev;
 
     *shift = 0;
+#ifdef AK_TESTKEYS
+    /* developer aid: AK_TESTPANEL=options opens that window once the game runs */
+    {
+	static int opened = 0;
+	const char *tp = getenv("AK_TESTPANEL");
+
+	if (tp && !opened && game_started && moves >= 1) {
+	    opened = 1;
+	    if (!strcmp(tp, "options")) panel_options();
+	    if (!strcmp(tp, "optionsave")) panel_options_selftest();
+	}
+	if (getenv("AK_TESTOPT") && game_started && moves >= 1) {
+	    static int applied = 0;
+	    if (!applied) { applied = 1; ak_option_apply(getenv("AK_TESTOPT")); }
+	}
+    }
+#endif
     ak_inv_sync();
     if (keyq_n > 0) {
 	int i;
@@ -871,6 +1029,7 @@ ak_wait(int *key, int *mx, int *my, int *button, int *shift, int timeout)
 	return 1;
     }
     for (;;) {
+	ak_inv_sync();
 	ak_flush();
 	if (!ui_next_event(&ev, timeout)) return 0;
 	if (ev.type == UIEV_KEY) {
@@ -1007,6 +1166,7 @@ char **argv;
     }
     ui_up = 1;
     W = dw; H = dh;
+    if (!getcwd(data_dir, sizeof data_dir)) data_dir[0] = 0;
     if (getenv("JADEHACK_AKTRACE"))
 	fprintf(stderr, "appkit: screen %dx%d window %dx%d tile %dx%d shown at %d cell %dx%d text %dx%d\n",
 		sw, sh, dw, dh, tile_w, tile_h, ts, cell_w, cell_h, cw, chh);
@@ -1779,9 +1939,11 @@ ak_nhgetch()
     int key, mx, my, button, shift, r;
 
     ak_mark_seen();
+    ak_options_flush();
+    in_cmd_wait = 1;
     for (;;) {
 	r = ak_wait(&key, &mx, &my, &button, &shift, -1);
-	if (r == 1) return ak_move_key(key, shift) & 0xff;
+	if (r == 1) { in_cmd_wait = 0; return ak_move_key(key, shift) & 0xff; }
     }
 }
 
@@ -1792,10 +1954,13 @@ int *x, *y, *mod;
     int key, mx, my, button, shift, r;
 
     ak_mark_seen();
+    ak_options_flush();
+    in_cmd_wait = 1;
     for (;;) {
 	r = ak_wait(&key, &mx, &my, &button, &shift, -1);
-	if (r == 1) return ak_move_key(key, shift) & 0xff;
+	if (r == 1) { in_cmd_wait = 0; return ak_move_key(key, shift) & 0xff; }
 	if (r == 2) {
+	    in_cmd_wait = 0;
 	    *x = mx;
 	    *y = my;
 	    *mod = (button == 2) ? CLICK_2 : CLICK_1;

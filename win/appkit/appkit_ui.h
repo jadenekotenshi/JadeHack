@@ -67,6 +67,22 @@ void ui_frame_rect(int x, int y, int w, int h, unsigned rgb);
 void ui_text(int x, int y, const char *s, int n, unsigned rgb, int bold);
 void ui_tile(int index, int x, int y, int size);
 
+/* Queue a key as if it had been typed in the game window (the other windows
+   use this to send commands). */
+void ui_post_key(int key);
+
+/* The other windows, made of ordinary controls: appkit_options.m,
+   appkit_help.m, appkit_controls.m, appkit_scores.m. */
+void panel_options(void);
+#ifdef AK_TESTKEYS
+void panel_options_selftest(void);
+#endif
+void panel_help(void);
+void panel_controls(void);
+void panel_scores(void);
+void panel_endings(void);
+void panel_about(void);
+
 /* Implemented by winappkit.c */
 void core_paint(int w, int h);
 void core_resized(int w, int h);

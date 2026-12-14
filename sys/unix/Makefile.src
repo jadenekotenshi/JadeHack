@@ -234,8 +234,12 @@ WINOBJ = $(WINTTYOBJ) $(WINCURSESOBJ)
 
 # files for the AppKit tiled interface (macOS and OPENSTEP); build with
 # `make APPKIT=1` (needs GNU make).  tile.c is a generated source file.
-WINAPPKITSRC = ../win/appkit/winappkit.c ../win/appkit/appkit_ui.m tile.c
-WINAPPKITOBJ = winappkit.o appkit_ui.o tile.o
+WINAPPKITSRC = ../win/appkit/winappkit.c ../win/appkit/appkit_ui.m \
+	../win/appkit/appkit_panels.m ../win/appkit/appkit_options.m \
+	../win/appkit/ak_rcfile.c ../win/appkit/ak_schema.c \
+	../win/appkit/ak_schema_data.c tile.c
+WINAPPKITOBJ = winappkit.o appkit_ui.o appkit_panels.o appkit_options.o \
+	ak_rcfile.o ak_schema.o ak_schema_data.o tile.o
 WINAPPKITLIB = -framework AppKit -framework Foundation
 ifdef APPKIT
 WINSRC += $(WINAPPKITSRC)
@@ -688,6 +692,18 @@ winappkit.o: ../win/appkit/winappkit.c ../win/appkit/appkit_ui.h $(HACK_H) \
 	$(CC) $(CFLAGS) -c ../win/appkit/winappkit.c
 appkit_ui.o: ../win/appkit/appkit_ui.m ../win/appkit/appkit_ui.h
 	$(CC) $(CFLAGS) -c ../win/appkit/appkit_ui.m
+appkit_panels.o: ../win/appkit/appkit_panels.m ../win/appkit/appkit_panels.h
+	$(CC) $(CFLAGS) -c ../win/appkit/appkit_panels.m
+appkit_options.o: ../win/appkit/appkit_options.m ../win/appkit/appkit_panels.h \
+		../win/appkit/ak_schema.h ../win/appkit/ak_rcfile.h
+	$(CC) $(CFLAGS) -c ../win/appkit/appkit_options.m
+ak_rcfile.o: ../win/appkit/ak_rcfile.c ../win/appkit/ak_rcfile.h
+	$(CC) $(CFLAGS) -c ../win/appkit/ak_rcfile.c
+ak_schema.o: ../win/appkit/ak_schema.c ../win/appkit/ak_schema.h \
+		../win/appkit/ak_rcfile.h
+	$(CC) $(CFLAGS) -c ../win/appkit/ak_schema.c
+ak_schema_data.o: ../win/appkit/ak_schema_data.c ../win/appkit/ak_schema.h
+	$(CC) $(CFLAGS) -c ../win/appkit/ak_schema_data.c
 tile.o: tile.c $(HACK_H)
 gnaskstr.o: ../win/gnome/gnaskstr.c ../win/gnome/gnaskstr.h \
 		../win/gnome/gnmain.h
