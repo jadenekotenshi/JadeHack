@@ -1,0 +1,2 @@
+These files are the Markdown parser and RTF renderer from Pilcrow (MIT licence, see LICENSE here), used to show the
+"What JadeHack adds" help topic with formatting.  Pure C89.

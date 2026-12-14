@@ -8,6 +8,8 @@
 #include "appkit_ui.h"
 #include <string.h>
 #include <stdlib.h>
+#include <string.h>
+#include "md/md.h"
 
 #define HELP_W 780.0
 #define HELP_H 640.0
@@ -21,6 +23,8 @@ static const char *topic_title[NTOPICS] = {
 static const char *topic_file[NTOPICS] = {
     "guidebk", "newfeat", "readme", "hh", "cmdhelp", "opthelp", "help", "history", "license"
 };
+/* the topics written in Markdown, which are shown formatted */
+static const int topic_md[NTOPICS] = { 0, 1, 0, 0, 0, 0, 0, 0, 0 };
 
 @interface AKHelp : NSObject
 {
@@ -36,6 +40,7 @@ static const char *topic_file[NTOPICS] = {
 - (void)buildWindow;
 - (void)choose:(id)sender;
 - (void)find:(id)sender;
+- (void)showMarkdown:(const char *)t;
 - (void)showTopic:(int)i;
 @end
 
@@ -91,6 +96,35 @@ static AKHelp *helpWindow = nil;
     [window center];
 }
 
+/* Markdown to RTF with the same converter Pilcrow's preview uses */
+- (void)showMarkdown:(const char *)t
+{
+    MdDoc *doc = md_parse(t, strlen(t));
+    MdRtfOptions o;
+    char *rtf = NULL;
+    size_t n = 0;
+
+    if (doc) {
+	md_rtf_defaults(&o);
+#ifdef OPENSTEP
+	o.charset = MD_CHARSET_NEXTSTEP;
+#endif
+	rtf = md_to_rtf(doc, &o, &n);
+	md_free(doc);
+    }
+    if (!rtf) {
+	[text setRichText:NO];
+	pn_set_text(text, pn_string_from_bytes(t));
+	return;
+    }
+    [text setRichText:YES];
+    [text replaceCharactersInRange:NSMakeRange(0, [[text string] length])
+			   withRTF:[NSData dataWithBytes:rtf length:n]];
+    free(rtf);
+    [text setSelectedRange:NSMakeRange(0, 0)];
+    [text scrollRangeToVisible:NSMakeRange(0, 0)];
+}
+
 - (void)showTopic:(int)i
 {
     char *t = ak_read_data(topic_file[i]);
@@ -99,7 +133,13 @@ static AKHelp *helpWindow = nil;
 	pn_set_text(text, @"This help file is missing from the game's data.\n");
 	return;
     }
-    pn_set_text(text, pn_string_from_bytes(t));
+    if (topic_md[i]) {
+	[self showMarkdown:t];
+    } else {
+	[text setRichText:NO];
+	pn_set_text(text, pn_string_from_bytes(t));
+	[text setFont:[NSFont userFixedPitchFontOfSize:12.0]];
+    }
     free(t);
     [status setStringValue:@""];
 }
@@ -141,6 +181,13 @@ static AKHelp *helpWindow = nil;
 {
     if (!window) {
 	[self buildWindow];
+#ifdef AK_TESTKEYS
+	if (count > 1 && getenv("AK_TESTTOPIC")) {
+	    int k = atoi(getenv("AK_TESTTOPIC"));
+	    [pop selectItemAtIndex:k];
+	    [self showTopic:topic_of[k]];
+	} else
+#endif
 	if (count > 0) [self showTopic:topic_of[0]];
 	else pn_set_text(text, @"The game's help files could not be found.\n");
     }

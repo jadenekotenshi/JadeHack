@@ -3801,3 +3801,7 @@ Version 1.7.1 (`VERSION_MINOR` 7, `PATCHLEVEL` 1). Since 1.7.0: OPENSTEP build f
 ## Batch 393
 
 **AppKit: status line, scroll bars, window width, help wrap.** The second status line was drawn from the last piece `bot2()` wrote: with `STATUS_COLORS` it puts each piece at its column with `curs()` and `putstr()`, and the port ignored the column, and `apply_color_option()` drops pieces that start past `CO`, which is 0 with no terminal. The port now keeps the text and colour of each character, writes at the cursor column as the tty does, sets `CO` to a wide value, and takes the colour from a new `status_color_hook` in `botl.c` (so `statuscolors`, `hpcolor`, `pwcolor` and `statuscolor` apply). The map gets NeXT-style scroll bars (vertical on the left, horizontal at the bottom, arrows at the corner) when it does not fit, using new drag and release events from `appkit_ui.m`. The default window leaves 150 points for the dock on NeXT. The Help window wraps its text.
+
+## Batch 394
+
+**AppKit: the help window shows Markdown formatted.** `win/appkit/md/` is the Markdown parser and RTF renderer from Pilcrow (MIT, pure C89; `md*.c`, `nsenc.*`), built into the AppKit port (`Makefile.src`). The help topic "What JadeHack adds" (`NEWFEATURES.md`) is converted to RTF and loaded with `replaceCharactersInRange:withRTF:`, so it has headings, bold, code, links and quotes. The other topics stay plain text in a fixed-pitch font.

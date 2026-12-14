@@ -49,7 +49,10 @@ in play that the list leaves out.
 **Help.**  A topic pop-up (Guidebook, what JadeHack adds, README, the game's own
 help files, history, license) and a search box.  The texts are read from
 `nhdat`, which gets `guidebk`, `newfeat` and `readme` (copies of the Guidebook,
-`NEWFEATURES.md` and `README`, made in `dat/`).
+`NEWFEATURES.md` and `README`, made in `dat/`).  "What JadeHack adds" is
+Markdown and is shown formatted: `md/` holds the Markdown-to-RTF converter
+from Pilcrow (MIT), and the topic is converted to RTF and loaded into the text
+view.
 
 **Controls.**  A floating palette with the extended commands (#pray, #loot,
 #enhance and so on) and a pad for the eight directions, wait, stairs and a few

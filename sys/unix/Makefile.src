@@ -239,9 +239,16 @@ WINAPPKITSRC = ../win/appkit/winappkit.c ../win/appkit/appkit_ui.m \
 	../win/appkit/appkit_help.m ../win/appkit/appkit_controls.m \
 	../win/appkit/appkit_scores.m \
 	../win/appkit/ak_rcfile.c ../win/appkit/ak_schema.c \
-	../win/appkit/ak_schema_data.c tile.c
+	../win/appkit/ak_schema_data.c \
+	../win/appkit/md/md.c \
+	../win/appkit/md/md_block.c \
+	../win/appkit/md/md_inline.c \
+	../win/appkit/md/md_rtf.c \
+	../win/appkit/md/md_util.c \
+	../win/appkit/md/nsenc.c tile.c
 WINAPPKITOBJ = winappkit.o appkit_ui.o appkit_panels.o appkit_options.o appkit_help.o appkit_controls.o appkit_scores.o \
-	ak_rcfile.o ak_schema.o ak_schema_data.o tile.o
+	ak_rcfile.o ak_schema.o ak_schema_data.o \
+	md.o md_block.o md_inline.o md_rtf.o md_util.o nsenc.o tile.o
 WINAPPKITLIB = -framework AppKit -framework Foundation
 ifdef APPKIT
 WINSRC += $(WINAPPKITSRC)
@@ -700,7 +707,7 @@ appkit_options.o: ../win/appkit/appkit_options.m ../win/appkit/appkit_panels.h \
 		../win/appkit/ak_schema.h ../win/appkit/ak_rcfile.h
 	$(CC) $(CFLAGS) -c ../win/appkit/appkit_options.m
 appkit_help.o: ../win/appkit/appkit_help.m ../win/appkit/appkit_panels.h \
-		../win/appkit/appkit_ui.h
+		../win/appkit/appkit_ui.h ../win/appkit/md/md.h
 	$(CC) $(CFLAGS) -c ../win/appkit/appkit_help.m
 appkit_controls.o: ../win/appkit/appkit_controls.m ../win/appkit/appkit_panels.h \
 		../win/appkit/appkit_ui.h
@@ -715,6 +722,18 @@ ak_schema.o: ../win/appkit/ak_schema.c ../win/appkit/ak_schema.h \
 	$(CC) $(CFLAGS) -c ../win/appkit/ak_schema.c
 ak_schema_data.o: ../win/appkit/ak_schema_data.c ../win/appkit/ak_schema.h
 	$(CC) $(CFLAGS) -c ../win/appkit/ak_schema_data.c
+md.o: ../win/appkit/md/md.c ../win/appkit/md/md.h ../win/appkit/md/md_int.h
+	$(CC) $(CFLAGS) -c ../win/appkit/md/md.c
+md_block.o: ../win/appkit/md/md_block.c ../win/appkit/md/md.h ../win/appkit/md/md_int.h
+	$(CC) $(CFLAGS) -c ../win/appkit/md/md_block.c
+md_inline.o: ../win/appkit/md/md_inline.c ../win/appkit/md/md.h ../win/appkit/md/md_int.h
+	$(CC) $(CFLAGS) -c ../win/appkit/md/md_inline.c
+md_rtf.o: ../win/appkit/md/md_rtf.c ../win/appkit/md/md.h ../win/appkit/md/md_int.h ../win/appkit/md/nsenc.h
+	$(CC) $(CFLAGS) -c ../win/appkit/md/md_rtf.c
+md_util.o: ../win/appkit/md/md_util.c ../win/appkit/md/md.h ../win/appkit/md/md_int.h
+	$(CC) $(CFLAGS) -c ../win/appkit/md/md_util.c
+nsenc.o: ../win/appkit/md/nsenc.c ../win/appkit/md/nsenc.h ../win/appkit/md/nsenc_tab.h
+	$(CC) $(CFLAGS) -c ../win/appkit/md/nsenc.c
 tile.o: tile.c $(HACK_H)
 gnaskstr.o: ../win/gnome/gnaskstr.c ../win/gnome/gnaskstr.h \
 		../win/gnome/gnmain.h
