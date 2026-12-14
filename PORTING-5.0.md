@@ -3773,3 +3773,7 @@ Version 1.5.2 (`VERSION_MINOR` 5, `PATCHLEVEL` 2). Since 1.5.1: the ranger's new
 ## Batch 390
 
 **AppKit: permanent inventory pane.** `win/appkit` shows the inventory in a pane down the right-hand side of the window (44 characters wide, category headings in bold, lines cut with a `~` when too long, "(n more)" when it does not all fit). It is filled the way the curses port does it: `update_inventory()` only marks it stale, and before the window next waits for input `display_inventory()` is called with the menu procedures redirected into the pane (`inv_cap` in `winappkit.c`), so several changes in one turn cost one capture. The pane follows `flags.perm_invent`: a new game turns it on unless the options file set `perm_invent` itself (new `iflags.perm_inv_set`, set in `parseoptions`), a restored game keeps its saved setting, and toggling the option with `O` shows or hides it. Menus and prompts are centred in the map part of the window. The default window is taller by four text lines, and a tall window gives up to four more lines to the message area (`msglines`, which replaces the fixed `MSGLINES`). Tested on macOS: a new Valkyrie shows the full inventory by category. Not tested: OPENSTEP, toggling with `O`, a restored game, a pack too long for the pane.
+
+## Release 1.5.3
+
+Version 1.5.3 (`VERSION_MINOR` 5, `PATCHLEVEL` 3). Since 1.5.2: the AppKit interface's permanent inventory pane and taller window (Batch 390). Because the version marker changed, saves and bones from 1.5.2 do not load.
