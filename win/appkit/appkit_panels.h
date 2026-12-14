@@ -37,6 +37,7 @@ NSString    *pn_trim(NSString *s);		/* OpenStep has no trimming method */
 void pn_keep(id obj);
 
 /* The game side: implemented in winappkit.c. */
+int  ak_at_command(void);			/* the game is waiting for a command */
 void ak_type_string(const char *s);		/* as if typed in the game window */
 int  ak_option_status(const char *name);	/* 0 none, 1 changeable now, 2 file only */
 int  ak_option_live(const char *name, char *buf, int size);	/* 1 if it fills buf */

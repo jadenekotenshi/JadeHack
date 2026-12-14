@@ -746,6 +746,12 @@ static int npend = 0;
 static int in_cmd_wait = 0;	/* the game is waiting for a command, so it can take option changes */
 static char data_dir[1024];
 
+int
+ak_at_command()
+{
+    return in_cmd_wait;
+}
+
 /* the keys of s, typed in the game window */
 void
 ak_type_string(s)
@@ -1043,6 +1049,8 @@ ak_wait(int *key, int *mx, int *my, int *button, int *shift, int timeout)
 	    opened = 1;
 	    if (!strcmp(tp, "options")) panel_options();
 	    if (!strcmp(tp, "help")) panel_help();
+	    if (!strcmp(tp, "controls")) panel_controls();
+	    if (!strcmp(tp, "controlspress")) panel_controls_press(7);
 	    if (!strcmp(tp, "optionsave")) panel_options_selftest();
 	}
 	if (getenv("AK_TESTOPT") && game_started && moves >= 1) {

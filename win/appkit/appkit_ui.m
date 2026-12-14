@@ -131,6 +131,7 @@ static NSColor *rgbcolor(unsigned rgb)
 - (void)scaleAction:(id)sender;
 - (void)optionsAction:(id)sender;
 - (void)helpAction:(id)sender;
+- (void)controlsAction:(id)sender;
 @end
 
 @implementation AKDelegate
@@ -140,6 +141,7 @@ static NSColor *rgbcolor(unsigned rgb)
 - (void)scaleAction:(id)sender { post_event(UIEV_SCALE, (int)[sender tag], 0, 0, 0); }
 - (void)optionsAction:(id)sender { panel_options(); }
 - (void)helpAction:(id)sender { panel_help(); }
+- (void)controlsAction:(id)sender { panel_controls(); }
 @end
 
 static AKDelegate *akdel = nil;
@@ -173,6 +175,7 @@ static void build_menus(void)
     top = [main addItemWithTitle:@"Game" action:NULL keyEquivalent:@""];
     sub = [[NSMenu alloc] initWithTitle:@"Game"];
     add_item(sub, @"Options...", @selector(optionsAction:), @"o", 0);
+    add_item(sub, @"Controls", @selector(controlsAction:), @"k", 0);
     [main setSubmenu:sub forItem:top];
 #ifndef OPENSTEP
     [sub release];	/* OPENSTEP: keep it, the menu lives as long as the app */
@@ -450,6 +453,8 @@ int ui_next_event(struct ui_event *ev, int timeout_ms)
 void ui_beep(void) { NSBeep(); }
 
 void ui_post_key(int key) { post_event(UIEV_KEY, key, 0, 0, 0); }
+
+void ui_focus_game(void) { if (akwin) [akwin makeKeyWindow]; }
 
 void ui_shutdown(void)
 {

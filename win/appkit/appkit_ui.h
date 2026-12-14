@@ -71,11 +71,15 @@ void ui_tile(int index, int x, int y, int size);
    use this to send commands). */
 void ui_post_key(int key);
 
+/* Make the game window the one that gets the keys. */
+void ui_focus_game(void);
+
 /* The other windows, made of ordinary controls: appkit_options.m,
    appkit_help.m, appkit_controls.m, appkit_scores.m. */
 void panel_options(void);
 #ifdef AK_TESTKEYS
 void panel_options_selftest(void);
+void panel_controls_press(int n);
 #endif
 void panel_help(void);
 void panel_controls(void);
