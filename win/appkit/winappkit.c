@@ -147,7 +147,7 @@ struct window_procs appkit_procs = {
 #define GRID_COLS   80
 #define GRID_ROWS   24
 #define MSGHIST     60
-#define MSGLINES    4	/* message lines kept on screen */
+#define MSGMIN      4	/* fewest message lines kept on screen */
 #define MARGIN      6
 #define KEYQ        64
 #define RAWMAX      200
@@ -200,6 +200,9 @@ static int ts = 16;		/* tile size in points on screen */
 static int W = 800, H = 600;
 static int cw = 8, chh = 16, casc = 12;
 static int msg_y0, msg_h, map_y0, map_h, stat_y0, stat_h;
+static int msglines = MSGMIN;		/* message lines on screen (grows with a tall window) */
+static int Wl = 800;			/* width left of the inventory pane */
+static int inv_w = 0;			/* pane width in points; 0 when it is not showing */
 static int map_x0, map_cols, map_rows;	/* visible area in cells */
 static int vx = 1, vy = 0;		/* first visible map cell */
 static int cell_w, cell_h;		/* map cell size in points */
@@ -212,6 +215,16 @@ static int suppress_more = 0;
 
 /* status */
 static char statline[2][BUFSZ];
+
+/* permanent inventory pane, filled by capturing display_inventory() */
+#define INVMAX 120
+struct invline { char accel; int attr; char *text; };
+static struct invline invl[INVMAX];
+static int ninv = 0;
+static int inv_cap = 0;		/* a display_inventory() call is being captured */
+static int inv_dirty = 0;	/* the inventory changed since it was captured */
+static int inv_on = 0;		/* the pane is showing */
+static int inv_decided = 0;	/* the default has been applied */
 
 /* map */
 static int mapg[ROWNO][COLNO];
@@ -274,7 +287,7 @@ ak_dup(const char *s)
 static int
 ak_cols(void)	/* message line capacity in characters */
 {
-    int c = (W - 2 * MARGIN) / cw;
+    int c = (Wl - 2 * MARGIN) / cw;
     if (c < 20) c = 20;
     if (c > BUFSZ - 2) c = BUFSZ - 2;
     return c;
@@ -392,17 +405,28 @@ ak_choose_scale(void)
 static void
 ak_layout(void)
 {
-    int rows, cols;
+    int rows, cols, spare;
 
-    msg_y0 = MARGIN;
-    msg_h = MSGLINES * chh;
-    stat_h = 2 * chh;
-    stat_y0 = H - MARGIN - stat_h;
-    map_y0 = msg_y0 + msg_h + MARGIN;
-    map_h = stat_y0 - MARGIN - map_y0;
+    inv_w = 0;
+    if (inv_on) {
+	inv_w = 44 * cw + 2 * MARGIN;
+	if (inv_w > W / 3) inv_w = W / 3;
+	if (W - inv_w < 480) inv_w = 0;
+    }
+    Wl = W - inv_w;
     if (use_tiles) { cell_w = cell_h = ts; }
     else { cell_w = cw; cell_h = chh; }
-    cols = (W - 2 * MARGIN) / cell_w;
+    stat_h = 2 * chh;
+    stat_y0 = H - MARGIN - stat_h;
+    /* a tall window gives the extra height to the message lines (up to 4 more) */
+    msglines = MSGMIN;
+    spare = stat_y0 - 3 * MARGIN - MSGMIN * chh - ROWNO * cell_h;
+    if (spare > 0) msglines += (spare / chh > 4) ? 4 : spare / chh;
+    msg_y0 = MARGIN;
+    msg_h = msglines * chh;
+    map_y0 = msg_y0 + msg_h + MARGIN;
+    map_h = stat_y0 - MARGIN - map_y0;
+    cols = (Wl - 2 * MARGIN) / cell_w;
     rows = map_h / cell_h;
     if (cols > COLNO - 1) cols = COLNO - 1;
     if (rows > ROWNO) rows = ROWNO;
@@ -410,7 +434,7 @@ ak_layout(void)
     if (rows < 5) rows = 5;
     map_cols = cols;
     map_rows = rows;
-    map_x0 = (W - cols * cell_w) / 2;
+    map_x0 = (Wl - cols * cell_w) / 2;
     if (map_x0 < MARGIN) map_x0 = MARGIN;
 }
 
@@ -500,28 +524,28 @@ ak_paint_messages(void)
     int i, first, line, y;
     int nshow;
 
-    ui_fill_rect(0, msg_y0 - 2, W, msg_h + 4, 0x181820u);
-    nshow = nmsgs < MSGLINES ? nmsgs : MSGLINES;
+    ui_fill_rect(0, msg_y0 - 2, Wl, msg_h + 4, 0x181820u);
+    nshow = nmsgs < msglines ? nmsgs : msglines;
     first = nmsgs - nshow;
     for (i = 0, line = 0; i < nshow; i++, line++) {
 	int idx = first + i;
 	int isnew = (idx >= nmsgs - unseen);
-	y = msg_y0 + (MSGLINES - nshow + i) * chh;
+	y = msg_y0 + (msglines - nshow + i) * chh;
 	ui_text(MARGIN, y, msghist[idx], (int) strlen(msghist[idx]),
 		isnew ? HEAD_RGB : DIM_RGB, 0);
     }
     if (pl_active) {
 	char buf[BUFSZ + 60];
 	int n;
-	ui_fill_rect(0, msg_y0 + (MSGLINES - 1) * chh, W, chh, 0x303860u);
+	ui_fill_rect(0, msg_y0 + (msglines - 1) * chh, Wl, chh, 0x303860u);
 	if (pl_has_input) sprintf(buf, "%s%s_", pl_text, pl_input);
 	else sprintf(buf, "%s_", pl_text);
 	n = (int) strlen(buf);
 	if (n > ak_cols()) {	/* keep the end visible */
-	    ui_text(MARGIN, msg_y0 + (MSGLINES - 1) * chh,
+	    ui_text(MARGIN, msg_y0 + (msglines - 1) * chh,
 		    buf + (n - ak_cols()), ak_cols(), HEAD_RGB, 1);
 	} else
-	    ui_text(MARGIN, msg_y0 + (MSGLINES - 1) * chh, buf, n, HEAD_RGB, 1);
+	    ui_text(MARGIN, msg_y0 + (msglines - 1) * chh, buf, n, HEAD_RGB, 1);
     }
 }
 
@@ -530,11 +554,48 @@ ak_paint_status(void)
 {
     int i;
 
-    ui_fill_rect(0, stat_y0 - 2, W, stat_h + 4, 0x181820u);
+    ui_fill_rect(0, stat_y0 - 2, Wl, stat_h + 4, 0x181820u);
     for (i = 0; i < 2; i++)
 	if (statline[i][0])
 	    ui_text(MARGIN, stat_y0 + i * chh, statline[i],
 		    (int) strlen(statline[i]), TEXT_RGB, 0);
+}
+
+/* the permanent inventory pane on the right */
+static void
+ak_paint_inv(void)
+{
+    int i, y, rows, maxc, shown;
+    char buf[BUFSZ + 8];
+
+    ui_fill_rect(Wl, 0, inv_w, H, 0x181820u);
+    ui_fill_rect(Wl, 0, 1, H, EDGE_RGB);
+    ui_text(Wl + MARGIN, MARGIN, "Inventory", 9, HEAD_RGB, 1);
+    y = MARGIN + chh + 2;
+    rows = (H - MARGIN - y) / chh;
+    maxc = (inv_w - 2 * MARGIN) / cw;
+    if (maxc > BUFSZ - 1) maxc = BUFSZ - 1;
+    if (ninv == 0) {
+	ui_text(Wl + MARGIN, y, "Not carrying anything", 21, DIM_RGB, 0);
+	return;
+    }
+    shown = (ninv > rows) ? rows - 1 : ninv;
+    for (i = 0; i < shown; i++) {
+	struct invline *l = &invl[i];
+	int n;
+
+	if (l->accel) sprintf(buf, "%c) %s", l->accel, l->text);
+	else strncpy(buf, l->text, sizeof buf - 1);
+	buf[sizeof buf - 1] = 0;
+	n = (int) strlen(buf);
+	if (n > maxc) { n = maxc; buf[n - 1] = '~'; }	/* cut off */
+	ui_text(Wl + MARGIN, y + i * chh, buf, n,
+		l->accel ? TEXT_RGB : HEAD_RGB, l->accel ? 0 : 1);
+    }
+    if (shown < ninv) {
+	sprintf(buf, "(%d more)", ninv - shown);
+	ui_text(Wl + MARGIN, y + shown * chh, buf, (int) strlen(buf), DIM_RGB, 0);
+    }
 }
 
 /* the menu/text box */
@@ -643,6 +704,7 @@ core_paint(int w, int h)
     ak_paint_messages();
     if (game_started) ak_paint_map();
     ak_paint_status();
+    if (inv_w > 0) ak_paint_inv();
     if (ov_kind == OV_MENU) ak_paint_overlay();
 }
 
@@ -675,11 +737,72 @@ ak_repaint_rect(int x, int y, int w, int h)
     if (ui_up) ui_invalidate_rect(x, y, w, h);
 }
 
+/* ---- the permanent inventory ---- */
+
+static void
+ak_inv_clear(void)
+{
+    int i;
+
+    for (i = 0; i < ninv; i++) free((genericptr_t) invl[i].text);
+    ninv = 0;
+}
+
+static void
+ak_inv_add(char accel, int attr, const char *str)
+{
+    if (ninv >= INVMAX) return;
+    invl[ninv].accel = accel;
+    invl[ninv].attr = attr;
+    invl[ninv].text = ak_dup(str);
+    ninv++;
+}
+
+/* The game builds the inventory through the ordinary menu calls; while
+   inv_cap is set those calls land in invl[] instead of in a window. */
+static void
+ak_inv_capture(void)
+{
+    ak_inv_clear();
+    inv_cap = 1;
+    (void) display_inventory((char *) 0, FALSE);
+    inv_cap = 0;
+    inv_dirty = 0;
+    if (inv_w > 0) ak_repaint_rect(Wl, 0, inv_w, H);
+}
+
+/* Called before waiting for input: apply the perm_invent default and any
+   toggle, and bring the pane up to date (many inventory changes in one turn
+   cost one capture). */
+static void
+ak_inv_sync(void)
+{
+    int want;
+
+    if (!ui_up || !game_started || ov_kind != OV_NONE || pl_active || inv_cap)
+	return;
+    if (!inv_decided) {
+	inv_decided = 1;
+	/* a new game shows the pane unless the options file said otherwise */
+	if (!iflags.perm_inv_set && moves <= 1) flags.perm_invent = TRUE;
+	inv_dirty = 1;
+    }
+    want = flags.perm_invent ? 1 : 0;
+    if (want != inv_on) {
+	inv_on = want;
+	ak_layout();
+	ak_scroll_to(curs_x, curs_y);
+	ak_repaint();
+	inv_dirty = 1;
+    }
+    if (inv_on && inv_dirty) ak_inv_capture();
+}
+
 /* the message lines (and the prompt that is drawn on the last of them) */
 static void
 ak_repaint_msgs(void)
 {
-    ak_repaint_rect(0, msg_y0 - 2, W, msg_h + 4);
+    ak_repaint_rect(0, msg_y0 - 2, Wl, msg_h + 4);
 }
 
 static void
@@ -739,6 +862,7 @@ ak_wait(int *key, int *mx, int *my, int *button, int *shift, int timeout)
     struct ui_event ev;
 
     *shift = 0;
+    ak_inv_sync();
     if (keyq_n > 0) {
 	int i;
 	*key = keyq[0];
@@ -869,8 +993,9 @@ char **argv;
     ak_choose_scale();
 
     /* default window: the whole map plus the text around it */
-    dw = (use_tiles ? ts : cw) * (COLNO - 1) + 2 * MARGIN;
-    dh = (use_tiles ? ts : chh) * ROWNO + MSGLINES * chh + 2 * chh
+    dw = (use_tiles ? ts : cw) * (COLNO - 1) + 2 * MARGIN
+	 + 44 * cw + 2 * MARGIN;		/* and the inventory pane */
+    dh = (use_tiles ? ts : chh) * ROWNO + (MSGMIN + 4) * chh + 2 * chh
 	 + 4 * MARGIN;
     if (dw > sw - 40) dw = sw - 40;
     if (dh > sh - 100) dh = sh - 100;
@@ -1169,9 +1294,9 @@ ak_menu_layout(struct awin *w)
 	widest = (int) strlen(w->prompt) + 4;
     if (widest < 44) widest = 44;
     ov_cols = widest;
-    if (ov_cols > (W - 2 * MARGIN) / cw - 2) ov_cols = (W - 2 * MARGIN) / cw - 2;
+    if (ov_cols > (Wl - 2 * MARGIN) / cw - 2) ov_cols = (Wl - 2 * MARGIN) / cw - 2;
     ov_w = ov_cols * cw + 2 * cw;
-    if (ov_w > W - 2 * MARGIN) ov_w = W - 2 * MARGIN;
+    if (ov_w > Wl - 2 * MARGIN) ov_w = Wl - 2 * MARGIN;
     ov_pagerows = (H - 2 * MARGIN - 4 * chh) / chh;
     if (ov_pagerows < 4) ov_pagerows = 4;
 
@@ -1196,7 +1321,7 @@ ak_menu_layout(struct awin *w)
 	}
 	ov_h = (rows + 3) * chh + chh;
 	if (ov_h > H - 2 * MARGIN) ov_h = H - 2 * MARGIN;
-	ov_x = (W - ov_w) / 2;
+	ov_x = (Wl - ov_w) / 2;
 	ov_y = (H - ov_h) / 2;
 	if (ov_y < MARGIN) ov_y = MARGIN;
     }
@@ -1369,7 +1494,7 @@ boolean blocking;
 	ak_flush();
 	break;
     case NHW_STATUS:
-	ak_repaint_rect(0, stat_y0 - 2, W, stat_h + 4);
+	ak_repaint_rect(0, stat_y0 - 2, Wl, stat_h + 4);
 	break;
     case NHW_MENU:
     case NHW_TEXT:
@@ -1444,13 +1569,13 @@ const char *str;
 	    if (cut <= 0) cut = ak_cols();
 	    strncpy(one, str, cut);
 	    one[cut] = 0;
-	    if (unseen >= MSGLINES) ak_more();
+	    if (unseen >= msglines) ak_more();
 	    ak_hist_add(one, 1);
 	    str += cut;
 	    while (*str == ' ') str++;
 	}
 	if (*str) {
-	    if (unseen >= MSGLINES) {
+	    if (unseen >= msglines) {
 		/* would scroll away something not yet read; combine first */
 		char *last = nmsgs ? msghist[nmsgs - 1] : (char *) 0;
 		if (!(last && (int) (strlen(last) + 2 + strlen(str)) <= ak_cols()))
@@ -1458,14 +1583,14 @@ const char *str;
 	    }
 	    ak_hist_add(str, 1);
 	}
-	ak_repaint_rect(0, msg_y0 - 2, W, msg_h + 4);
+	ak_repaint_rect(0, msg_y0 - 2, Wl, msg_h + 4);
 	break;
     case NHW_STATUS:
 	if (w->cury >= 0 && w->cury < 2) {
 	    strncpy(statline[w->cury], str, BUFSZ - 1);
 	    statline[w->cury][BUFSZ - 1] = 0;
 	}
-	ak_repaint_rect(0, stat_y0 - 2, W, stat_h + 4);
+	ak_repaint_rect(0, stat_y0 - 2, Wl, stat_h + 4);
 	break;
     case NHW_MENU:
     case NHW_TEXT:
@@ -1510,6 +1635,7 @@ void
 ak_start_menu(win)
 winid win;
 {
+    if (inv_cap) return;
     if (win < 0 || win >= AK_MAXWIN || !wins[win].type) return;
     ak_free_items(&wins[win]);
 }
@@ -1526,6 +1652,10 @@ boolean preselected;
 {
     struct amitem it;
 
+    if (inv_cap) {
+	ak_inv_add(ch, attr, str);
+	return;
+    }
     if (win < 0 || win >= AK_MAXWIN || !wins[win].type) return;
     memset((genericptr_t) &it, 0, sizeof it);
     it.id = *identifier;
@@ -1544,6 +1674,7 @@ ak_end_menu(win, prompt)
 winid win;
 const char *prompt;
 {
+    if (inv_cap) return;
     if (win < 0 || win >= AK_MAXWIN || !wins[win].type) return;
     if (wins[win].prompt) free((genericptr_t) wins[win].prompt);
     wins[win].prompt = prompt ? ak_dup(prompt) : (char *) 0;
@@ -1560,6 +1691,7 @@ menu_item **menu_list;
     menu_item *mi;
 
     *menu_list = (menu_item *) 0;
+    if (inv_cap) return 0;
     if (win < 0 || win >= AK_MAXWIN || !wins[win].type) return -1;
     w = &wins[win];
     picked = ak_menu_run(win, how);
@@ -1579,6 +1711,7 @@ menu_item **menu_list;
 void
 ak_update_inventory()
 {
+    inv_dirty = 1;	/* captured the next time input is awaited */
 }
 
 void

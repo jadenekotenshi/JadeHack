@@ -2688,6 +2688,8 @@ goodfruit:
 			}
 
 			*(boolopt[i].addr) = !negated;
+			if ((boolopt[i].addr) == &flags.perm_invent)
+			    iflags.perm_inv_set = TRUE;
 
 			/* say so when a boolean is changed in the game
 			   (NetHack 5.0) */

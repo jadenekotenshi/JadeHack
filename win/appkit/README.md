@@ -18,6 +18,16 @@ the port draws the ASCII map.  The View menu (macOS) or the `tile_width`
 option picks the tile size (1x, 2x, 3x; automatic by default).  Closing the
 window or choosing Quit saves the game, as a hangup does.
 
+## The inventory pane and the window
+
+A new game shows a permanent inventory pane down the right-hand side, built
+from the ordinary inventory menu calls (as the curses port does), so it follows
+every change; it is refreshed once per turn, when the game waits for input.
+The `perm_invent` option turns it on and off (`O` in the game, or in the
+options file, where an explicit setting wins over the default); a restored
+game keeps what it was saved with.  The default window is a few lines taller
+than before and the extra height goes to the message lines.
+
 ## macOS (12.0 and later)
 
 In a configured build tree (the same one you build the tty game in):
