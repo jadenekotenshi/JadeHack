@@ -914,6 +914,7 @@ ak_grid_clear(void)
     memset((genericptr_t) w->gcol, CLR_GRAY, GRID_COLS * GRID_ROWS);
     memset((genericptr_t) w->gattr, 0, GRID_COLS * GRID_ROWS);
     w->curx = w->cury = 0;
+    ak_repaint();
 }
 
 static void
@@ -931,6 +932,7 @@ ak_grid_puts(const char *s, int attr)
     }
     w->curx = 0;
     if (w->cury < GRID_ROWS - 1) w->cury++;
+    ak_repaint();	/* the grid has no rectangle of its own to invalidate */
 }
 
 static void
