@@ -3789,3 +3789,7 @@ Version 1.6.0 (`VERSION_MINOR` 6, `PATCHLEVEL` 0). Since 1.5.3: the `JadeHack.ap
 ## Batch 392
 
 **AppKit: options, help, controls, scores and endings windows, splash.** The AppKit port (`win/appkit`) gains, after StepHack's front end, a Game menu (Options Cmd-O, Controls Cmd-K, Scores, Endings), a Help menu and an About item, and a title picture at start-up. Details are in `win/appkit/README.md`. Game-side changes: `option_status()` in `options.c` (what the game says about an option: absent, changeable in play, or file only, plus a boolean's value) for the options window; `guidebk`, `newfeat` and `readme` copied into `dat/` and put in `nhdat` (new `dat/Makefile` rules, `dlb` now depends on them) so the help window has the Guidebook, NEWFEATURES and README in every install and bundle; `DUMP_FN` is the relative `dumplog/` path on NeXT too (it was an absolute path that only existed on the author's server), and the port makes `dumplog/` itself. `win/appkit/tools/lint_openstep.sh` (with `check_method_order.py`, `check_options.py`, `gen_schemas.py`) is the OPENSTEP lint, run before committing AppKit sources.
+
+## Release 1.7.0
+
+Version 1.7.0 (`VERSION_MINOR` 7, `PATCHLEVEL` 0). Since 1.6.0: the AppKit interface's options, help, controls, scores and endings windows, its tile-collage splash screen and About window (Batch 392). Because the version marker changed, saves and bones from 1.6.0 do not load.
