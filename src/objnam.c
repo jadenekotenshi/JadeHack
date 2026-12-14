@@ -386,6 +386,8 @@ boolean ignore_oquan;
 				Strcpy(buf,"helmet");
 			else if(is_shield(obj))
 				Strcpy(buf,"shield");
+			else if(is_belt(obj) && dn)
+				Strcpy(buf,dn);	/* "lumpy belt called ..." */
 			else
 				Strcpy(buf,"armor");
 			Strcat(buf, " called ");

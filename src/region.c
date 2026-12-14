@@ -1011,6 +1011,24 @@ genericptr_t p2;
     return TRUE;
 }
 
+/* what colour a mist at (x,y) is drawn in text mode, or -1 for none:
+   acidic mist bright green, pyroclastic cloud bright red, cryogenic mist
+   bright cyan */
+int
+mist_color_at(x, y)
+xchar x, y;
+{
+    NhRegion *reg = visible_region_at(x, y);
+
+    if (!reg) return -1;
+    switch (reg->inside_f) {
+    case INSIDE_ACID_MIST: return CLR_BRIGHT_GREEN;
+    case INSIDE_FIRE_MIST: return CLR_ORANGE;	/* NetHack's bright red */
+    case INSIDE_COLD_MIST: return CLR_BRIGHT_CYAN;
+    default: return -1;
+    }
+}
+
 /* does the hero's gear keep a mist of this kind off her inventory?
    An extrinsic resistance always does, a dwarvish cloak nine times in ten. */
 STATIC_OVL boolean

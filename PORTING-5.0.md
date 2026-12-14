@@ -3751,3 +3751,13 @@ Version 1.4.2 (`VERSION_MINOR` 4, `PATCHLEVEL` 2). Since 1.4.1: the complete til
 ## Release 1.5.0
 
 Version 1.5.0 (`VERSION_MINOR` 5, `PATCHLEVEL` 0). Since 1.4.2: the AppKit tiled interface (Batch 387; macOS app, OPENSTEP source), and the hand-drawn tiles of Batch 386. The terminal game is otherwise unchanged apart from the version number, but because the version marker changed, saves and bones from 1.4.x do not load.
+
+## Batch 388
+
+**Small fixes.** The staff of healing's appearance is now "ironwood staff" ("holly staff" read like a misspelling of "holy staff"). A named, unidentified belt keeps its appearance: "a blessed +0 lumpy belt called kidney belt" instead of "armor called kidney belt" (`xname`, objnam.c). In text mode the three mist clouds are drawn in their own colours instead of grey: acidic mist bright green, pyroclastic cloud bright red, cryogenic mist bright cyan (`mist_color_at` in region.c, used by `mapglyph`); the tile for a cloud is still the one cloud tile. Tested in wizard mode: the belt and staff names.
+
+**AppKit port, first OPENSTEP builds.** Fixes that came out of building and running the port on OPENSTEP 4.2/SPARC: a doubled `static` in mon.c that gcc 4.2 rejects, informal delegate protocols and the menu API on OPENSTEP, no `setenv`/`putenv` there (the Finder-launch code is skipped), click handling without nested struct-returning sends, and menus that are no longer released on OPENSTEP. For speed the window now repaints only what changed (one map cell, the message lines, the status lines, a prompt or menu box; the character grid asks for its own repaint), fills are clipped to the dirty rectangle, and OPENSTEP draws tiles from one off-screen image atlas (`-DAK_ATLAS` builds the same path on macOS). `JADEHACK_AKTRACE=1` prints the screen, window, tile and text sizes at start-up and each click.
+
+## Release 1.5.1
+
+Version 1.5.1 (`VERSION_MINOR` 5, `PATCHLEVEL` 1). Since 1.5.0: the small fixes and the AppKit/OPENSTEP fixes of Batch 388. Because the version marker changed, saves and bones from 1.5.0 do not load.

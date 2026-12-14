@@ -148,6 +148,9 @@ unsigned *ospecial;
 	    } else if (iflags.use_color && offset == S_room) {
 		if (In_hell(&u.uz) && !In_W_tower(x, y, &u.uz))
 		    color = (Is_juiblex_level(&u.uz)) ? CLR_GREEN : CLR_ORANGE;
+	    } else if (iflags.use_color && offset == S_cloud) {
+		int mc = mist_color_at(x, y);
+		if (mc >= 0) color = mc;
 	    } else if (iflags.use_color && offset == S_altar) {
 		if (Is_astralevel(&u.uz)) color = CLR_RED;
 		else switch((aligntyp)Amask2align(levl[x][y].altarmask & AM_MASK)) {

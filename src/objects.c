@@ -319,7 +319,7 @@ WEAPON("quarterstaff", "staff", 0, 0, 1, 13, 40,  5,  8,  8, 0, B,   P_QUARTERST
 WEAPON("silvered staff", (char *)0, 1, 0, 1,  2, 40, 120,  8,  8, 0, B,   P_QUARTERSTAFF, SILVER, HI_SILVER),
 /* spell school staves */
 WEAPON("staff of divination", "yew staff", 0, 0, 1, 5, 40, 400,  6,  6, 0, B, P_QUARTERSTAFF, WOOD, HI_WOOD),
-WEAPON("staff of healing",    "holly staff", 0, 0, 1, 5, 40, 400,  6,  6, 0, B, P_QUARTERSTAFF, WOOD, HI_WOOD),
+WEAPON("staff of healing",    "ironwood staff", 0, 0, 1, 5, 40, 400,  6,  6, 0, B, P_QUARTERSTAFF, WOOD, HI_WOOD),
 WEAPON("staff of holiness",   "ebony staff", 0, 0, 1, 5, 40, 400,  6,  6, 0, B, P_QUARTERSTAFF, WOOD, HI_WOOD),
 WEAPON("staff of matter",     "sycamore staff", 0, 0, 1, 5, 40, 400,  6,  6, 0, B, P_QUARTERSTAFF, WOOD, HI_WOOD),
 WEAPON("staff of escape",     "redwood staff", 0, 0, 1, 5, 40, 400,  6,  6, 0, B, P_QUARTERSTAFF, WOOD, HI_WOOD),
