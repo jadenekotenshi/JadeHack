@@ -337,7 +337,7 @@ const struct Role roles[] = {
 	  ROLE_LAWFUL|ROLE_NEUTRAL|ROLE_CHAOTIC,
 	/* Str Int Wis Dex Con Cha */
 	{  13,  9, 10, 13, 13,  7 },
-	{  30, 10, 10, 20, 20, 10 },
+	{  20, 10, 10, 30, 20, 10 },
 	/* Init   Lower  Higher */
 	{ 13, 0,  0, 6,  1, 0 },	/* Hit points */
 	{  1, 0,  0, 1,  0, 1 },12,	/* Energy */
