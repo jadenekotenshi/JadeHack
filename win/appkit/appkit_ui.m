@@ -70,6 +70,10 @@ static NSFont *font_norm = nil, *font_bold = nil;
 static float cellw = 8, cellh = 16, ascent = 12;
 static int curH = 0;			/* height of the view while painting */
 static int painting = 0;
+/* the part of the view being repainted (top-left points, x1/y1 exclusive):
+   drawing outside it is skipped, which is what keeps a slow machine usable */
+static int dx0 = 0, dy0 = 0, dx1 = 0x7fffffff, dy1 = 0x7fffffff;
+#define HIT(x, y, w, h) ((x) < dx1 && (x) + (w) > dx0 && (y) < dy1 && (y) + (h) > dy0)
 static id *tilereps = NULL;		/* lazily made NSBitmapImageRep per tile */
 static const unsigned char *tilebytes = NULL;
 static int ntiles = 0, tilew = 16, tileh = 16;
@@ -94,12 +98,18 @@ static NSColor *rgbcolor(unsigned rgb)
 {
     NSRect b = [self bounds];
     curH = (int)b.size.height;
+    dx0 = (int)r.origin.x - 1;
+    dx1 = (int)(r.origin.x + r.size.width) + 2;
+    dy0 = curH - (int)(r.origin.y + r.size.height) - 1;
+    dy1 = curH - (int)r.origin.y + 2;
     painting = 1;
 #ifndef OPENSTEP
     [[NSGraphicsContext currentContext] setImageInterpolation:NSImageInterpolationNone];
 #endif
     core_paint((int)b.size.width, curH);
     painting = 0;
+    dx0 = dy0 = 0;
+    dx1 = dy1 = 0x7fffffff;
 }
 - (void)setFrameSize:(NSSize)s
 {
@@ -151,7 +161,9 @@ static void build_menus(void)
     sub = [[NSMenu alloc] initWithTitle:@"JadeHack"];
     add_item(sub, @"Save and Quit JadeHack", @selector(quitAction:), @"q", 0);
     [main setSubmenu:sub forItem:top];
-    [sub release];
+#ifndef OPENSTEP
+    [sub release];	/* OPENSTEP: keep it, the menu lives as long as the app */
+#endif
 
     /* view menu: tile size */
     top = [main addItemWithTitle:@"View" action:NULL keyEquivalent:@""];
@@ -161,10 +173,14 @@ static void build_menus(void)
     add_item(sub, @"Tiles 2x", @selector(scaleAction:), @"2", 2);
     add_item(sub, @"Tiles 3x", @selector(scaleAction:), @"3", 3);
     [main setSubmenu:sub forItem:top];
-    [sub release];
+#ifndef OPENSTEP
+    [sub release];	/* OPENSTEP: keep it, the menu lives as long as the app */
+#endif
 
     [NSApp setMainMenu:main];
+#ifndef OPENSTEP
     [main release];
+#endif
 }
 
 /* ---- ui_* ---- */
@@ -283,14 +299,23 @@ int ui_load_tiles(const unsigned char *rgb, int n, int tw, int th)
 void ui_flush(void)
 {
     if (!akview) return;
-    [akview setNeedsDisplay:YES];
-    [akview displayIfNeeded];
+    [akview displayIfNeeded];		/* only what was invalidated */
     [akwin flushWindow];
 }
 
 void ui_invalidate(void)
 {
     if (akview) [akview setNeedsDisplay:YES];
+}
+
+void ui_invalidate_rect(int x, int y, int w, int h)
+{
+    NSRect vb;
+
+    if (!akview) return;
+    vb = [akview bounds];
+    [akview setNeedsDisplayInRect:NSMakeRect(x - 1, (int)vb.size.height - y - h - 1,
+					     w + 2, h + 2)];
 }
 
 /* translate a key event; returns 1 if it yields a UIEV_KEY */
@@ -410,12 +435,14 @@ void ui_shutdown(void)
 
 void ui_fill_rect(int x, int y, int w, int h, unsigned rgb)
 {
+    if (!HIT(x, y, w, h)) return;
     [rgbcolor(rgb) set];
     NSRectFill(NSMakeRect(x, curH - y - h, w, h));
 }
 
 void ui_frame_rect(int x, int y, int w, int h, unsigned rgb)
 {
+    if (!HIT(x, y, w, h)) return;
     [rgbcolor(rgb) set];
     NSRectFill(NSMakeRect(x, curH - y - 1, w, 1));
     NSRectFill(NSMakeRect(x, curH - y - h, w, 1));
@@ -429,6 +456,7 @@ void ui_text(int x, int y, const char *s, int n, unsigned rgb, int bold)
 
     if (n <= 0) return;
     if (n > (int)sizeof buf - 1) n = (int)sizeof buf - 1;
+    if (!HIT(x, y, n * (int)cellw + 2, (int)cellh + 2)) return;
     memcpy(buf, s, (size_t)n);
     buf[n] = 0;
     make_fonts();
@@ -459,6 +487,7 @@ void ui_tile(int index, int x, int y, int size)
     id rep;
 
     if (!tilereps || index < 0 || index >= ntiles) return;
+    if (!HIT(x, y, size, size)) return;
     rep = tilereps[index];
     if (!rep) {
 	unsigned char *planes[1];

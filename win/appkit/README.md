@@ -51,5 +51,12 @@ yet: it has no Foundation, so it needs its own UI file behind
 
 ## Developer aid
 
+Set `JADEHACK_AKTRACE=1` to have the port print the screen, window, tile and
+text sizes at start-up and a line for every mouse click on stderr.
+
+Only the part of the window that changed is repainted (one map cell, the
+message lines, the status lines), because a full tile repaint after every key
+is far too slow on an emulated or old machine.
+
 Compile with `-DAK_TESTKEYS` and set `AK_TESTKEYS="wHMN.  i"` to queue keys
 at start-up for scripted screenshots.

@@ -666,6 +666,23 @@ ak_flush(void)
     if (ui_up) ui_flush();
 }
 
+/* repaint only part of the window: the hot paths (one map cell, the message
+   lines, the status lines) use these so a slow machine does not redraw every
+   tile after every key */
+static void
+ak_repaint_rect(int x, int y, int w, int h)
+{
+    if (ui_up) ui_invalidate_rect(x, y, w, h);
+}
+
+static void
+ak_repaint_cell(int x, int y)
+{
+    if (x < vx || x >= vx + map_cols || y < vy || y >= vy + map_rows) return;
+    ak_repaint_rect(map_x0 + (x - vx) * cell_w, map_y0 + (y - vy) * cell_h,
+		    cell_w, cell_h);
+}
+
 /* ------------------------------------------------------------------ */
 /* events */
 
@@ -858,6 +875,9 @@ char **argv;
     }
     ui_up = 1;
     W = dw; H = dh;
+    if (getenv("JADEHACK_AKTRACE"))
+	fprintf(stderr, "appkit: screen %dx%d window %dx%d tile %dx%d shown at %d cell %dx%d text %dx%d\n",
+		sw, sh, dw, dh, tile_w, tile_h, ts, cell_w, cell_h, cw, chh);
     if (tiles_loaded)
 	(void) ui_load_tiles(tilergb, ntiles_loaded, tile_w, tile_h);
     ui_set_title("JadeHack");
@@ -1337,11 +1357,10 @@ boolean blocking;
 	break;
     case NHW_MAP:
 	if (blocking && unseen) ak_more();
-	ak_repaint();
 	ak_flush();
 	break;
     case NHW_STATUS:
-	ak_repaint();
+	ak_repaint_rect(0, stat_y0 - 2, W, stat_h + 4);
 	break;
     case NHW_MENU:
     case NHW_TEXT:
@@ -1367,11 +1386,19 @@ int x, y;
     if (win < 0 || win >= AK_MAXWIN || !wins[win].type) return;
     switch (wins[win].type) {
     case NHW_MAP:
-	curs_x = x;
-	curs_y = y;
-	if (x < vx || x >= vx + map_cols || y < vy || y >= vy + map_rows)
-	    ak_scroll_to(x, y);
-	ak_repaint();
+	{
+	    int ox = curs_x, oy = curs_y, ovx = vx, ovy = vy;
+
+	    curs_x = x;
+	    curs_y = y;
+	    if (x < vx || x >= vx + map_cols || y < vy || y >= vy + map_rows)
+		ak_scroll_to(x, y);
+	    if (vx != ovx || vy != ovy) ak_repaint();
+	    else {
+		ak_repaint_cell(ox, oy);
+		ak_repaint_cell(x, y);
+	    }
+	}
 	break;
     case NHW_STATUS:
 	wins[win].cury = y;
@@ -1422,14 +1449,14 @@ const char *str;
 	    }
 	    ak_hist_add(str, 1);
 	}
-	ak_repaint();
+	ak_repaint_rect(0, msg_y0 - 2, W, msg_h + 4);
 	break;
     case NHW_STATUS:
 	if (w->cury >= 0 && w->cury < 2) {
 	    strncpy(statline[w->cury], str, BUFSZ - 1);
 	    statline[w->cury][BUFSZ - 1] = 0;
 	}
-	ak_repaint();
+	ak_repaint_rect(0, stat_y0 - 2, W, stat_h + 4);
 	break;
     case NHW_MENU:
     case NHW_TEXT:
@@ -1562,9 +1589,11 @@ void
 ak_cliparound(x, y)
 int x, y;
 {
+    int ovx = vx, ovy = vy;
+
     if (!game_started) return;
     ak_scroll_to(x, y);
-    ak_repaint();
+    if (vx != ovx || vy != ovy) ak_repaint();
 }
 #endif
 
@@ -1576,8 +1605,7 @@ int glyph;
 {
     if (x < 0 || x >= COLNO || y < 0 || y >= ROWNO) return;
     mapg[y][x] = glyph;
-    if (x >= vx && x < vx + map_cols && y >= vy && y < vy + map_rows)
-	ak_repaint();
+    ak_repaint_cell(x, y);
 }
 
 void

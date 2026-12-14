@@ -53,6 +53,7 @@ int  ui_load_tiles(const unsigned char *rgb, int ntiles, int tw, int th);
 /* Paint now (calls core_paint) / ask for a repaint later. */
 void ui_flush(void);
 void ui_invalidate(void);
+void ui_invalidate_rect(int x, int y, int w, int h);	/* repaint only this part */
 
 /* Wait for the next event. timeout_ms < 0 waits forever, 0 polls.
    Returns 1 and fills *ev, or 0 on timeout. */
