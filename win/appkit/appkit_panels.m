@@ -68,3 +68,50 @@ void pn_keep(id obj)
     if (!kept) kept = [[NSMutableArray alloc] init];
     [kept addObject:obj];
 }
+
+NSString *pn_string_from_bytes(const char *s)
+{
+    NSData *d = [NSData dataWithBytes:s length:strlen(s)];
+    NSString *r = [[[NSString alloc] initWithData:d encoding:NSISOLatin1StringEncoding] autorelease];
+    return r ? r : @"";
+}
+
+NSScrollView *pn_text_scroll(NSRect frame, NSTextView **tv, BOOL wrap)
+{
+    NSScrollView *scroll = [[[NSScrollView alloc] initWithFrame:frame] autorelease];
+    NSTextView *text;
+
+    [scroll setHasVerticalScroller:YES];
+    [scroll setHasHorizontalScroller:!wrap];
+    [scroll setBorderType:NSBezelBorder];
+    [scroll setAutoresizingMask:(NSViewWidthSizable | NSViewHeightSizable)];
+    text = [[NSTextView alloc] initWithFrame:[[scroll contentView] frame]];
+    [text setEditable:NO];
+    [text setSelectable:YES];
+    [text setRichText:NO];
+    [text setFont:[NSFont userFixedPitchFontOfSize:12.0]];
+    [text setVerticallyResizable:YES];
+    [text setMinSize:NSMakeSize(0, 0)];
+    [text setMaxSize:NSMakeSize(1.0e7, 1.0e7)];
+    if (wrap) {
+	[text setHorizontallyResizable:NO];
+	[text setAutoresizingMask:NSViewWidthSizable];
+	[[text textContainer] setWidthTracksTextView:YES];
+    } else {
+	[text setHorizontallyResizable:YES];
+	[text setAutoresizingMask:NSViewNotSizable];
+	[[text textContainer] setWidthTracksTextView:NO];
+	[[text textContainer] setContainerSize:NSMakeSize(1.0e7, 1.0e7)];
+    }
+    [scroll setDocumentView:text];
+    [text release];
+    *tv = text;
+    return scroll;
+}
+
+void pn_set_text(NSTextView *tv, NSString *s)
+{
+    [tv setString:s];
+    [tv setSelectedRange:NSMakeRange(0, 0)];
+    [tv scrollRangeToVisible:NSMakeRange(0, 0)];
+}

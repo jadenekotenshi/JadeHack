@@ -49,6 +49,9 @@ dat/options
 dat/oracles
 dat/quest.dat
 dat/rumors
+dat/guidebk
+dat/newfeat
+dat/readme
 dat/dungeon
 dat/dungeon.pdf
 dat/*.lev

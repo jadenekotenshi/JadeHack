@@ -130,6 +130,7 @@ static NSColor *rgbcolor(unsigned rgb)
 - (void)quitAction:(id)sender;
 - (void)scaleAction:(id)sender;
 - (void)optionsAction:(id)sender;
+- (void)helpAction:(id)sender;
 @end
 
 @implementation AKDelegate
@@ -138,6 +139,7 @@ static NSColor *rgbcolor(unsigned rgb)
 - (void)quitAction:(id)sender { post_event(UIEV_QUIT, 0, 0, 0, 0); }
 - (void)scaleAction:(id)sender { post_event(UIEV_SCALE, (int)[sender tag], 0, 0, 0); }
 - (void)optionsAction:(id)sender { panel_options(); }
+- (void)helpAction:(id)sender { panel_help(); }
 @end
 
 static AKDelegate *akdel = nil;
@@ -171,6 +173,15 @@ static void build_menus(void)
     top = [main addItemWithTitle:@"Game" action:NULL keyEquivalent:@""];
     sub = [[NSMenu alloc] initWithTitle:@"Game"];
     add_item(sub, @"Options...", @selector(optionsAction:), @"o", 0);
+    [main setSubmenu:sub forItem:top];
+#ifndef OPENSTEP
+    [sub release];	/* OPENSTEP: keep it, the menu lives as long as the app */
+#endif
+
+    /* help menu */
+    top = [main addItemWithTitle:@"Help" action:NULL keyEquivalent:@""];
+    sub = [[NSMenu alloc] initWithTitle:@"Help"];
+    add_item(sub, @"JadeHack Help", @selector(helpAction:), @"?", 0);
     [main setSubmenu:sub forItem:top];
 #ifndef OPENSTEP
     [sub release];	/* OPENSTEP: keep it, the menu lives as long as the app */

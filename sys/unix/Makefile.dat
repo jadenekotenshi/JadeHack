@@ -5,7 +5,7 @@
 # SHELL=E:/GEMINI2/MUPFEL.TTP
 # UUDECODE=uudecode
 
-VARDAT = data rumors quest.dat oracles options
+VARDAT = data rumors quest.dat oracles options guidebk newfeat readme
 LEVCOMP_FLAGS=
 #LEVCOMP_FLAGS=-v
 
@@ -96,6 +96,16 @@ quest.dat:	quest.txt ../util/makedefs
 oracles:	oracles.txt ../util/makedefs
 	../util/makedefs -h
 
+# copies of the documents the AppKit port's help window shows
+guidebk:	../doc/Guidebook.txt
+	cp ../doc/Guidebook.txt guidebk
+
+newfeat:	../NEWFEATURES.md
+	cp ../NEWFEATURES.md newfeat
+
+readme:	../README
+	cp ../README readme
+
 # note: 'options' should have already been made when include/date.h was created
 options:	../util/makedefs
 	../util/makedefs -v
@@ -154,5 +164,5 @@ dungeon: dungeon.def ../util/makedefs ../util/dgn_comp
 
 spotless:
 	-rm -f spec_levs quest_levs *.lev $(VARDAT) dungeon dungeon.pdf
-	-rm -f nhdat x11tiles beostiles pet_mark.xbm rip.xpm mapbg.xpm
+	-rm -f guidebk newfeat readme nhdat x11tiles beostiles pet_mark.xbm rip.xpm mapbg.xpm
 	-rm -f rip.img GEM_RSC.RSC title.img nh16.img NetHack.ad vaults.dat

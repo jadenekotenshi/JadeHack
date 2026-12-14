@@ -54,7 +54,9 @@ VARDATND =
 # for Gnome
 # VARDATND = x11tiles pet_mark.xbm rip.xpm mapbg.xpm
 
-VARDATD = data oracles options quest.dat rumors
+# guidebk, newfeat and readme are copies of the Guidebook, NEWFEATURES.md and
+# README for the AppKit port's help window (they are read through dlb).
+VARDATD = data oracles options quest.dat rumors guidebk newfeat readme
 VARDAT = $(VARDATD) $(VARDATND)
 
 # Some versions of make use the SHELL environment variable as the shell
@@ -156,6 +158,9 @@ options: $(GAME)
 quest.dat: $(GAME)
 	( cd dat ; $(MAKE) quest.dat )
 
+guidebk newfeat readme:
+	( cd dat ; $(MAKE) $@ )
+
 spec_levs: dungeon
 	( cd util ; $(MAKE) lev_comp )
 	( cd dat ; $(MAKE) spec_levs )
@@ -207,7 +212,7 @@ title.img:
 check-dlb: options
 	@if egrep -s librarian dat/options ; then $(MAKE) dlb ; else true ; fi
 
-dlb: spec_levs
+dlb: spec_levs guidebk newfeat readme
 	( cd util ; $(MAKE) dlb )
 	( cd dat ; ../util/dlb cf nhdat $(DATDLB) )
 

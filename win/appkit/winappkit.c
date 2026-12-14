@@ -878,6 +878,36 @@ ak_data_dir()
     return data_dir;
 }
 
+/* The whole of a data file (read through dlb, so it can be inside nhdat), as
+   a string the caller frees; 0 if the game has no such file. */
+char *
+ak_read_data(name)
+const char *name;
+{
+    dlb *fp = dlb_fopen(name, RDBMODE);
+    char *buf = 0, chunk[4096];
+    long len = 0, cap = 0;
+    int n;
+
+    if (!fp) return 0;
+    while ((n = dlb_fread(chunk, 1, (int) sizeof chunk, fp)) > 0) {
+	if (len + n + 1 > cap) {
+	    char *nb;
+	    cap = (cap ? cap * 2 : 16384);
+	    while (cap < len + n + 1) cap *= 2;
+	    nb = (char *) alloc((unsigned) cap);
+	    if (buf) { memcpy(nb, buf, (size_t) len); free((genericptr_t) buf); }
+	    buf = nb;
+	}
+	memcpy(buf + len, chunk, (size_t) n);
+	len += n;
+    }
+    (void) dlb_fclose(fp);
+    if (!buf) buf = (char *) alloc(1);
+    buf[len] = 0;
+    return buf;
+}
+
 /* ---- the permanent inventory ---- */
 
 static void
@@ -1012,6 +1042,7 @@ ak_wait(int *key, int *mx, int *my, int *button, int *shift, int timeout)
 	if (tp && !opened && game_started && moves >= 1) {
 	    opened = 1;
 	    if (!strcmp(tp, "options")) panel_options();
+	    if (!strcmp(tp, "help")) panel_help();
 	    if (!strcmp(tp, "optionsave")) panel_options_selftest();
 	}
 	if (getenv("AK_TESTOPT") && game_started && moves >= 1) {

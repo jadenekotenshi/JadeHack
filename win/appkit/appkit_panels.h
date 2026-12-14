@@ -43,5 +43,11 @@ int  ak_option_live(const char *name, char *buf, int size);	/* 1 if it fills buf
 void ak_option_apply(const char *opt);		/* "name", "!name" or "name:value" */
 const char *ak_options_file(void);		/* the options file the game reads */
 const char *ak_data_dir(void);			/* the game's data directory */
+char *ak_read_data(const char *name);		/* a data file (nhdat or HACKDIR) as a string, or 0 */
+
+/* A read-only monospaced text area in a scroll view; *tv gets the text view. */
+NSScrollView *pn_text_scroll(NSRect frame, NSTextView **tv, BOOL wrap);
+void pn_set_text(NSTextView *tv, NSString *s);	/* replaces the text and scrolls to the top */
+NSString *pn_string_from_bytes(const char *s);	/* Latin-1, never nil */
 
 #endif
