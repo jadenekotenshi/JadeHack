@@ -26,7 +26,8 @@
 #include "appkit_ui.h"
 #include <signal.h>
 #include <unistd.h>
-#include <dirent.h>
+#include <time.h>
+#include <sys/types.h>
 #include <sys/stat.h>
 
 /* from tile.c (made by util/tilemap) */
@@ -1051,36 +1052,39 @@ char names[][64];
 long *times;
 int max;
 {
-    DIR *d = opendir("dumplog");
-    struct dirent *e;
+    /* the directory is listed by ls: OPENSTEP's headers have no usable DIR */
+    FILE *ls = popen("ls -1 dumplog 2>/dev/null", "r");
+    char nm[256];
     int n = 0, i, j;
 
-    if (!d) return 0;
-    while ((e = readdir(d)) != 0 && n < max) {
-	const char *nm = e->d_name, *dot1, *dot2;
+    if (!ls) return 0;
+    while (n < max && fgets(nm, sizeof nm, ls) != 0) {
+	const char *dot1, *dot2;
 	struct stat sb;
-	char path[128];
+	char path[300];
+	size_t len = strlen(nm);
 
-	if (strlen(nm) < 7 || strlen(nm) >= 64 || strcmp(nm + strlen(nm) - 4, ".txt")) continue;
+	while (len > 0 && (nm[len - 1] == '\n' || nm[len - 1] == '\r')) nm[--len] = 0;
+	if (len < 7 || len >= 64 || strcmp(nm + len - 4, ".txt")) continue;
 	sprintf(path, "dumplog/%s", nm);
 	if (stat(path, &sb) != 0 || sb.st_size == 0) continue;
-	dot2 = nm + strlen(nm) - 4;		/* the ".txt" */
+	dot2 = nm + len - 4;			/* the ".txt" */
 	dot1 = dot2;
 	while (dot1 > nm && dot1[-1] != '.') dot1--;
 	strcpy(names[n], nm);
 	times[n] = atol(dot1);
 	n++;
     }
-    closedir(d);
+    (void) pclose(ls);
     for (i = 1; i < n; i++) {		/* insertion sort, newest first */
-	char nm[64];
+	char tmp[64];
 	long t = times[i];
-	strcpy(nm, names[i]);
+	strcpy(tmp, names[i]);
 	for (j = i - 1; j >= 0 && times[j] < t; j--) {
 	    strcpy(names[j + 1], names[j]);
 	    times[j + 1] = times[j];
 	}
-	strcpy(names[j + 1], nm);
+	strcpy(names[j + 1], tmp);
 	times[j + 1] = t;
     }
     return n;
