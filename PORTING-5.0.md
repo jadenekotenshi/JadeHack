@@ -3805,3 +3805,7 @@ Version 1.7.1 (`VERSION_MINOR` 7, `PATCHLEVEL` 1). Since 1.7.0: OPENSTEP build f
 ## Batch 394
 
 **AppKit: the help window shows Markdown formatted.** `win/appkit/md/` is the Markdown parser and RTF renderer from Pilcrow (MIT, pure C89; `md*.c`, `nsenc.*`), built into the AppKit port (`Makefile.src`). The help topic "What JadeHack adds" (`NEWFEATURES.md`) is converted to RTF and loaded with `replaceCharactersInRange:withRTF:`, so it has headings, bold, code, links and quotes. The other topics stay plain text in a fixed-pitch font.
+
+## Release 1.7.2
+
+Version 1.7.2 (`VERSION_MINOR` 7, `PATCHLEVEL` 2). Since 1.7.1: the AppKit interface's full coloured status line, left and bottom scroll bars for the map, a narrower default window on NeXT, word wrap in the help window and a formatted "What JadeHack adds" topic (Batches 393 and 394). Because the version marker changed, saves and bones from 1.7.1 do not load.
