@@ -435,7 +435,15 @@ void ui_shutdown(void)
 
 void ui_fill_rect(int x, int y, int w, int h, unsigned rgb)
 {
+    int x1 = x + w, y1 = y + h;
+
     if (!HIT(x, y, w, h)) return;
+    /* only the part inside what is being repainted */
+    if (x < dx0) x = dx0;
+    if (y < dy0) y = dy0;
+    if (x1 > dx1) x1 = dx1;
+    if (y1 > dy1) y1 = dy1;
+    w = x1 - x; h = y1 - y;
     [rgbcolor(rgb) set];
     NSRectFill(NSMakeRect(x, curH - y - h, w, h));
 }

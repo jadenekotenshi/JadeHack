@@ -675,6 +675,13 @@ ak_repaint_rect(int x, int y, int w, int h)
     if (ui_up) ui_invalidate_rect(x, y, w, h);
 }
 
+/* the message lines (and the prompt that is drawn on the last of them) */
+static void
+ak_repaint_msgs(void)
+{
+    ak_repaint_rect(0, msg_y0 - 2, W, msg_h + 4);
+}
+
 static void
 ak_repaint_cell(int x, int y)
 {
@@ -805,7 +812,7 @@ ak_more(void)
 	free((genericptr_t) m);
 	msghist[nmsgs - 1] = t;
     }
-    ak_repaint();
+    ak_repaint_msgs();
     for (;;) {
 	int r = ak_wait(&key, &mx, &my, &button, &shift, -1);
 	if (r == 1) {
@@ -820,7 +827,7 @@ ak_more(void)
     }
     pl_active = saved_pl;
     unseen = 0;
-    ak_repaint();
+    ak_repaint_msgs();
 }
 
 /* ------------------------------------------------------------------ */
@@ -1230,7 +1237,7 @@ ak_menu_run(winid win, int how)
 
     while (!done) {
 	int r;
-	ak_repaint();
+	ak_repaint_rect(ov_x, ov_y, ov_w, ov_h);
 	r = ak_wait(&key, &mx, &my, &button, &shift, -1);
 	if (r == 3) {
 	    i = ak_menu_pick_at(w, mx, my);
@@ -1703,12 +1710,16 @@ ak_line_input(const char *prompt, char *buf, int bufsz, int hasinput)
     buf[0] = 0;
     for (;;) {
 	int r;
-	ak_repaint();
+	ak_repaint_msgs();
 	r = ak_wait(&key, &mx, &my, &button, &shift, -1);
 	if (r != 1) continue;
 	key = ak_move_key(key, shift);
 	if (key == '\n' || key == '\r') break;
-	if (key == '\033') { pl_active = 0; pl_has_input = 0; return 1; }
+	if (key == '\033') {
+	    pl_active = 0; pl_has_input = 0;
+	    ak_repaint_msgs();
+	    return 1;
+	}
 	if (key == '\b' || key == '\177') {
 	    if (n) pl_input[--n] = 0;
 	} else if (key == 0x15) {	/* ^U */
@@ -1724,6 +1735,7 @@ ak_line_input(const char *prompt, char *buf, int bufsz, int hasinput)
     buf[bufsz - 1] = 0;
     pl_active = 0;
     pl_has_input = 0;
+    ak_repaint_msgs();
     return 0;
 }
 
@@ -1750,7 +1762,7 @@ char *bufp;
     sprintf(line, "%s %s", prompt, bufp);
     ak_hist_add(line, 0);
     unseen = 0;
-    ak_repaint();
+    ak_repaint_msgs();
 }
 
 char
@@ -1786,7 +1798,7 @@ char def;
     ynq[0] = 0;
     for (;;) {
 	int r;
-	ak_repaint();
+	ak_repaint_msgs();
 	r = ak_wait(&key, &mx, &my, &button, &shift, -1);
 	if (r != 1) continue;
 	key = ak_move_key(key, shift) & 0xff;
@@ -1817,7 +1829,7 @@ char def;
 		sprintf(tmp, "%s%s_", prompt, nb);
 		strncpy(pl_text, tmp, sizeof pl_text - 1);
 		pl_text[sizeof pl_text - 1] = 0;
-		ak_repaint();
+		ak_repaint_msgs();
 		r = ak_wait(&key, &mx, &my, &button, &shift, -1);
 		if (r != 1) continue;
 		if (key >= '0' && key <= '9' && strlen(nb) < 9) {
@@ -1849,7 +1861,7 @@ char def;
     else sprintf(line, "%s%c", prompt, answer);
     ak_hist_add(line, 0);
     unseen = 0;
-    ak_repaint();
+    ak_repaint_msgs();
     return answer;
 }
 
