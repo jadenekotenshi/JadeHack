@@ -490,6 +490,80 @@ void ui_text(int x, int y, const char *s, int n, unsigned rgb, int bold)
 #endif
 }
 
+#if defined(OPENSTEP) || defined(AK_ATLAS)
+/* All the tiles in one off-screen image, made once: drawing a tile is then a
+   copy inside the window server instead of sending its pixels every time
+   (which is what made the OPENSTEP build crawl).  Rebuilt when the tile
+   size on screen changes.  AK_ATLAS builds the same path on current macOS
+   so it can be tried there. */
+#define ATLAS_COLS 32
+#ifdef OPENSTEP
+#define AK_COPY NSCompositeCopy
+#else
+#define AK_COPY NSCompositingOperationCopy
+#endif
+static id atlas = nil;
+static int atlas_size = 0, atlas_rows = 0;
+
+static void make_atlas(int size)
+{
+    int rows = (ntiles + ATLAS_COLS - 1) / ATLAS_COLS;
+    int aw = ATLAS_COLS * tilew, ah = rows * tileh;
+    unsigned char *buf, *planes[1];
+    int i, y;
+    id rep, img;
+
+    if (atlas) { [atlas release]; atlas = nil; }
+    atlas_size = 0;
+    buf = (unsigned char *)malloc((size_t)aw * ah * 3);
+    if (!buf) return;
+    memset(buf, 0, (size_t)aw * ah * 3);
+    for (i = 0; i < ntiles; i++) {
+	int cx = (i % ATLAS_COLS) * tilew, cy = (i / ATLAS_COLS) * tileh;
+	for (y = 0; y < tileh; y++)
+	    memcpy(buf + ((size_t)(cy + y) * aw + cx) * 3,
+		   tilebytes + ((size_t)i * tileh + y) * tilew * 3,
+		   (size_t)tilew * 3);
+    }
+    planes[0] = buf;
+    rep = [[NSBitmapImageRep alloc]
+	initWithBitmapDataPlanes:planes
+		      pixelsWide:aw
+		      pixelsHigh:ah
+		   bitsPerSample:8
+		 samplesPerPixel:3
+			hasAlpha:NO
+			isPlanar:NO
+		  colorSpaceName:NSDeviceRGBColorSpace
+		     bytesPerRow:aw * 3
+		    bitsPerPixel:24];
+    img = [[NSImage alloc] initWithSize:NSMakeSize(ATLAS_COLS * size, rows * size)];
+    [img lockFocus];
+#ifndef OPENSTEP
+    [[NSGraphicsContext currentContext] setImageInterpolation:NSImageInterpolationNone];
+#endif
+    [rep drawInRect:NSMakeRect(0, 0, ATLAS_COLS * size, rows * size)];
+    [img unlockFocus];
+    [rep release];
+    free(buf);
+    atlas = img;
+    atlas_size = size;
+    atlas_rows = rows;
+}
+
+void ui_tile(int index, int x, int y, int size)
+{
+    if (!tilebytes || index < 0 || index >= ntiles) return;
+    if (!HIT(x, y, size, size)) return;
+    if (!atlas || atlas_size != size) make_atlas(size);
+    if (!atlas) return;
+    [atlas compositeToPoint:NSMakePoint(x, curH - y - size)
+		   fromRect:NSMakeRect((index % ATLAS_COLS) * size,
+				       (atlas_rows - 1 - index / ATLAS_COLS) * size,
+				       size, size)
+		  operation:AK_COPY];
+}
+#else
 void ui_tile(int index, int x, int y, int size)
 {
     id rep;
@@ -515,6 +589,7 @@ void ui_tile(int index, int x, int y, int size)
     }
     [(NSBitmapImageRep *)rep drawInRect:NSMakeRect(x, curH - y - size, size, size)];
 }
+#endif
 
 /* ---- running from a Finder .app: where the game keeps its files ---- */
 

@@ -42,7 +42,10 @@ To use the interface from a terminal-built game, build with
 
 The same two files build with `make APPKIT=1` (GNU make) and link
 `-framework AppKit -framework Foundation`.  Text is drawn with the PostScript
-operators and tiles with `NSBitmapImageRep`, as StepHack does.  **This has
+operators; tiles are copied out of one off-screen `NSImage` atlas built on first
+use (`lockFocus`, `compositeToPoint:fromRect:operation:`), because sending each
+tile's pixels on every repaint was far too slow.  `-DAK_ATLAS` builds the same
+atlas path on current macOS so it can be tried there.  **This has
 not been compiled on OPENSTEP yet**; the lines in `appkit_ui.m` marked `[V]`
 are the ones most likely to need a change (the `psops.h` path, `widthOfString:`
 for the cell width, the event-loop calls).  NeXTSTEP 3.3 is not supported
