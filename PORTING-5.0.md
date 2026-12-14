@@ -3727,3 +3727,7 @@ Version 1.4.0 (`VERSION_MINOR` 4, `PATCHLEVEL` 0). Since 1.3.1: the YANI batches
 ## Batch 384
 
 **Vicious mockery**, a new enchantment spell of level 1 (it takes the spare "starry" spellbook look; its probability came from force bolt and sleep). It is aimed like the other targeted spells (pick a monster or a square in view) and does 2d12 damage to that one monster, halved by a successful resistance check: not a beam, so it doesn't touch objects, can't strike several targets, has no other use, and can reach monsters in awkward places. Mindless monsters are deaf to it; cast at yourself it costs 2d6 hit points. **Bards now start with vicious mockery instead of sleep** (they still know the sleep spell and have it as their role spell). Files: `src/objects.c`, `src/spell.c`, `src/zap.c`, `src/u_init.c`.
+
+## Release 1.4.1
+
+Version 1.4.1 (`VERSION_MINOR` 4, `PATCHLEVEL` 1). Since 1.4.0: the vicious mockery spell (Batch 384), which Bards now start with instead of sleep. The object count goes from 521 to 522, so saves and bones from 1.4.0 do not load.
