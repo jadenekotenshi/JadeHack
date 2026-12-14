@@ -3793,3 +3793,7 @@ Version 1.6.0 (`VERSION_MINOR` 6, `PATCHLEVEL` 0). Since 1.5.3: the `JadeHack.ap
 ## Release 1.7.0
 
 Version 1.7.0 (`VERSION_MINOR` 7, `PATCHLEVEL` 0). Since 1.6.0: the AppKit interface's options, help, controls, scores and endings windows, its tile-collage splash screen and About window (Batch 392). Because the version marker changed, saves and bones from 1.6.0 do not load.
+
+## Release 1.7.1
+
+Version 1.7.1 (`VERSION_MINOR` 7, `PATCHLEVEL` 1). Since 1.7.0: OPENSTEP build fixes for the AppKit interface's new windows (`dumplog/` is listed with `ls` because OPENSTEP's headers lack `DIR`, and the start-up directory is found with `getwd` where there is no `getcwd`). Because the version marker changed, saves and bones from 1.7.0 do not load.
