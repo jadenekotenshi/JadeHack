@@ -109,7 +109,12 @@ static NSColor *rgbcolor(unsigned rgb)
 @end
 
 /* ---- application and window delegate (menu actions) ---- */
+#ifdef OPENSTEP
+/* OPENSTEP's delegate protocols are informal: no protocol list */
+@interface AKDelegate : NSObject
+#else
 @interface AKDelegate : NSObject <NSApplicationDelegate, NSWindowDelegate>
+#endif
 - (BOOL)windowShouldClose:(id)sender;
 - (void)quitAction:(id)sender;
 - (void)scaleAction:(id)sender;
@@ -124,40 +129,38 @@ static NSColor *rgbcolor(unsigned rgb)
 
 static AKDelegate *akdel = nil;
 
-static NSMenuItem *add_item(NSMenu *m, NSString *title, SEL act, NSString *key, int tag)
+/* NSMenuItem is a protocol on OPENSTEP, a class now: id covers both, and
+   addItemWithTitle:action:keyEquivalent: and setSubmenu:forItem: exist in both */
+static id add_item(NSMenu *m, NSString *title, SEL act, NSString *key, int tag)
 {
-    NSMenuItem *it = [[NSMenuItem alloc] initWithTitle:title action:act keyEquivalent:key];
+    id it = [m addItemWithTitle:title action:act keyEquivalent:key];
     [it setTarget:akdel];
     [it setTag:tag];
-    [m addItem:it];
-    [it release];
     return it;
 }
 
 static void build_menus(void)
 {
     NSMenu *main = [[NSMenu alloc] initWithTitle:@"MainMenu"];
-    NSMenuItem *top;
+    id top;
     NSMenu *sub;
 
     /* application menu */
-    top = [[NSMenuItem alloc] initWithTitle:@"JadeHack" action:NULL keyEquivalent:@""];
+    top = [main addItemWithTitle:@"JadeHack" action:NULL keyEquivalent:@""];
     sub = [[NSMenu alloc] initWithTitle:@"JadeHack"];
     add_item(sub, @"Save and Quit JadeHack", @selector(quitAction:), @"q", 0);
-    [top setSubmenu:sub];
-    [main addItem:top];
-    [sub release]; [top release];
+    [main setSubmenu:sub forItem:top];
+    [sub release];
 
     /* view menu: tile size */
-    top = [[NSMenuItem alloc] initWithTitle:@"View" action:NULL keyEquivalent:@""];
+    top = [main addItemWithTitle:@"View" action:NULL keyEquivalent:@""];
     sub = [[NSMenu alloc] initWithTitle:@"View"];
     add_item(sub, @"Automatic tile size", @selector(scaleAction:), @"0", 0);
     add_item(sub, @"Tiles 1x", @selector(scaleAction:), @"1", 1);
     add_item(sub, @"Tiles 2x", @selector(scaleAction:), @"2", 2);
     add_item(sub, @"Tiles 3x", @selector(scaleAction:), @"3", 3);
-    [top setSubmenu:sub];
-    [main addItem:top];
-    [sub release]; [top release];
+    [main setSubmenu:sub forItem:top];
+    [sub release];
 
     [NSApp setMainMenu:main];
     [main release];
@@ -257,7 +260,11 @@ void ui_screen_size(int *w, int *h)
 {
     NSRect f;
     [NSApplication sharedApplication];
+#ifdef OPENSTEP
+    f = [[NSScreen mainScreen] frame];
+#else
     f = [[NSScreen mainScreen] visibleFrame];
+#endif
     *w = (int)f.size.width;
     *h = (int)f.size.height;
 }
