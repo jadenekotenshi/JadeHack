@@ -1431,7 +1431,7 @@ char **argv;
     }
     ui_up = 1;
     W = dw; H = dh;
-#if defined(__NeXT__) && !defined(__APPLE__)
+#if (defined(__NeXT__) || defined(NeXT) || defined(AK_OSTEP_WRAPPER)) && !defined(__APPLE__)
     {	/* NeXT's libc has getwd, not getcwd */
 	extern char *getwd();
 	if (!getwd(data_dir)) data_dir[0] = 0;
