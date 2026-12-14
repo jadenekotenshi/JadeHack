@@ -1207,6 +1207,7 @@ boolean atme;
 	case SPE_MINDBURN:
 	case SPE_EXILE:
 	case SPE_POWER_SURGE:
+	case SPE_VICIOUS_MOCKERY:
 	    {
 		struct monst *mtmp = (struct monst *)0;
 		int tx, ty;

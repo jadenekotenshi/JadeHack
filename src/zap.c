@@ -488,6 +488,23 @@ struct obj *otmp;
 		}
 		(void) spell_hurt_mon(mtmp, dmg);
 		break;
+	case SPE_VICIOUS_MOCKERY:
+		/* not a beam: the insult finds the one it is aimed at, however
+		   odd the place; it does nothing to what it cannot hurt the
+		   feelings of, and breaks nothing */
+		reveal_invis = TRUE;
+		if (mindless(mtmp->data)) {
+		    shieldeff(mtmp->mx, mtmp->my);
+		    if (canseemon(mtmp))
+			pline("%s is deaf to your insults.", Monnam(mtmp));
+		    break;
+		}
+		dmg = d(2,12) + spell_damage_bonus();
+		if (dmg < 1) dmg = 1;
+		if (canseemon(mtmp))
+		    pline("%s reels from your cutting remarks!", Monnam(mtmp));
+		(void) resist(mtmp, otmp->oclass, dmg, TELL);
+		break;
 	case SPE_MINDBURN:
 		reveal_invis = TRUE;
 		if (mindless(mtmp->data)) {
@@ -1945,6 +1962,7 @@ struct obj *obj, *otmp;
 	case SPE_POLYMORPH_CREATURE:
 	case SPE_HOLY_SMITE:
 	case SPE_MINDBURN:
+	case SPE_VICIOUS_MOCKERY:
 	case SPE_EXILE:
 	case SPE_POWER_SURGE:
 		res = 0;
@@ -2566,6 +2584,10 @@ boolean ordinary;
 		case SPE_HOLY_SMITE:
 		    You("are smitten by holy fire!");
 		    damage = d(4,6);
+		    break;
+		case SPE_VICIOUS_MOCKERY:
+		    You("are stricken by a sudden wave of self-doubt.");
+		    damage = d(2,6);
 		    break;
 		case SPE_MINDBURN:
 		    if (Antimagic) {

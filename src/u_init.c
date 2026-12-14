@@ -76,7 +76,7 @@ static struct trobj Bard[] = {
 	{ WOODEN_HARP, 0, TOOL_CLASS, 1, UNDEF_BLESS },
 #define BARD_MINOR	8
 	{ TIN_WHISTLE, 0, TOOL_CLASS, 1, UNDEF_BLESS },
-	{ SPE_SLEEP, 0, SPBOOK_CLASS, 1, 1 },
+	{ SPE_VICIOUS_MOCKERY, 0, SPBOOK_CLASS, 1, 1 },
 	{ HIGH_BOOTS, 0, ARMOR_CLASS, 1, UNDEF_BLESS },	/* jackboots */
 	{ 0, 0, 0, 0, 0 }
 };
@@ -961,6 +961,7 @@ u_init_roll()
 		knows_object(TIN_WHISTLE);
 		knows_object(MAGIC_WHISTLE);
 		knows_object(SPE_SLEEP);
+		knows_object(SPE_VICIOUS_MOCKERY);
 		knows_object(SPE_CONFUSE_MONSTER);
 		knows_object(SPE_SLOW_MONSTER);
 		knows_object(SPE_CAUSE_FEAR);
