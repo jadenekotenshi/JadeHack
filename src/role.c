@@ -336,7 +336,7 @@ const struct Role roles[] = {
 	MH_HUMAN|MH_ELF|MH_GNOME|MH_ORC|MH_DWARF | ROLE_MALE|ROLE_FEMALE |
 	  ROLE_LAWFUL|ROLE_NEUTRAL|ROLE_CHAOTIC,
 	/* Str Int Wis Dex Con Cha */
-	{  13, 13, 13,  9, 13,  7 },
+	{  13,  9, 10, 13, 13,  7 },
 	{  30, 10, 10, 20, 20, 10 },
 	/* Init   Lower  Higher */
 	{ 13, 0,  0, 6,  1, 0 },	/* Hit points */

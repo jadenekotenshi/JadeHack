@@ -3761,3 +3761,7 @@ Version 1.5.0 (`VERSION_MINOR` 5, `PATCHLEVEL` 0). Since 1.4.2: the AppKit tiled
 ## Release 1.5.1
 
 Version 1.5.1 (`VERSION_MINOR` 5, `PATCHLEVEL` 1). Since 1.5.0: the small fixes and the AppKit/OPENSTEP fixes of Batch 388. Because the version marker changed, saves and bones from 1.5.0 do not load.
+
+## Batch 389
+
+**Ranger starting attributes.** The ranger's base attribute array (the stats a new character starts from before the remaining points are spread by the role's weights) is now 13 Str, 9 Int, 10 Wis, 13 Dex, 13 Con, 7 Cha (it was 13, 13, 13, 9, 13, 7): less Intelligence and Wisdom, more Dexterity. The weights (30/10/10/20/20/10) are unchanged. Tested in wizard mode with three new Rangers (stats Str 17 with Dex 14 to 16).
