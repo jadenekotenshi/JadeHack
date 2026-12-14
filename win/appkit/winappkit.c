@@ -1,0 +1,1921 @@
+/*
+ * winappkit.c -- the "appkit" window port: a tiled graphical interface
+ * for JadeHack that runs inside the game process.
+ *
+ * This file knows NetHack and nothing about Cocoa.  It keeps all of the
+ * interface state (messages, map, status, menus), does all of the layout
+ * and decides what to draw; appkit_ui.m (see appkit_ui.h) opens the window,
+ * delivers events and draws rectangles, text and tiles.  The same two files
+ * build on macOS and on OPENSTEP 4.2, which is why this one sticks to plain
+ * C89: no // comments, no declarations after statements, no snprintf.
+ *
+ * Everything is drawn into the one window: the message area at the top, the
+ * map under it (scrolled to follow the hero when it does not fit), the
+ * status lines at the bottom, and menus and text as a box drawn over the
+ * map.  The game thread is the main thread; reading a key runs the AppKit
+ * event loop until one arrives, like the X11 port does.
+ *
+ * Tiles come from the "x11tiles" file made by `make x11tiles`.
+ */
+
+#include "hack.h"
+#include "dlb.h"
+#include "tile2x11.h"
+#include "func_tab.h"
+#include "appkit_ui.h"
+#include <signal.h>
+
+/* from tile.c (made by util/tilemap) */
+extern short glyph2tile[];
+extern int total_tiles_used;
+
+/* ------------------------------------------------------------------ */
+/* declarations of the window procedures */
+
+void ak_init_nhwindows(int *, char **);
+void ak_player_selection(void);
+void ak_askname(void);
+void ak_get_nh_event(void);
+void ak_exit_nhwindows(const char *);
+void ak_suspend_nhwindows(const char *);
+void ak_resume_nhwindows(void);
+winid ak_create_nhwindow(int);
+void ak_clear_nhwindow(winid);
+void ak_display_nhwindow(winid, BOOLEAN_P);
+void ak_destroy_nhwindow(winid);
+void ak_curs(winid, int, int);
+void ak_putstr(winid, int, const char *);
+void ak_display_file(const char *, BOOLEAN_P);
+void ak_start_menu(winid);
+void ak_add_menu(winid, int, const ANY_P *, CHAR_P, CHAR_P, int,
+		 const char *, BOOLEAN_P);
+void ak_end_menu(winid, const char *);
+int ak_select_menu(winid, int, MENU_ITEM_P **);
+void ak_update_inventory(void);
+void ak_mark_synch(void);
+void ak_wait_synch(void);
+#ifdef CLIPPING
+void ak_cliparound(int, int);
+#endif
+void ak_print_glyph(winid, XCHAR_P, XCHAR_P, int);
+void ak_raw_print(const char *);
+void ak_raw_print_bold(const char *);
+int ak_nhgetch(void);
+int ak_nh_poskey(int *, int *, int *);
+void ak_nhbell(void);
+int ak_doprev_message(void);
+char ak_yn_function(const char *, const char *, CHAR_P);
+void ak_getlin(const char *, char *);
+int ak_get_ext_cmd(void);
+void ak_number_pad(int);
+void ak_delay_output(void);
+#ifdef CHANGE_COLOR
+void ak_change_color(int, long, int);
+char *ak_get_color_string(void);
+#endif
+void ak_start_screen(void);
+void ak_end_screen(void);
+void ak_preference_update(const char *);
+
+static void ak_donull(void) { }
+
+struct window_procs appkit_procs = {
+    "appkit",
+    WC_COLOR | WC_HILITE_PET | WC_ASCII_MAP | WC_TILED_MAP | WC_MOUSE_SUPPORT
+	| WC_PERM_INVENT,
+    0L,
+    ak_init_nhwindows,
+    ak_player_selection,
+    ak_askname,
+    ak_get_nh_event,
+    ak_exit_nhwindows,
+    ak_suspend_nhwindows,
+    ak_resume_nhwindows,
+    ak_create_nhwindow,
+    ak_clear_nhwindow,
+    ak_display_nhwindow,
+    ak_destroy_nhwindow,
+    ak_curs,
+    ak_putstr,
+    ak_display_file,
+    ak_start_menu,
+    ak_add_menu,
+    ak_end_menu,
+    ak_select_menu,
+    genl_message_menu,
+    ak_update_inventory,
+    ak_mark_synch,
+    ak_wait_synch,
+#ifdef CLIPPING
+    ak_cliparound,
+#endif
+#ifdef POSITIONBAR
+    (void (*)(char *)) ak_donull,
+#endif
+    ak_print_glyph,
+    ak_raw_print,
+    ak_raw_print_bold,
+    ak_nhgetch,
+    ak_nh_poskey,
+    ak_nhbell,
+    ak_doprev_message,
+    ak_yn_function,
+    ak_getlin,
+    ak_get_ext_cmd,
+    ak_number_pad,
+    ak_delay_output,
+#ifdef CHANGE_COLOR
+    ak_change_color,
+#ifdef MAC
+    (void (*)(int)) ak_donull,
+    (short (*)(winid, char *)) ak_donull,
+#endif
+    ak_get_color_string,
+#endif
+    ak_start_screen,
+    ak_end_screen,
+    genl_outrip,
+    ak_preference_update,
+};
+
+/* ------------------------------------------------------------------ */
+/* state */
+
+#define AK_MAXWIN   16
+#define AK_GRID     0	/* window 0 is the character-selection grid */
+#define AK_GRIDT    99	/* its type (0 would mean "unused") */
+#define GRID_COLS   80
+#define GRID_ROWS   24
+#define MSGHIST     60
+#define MSGLINES    4	/* message lines kept on screen */
+#define MARGIN      6
+#define KEYQ        64
+#define RAWMAX      200
+
+#define OV_NONE     0
+#define OV_MENU     1	/* menu or text window drawn over the map */
+#define OV_GRID     2	/* the character-selection grid, full window */
+
+#define BG_RGB      0x101018u
+#define PANEL_RGB   0x202838u
+#define EDGE_RGB    0x8090b0u
+#define TEXT_RGB    0xd8d8d8u
+#define DIM_RGB     0x8890a0u
+#define HEAD_RGB    0xffffffu
+#define SEL_RGB     0x405890u
+
+struct amitem {
+    anything id;
+    char accel, gacc;
+    int attr;
+    int glyph;
+    char *text;
+    int selected;
+    long count;
+    int hasid;		/* selectable */
+    int page, row;	/* filled in by layout */
+};
+
+struct awin {
+    int type;		/* 0 = unused; NHW_* otherwise; AK_GRID for the grid */
+    int cury;		/* status window: line being written */
+    int curx;		/* grid window cursor */
+    struct amitem *items;
+    int nitems, maxitems;
+    char *prompt;
+    /* grid window cells */
+    unsigned char *gch, *gcol, *gattr;
+};
+
+static struct awin wins[AK_MAXWIN];
+
+static int ui_up = 0;		/* AppKit side is running */
+static int game_started = 0;	/* the map window has been created */
+static int use_tiles = 0;
+static int tiles_loaded = 0;
+static int tile_scale = 0;	/* 0 = automatic */
+static int ts = 16;		/* tile size in points on screen */
+
+/* geometry */
+static int W = 800, H = 600;
+static int cw = 8, chh = 16, casc = 12;
+static int msg_y0, msg_h, map_y0, map_h, stat_y0, stat_h;
+static int map_x0, map_cols, map_rows;	/* visible area in cells */
+static int vx = 1, vy = 0;		/* first visible map cell */
+static int cell_w, cell_h;		/* map cell size in points */
+
+/* messages */
+static char *msghist[MSGHIST];
+static int nmsgs = 0;
+static int unseen = 0;
+static int suppress_more = 0;
+
+/* status */
+static char statline[2][BUFSZ];
+
+/* map */
+static int mapg[ROWNO][COLNO];
+static int curs_x = 1, curs_y = 0;
+
+/* input */
+static int keyq[KEYQ], keyq_n = 0;
+struct qclick { int x, y, button; };
+static struct qclick clickq;
+static int click_pending = 0;
+
+/* prompt line (getlin, yn) */
+static int pl_active = 0;
+static char pl_text[BUFSZ + 40];
+static char pl_input[BUFSZ];
+static int pl_has_input = 0;
+
+/* overlay (menu/text) */
+static int ov_kind = OV_NONE;
+static winid ov_win = WIN_ERR;
+static int ov_how = PICK_NONE;
+static int ov_page = 0, ov_npages = 1;
+static int ov_pagerows = 10;
+static int ov_count = 0;		/* typed count prefix */
+static int ov_x, ov_y, ov_w, ov_h;	/* box in points */
+static int ov_cols = 40;		/* box width in cells */
+static int ov_selmode_done = 0;
+
+/* raw_print lines shown in the grid when no game window is up */
+static char *rawlines[RAWMAX];
+static int nraw = 0;
+static int grid_color = CLR_GRAY;
+
+/* tile pictures */
+static unsigned char *tilergb = 0;
+static int tile_w = 16, tile_h = 16, ntiles_loaded = 0;
+
+static const unsigned colors[16] = {
+    0x606888, 0xc83030, 0x30a830, 0xb07830, 0x5070e8, 0xb848b8, 0x30b8b8,
+    0xc8c8c8, 0xc8c8c8, 0xff8838, 0x58ff58, 0xffff58, 0x7888ff, 0xff78ff,
+    0x78ffff, 0xffffff
+};
+
+static void ak_repaint(void);
+static void ak_layout(void);
+static void ak_quit_now(void);
+static void ak_more(void);
+
+/* ------------------------------------------------------------------ */
+/* helpers */
+
+static char *
+ak_dup(const char *s)
+{
+    char *p = (char *) alloc((unsigned) strlen(s) + 1);
+    strcpy(p, s);
+    return p;
+}
+
+static int
+ak_cols(void)	/* message line capacity in characters */
+{
+    int c = (W - 2 * MARGIN) / cw;
+    if (c < 20) c = 20;
+    if (c > BUFSZ - 2) c = BUFSZ - 2;
+    return c;
+}
+
+static void
+ak_hist_add(const char *s, int combine)
+{
+    int i;
+    char *p;
+
+    if (combine && nmsgs > 0 && unseen > 0) {
+	char *last = msghist[nmsgs - 1];
+	int len = strlen(last) + 2 + strlen(s);
+	if (len <= ak_cols()) {
+	    p = (char *) alloc((unsigned) len + 1);
+	    sprintf(p, "%s  %s", last, s);
+	    free((genericptr_t) last);
+	    msghist[nmsgs - 1] = p;
+	    return;
+	}
+    }
+    if (nmsgs == MSGHIST) {
+	free((genericptr_t) msghist[0]);
+	for (i = 1; i < MSGHIST; i++) msghist[i - 1] = msghist[i];
+	nmsgs--;
+    }
+    msghist[nmsgs++] = ak_dup(s);
+    unseen++;
+}
+
+static void
+ak_mark_seen(void)
+{
+    unseen = 0;
+    suppress_more = 0;
+}
+
+/* ------------------------------------------------------------------ */
+/* tiles */
+
+static int
+ak_load_tiles(void)
+{
+    FILE *fp;
+    x11_header header;
+    unsigned char *cmap = 0, *tb = 0;
+    long size, tcount, nbytes;
+    unsigned long i;
+    int x, y;
+    int result = 0;
+    const char *name = "x11tiles";
+    int row, col;
+
+    if (iflags.wc_tile_file && *iflags.wc_tile_file)
+	name = iflags.wc_tile_file;
+    fp = fopen_datafile(name, RDBMODE, FALSE);
+    if (!fp) return 0;
+    if (fread((char *) &header, sizeof(header), 1, fp) != 1) goto done;
+    if (header.version != 2 || header.tile_width < 1 || header.tile_height < 1
+	|| header.per_row < 1 || header.ncolors > 256) goto done;
+    size = 3L * header.ncolors;
+    cmap = (unsigned char *) alloc((unsigned) size);
+    if (fread((char *) cmap, 1, (size_t) size, fp) != (size_t) size) goto done;
+    tcount = header.ntiles;
+    if (tcount % header.per_row) tcount += header.per_row - (tcount % header.per_row);
+    nbytes = tcount * header.tile_width * header.tile_height;
+    tb = (unsigned char *) alloc((unsigned) nbytes);
+    if (fread((char *) tb, 1, (size_t) nbytes, fp) != (size_t) nbytes) goto done;
+    if ((long) header.ntiles < (long) total_tiles_used) goto done;
+
+    tile_w = (int) header.tile_width;
+    tile_h = (int) header.tile_height;
+    ntiles_loaded = (int) header.ntiles;
+    tilergb = (unsigned char *)
+	alloc((unsigned) (ntiles_loaded * tile_w * tile_h * 3));
+    for (i = 0; i < header.ntiles; i++) {
+	row = (int) (i / header.per_row);
+	col = (int) (i % header.per_row);
+	for (y = 0; y < tile_h; y++)
+	    for (x = 0; x < tile_w; x++) {
+		unsigned char pix = tb[((long) row * tile_h + y)
+				       * (long) (tile_w * header.per_row)
+				       + col * tile_w + x];
+		unsigned char *d = tilergb
+		    + ((long) i * tile_w * tile_h + y * tile_w + x) * 3;
+		if (pix >= header.ncolors) pix = 0;
+		d[0] = cmap[3 * pix];
+		d[1] = cmap[3 * pix + 1];
+		d[2] = cmap[3 * pix + 2];
+	    }
+    }
+    result = 1;
+done:
+    (void) fclose(fp);
+    if (cmap) free((genericptr_t) cmap);
+    if (tb) free((genericptr_t) tb);
+    if (!result && tilergb) { free((genericptr_t) tilergb); tilergb = 0; }
+    return result;
+}
+
+/* ------------------------------------------------------------------ */
+/* layout and painting */
+
+static void
+ak_choose_scale(void)
+{
+    int sw, sh;
+
+    ui_screen_size(&sw, &sh);
+    if (tile_scale > 0) ts = tile_w * tile_scale;
+    else ts = (sw >= 1800 && sh >= 1000) ? tile_w * 2 : tile_w;
+}
+
+static void
+ak_layout(void)
+{
+    int rows, cols;
+
+    msg_y0 = MARGIN;
+    msg_h = MSGLINES * chh;
+    stat_h = 2 * chh;
+    stat_y0 = H - MARGIN - stat_h;
+    map_y0 = msg_y0 + msg_h + MARGIN;
+    map_h = stat_y0 - MARGIN - map_y0;
+    if (use_tiles) { cell_w = cell_h = ts; }
+    else { cell_w = cw; cell_h = chh; }
+    cols = (W - 2 * MARGIN) / cell_w;
+    rows = map_h / cell_h;
+    if (cols > COLNO - 1) cols = COLNO - 1;
+    if (rows > ROWNO) rows = ROWNO;
+    if (cols < 10) cols = 10;
+    if (rows < 5) rows = 5;
+    map_cols = cols;
+    map_rows = rows;
+    map_x0 = (W - cols * cell_w) / 2;
+    if (map_x0 < MARGIN) map_x0 = MARGIN;
+}
+
+static void
+ak_scroll_to(int x, int y)
+{
+    int mx = (map_cols >= 8) ? 6 : 1;
+    int my = (map_rows >= 8) ? 3 : 1;
+
+    if (map_cols >= COLNO - 1) vx = 1;
+    else {
+	if (x < vx + mx) vx = x - mx;
+	if (x > vx + map_cols - 1 - mx) vx = x - (map_cols - 1 - mx);
+	if (vx < 1) vx = 1;
+	if (vx > COLNO - map_cols) vx = COLNO - map_cols;
+    }
+    if (map_rows >= ROWNO) vy = 0;
+    else {
+	if (y < vy + my) vy = y - my;
+	if (y > vy + map_rows - 1 - my) vy = y - (map_rows - 1 - my);
+	if (vy < 0) vy = 0;
+	if (vy > ROWNO - map_rows) vy = ROWNO - map_rows;
+    }
+}
+
+static void
+ak_draw_heart(int x, int y, int size)
+{
+    static const char *heart[6] = {
+	".XX.XX.", "XXXXXXX", "XXXXXXX", ".XXXXX.", "..XXX..", "...X..."
+    };
+    int px = size / 16, r, c;
+
+    if (px < 1) px = 1;
+    for (r = 0; r < 6; r++)
+	for (c = 0; c < 7; c++)
+	    if (heart[r][c] == 'X')
+		ui_fill_rect(x + 1 + c * px, y + 1 + r * px, px, px, 0xff3860u);
+}
+
+static void
+ak_paint_map(void)
+{
+    int x, y, glyph, idx;
+    int px, py;
+    int ch, color;
+    unsigned special;
+    char s[2];
+
+    for (y = vy; y < vy + map_rows && y < ROWNO; y++) {
+	for (x = vx; x < vx + map_cols && x < COLNO; x++) {
+	    px = map_x0 + (x - vx) * cell_w;
+	    py = map_y0 + (y - vy) * cell_h;
+	    glyph = mapg[y][x];
+	    if (use_tiles) {
+		idx = glyph2tile[glyph];
+		if (idx < 0 || idx >= ntiles_loaded) idx = 0;
+		ui_tile(idx, px, py, ts);
+		if (iflags.hilite_pet && glyph_is_pet(glyph))
+		    ak_draw_heart(px, py, ts);
+	    } else {
+		mapglyph(glyph, &ch, &color, &special, x, y);
+		if (color < 0 || color > 15) color = CLR_GRAY;
+		if (iflags.hilite_pet && glyph_is_pet(glyph))
+		    ui_fill_rect(px, py, cell_w, cell_h, 0x602030u);
+		if (ch != ' ') {
+		    s[0] = (char) ch; s[1] = 0;
+		    ui_text(px, py, s, 1, colors[color], 0);
+		}
+	    }
+	}
+    }
+    /* cursor */
+    if (curs_x >= vx && curs_x < vx + map_cols
+	&& curs_y >= vy && curs_y < vy + map_rows) {
+	px = map_x0 + (curs_x - vx) * cell_w;
+	py = map_y0 + (curs_y - vy) * cell_h;
+	ui_frame_rect(px, py, cell_w, cell_h, 0xffff58u);
+	if (use_tiles && ts >= 32)
+	    ui_frame_rect(px + 1, py + 1, cell_w - 2, cell_h - 2, 0xffff58u);
+    }
+}
+
+static void
+ak_paint_messages(void)
+{
+    int i, first, line, y;
+    int nshow;
+
+    ui_fill_rect(0, msg_y0 - 2, W, msg_h + 4, 0x181820u);
+    nshow = nmsgs < MSGLINES ? nmsgs : MSGLINES;
+    first = nmsgs - nshow;
+    for (i = 0, line = 0; i < nshow; i++, line++) {
+	int idx = first + i;
+	int isnew = (idx >= nmsgs - unseen);
+	y = msg_y0 + (MSGLINES - nshow + i) * chh;
+	ui_text(MARGIN, y, msghist[idx], (int) strlen(msghist[idx]),
+		isnew ? HEAD_RGB : DIM_RGB, 0);
+    }
+    if (pl_active) {
+	char buf[BUFSZ + 60];
+	int n;
+	ui_fill_rect(0, msg_y0 + (MSGLINES - 1) * chh, W, chh, 0x303860u);
+	if (pl_has_input) sprintf(buf, "%s%s_", pl_text, pl_input);
+	else sprintf(buf, "%s_", pl_text);
+	n = (int) strlen(buf);
+	if (n > ak_cols()) {	/* keep the end visible */
+	    ui_text(MARGIN, msg_y0 + (MSGLINES - 1) * chh,
+		    buf + (n - ak_cols()), ak_cols(), HEAD_RGB, 1);
+	} else
+	    ui_text(MARGIN, msg_y0 + (MSGLINES - 1) * chh, buf, n, HEAD_RGB, 1);
+    }
+}
+
+static void
+ak_paint_status(void)
+{
+    int i;
+
+    ui_fill_rect(0, stat_y0 - 2, W, stat_h + 4, 0x181820u);
+    for (i = 0; i < 2; i++)
+	if (statline[i][0])
+	    ui_text(MARGIN, stat_y0 + i * chh, statline[i],
+		    (int) strlen(statline[i]), TEXT_RGB, 0);
+}
+
+/* the menu/text box */
+static void
+ak_paint_overlay(void)
+{
+    struct awin *w;
+    int i, y, n, shown;
+    char buf[BUFSZ + 16];
+    char foot[96];
+    int tx;
+
+    if (ov_win == WIN_ERR) return;
+    w = &wins[ov_win];
+    ui_fill_rect(ov_x, ov_y, ov_w, ov_h, PANEL_RGB);
+    ui_frame_rect(ov_x, ov_y, ov_w, ov_h, EDGE_RGB);
+    ui_frame_rect(ov_x + 1, ov_y + 1, ov_w - 2, ov_h - 2, EDGE_RGB);
+    y = ov_y + chh / 2;
+    tx = ov_x + cw;
+    if (w->prompt && w->prompt[0]) {
+	ui_text(tx, y, w->prompt, (int) strlen(w->prompt), HEAD_RGB, 1);
+    }
+    y += chh + chh / 2;
+    shown = 0;
+    for (i = 0; i < w->nitems; i++) {
+	struct amitem *it = &w->items[i];
+	int color = TEXT_RGB;
+	if (it->page != ov_page) continue;
+	if (it->hasid && ov_how != PICK_NONE) {
+	    if (it->selected)
+		ui_fill_rect(ov_x + 3, y, ov_w - 6, chh, SEL_RGB);
+	    if (it->selected && it->count > 0)
+		sprintf(buf, "%c %c %ld %s", it->accel ? it->accel : ' ', '#',
+			it->count, it->text);
+	    else
+		sprintf(buf, "%c %c %s", it->accel ? it->accel : ' ',
+			it->selected ? '+' : '-', it->text);
+	} else {
+	    strncpy(buf, it->text, BUFSZ);
+	    buf[BUFSZ] = 0;
+	    if (it->attr == ATR_BOLD || it->attr == ATR_INVERSE) color = HEAD_RGB;
+	    else if (it->attr == ATR_DIM) color = DIM_RGB;
+	    if (ov_how != PICK_NONE && !it->hasid) color = 0xa8c0ffu;
+	}
+	n = (int) strlen(buf);
+	if (n > ov_cols - 2) n = ov_cols - 2;
+	ui_text(tx, y, buf, n, color, it->attr == ATR_BOLD);
+	y += chh;
+	shown++;
+    }
+    /* footer */
+    y = ov_y + ov_h - chh - chh / 2;
+    if (ov_how == PICK_NONE)
+	sprintf(foot, "%s", ov_npages > 1 ?
+		"Space: next page   Esc: close" : "Press a key to continue");
+    else if (ov_how == PICK_ONE)
+	sprintf(foot, "Press the letter to choose   Esc: cancel");
+    else
+	sprintf(foot, "Letters select   Return: done   Esc: cancel");
+    if (ov_npages > 1) {
+	char pg[32];
+	sprintf(pg, "  (page %d of %d)", ov_page + 1, ov_npages);
+	strcat(foot, pg);
+    }
+    ui_text(tx, y, foot, (int) strlen(foot), DIM_RGB, 0);
+}
+
+static void
+ak_paint_grid(void)
+{
+    struct awin *w = &wins[AK_GRID];
+    int r, c, x0, y0;
+    char s[2];
+
+    ui_fill_rect(0, 0, W, H, BG_RGB);
+    if (!w->gch) return;
+    x0 = (W - GRID_COLS * cw) / 2;
+    if (x0 < 0) x0 = 0;
+    y0 = (H - GRID_ROWS * chh) / 2;
+    if (y0 < 0) y0 = 0;
+    for (r = 0; r < GRID_ROWS; r++)
+	for (c = 0; c < GRID_COLS; c++) {
+	    unsigned char ch = w->gch[r * GRID_COLS + c];
+	    int col = w->gcol[r * GRID_COLS + c];
+	    int attr = w->gattr[r * GRID_COLS + c];
+	    unsigned fg = colors[col & 15];
+	    if (ch == ' ' && attr != ATR_INVERSE) continue;
+	    if (attr == ATR_INVERSE) {
+		ui_fill_rect(x0 + c * cw, y0 + r * chh, cw, chh, fg);
+		fg = BG_RGB;
+	    }
+	    s[0] = (char) ch; s[1] = 0;
+	    ui_text(x0 + c * cw, y0 + r * chh, s, 1, fg, 0);
+	}
+}
+
+void
+core_paint(int w, int h)
+{
+    W = w; H = h;
+    if (ov_kind == OV_GRID) {
+	ak_paint_grid();
+	return;
+    }
+    ui_fill_rect(0, 0, W, H, BG_RGB);
+    ak_paint_messages();
+    if (game_started) ak_paint_map();
+    ak_paint_status();
+    if (ov_kind == OV_MENU) ak_paint_overlay();
+}
+
+void
+core_resized(int w, int h)
+{
+    W = w; H = h;
+    ak_layout();
+    if (game_started) ak_scroll_to(curs_x, curs_y);
+}
+
+static void
+ak_repaint(void)
+{
+    if (ui_up) ui_invalidate();
+}
+
+static void
+ak_flush(void)
+{
+    if (ui_up) ui_flush();
+}
+
+/* ------------------------------------------------------------------ */
+/* events */
+
+static void
+ak_quit_now(void)
+{
+    if (game_started && program_state.something_worth_saving) {
+	/* the same path as a hangup: save the game and leave */
+	raise(SIGHUP);
+    }
+    if (ui_up) ui_shutdown();
+    ui_up = 0;
+    exit(EXIT_SUCCESS);
+}
+
+/* handle events that are not keys; returns 1 if the event was consumed */
+static int
+ak_handle_other(struct ui_event *ev)
+{
+    switch (ev->type) {
+    case UIEV_RESIZE:
+    case UIEV_REDRAW:
+	ak_layout();
+	if (game_started) ak_scroll_to(curs_x, curs_y);
+	ak_repaint();
+	return 1;
+    case UIEV_QUIT:
+	ak_quit_now();
+	return 1;
+    case UIEV_SCALE:
+	tile_scale = ev->key;
+	ak_choose_scale();
+	ak_layout();
+	if (game_started) ak_scroll_to(curs_x, curs_y);
+	ak_repaint();
+	return 1;
+    }
+    return 0;
+}
+
+/* Wait for a key or a click.  Returns 1 for a key (in *key), 2 for a
+   click on the map (map cell in *mx,*my and *button), 3 for a click that
+   is not on the map (x,y in points). */
+static int
+ak_wait(int *key, int *mx, int *my, int *button, int *shift, int timeout)
+{
+    struct ui_event ev;
+
+    *shift = 0;
+    if (keyq_n > 0) {
+	int i;
+	*key = keyq[0];
+	for (i = 1; i < keyq_n; i++) keyq[i - 1] = keyq[i];
+	keyq_n--;
+	return 1;
+    }
+    for (;;) {
+	ak_flush();
+	if (!ui_next_event(&ev, timeout)) return 0;
+	if (ev.type == UIEV_KEY) {
+	    *key = ev.key;
+	    if (ev.meta && ev.key > 0 && ev.key < 0x7f) *key = ev.key | 0x80;
+	    *shift = ev.shift;
+	    return 1;
+	}
+	if (ev.type == UIEV_CLICK) {
+	    *button = ev.button;
+	    if (ov_kind == OV_NONE
+		&& ev.x >= map_x0 && ev.x < map_x0 + map_cols * cell_w
+		&& ev.y >= map_y0 && ev.y < map_y0 + map_rows * cell_h) {
+		*mx = vx + (ev.x - map_x0) / cell_w;
+		*my = vy + (ev.y - map_y0) / cell_h;
+		return 2;
+	    }
+	    *mx = ev.x;
+	    *my = ev.y;
+	    return 3;
+	}
+	(void) ak_handle_other(&ev);
+    }
+}
+
+/* Translate a special key to what the game expects for movement. */
+static int
+ak_move_key(int key, int shift)
+{
+    static const char vi[8] = { 'k', 'j', 'h', 'l', 'y', 'b', 'u', 'n' };
+    static const char nu[8] = { '8', '2', '4', '6', '7', '1', '9', '3' };
+    int i;
+
+    switch (key) {
+    case UIK_UP: i = 0; break;
+    case UIK_DOWN: i = 1; break;
+    case UIK_LEFT: i = 2; break;
+    case UIK_RIGHT: i = 3; break;
+    case UIK_HOME: i = 4; break;
+    case UIK_END: i = 5; break;
+    case UIK_PGUP: i = 6; break;
+    case UIK_PGDN: i = 7; break;
+    case UIK_DELETE: return '\177';
+    case UIK_INSERT: return 'i';
+    default: return key;
+    }
+    if (iflags.num_pad) return nu[i];
+    return shift ? (vi[i] - 'a' + 'A') : vi[i];
+}
+
+/* the --More-- prompt */
+static void
+ak_more(void)
+{
+    int key, mx, my, button, shift;
+    int saved_pl = pl_active;
+
+    if (suppress_more) { unseen = 0; return; }
+    if (nmsgs > 0) {
+	char *m = msghist[nmsgs - 1];
+	char *t = (char *) alloc((unsigned) strlen(m) + 12);
+	sprintf(t, "%s --More--", m);
+	free((genericptr_t) m);
+	msghist[nmsgs - 1] = t;
+    }
+    ak_repaint();
+    for (;;) {
+	int r = ak_wait(&key, &mx, &my, &button, &shift, -1);
+	if (r == 1) {
+	    if (key == ' ' || key == '\n' || key == '\r') break;
+	    if (key == '\033') { suppress_more = 1; break; }
+	} else if (r == 2 || r == 3) break;
+    }
+    if (nmsgs > 0) {	/* take --More-- off again */
+	char *m = msghist[nmsgs - 1];
+	char *p = strstr(m, " --More--");
+	if (p) *p = 0;
+    }
+    pl_active = saved_pl;
+    unseen = 0;
+    ak_repaint();
+}
+
+/* ------------------------------------------------------------------ */
+/* window procedures */
+
+void
+ak_init_nhwindows(argcp, argv)
+int *argcp;
+char **argv;
+{
+    int dw, dh, sw, sh;
+
+    /* take the AppKit options out of the way */
+    iflags.window_inited = 0;
+    memset((genericptr_t) wins, 0, sizeof wins);
+    {
+	int mx, my;
+	for (my = 0; my < ROWNO; my++)
+	    for (mx = 0; mx < COLNO; mx++) mapg[my][mx] = cmap_to_glyph(S_stone);
+    }
+
+    ui_screen_size(&sw, &sh);
+    ui_text_metrics(&cw, &chh, &casc);
+    if (cw < 4) cw = 8;
+    if (chh < 8) chh = 16;
+
+    tiles_loaded = ak_load_tiles();
+    if (tiles_loaded) {
+	use_tiles = 1;
+	iflags.wc_tiled_map = TRUE;
+	iflags.wc_ascii_map = FALSE;
+    } else {
+	use_tiles = 0;
+	iflags.wc_tiled_map = FALSE;
+	iflags.wc_ascii_map = TRUE;
+    }
+    if (iflags.wc_tile_width > 0 && iflags.wc_tile_width % tile_w == 0)
+	tile_scale = iflags.wc_tile_width / tile_w;
+    ak_choose_scale();
+
+    /* default window: the whole map plus the text around it */
+    dw = (use_tiles ? ts : cw) * (COLNO - 1) + 2 * MARGIN;
+    dh = (use_tiles ? ts : chh) * ROWNO + MSGLINES * chh + 2 * chh
+	 + 4 * MARGIN;
+    if (dw > sw - 40) dw = sw - 40;
+    if (dh > sh - 100) dh = sh - 100;
+    if (dw < 640) dw = 640;
+    if (dh < 480) dh = 480;
+    if (!ui_init(argcp, argv, &dw, &dh)) {
+	fprintf(stderr, "appkit: cannot open a window\n");
+	exit(EXIT_FAILURE);
+    }
+    ui_up = 1;
+    W = dw; H = dh;
+    if (tiles_loaded)
+	(void) ui_load_tiles(tilergb, ntiles_loaded, tile_w, tile_h);
+    ui_set_title("JadeHack");
+    ak_layout();
+
+    /* window 0: the grid used before the game starts */
+    wins[AK_GRID].type = AK_GRIDT;
+    wins[AK_GRID].gch = (unsigned char *) alloc(GRID_COLS * GRID_ROWS);
+    wins[AK_GRID].gcol = (unsigned char *) alloc(GRID_COLS * GRID_ROWS);
+    wins[AK_GRID].gattr = (unsigned char *) alloc(GRID_COLS * GRID_ROWS);
+    memset((genericptr_t) wins[AK_GRID].gch, ' ', GRID_COLS * GRID_ROWS);
+    memset((genericptr_t) wins[AK_GRID].gcol, CLR_GRAY, GRID_COLS * GRID_ROWS);
+    memset((genericptr_t) wins[AK_GRID].gattr, 0, GRID_COLS * GRID_ROWS);
+
+#ifdef AK_TESTKEYS
+    /* developer aid: AK_TESTKEYS="abc" queues those keys at start-up */
+    {
+	const char *tk = getenv("AK_TESTKEYS");
+	while (tk && *tk && keyq_n < KEYQ) keyq[keyq_n++] = (unsigned char) *tk++;
+    }
+#endif
+    set_wc_option_mod_status(WC_TILED_MAP | WC_ASCII_MAP | WC_HILITE_PET
+			     | WC_TILE_WIDTH, SET_IN_GAME);
+    iflags.window_inited = 1;
+}
+
+/* ---- the character grid (player selection, name, raw messages) ---- */
+
+static void
+ak_grid_clear(void)
+{
+    struct awin *w = &wins[AK_GRID];
+    memset((genericptr_t) w->gch, ' ', GRID_COLS * GRID_ROWS);
+    memset((genericptr_t) w->gcol, CLR_GRAY, GRID_COLS * GRID_ROWS);
+    memset((genericptr_t) w->gattr, 0, GRID_COLS * GRID_ROWS);
+    w->curx = w->cury = 0;
+}
+
+static void
+ak_grid_puts(const char *s, int attr)
+{
+    struct awin *w = &wins[AK_GRID];
+    int x = w->curx;
+
+    if (w->cury >= GRID_ROWS) w->cury = GRID_ROWS - 1;
+    while (*s && x < GRID_COLS) {
+	w->gch[w->cury * GRID_COLS + x] = (unsigned char) *s;
+	w->gcol[w->cury * GRID_COLS + x] = (unsigned char) grid_color;
+	w->gattr[w->cury * GRID_COLS + x] = (unsigned char) attr;
+	x++; s++;
+    }
+    w->curx = 0;
+    if (w->cury < GRID_ROWS - 1) w->cury++;
+}
+
+static void
+ak_toggle_color(int c, int on)
+{
+    grid_color = on ? c : CLR_GRAY;
+}
+
+void
+ak_player_selection()
+{
+    int r;
+
+    ak_grid_clear();
+    ov_kind = OV_GRID;
+    r = player_selection_menu(AK_GRID, ak_toggle_color);
+    ov_kind = OV_NONE;
+    ak_repaint();
+    if (r < 0) {
+	ak_exit_nhwindows((char *) 0);
+	terminate(EXIT_SUCCESS);
+    }
+}
+
+void
+ak_askname()
+{
+    int tries = 0;
+    int key, mx, my, button, shift;
+    int n;
+    char *pp;
+
+    do {
+	if (++tries > 20) {
+	    ak_exit_nhwindows("Giving up after 20 tries.");
+	    terminate(EXIT_FAILURE);
+	}
+	n = 0;
+	plname[0] = 0;
+	pl_active = 1;
+	pl_has_input = 1;
+	strcpy(pl_text, "Who are you? ");
+	pl_input[0] = 0;
+	ak_repaint();
+	for (;;) {
+	    int r = ak_wait(&key, &mx, &my, &button, &shift, -1);
+	    if (r != 1) continue;
+	    key = ak_move_key(key, shift);
+	    if (key == '\n' || key == '\r') break;
+	    if (key == '\033') { n = 0; pl_input[0] = 0; break; }
+	    if (key == '\b' || key == '\177') {
+		if (n) pl_input[--n] = 0;
+	    } else if (key >= 32 && key < 127) {
+		if (key != '-' && key != '@'
+		    && (key < 'A' || (key > 'Z' && key < 'a') || key > 'z'))
+		    key = '_';
+		if (n < (int) sizeof plname - 1) {
+		    pl_input[n++] = (char) key;
+		    pl_input[n] = 0;
+		}
+	    }
+	    ak_repaint();
+	}
+	pp = pl_input;
+	strncpy(plname, pp, sizeof plname - 1);
+	plname[sizeof plname - 1] = 0;
+    } while (plname[0] == 0);
+    pl_active = 0;
+    pl_has_input = 0;
+    ak_repaint();
+}
+
+void
+ak_get_nh_event()
+{
+    struct ui_event ev;
+
+    while (ui_up && ui_next_event(&ev, 0)) {
+	if (ev.type == UIEV_KEY) {
+	    if (keyq_n < KEYQ) {
+		keyq[keyq_n++] = (ev.meta && ev.key > 0 && ev.key < 0x7f)
+				 ? (ev.key | 0x80) : ev.key;
+	    }
+	} else
+	    (void) ak_handle_other(&ev);
+    }
+}
+
+void
+ak_exit_nhwindows(str)
+const char *str;
+{
+    int i, key, mx, my, button, shift;
+
+    if (!ui_up) {
+	if (str) fprintf(stderr, "%s\n", str);
+	return;
+    }
+    if (str && *str) ak_raw_print(str);
+    if (nraw > 0 || (game_started && program_state.gameover)) {
+	if (nraw == 0) {
+	    ak_raw_print("Game over.");
+	}
+	ak_mark_seen();
+	ak_grid_puts("", 0);
+	ak_grid_puts("Press any key to close the window.", 0);
+	ov_kind = OV_GRID;
+	ak_repaint();
+	(void) ak_wait(&key, &mx, &my, &button, &shift, -1);
+    } else if (game_started) {
+	/* a normal save-and-quit: nothing more to show */
+    }
+    for (i = 0; i < AK_MAXWIN; i++)
+	if (wins[i].type && i != AK_GRID) wins[i].type = 0;
+    ui_shutdown();
+    ui_up = 0;
+    iflags.window_inited = 0;
+}
+
+void
+ak_suspend_nhwindows(str)
+const char *str;
+{
+    if (str) ak_raw_print(str);
+}
+
+void
+ak_resume_nhwindows()
+{
+    ak_repaint();
+}
+
+winid
+ak_create_nhwindow(type)
+int type;
+{
+    int i;
+
+    for (i = 1; i < AK_MAXWIN; i++)
+	if (!wins[i].type) break;
+    if (i == AK_MAXWIN) { panic("No window slots!"); return WIN_ERR; }
+    memset((genericptr_t) &wins[i], 0, sizeof wins[i]);
+    wins[i].type = type;
+    if (type == NHW_MAP) {
+	int x, y;
+	game_started = 1;
+	for (y = 0; y < ROWNO; y++)
+	    for (x = 0; x < COLNO; x++) mapg[y][x] = cmap_to_glyph(S_stone);
+    }
+    return i;
+}
+
+static void
+ak_free_items(struct awin *w)
+{
+    int i;
+    for (i = 0; i < w->nitems; i++)
+	if (w->items[i].text) free((genericptr_t) w->items[i].text);
+    if (w->items) free((genericptr_t) w->items);
+    w->items = 0;
+    w->nitems = w->maxitems = 0;
+    if (w->prompt) free((genericptr_t) w->prompt);
+    w->prompt = 0;
+}
+
+void
+ak_clear_nhwindow(win)
+winid win;
+{
+    int x, y;
+
+    if (win < 0 || win >= AK_MAXWIN || !wins[win].type) return;
+    switch (wins[win].type) {
+    case NHW_MESSAGE:
+	ak_mark_seen();
+	break;
+    case NHW_MAP:
+	for (y = 0; y < ROWNO; y++)
+	    for (x = 0; x < COLNO; x++) mapg[y][x] = cmap_to_glyph(S_stone);
+	break;
+    case NHW_STATUS:
+	break;
+    case NHW_MENU:
+    case NHW_TEXT:
+	ak_free_items(&wins[win]);
+	break;
+    case AK_GRIDT:
+	ak_grid_clear();
+	break;
+    }
+    ak_repaint();
+}
+
+/* ---- menus and text ---- */
+
+static void
+ak_item_add(struct awin *w, struct amitem *src)
+{
+    if (w->nitems == w->maxitems) {
+	int n = w->maxitems ? w->maxitems * 2 : 32;
+	struct amitem *p = (struct amitem *) alloc(n * sizeof(struct amitem));
+	if (w->items) {
+	    memcpy((genericptr_t) p, (genericptr_t) w->items,
+		   w->nitems * sizeof(struct amitem));
+	    free((genericptr_t) w->items);
+	}
+	w->items = p;
+	w->maxitems = n;
+    }
+    w->items[w->nitems++] = *src;
+}
+
+/* lay the items out in pages; returns the number of pages */
+static void
+ak_menu_layout(struct awin *w)
+{
+    int i, row = 0, page = 0;
+    int widest = 0, len;
+    char next = 'a';
+
+    /* box width: widest line, at most the window */
+    for (i = 0; i < w->nitems; i++) {
+	len = (int) strlen(w->items[i].text) + 6;
+	if (len > widest) widest = len;
+    }
+    if (w->prompt && (int) strlen(w->prompt) + 4 > widest)
+	widest = (int) strlen(w->prompt) + 4;
+    if (widest < 44) widest = 44;
+    ov_cols = widest;
+    if (ov_cols > (W - 2 * MARGIN) / cw - 2) ov_cols = (W - 2 * MARGIN) / cw - 2;
+    ov_w = ov_cols * cw + 2 * cw;
+    if (ov_w > W - 2 * MARGIN) ov_w = W - 2 * MARGIN;
+    ov_pagerows = (H - 2 * MARGIN - 4 * chh) / chh;
+    if (ov_pagerows < 4) ov_pagerows = 4;
+
+    for (i = 0; i < w->nitems; i++) {
+	struct amitem *it = &w->items[i];
+	if (row >= ov_pagerows) { page++; row = 0; next = 'a'; }
+	it->page = page;
+	it->row = row++;
+	if (it->hasid && ov_how != PICK_NONE && it->accel == 0) {
+	    it->accel = next;
+	    if (next == 'z') next = 'A';
+	    else if (next == 'Z') next = 0;
+	    else if (next) next++;
+	}
+    }
+    ov_npages = page + 1;
+    {
+	int rows = (ov_npages > 1) ? ov_pagerows : 0;
+	if (!rows) {
+	    for (i = 0; i < w->nitems; i++)
+		if (w->items[i].row + 1 > rows) rows = w->items[i].row + 1;
+	}
+	ov_h = (rows + 3) * chh + chh;
+	if (ov_h > H - 2 * MARGIN) ov_h = H - 2 * MARGIN;
+	ov_x = (W - ov_w) / 2;
+	ov_y = (H - ov_h) / 2;
+	if (ov_y < MARGIN) ov_y = MARGIN;
+    }
+}
+
+static int
+ak_menu_pick_at(struct awin *w, int x, int y)
+{
+    int i, row;
+
+    if (x < ov_x || x >= ov_x + ov_w) return -1;
+    row = (y - (ov_y + chh / 2 + chh + chh / 2)) / chh;
+    if (y < ov_y + chh / 2 + chh + chh / 2) return -1;
+    for (i = 0; i < w->nitems; i++)
+	if (w->items[i].page == ov_page && w->items[i].row == row)
+	    return i;
+    return -1;
+}
+
+/* Show a menu or text window and wait. For PICK_NONE any key dismisses it
+   (space pages). Returns the number of selected items, or -1 on cancel. */
+static int
+ak_menu_run(winid win, int how)
+{
+    struct awin *w = &wins[win];
+    int key, mx, my, button, shift;
+    int i, n, done = 0, cancelled = 0;
+    int count = 0;
+
+    ov_win = win;
+    ov_how = how;
+    ov_page = 0;
+    ov_count = 0;
+    ak_menu_layout(w);
+    ov_kind = OV_MENU;
+    pl_active = 0;
+    ak_mark_seen();
+
+    while (!done) {
+	int r;
+	ak_repaint();
+	r = ak_wait(&key, &mx, &my, &button, &shift, -1);
+	if (r == 3) {
+	    i = ak_menu_pick_at(w, mx, my);
+	    if (how == PICK_NONE) {
+		if (mx < ov_x || mx >= ov_x + ov_w || my < ov_y
+		    || my >= ov_y + ov_h) done = 1;
+		continue;
+	    }
+	    if (i >= 0 && w->items[i].hasid) {
+		w->items[i].selected = !w->items[i].selected;
+		w->items[i].count = 0;
+		if (how == PICK_ONE) done = 1;
+	    } else if (mx < ov_x || mx >= ov_x + ov_w || my < ov_y
+		       || my >= ov_y + ov_h) {
+		cancelled = 1; done = 1;
+	    }
+	    continue;
+	}
+	if (r != 1) continue;
+	if (key == UIK_PGDN || key == UIK_DOWN || key == '>') {
+	    if (ov_page < ov_npages - 1) ov_page++;
+	    continue;
+	}
+	if (key == UIK_PGUP || key == UIK_UP || key == '<') {
+	    if (ov_page > 0) ov_page--;
+	    continue;
+	}
+	if (key == '\033') { cancelled = 1; done = 1; continue; }
+	if (how == PICK_NONE) {
+	    if (key == ' ' && ov_page < ov_npages - 1) { ov_page++; continue; }
+	    done = 1;
+	    continue;
+	}
+	if (key == '\n' || key == '\r') { done = 1; continue; }
+	if (key == ' ') {
+	    if (ov_page < ov_npages - 1) ov_page++;
+	    else done = 1;
+	    continue;
+	}
+	if (key == '^') { ov_page = 0; continue; }
+	if (key == '|') { ov_page = ov_npages - 1; continue; }
+	if (key >= '0' && key <= '9' && how == PICK_ANY) {
+	    count = count * 10 + (key - '0');
+	    if (count > 99999) count = 99999;
+	    ov_count = count;
+	    continue;
+	}
+	if (key == MENU_SELECT_ALL || key == MENU_UNSELECT_ALL
+	    || key == MENU_INVERT_ALL) {
+	    if (how == PICK_ANY)
+		for (i = 0; i < w->nitems; i++)
+		    if (w->items[i].hasid)
+			w->items[i].selected = (key == MENU_SELECT_ALL) ? 1
+			    : (key == MENU_UNSELECT_ALL) ? 0
+			    : !w->items[i].selected;
+	    continue;
+	}
+	if (key == MENU_SELECT_PAGE || key == MENU_UNSELECT_PAGE
+	    || key == MENU_INVERT_PAGE) {
+	    if (how == PICK_ANY)
+		for (i = 0; i < w->nitems; i++)
+		    if (w->items[i].hasid && w->items[i].page == ov_page)
+			w->items[i].selected = (key == MENU_SELECT_PAGE) ? 1
+			    : (key == MENU_UNSELECT_PAGE) ? 0
+			    : !w->items[i].selected;
+	    continue;
+	}
+	/* an item letter (or a group letter) */
+	n = 0;
+	for (i = 0; i < w->nitems; i++) {
+	    struct amitem *it = &w->items[i];
+	    if (!it->hasid) continue;
+	    if ((it->accel == key && it->page == ov_page)
+		|| (it->accel == key && ov_npages == 1)) {
+		it->selected = !it->selected;
+		it->count = it->selected ? count : 0;
+		n++;
+		if (how == PICK_ONE) done = 1;
+		break;
+	    }
+	}
+	if (!n) {	/* try group accelerators, then other pages */
+	    for (i = 0; i < w->nitems; i++) {
+		struct amitem *it = &w->items[i];
+		if (!it->hasid) continue;
+		if (it->gacc && it->gacc == key) {
+		    it->selected = !it->selected;
+		    n++;
+		}
+	    }
+	    if (!n)
+		for (i = 0; i < w->nitems; i++) {
+		    struct amitem *it = &w->items[i];
+		    if (it->hasid && it->accel == key) {
+			it->selected = !it->selected;
+			it->count = it->selected ? count : 0;
+			ov_page = it->page;
+			n++;
+			if (how == PICK_ONE) done = 1;
+			break;
+		    }
+		}
+	}
+	count = 0;
+	ov_count = 0;
+    }
+    ov_kind = OV_NONE;
+    ov_win = WIN_ERR;
+    ak_repaint();
+    if (cancelled) return -1;
+    n = 0;
+    for (i = 0; i < w->nitems; i++)
+	if (w->items[i].hasid && w->items[i].selected) n++;
+    return n;
+}
+
+void
+ak_display_nhwindow(win, blocking)
+winid win;
+boolean blocking;
+{
+    if (win < 0 || win >= AK_MAXWIN || !wins[win].type) return;
+    switch (wins[win].type) {
+    case NHW_MESSAGE:
+	if (blocking && unseen) ak_more();
+	break;
+    case NHW_MAP:
+	if (blocking && unseen) ak_more();
+	ak_repaint();
+	ak_flush();
+	break;
+    case NHW_STATUS:
+	ak_repaint();
+	break;
+    case NHW_MENU:
+    case NHW_TEXT:
+	if (wins[win].nitems) (void) ak_menu_run(win, PICK_NONE);
+	break;
+    }
+}
+
+void
+ak_destroy_nhwindow(win)
+winid win;
+{
+    if (win < 0 || win >= AK_MAXWIN || !wins[win].type || win == AK_GRID) return;
+    ak_free_items(&wins[win]);
+    wins[win].type = 0;
+}
+
+void
+ak_curs(win, x, y)
+winid win;
+int x, y;
+{
+    if (win < 0 || win >= AK_MAXWIN || !wins[win].type) return;
+    switch (wins[win].type) {
+    case NHW_MAP:
+	curs_x = x;
+	curs_y = y;
+	if (x < vx || x >= vx + map_cols || y < vy || y >= vy + map_rows)
+	    ak_scroll_to(x, y);
+	ak_repaint();
+	break;
+    case NHW_STATUS:
+	wins[win].cury = y;
+	break;
+    case AK_GRIDT:
+	wins[win].curx = x - 1 < 0 ? 0 : x - 1;
+	wins[win].cury = y;
+	if (wins[win].cury >= GRID_ROWS) wins[win].cury = GRID_ROWS - 1;
+	break;
+    default:
+	break;
+    }
+}
+
+void
+ak_putstr(win, attr, str)
+winid win;
+int attr;
+const char *str;
+{
+    struct awin *w;
+    struct amitem it;
+    char one[BUFSZ];
+
+    if (win < 0 || win >= AK_MAXWIN || !wins[win].type || !str) return;
+    w = &wins[win];
+    switch (w->type) {
+    case NHW_MESSAGE:
+	if (!*str) return;
+	/* long messages: wrap at spaces */
+	while ((int) strlen(str) > ak_cols()) {
+	    int cut = ak_cols();
+	    while (cut > 0 && str[cut] != ' ') cut--;
+	    if (cut <= 0) cut = ak_cols();
+	    strncpy(one, str, cut);
+	    one[cut] = 0;
+	    if (unseen >= MSGLINES) ak_more();
+	    ak_hist_add(one, 1);
+	    str += cut;
+	    while (*str == ' ') str++;
+	}
+	if (*str) {
+	    if (unseen >= MSGLINES) {
+		/* would scroll away something not yet read; combine first */
+		char *last = nmsgs ? msghist[nmsgs - 1] : (char *) 0;
+		if (!(last && (int) (strlen(last) + 2 + strlen(str)) <= ak_cols()))
+		    ak_more();
+	    }
+	    ak_hist_add(str, 1);
+	}
+	ak_repaint();
+	break;
+    case NHW_STATUS:
+	if (w->cury >= 0 && w->cury < 2) {
+	    strncpy(statline[w->cury], str, BUFSZ - 1);
+	    statline[w->cury][BUFSZ - 1] = 0;
+	}
+	ak_repaint();
+	break;
+    case NHW_MENU:
+    case NHW_TEXT:
+	memset((genericptr_t) &it, 0, sizeof it);
+	it.text = ak_dup(str);
+	it.attr = attr;
+	ak_item_add(w, &it);
+	break;
+    case AK_GRIDT:
+	ak_grid_puts(str, attr);
+	break;
+    }
+}
+
+void
+ak_display_file(fname, complain)
+const char *fname;
+boolean complain;
+{
+    dlb *f;
+    char buf[BUFSZ];
+    winid win;
+    char *p;
+
+    f = dlb_fopen(fname, "r");
+    if (!f) {
+	if (complain) pline("Cannot open \"%s\".", fname);
+	return;
+    }
+    win = ak_create_nhwindow(NHW_TEXT);
+    while (dlb_fgets(buf, BUFSZ, f)) {
+	p = strchr(buf, '\n');
+	if (p) *p = 0;
+	ak_putstr(win, 0, buf);
+    }
+    (void) dlb_fclose(f);
+    ak_display_nhwindow(win, FALSE);
+    ak_destroy_nhwindow(win);
+}
+
+void
+ak_start_menu(win)
+winid win;
+{
+    if (win < 0 || win >= AK_MAXWIN || !wins[win].type) return;
+    ak_free_items(&wins[win]);
+}
+
+void
+ak_add_menu(win, glyph, identifier, ch, gch, attr, str, preselected)
+winid win;
+int glyph;
+const anything *identifier;
+char ch, gch;
+int attr;
+const char *str;
+boolean preselected;
+{
+    struct amitem it;
+
+    if (win < 0 || win >= AK_MAXWIN || !wins[win].type) return;
+    memset((genericptr_t) &it, 0, sizeof it);
+    it.id = *identifier;
+    it.hasid = (identifier->a_void != 0);
+    it.accel = ch;
+    it.gacc = gch;
+    it.attr = attr;
+    it.glyph = glyph;
+    it.text = ak_dup(str);
+    it.selected = it.hasid && preselected;
+    ak_item_add(&wins[win], &it);
+}
+
+void
+ak_end_menu(win, prompt)
+winid win;
+const char *prompt;
+{
+    if (win < 0 || win >= AK_MAXWIN || !wins[win].type) return;
+    if (wins[win].prompt) free((genericptr_t) wins[win].prompt);
+    wins[win].prompt = prompt ? ak_dup(prompt) : (char *) 0;
+}
+
+int
+ak_select_menu(win, how, menu_list)
+winid win;
+int how;
+menu_item **menu_list;
+{
+    struct awin *w;
+    int i, n, picked;
+    menu_item *mi;
+
+    *menu_list = (menu_item *) 0;
+    if (win < 0 || win >= AK_MAXWIN || !wins[win].type) return -1;
+    w = &wins[win];
+    picked = ak_menu_run(win, how);
+    if (picked <= 0) return picked < 0 ? -1 : 0;
+    mi = (menu_item *) alloc(picked * sizeof(menu_item));
+    n = 0;
+    for (i = 0; i < w->nitems && n < picked; i++)
+	if (w->items[i].hasid && w->items[i].selected) {
+	    mi[n].item = w->items[i].id;
+	    mi[n].count = w->items[i].count > 0 ? w->items[i].count : -1L;
+	    n++;
+	}
+    *menu_list = mi;
+    return n;
+}
+
+void
+ak_update_inventory()
+{
+}
+
+void
+ak_mark_synch()
+{
+    ak_flush();
+}
+
+void
+ak_wait_synch()
+{
+    ak_flush();
+}
+
+#ifdef CLIPPING
+void
+ak_cliparound(x, y)
+int x, y;
+{
+    if (!game_started) return;
+    ak_scroll_to(x, y);
+    ak_repaint();
+}
+#endif
+
+void
+ak_print_glyph(win, x, y, glyph)
+winid win;
+xchar x, y;
+int glyph;
+{
+    if (x < 0 || x >= COLNO || y < 0 || y >= ROWNO) return;
+    mapg[y][x] = glyph;
+    if (x >= vx && x < vx + map_cols && y >= vy && y < vy + map_rows)
+	ak_repaint();
+}
+
+void
+ak_raw_print(str)
+const char *str;
+{
+    if (!ui_up) {
+	puts(str);
+	return;
+    }
+    if (nraw == 0) ak_grid_clear();
+    if (nraw < RAWMAX) rawlines[nraw++] = ak_dup(str);
+    ak_grid_puts(str, 0);
+    ov_kind = OV_GRID;
+    ak_repaint();
+    ak_flush();
+}
+
+void
+ak_raw_print_bold(str)
+const char *str;
+{
+    ak_raw_print(str);
+}
+
+int
+ak_nhgetch()
+{
+    int key, mx, my, button, shift, r;
+
+    ak_mark_seen();
+    for (;;) {
+	r = ak_wait(&key, &mx, &my, &button, &shift, -1);
+	if (r == 1) return ak_move_key(key, shift) & 0xff;
+    }
+}
+
+int
+ak_nh_poskey(x, y, mod)
+int *x, *y, *mod;
+{
+    int key, mx, my, button, shift, r;
+
+    ak_mark_seen();
+    for (;;) {
+	r = ak_wait(&key, &mx, &my, &button, &shift, -1);
+	if (r == 1) return ak_move_key(key, shift) & 0xff;
+	if (r == 2) {
+	    *x = mx;
+	    *y = my;
+	    *mod = (button == 2) ? CLICK_2 : CLICK_1;
+	    return 0;
+	}
+    }
+}
+
+void
+ak_nhbell()
+{
+    if (ui_up) ui_beep();
+}
+
+int
+ak_doprev_message()
+{
+    winid win;
+    int i;
+
+    if (!ui_up) return 0;
+    win = ak_create_nhwindow(NHW_TEXT);
+    if (win == WIN_ERR) return 0;
+    for (i = nmsgs - 1; i >= 0; i--)
+	ak_putstr(win, 0, msghist[i]);
+    ak_end_menu(win, "Previous messages (newest first)");
+    ak_display_nhwindow(win, TRUE);
+    ak_destroy_nhwindow(win);
+    return 0;
+}
+
+/* Read a line in the message area. *answer gets the text; returns 0 on
+   Enter, 1 on Escape. */
+static int
+ak_line_input(const char *prompt, char *buf, int bufsz, int hasinput)
+{
+    int key, mx, my, button, shift, n = 0;
+
+    ak_mark_seen();
+    pl_active = 1;
+    pl_has_input = hasinput;
+    strncpy(pl_text, prompt, sizeof pl_text - 1);
+    pl_text[sizeof pl_text - 1] = 0;
+    pl_input[0] = 0;
+    buf[0] = 0;
+    for (;;) {
+	int r;
+	ak_repaint();
+	r = ak_wait(&key, &mx, &my, &button, &shift, -1);
+	if (r != 1) continue;
+	key = ak_move_key(key, shift);
+	if (key == '\n' || key == '\r') break;
+	if (key == '\033') { pl_active = 0; pl_has_input = 0; return 1; }
+	if (key == '\b' || key == '\177') {
+	    if (n) pl_input[--n] = 0;
+	} else if (key == 0x15) {	/* ^U */
+	    n = 0; pl_input[0] = 0;
+	} else if (key >= 32 && key < 256 && key != 127) {
+	    if (n < bufsz - 1 && n < (int) sizeof pl_input - 1) {
+		pl_input[n++] = (char) key;
+		pl_input[n] = 0;
+	    }
+	}
+    }
+    strncpy(buf, pl_input, bufsz - 1);
+    buf[bufsz - 1] = 0;
+    pl_active = 0;
+    pl_has_input = 0;
+    return 0;
+}
+
+void
+ak_getlin(query, bufp)
+const char *query;
+char *bufp;
+{
+    char line[BUFSZ + 80];
+    char prompt[QBUFSZ + 4];
+
+    strncpy(prompt, query, QBUFSZ - 1);
+    prompt[QBUFSZ - 1] = 0;
+    if (ak_line_input(prompt, line, BUFSZ, 1)) {
+	bufp[0] = '\033';
+	bufp[1] = 0;
+	sprintf(line, "%s (cancelled)", prompt);
+	ak_hist_add(line, 0);
+	unseen = 0;
+	return;
+    }
+    strncpy(bufp, line, BUFSZ - 1);
+    bufp[BUFSZ - 1] = 0;
+    sprintf(line, "%s %s", prompt, bufp);
+    ak_hist_add(line, 0);
+    unseen = 0;
+    ak_repaint();
+}
+
+char
+ak_yn_function(query, resp, def)
+const char *query, *resp;
+char def;
+{
+    char prompt[QBUFSZ + 60], rb[QBUFSZ], line[QBUFSZ + 80];
+    char *q;
+    int key, mx, my, button, shift;
+    char answer = 0;
+    char lowc;
+    int digit_ok = (resp && strchr(resp, '#'));
+    int n;
+    char ynq[8];
+
+    ak_mark_seen();
+    if (resp) {
+	strncpy(rb, resp, QBUFSZ - 1);
+	rb[QBUFSZ - 1] = 0;
+	/* the response list the player sees stops at the first non-letter */
+	q = strchr(rb, '\033');
+	if (q) *q = 0;
+	if (def) sprintf(prompt, "%s [%s] (%c) ", query, rb, def);
+	else sprintf(prompt, "%s [%s] ", query, rb);
+    } else {
+	sprintf(prompt, "%s ", query);
+    }
+    pl_active = 1;
+    pl_has_input = 0;
+    strncpy(pl_text, prompt, sizeof pl_text - 1);
+    pl_text[sizeof pl_text - 1] = 0;
+    ynq[0] = 0;
+    for (;;) {
+	int r;
+	ak_repaint();
+	r = ak_wait(&key, &mx, &my, &button, &shift, -1);
+	if (r != 1) continue;
+	key = ak_move_key(key, shift) & 0xff;
+	lowc = (key >= 'A' && key <= 'Z') ? (char) (key + 32) : (char) key;
+	if (!resp) {
+	    answer = (char) key;
+	    if (key == '\r') answer = '\n';
+	    break;
+	}
+	if (key == '\033') {
+	    if (strchr(resp, 'q')) answer = 'q';
+	    else if (strchr(resp, 'n')) answer = 'n';
+	    else answer = def ? def : '\033';
+	    break;
+	}
+	if (key == ' ' || key == '\n' || key == '\r') {
+	    if (def) { answer = def; break; }
+	    ak_nhbell();
+	    continue;
+	}
+	if (digit_ok && key >= '0' && key <= '9') {
+	    /* a count, as in "Drop how many?" */
+	    char nb[16];
+	    n = key - '0';
+	    nb[0] = (char) key; nb[1] = 0;
+	    for (;;) {
+		char tmp[QBUFSZ + 80];
+		sprintf(tmp, "%s%s_", prompt, nb);
+		strncpy(pl_text, tmp, sizeof pl_text - 1);
+		pl_text[sizeof pl_text - 1] = 0;
+		ak_repaint();
+		r = ak_wait(&key, &mx, &my, &button, &shift, -1);
+		if (r != 1) continue;
+		if (key >= '0' && key <= '9' && strlen(nb) < 9) {
+		    nb[strlen(nb) + 1] = 0;
+		    nb[strlen(nb)] = (char) key;
+		    continue;
+		}
+		if ((key == '\b' || key == 127) && nb[0]) {
+		    nb[strlen(nb) - 1] = 0;
+		    if (!nb[0]) break;
+		    continue;
+		}
+		break;
+	    }
+	    if (!nb[0]) { strncpy(pl_text, prompt, sizeof pl_text - 1); continue; }
+	    n = atoi(nb);
+	    yn_number = n;
+	    answer = '#';
+	    break;
+	}
+	if (strchr(resp, (char) key)) { answer = (char) key; break; }
+	if (strchr(resp, lowc)) { answer = lowc; break; }
+	ak_nhbell();
+    }
+    pl_active = 0;
+    if (answer == '#') sprintf(line, "%s%ld", prompt, (long) yn_number);
+    else if (answer == '\033') sprintf(line, "%s(escaped)", prompt);
+    else if (answer == '\n') sprintf(line, "%s", prompt);
+    else sprintf(line, "%s%c", prompt, answer);
+    ak_hist_add(line, 0);
+    unseen = 0;
+    ak_repaint();
+    return answer;
+}
+
+int
+ak_get_ext_cmd()
+{
+    char buf[BUFSZ];
+    int i, match = -1, n = 0, len;
+
+    if (ak_line_input("# ", buf, BUFSZ, 1)) return -1;
+    len = (int) strlen(buf);
+    if (!len) return -1;
+    for (i = 0; extcmdlist[i].ef_txt; i++)
+	if (!strcmpi(buf, extcmdlist[i].ef_txt)) return i;
+    for (i = 0; extcmdlist[i].ef_txt; i++)
+	if (!strncmpi(buf, extcmdlist[i].ef_txt, len)) { match = i; n++; }
+    if (n == 1) return match;
+    return -1;
+}
+
+void
+ak_number_pad(state)
+int state;
+{
+    /* the keys are mapped in ak_move_key by iflags.num_pad */
+}
+
+void
+ak_delay_output()
+{
+    struct ui_event ev;
+
+    if (!ui_up) return;
+    ak_flush();
+    if (ui_next_event(&ev, 50)) {
+	if (ev.type == UIEV_KEY && keyq_n < KEYQ)
+	    keyq[keyq_n++] = ev.key;
+	else
+	    (void) ak_handle_other(&ev);
+    }
+}
+
+#ifdef CHANGE_COLOR
+void
+ak_change_color(color, rgb, reverse)
+int color, reverse;
+long rgb;
+{
+}
+
+char *
+ak_get_color_string()
+{
+    return "";
+}
+#endif
+
+void
+ak_start_screen()
+{
+}
+
+void
+ak_end_screen()
+{
+}
+
+void
+ak_preference_update(pref)
+const char *pref;
+{
+    if (!strcmp(pref, "tiled_map") || !strcmp(pref, "ascii_map")) {
+	use_tiles = tiles_loaded && iflags.wc_tiled_map;
+	if (!use_tiles && tiles_loaded) iflags.wc_ascii_map = TRUE;
+	ak_layout();
+	ak_scroll_to(curs_x, curs_y);
+	ak_repaint();
+    } else if (!strcmp(pref, "tile_width")) {
+	if (tile_w > 0 && iflags.wc_tile_width > 0
+	    && iflags.wc_tile_width % tile_w == 0) {
+	    tile_scale = iflags.wc_tile_width / tile_w;
+	    ak_choose_scale();
+	    ak_layout();
+	    ak_scroll_to(curs_x, curs_y);
+	    ak_repaint();
+	}
+    }
+}
+
+/* ------------------------------------------------------------------ */
+/* startup helper for the Finder-launched application */
+
+/* Called from unixmain.c: when the game is started from a .app bundle,
+   return the playground directory to use (prepared by the AppKit side). */
+const char *
+appkit_launch_dir()
+{
+    return ui_bundle_playground();
+}

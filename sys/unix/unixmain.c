@@ -88,7 +88,26 @@ char *argv[];
 	hackpid = getpid();
 	(void) umask(0777 & ~FCMASK);
 
+#ifdef APPKIT_GRAPHICS
+	{
+	    /* started from a Finder .app: play in ~/Library/Application Support */
+	    extern const char *appkit_launch_dir(void);
+	    const char *bd = appkit_launch_dir();
+	    if (bd) {
+		const char *old = getenv("JADEHACKOPTIONS");
+		char optbuf[BUFSZ];
+		setenv("JADEHACKDIR", bd, 1);
+		/* the app is the tiled interface, whatever a ~/.jadehackrc says */
+		Sprintf(optbuf, "%s%swindowtype:appkit", old ? old : "",
+			(old && *old) ? "," : "");
+		setenv("JADEHACKOPTIONS", optbuf, 1);
+		choose_windows("appkit");
+	    } else
+		choose_windows(DEFAULT_WINDOW_SYS);
+	}
+#else
 	choose_windows(DEFAULT_WINDOW_SYS);
+#endif
 
 #ifdef CHDIR			/* otherwise no chdir() */
 	/*

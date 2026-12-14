@@ -232,6 +232,17 @@ WINBEOBJ =
 WINSRC = $(WINTTYSRC) $(WINCURSESSRC)
 WINOBJ = $(WINTTYOBJ) $(WINCURSESOBJ)
 
+# files for the AppKit tiled interface (macOS and OPENSTEP); build with
+# `make APPKIT=1` (needs GNU make).  tile.c is a generated source file.
+WINAPPKITSRC = ../win/appkit/winappkit.c ../win/appkit/appkit_ui.m tile.c
+WINAPPKITOBJ = winappkit.o appkit_ui.o tile.o
+WINAPPKITLIB = -framework AppKit -framework Foundation
+ifdef APPKIT
+WINSRC += $(WINAPPKITSRC)
+WINOBJ += $(WINAPPKITOBJ)
+override CFLAGS += -DAPPKIT_GRAPHICS
+endif
+
 # on some systems the termcap library is in -ltermcap or -lcurses
 # on 386 Xenix, the -ltermlib tputs() seems not to work; use -lcurses instead
 # Sysatt uses shared library in lieu of this option
@@ -272,6 +283,9 @@ WINGEMLIB = -le_gem -lgem
 WINBELIB = -lbe
 
 WINLIB = $(WINTTYLIB)
+ifdef APPKIT
+WINLIB += $(WINAPPKITLIB)
+endif
 
 # any other strange libraries your system needs (for Sysunix only -- the more
 # specialized targets should already be right)
@@ -669,6 +683,11 @@ wintext.o: ../win/X11/wintext.c $(HACK_H) ../include/winX.h ../include/xwindow.h
 	$(CC) $(CFLAGS) -c ../win/X11/wintext.c
 winval.o: ../win/X11/winval.c $(HACK_H) ../include/winX.h
 	$(CC) $(CFLAGS) -c ../win/X11/winval.c
+winappkit.o: ../win/appkit/winappkit.c ../win/appkit/appkit_ui.h $(HACK_H) \
+		../include/dlb.h ../include/tile2x11.h
+	$(CC) $(CFLAGS) -c ../win/appkit/winappkit.c
+appkit_ui.o: ../win/appkit/appkit_ui.m ../win/appkit/appkit_ui.h
+	$(CC) $(CFLAGS) -c ../win/appkit/appkit_ui.m
 tile.o: tile.c $(HACK_H)
 gnaskstr.o: ../win/gnome/gnaskstr.c ../win/gnome/gnaskstr.h \
 		../win/gnome/gnmain.h

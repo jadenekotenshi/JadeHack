@@ -1,0 +1,77 @@
+/*
+ * appkit_ui.h -- the plain-C boundary between JadeHack's AppKit window port
+ * (winappkit.c, which knows NetHack but no Cocoa) and its AppKit side
+ * (appkit_ui.m, which knows AppKit but no NetHack).
+ *
+ * Everything is in points, origin at the top left of the content area, and
+ * the NetHack side does all layout: the AppKit side only opens a window,
+ * delivers events and draws rectangles, text and tiles.  The same
+ * appkit_ui.m builds on current macOS and on OPENSTEP 4.2 (-DOPENSTEP).
+ */
+#ifndef APPKIT_UI_H
+#define APPKIT_UI_H
+
+#define UIEV_NONE    0
+#define UIEV_KEY     1		/* key: character; see UIK_* for specials */
+#define UIEV_CLICK   2		/* x, y, button (1 left, 2 right/ctrl) */
+#define UIEV_RESIZE  3		/* the content area changed size */
+#define UIEV_QUIT    4		/* window closed or Quit chosen */
+#define UIEV_SCALE   5		/* View menu: key = new tile scale (0 = auto) */
+#define UIEV_REDRAW  6		/* something needs the whole window repainted */
+
+#define UIK_UP      0x100
+#define UIK_DOWN    0x101
+#define UIK_LEFT    0x102
+#define UIK_RIGHT   0x103
+#define UIK_HOME    0x104
+#define UIK_END     0x105
+#define UIK_PGUP    0x106
+#define UIK_PGDN    0x107
+#define UIK_DELETE  0x108	/* forward delete */
+#define UIK_INSERT  0x109
+
+struct ui_event {
+    int type;
+    int key;
+    int x, y;
+    int button;
+    int shift;		/* shift held (for running with the arrow keys) */
+    int ctrl;
+    int meta;		/* option/alt held: the key is meant as M-<key> */
+};
+
+/* Open the application and its window; return the content size. 0 on failure. */
+int  ui_init(int *argc, char **argv, int *w, int *h);
+void ui_set_title(const char *title);
+void ui_text_metrics(int *cellw, int *cellh, int *ascent);
+void ui_screen_size(int *w, int *h);
+
+/* Hand over the tiles: ntiles tiles of tw*th pixels, 3 bytes (r,g,b) per
+   pixel, row by row. The memory stays the caller's. */
+int  ui_load_tiles(const unsigned char *rgb, int ntiles, int tw, int th);
+
+/* Paint now (calls core_paint) / ask for a repaint later. */
+void ui_flush(void);
+void ui_invalidate(void);
+
+/* Wait for the next event. timeout_ms < 0 waits forever, 0 polls.
+   Returns 1 and fills *ev, or 0 on timeout. */
+int  ui_next_event(struct ui_event *ev, int timeout_ms);
+void ui_beep(void);
+void ui_shutdown(void);
+
+/* Drawing, only valid inside core_paint(). 0xRRGGBB colours. */
+void ui_fill_rect(int x, int y, int w, int h, unsigned rgb);
+void ui_frame_rect(int x, int y, int w, int h, unsigned rgb);
+void ui_text(int x, int y, const char *s, int n, unsigned rgb, int bold);
+void ui_tile(int index, int x, int y, int size);
+
+/* Implemented by winappkit.c */
+void core_paint(int w, int h);
+void core_resized(int w, int h);
+
+/* Set up the data directory when launched from a Finder .app bundle;
+   returns a directory name to use as the playground, or 0. */
+const char *ui_bundle_playground(void);
+
+#endif

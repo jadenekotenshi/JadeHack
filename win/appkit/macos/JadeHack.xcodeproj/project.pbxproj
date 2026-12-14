@@ -1,0 +1,113 @@
+// !$*UTF8*$!
+{
+	archiveVersion = 1;
+	classes = {
+	};
+	objectVersion = 46;
+	objects = {
+		A1000001 /* Project object */ = {
+			isa = PBXProject;
+			attributes = {
+				LastUpgradeCheck = 2700;
+			};
+			buildConfigurationList = A1000002 /* Build configuration list for project */;
+			compatibilityVersion = "Xcode 3.2";
+			developmentRegion = en;
+			hasScannedForEncodings = 0;
+			knownRegions = (
+				en,
+			);
+			mainGroup = A1000003;
+			projectDirPath = "";
+			projectRoot = "";
+			targets = (
+				A1000004 /* JadeHack */,
+			);
+		};
+		A1000002 /* Build configuration list for project */ = {
+			isa = XCConfigurationList;
+			buildConfigurations = (
+				A1000005 /* Release */,
+			);
+			defaultConfigurationIsVisible = 0;
+			defaultConfigurationName = Release;
+		};
+		A1000003 = {
+			isa = PBXGroup;
+			children = (
+				A1000008 /* build-app.sh */,
+				A1000009 /* Info.plist */,
+				A100000A /* appkit_ui.m */,
+				A100000B /* winappkit.c */,
+			);
+			sourceTree = "<group>";
+		};
+		A1000008 /* build-app.sh */ = {
+			isa = PBXFileReference;
+			lastKnownFileType = text.script.sh;
+			path = "build-app.sh";
+			sourceTree = "<group>";
+		};
+		A1000009 /* Info.plist */ = {
+			isa = PBXFileReference;
+			lastKnownFileType = text.plist.xml;
+			path = Info.plist;
+			sourceTree = "<group>";
+		};
+		A100000A /* appkit_ui.m */ = {
+			isa = PBXFileReference;
+			lastKnownFileType = sourcecode.c.objc;
+			name = "appkit_ui.m";
+			path = "../appkit_ui.m";
+			sourceTree = "<group>";
+		};
+		A100000B /* winappkit.c */ = {
+			isa = PBXFileReference;
+			lastKnownFileType = sourcecode.c.c;
+			name = "winappkit.c";
+			path = "../winappkit.c";
+			sourceTree = "<group>";
+		};
+		A1000004 /* JadeHack */ = {
+			isa = PBXLegacyTarget;
+			buildArgumentsString = "\"$(SRCROOT)/build-app.sh\" \"$(JADEHACK_TREE)\"";
+			buildConfigurationList = A1000006 /* Build configuration list for target */;
+			buildPhases = (
+			);
+			buildToolPath = /bin/sh;
+			buildWorkingDirectory = "";
+			dependencies = (
+			);
+			name = JadeHack;
+			passBuildSettingsInEnvironment = 1;
+			productName = JadeHack;
+		};
+		A1000006 /* Build configuration list for target */ = {
+			isa = XCConfigurationList;
+			buildConfigurations = (
+				A1000007 /* Release */,
+			);
+			defaultConfigurationIsVisible = 0;
+			defaultConfigurationName = Release;
+		};
+		A1000005 /* Release */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				MACOSX_DEPLOYMENT_TARGET = 12.0;
+				SDKROOT = macosx;
+			};
+			name = Release;
+		};
+		A1000007 /* Release */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				ARCHS = "arm64 x86_64";
+				JADEHACK_TREE = "$(SRCROOT)/../../..";
+				MACOSX_DEPLOYMENT_TARGET = 12.0;
+				PRODUCT_NAME = JadeHack;
+			};
+			name = Release;
+		};
+	};
+	rootObject = A1000001 /* Project object */;
+}

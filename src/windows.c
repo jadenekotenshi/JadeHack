@@ -18,6 +18,9 @@ extern void NDECL(win_X11_init);
 #ifdef QT_GRAPHICS
 extern struct window_procs Qt_procs;
 #endif
+#ifdef APPKIT_GRAPHICS
+extern struct window_procs appkit_procs;
+#endif
 #ifdef GEM_GRAPHICS
 #include "wingem.h"
 #endif
@@ -64,6 +67,9 @@ struct win_choices {
 #endif
 #ifdef QT_GRAPHICS
     { &Qt_procs, 0 },
+#endif
+#ifdef APPKIT_GRAPHICS
+    { &appkit_procs, 0 },
 #endif
 #ifdef GEM_GRAPHICS
     { &Gem_procs, win_Gem_init },

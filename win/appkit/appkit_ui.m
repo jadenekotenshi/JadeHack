@@ -1,0 +1,525 @@
+/*
+ * appkit_ui.m -- the AppKit side of JadeHack's "appkit" window port.
+ *
+ * Opens one window with one view, turns AppKit events into the small event
+ * set of appkit_ui.h, and draws the rectangles, text and tiles that
+ * winappkit.c asks for.  Builds for current macOS (12.0 and later) and, with
+ * -DOPENSTEP, for OPENSTEP 4.2, whose AppKit is older: text is drawn with the
+ * PostScript operators and tiles with NSBitmapImageRep, as StepHack does.
+ * Lines marked [V] are the ones not yet checked on a real OPENSTEP machine.
+ */
+
+#if defined(__NeXT__) && !defined(__APPLE__) && !defined(OPENSTEP)
+#define OPENSTEP 1
+#endif
+#import <Foundation/Foundation.h>
+#import <AppKit/AppKit.h>
+#ifdef OPENSTEP
+#import <AppKit/psops.h>	/* [V] or <dpsclient/psops.h> */
+#endif
+#include <stdlib.h>
+#include <string.h>
+#include <unistd.h>
+#include <sys/stat.h>
+#include "appkit_ui.h"
+
+/* ---- names that differ between OPENSTEP and current AppKit ---- */
+#ifdef OPENSTEP
+#define AK_ANYEVENT      NSAnyEventMask
+#define AK_KEYDOWN       NSKeyDown
+#define AK_LEFTDOWN      NSLeftMouseDown
+#define AK_RIGHTDOWN     NSRightMouseDown
+#define AK_FLAG_SHIFT    NSShiftKeyMask
+#define AK_FLAG_CTRL     NSControlKeyMask
+#define AK_FLAG_ALT      NSAlternateKeyMask
+#define AK_FLAG_CMD      NSCommandKeyMask
+#define AK_STYLE (NSTitledWindowMask | NSClosableWindowMask | NSMiniaturizableWindowMask | NSResizableWindowMask)
+#else
+#define AK_ANYEVENT      NSEventMaskAny
+#define AK_KEYDOWN       NSEventTypeKeyDown
+#define AK_LEFTDOWN      NSEventTypeLeftMouseDown
+#define AK_RIGHTDOWN     NSEventTypeRightMouseDown
+#define AK_FLAG_SHIFT    NSEventModifierFlagShift
+#define AK_FLAG_CTRL     NSEventModifierFlagControl
+#define AK_FLAG_ALT      NSEventModifierFlagOption
+#define AK_FLAG_CMD      NSEventModifierFlagCommand
+#define AK_STYLE (NSWindowStyleMaskTitled | NSWindowStyleMaskClosable | NSWindowStyleMaskMiniaturizable | NSWindowStyleMaskResizable)
+#endif
+
+#define EVQ 64
+static struct ui_event evq[EVQ];
+static int evq_n = 0;
+
+static void post_event(int type, int key, int x, int y, int button)
+{
+    if (evq_n >= EVQ) return;
+    memset(&evq[evq_n], 0, sizeof(struct ui_event));
+    evq[evq_n].type = type;
+    evq[evq_n].key = key;
+    evq[evq_n].x = x;
+    evq[evq_n].y = y;
+    evq[evq_n].button = button;
+    evq_n++;
+}
+
+@class AKView;
+static NSWindow *akwin = nil;
+static AKView *akview = nil;
+static NSFont *font_norm = nil, *font_bold = nil;
+static float cellw = 8, cellh = 16, ascent = 12;
+static int curH = 0;			/* height of the view while painting */
+static int painting = 0;
+static id *tilereps = NULL;		/* lazily made NSBitmapImageRep per tile */
+static const unsigned char *tilebytes = NULL;
+static int ntiles = 0, tilew = 16, tileh = 16;
+
+static NSColor *rgbcolor(unsigned rgb)
+{
+    return [NSColor colorWithCalibratedRed:((rgb >> 16) & 255) / 255.0
+				     green:((rgb >> 8) & 255) / 255.0
+				      blue:(rgb & 255) / 255.0
+				     alpha:1.0];
+}
+
+/* ---- the view ---- */
+@interface AKView : NSView
+@end
+
+@implementation AKView
+- (BOOL)isOpaque { return YES; }
+- (BOOL)acceptsFirstResponder { return YES; }
+- (BOOL)acceptsFirstMouse:(NSEvent *)e { return YES; }
+- (void)drawRect:(NSRect)r
+{
+    NSRect b = [self bounds];
+    curH = (int)b.size.height;
+    painting = 1;
+#ifndef OPENSTEP
+    [[NSGraphicsContext currentContext] setImageInterpolation:NSImageInterpolationNone];
+#endif
+    core_paint((int)b.size.width, curH);
+    painting = 0;
+}
+- (void)setFrameSize:(NSSize)s
+{
+    [super setFrameSize:s];
+    core_resized((int)s.width, (int)s.height);
+    post_event(UIEV_REDRAW, 0, 0, 0, 0);
+}
+@end
+
+/* ---- application and window delegate (menu actions) ---- */
+@interface AKDelegate : NSObject <NSApplicationDelegate, NSWindowDelegate>
+- (BOOL)windowShouldClose:(id)sender;
+- (void)quitAction:(id)sender;
+- (void)scaleAction:(id)sender;
+@end
+
+@implementation AKDelegate
+- (BOOL)windowShouldClose:(id)sender { post_event(UIEV_QUIT, 0, 0, 0, 0); return NO; }
+- (BOOL)applicationShouldTerminate:(id)sender { post_event(UIEV_QUIT, 0, 0, 0, 0); return NO; }
+- (void)quitAction:(id)sender { post_event(UIEV_QUIT, 0, 0, 0, 0); }
+- (void)scaleAction:(id)sender { post_event(UIEV_SCALE, (int)[sender tag], 0, 0, 0); }
+@end
+
+static AKDelegate *akdel = nil;
+
+static NSMenuItem *add_item(NSMenu *m, NSString *title, SEL act, NSString *key, int tag)
+{
+    NSMenuItem *it = [[NSMenuItem alloc] initWithTitle:title action:act keyEquivalent:key];
+    [it setTarget:akdel];
+    [it setTag:tag];
+    [m addItem:it];
+    [it release];
+    return it;
+}
+
+static void build_menus(void)
+{
+    NSMenu *main = [[NSMenu alloc] initWithTitle:@"MainMenu"];
+    NSMenuItem *top;
+    NSMenu *sub;
+
+    /* application menu */
+    top = [[NSMenuItem alloc] initWithTitle:@"JadeHack" action:NULL keyEquivalent:@""];
+    sub = [[NSMenu alloc] initWithTitle:@"JadeHack"];
+    add_item(sub, @"Save and Quit JadeHack", @selector(quitAction:), @"q", 0);
+    [top setSubmenu:sub];
+    [main addItem:top];
+    [sub release]; [top release];
+
+    /* view menu: tile size */
+    top = [[NSMenuItem alloc] initWithTitle:@"View" action:NULL keyEquivalent:@""];
+    sub = [[NSMenu alloc] initWithTitle:@"View"];
+    add_item(sub, @"Automatic tile size", @selector(scaleAction:), @"0", 0);
+    add_item(sub, @"Tiles 1x", @selector(scaleAction:), @"1", 1);
+    add_item(sub, @"Tiles 2x", @selector(scaleAction:), @"2", 2);
+    add_item(sub, @"Tiles 3x", @selector(scaleAction:), @"3", 3);
+    [top setSubmenu:sub];
+    [main addItem:top];
+    [sub release]; [top release];
+
+    [NSApp setMainMenu:main];
+    [main release];
+}
+
+/* ---- ui_* ---- */
+
+int ui_init(int *argc, char **argv, int *w, int *h)
+{
+    NSRect r;
+    NSAutoreleasePool *pool = [[NSAutoreleasePool alloc] init];
+
+    (void)pool;
+    [NSApplication sharedApplication];
+    akdel = [[AKDelegate alloc] init];
+    [NSApp setDelegate:akdel];
+#ifndef OPENSTEP
+    [NSApp setActivationPolicy:NSApplicationActivationPolicyRegular];
+#endif
+    build_menus();
+
+    r = NSMakeRect(60, 60, *w, *h);
+    akwin = [[NSWindow alloc] initWithContentRect:r styleMask:AK_STYLE
+					  backing:NSBackingStoreBuffered defer:NO];
+    if (!akwin) return 0;
+    akview = [[AKView alloc] initWithFrame:NSMakeRect(0, 0, *w, *h)];
+    [akwin setContentView:akview];
+    [akwin setDelegate:akdel];
+    [akwin setTitle:@"JadeHack"];
+    [akwin setReleasedWhenClosed:NO];
+#ifndef OPENSTEP
+    [akwin setMinSize:NSMakeSize(640, 480)];
+#endif
+    [akwin makeFirstResponder:akview];
+    [akwin makeKeyAndOrderFront:nil];
+#ifndef OPENSTEP
+    [NSApp activateIgnoringOtherApps:YES];
+    [NSApp finishLaunching];
+#endif
+    {
+	NSRect b = [akview bounds];
+	*w = (int)b.size.width;
+	*h = (int)b.size.height;
+    }
+    return 1;
+}
+
+void ui_set_title(const char *title)
+{
+    if (akwin) [akwin setTitle:[NSString stringWithCString:title]];
+}
+
+static void make_fonts(void)
+{
+    if (font_norm) return;
+#ifdef OPENSTEP
+    font_norm = [[NSFont userFixedPitchFontOfSize:12.0] retain];
+    if (!font_norm) font_norm = [[NSFont fontWithName:@"Courier" size:12.0] retain];
+    {
+	NSRect bb = [font_norm boundingRectForFont];
+	cellw = [font_norm widthOfString:@"M"];	/* [V] */
+	cellh = (float)((int)(bb.size.height + 0.99));
+	ascent = -bb.origin.y;
+	/* PSshow wants the baseline: ascent is measured from the cell bottom */
+    }
+    font_bold = font_norm;
+#else
+    font_norm = [[NSFont userFixedPitchFontOfSize:13.0] retain];
+    if (!font_norm) font_norm = [[NSFont fontWithName:@"Menlo" size:13.0] retain];
+    font_bold = [[NSFontManager sharedFontManager] convertFont:font_norm
+						   toHaveTrait:NSBoldFontMask];
+    if (!font_bold) font_bold = font_norm;
+    [font_bold retain];
+    {
+	NSSize adv = [font_norm maximumAdvancement];
+	cellw = (float)ceil(adv.width);
+	cellh = (float)ceil([font_norm ascender] - [font_norm descender]
+			    + [font_norm leading]);
+	ascent = (float)ceil([font_norm ascender]);
+    }
+#endif
+    if (cellw < 4) cellw = 8;
+    if (cellh < 8) cellh = 16;
+}
+
+void ui_text_metrics(int *cw, int *ch, int *asc)
+{
+    NSAutoreleasePool *pool = [[NSAutoreleasePool alloc] init];
+    make_fonts();
+    *cw = (int)cellw;
+    *ch = (int)cellh;
+    *asc = (int)ascent;
+    [pool release];
+}
+
+void ui_screen_size(int *w, int *h)
+{
+    NSRect f;
+    [NSApplication sharedApplication];
+    f = [[NSScreen mainScreen] visibleFrame];
+    *w = (int)f.size.width;
+    *h = (int)f.size.height;
+}
+
+int ui_load_tiles(const unsigned char *rgb, int n, int tw, int th)
+{
+    tilebytes = rgb;
+    ntiles = n;
+    tilew = tw;
+    tileh = th;
+    tilereps = (id *)calloc((size_t)n, sizeof(id));
+    return tilereps != NULL;
+}
+
+void ui_flush(void)
+{
+    if (!akview) return;
+    [akview setNeedsDisplay:YES];
+    [akview displayIfNeeded];
+    [akwin flushWindow];
+}
+
+void ui_invalidate(void)
+{
+    if (akview) [akview setNeedsDisplay:YES];
+}
+
+/* translate a key event; returns 1 if it yields a UIEV_KEY */
+static int key_from_event(NSEvent *e, struct ui_event *ev)
+{
+    NSString *chars = [e characters];
+    unsigned flags = (unsigned)[e modifierFlags];
+    unichar c;
+
+    if ([chars length] == 0) return 0;
+    c = [chars characterAtIndex:0];
+    memset(ev, 0, sizeof *ev);
+    ev->type = UIEV_KEY;
+    ev->shift = (flags & AK_FLAG_SHIFT) != 0;
+    ev->ctrl = (flags & AK_FLAG_CTRL) != 0;
+    if (flags & AK_FLAG_ALT) {
+	NSString *plain = [e charactersIgnoringModifiers];
+	if ([plain length] > 0) {
+	    c = [plain characterAtIndex:0];
+	    ev->meta = 1;
+	}
+    }
+    switch (c) {
+    case 0xF700: ev->key = UIK_UP; return 1;
+    case 0xF701: ev->key = UIK_DOWN; return 1;
+    case 0xF702: ev->key = UIK_LEFT; return 1;
+    case 0xF703: ev->key = UIK_RIGHT; return 1;
+    case 0xF729: ev->key = UIK_HOME; return 1;
+    case 0xF72B: ev->key = UIK_END; return 1;
+    case 0xF72C: ev->key = UIK_PGUP; return 1;
+    case 0xF72D: ev->key = UIK_PGDN; return 1;
+    case 0xF728: ev->key = UIK_DELETE; return 1;
+    case 0xF727: ev->key = UIK_INSERT; return 1;
+    case 0x0D: case 0x03: ev->key = '\n'; return 1;
+    default: break;
+    }
+    if (c >= 0xF700 && c <= 0xF8FF) return 0;	/* other function keys */
+    if (c > 0xFF) return 0;
+    ev->key = (int)c;
+    return 1;
+}
+
+int ui_next_event(struct ui_event *ev, int timeout_ms)
+{
+    NSDate *until;
+    int result = 0;
+
+    if (evq_n > 0) {
+	*ev = evq[0];
+	memmove(&evq[0], &evq[1], (size_t)(evq_n - 1) * sizeof(struct ui_event));
+	evq_n--;
+	return 1;
+    }
+    if (timeout_ms < 0) until = [NSDate distantFuture];
+    else if (timeout_ms == 0) until = [NSDate distantPast];
+    else until = [NSDate dateWithTimeIntervalSinceNow:timeout_ms / 1000.0];
+
+    for (;;) {
+	NSAutoreleasePool *pool = [[NSAutoreleasePool alloc] init];
+	NSEvent *e = [NSApp nextEventMatchingMask:AK_ANYEVENT
+					untilDate:until
+					   inMode:NSDefaultRunLoopMode
+					  dequeue:YES];
+	int done = 0;
+
+	if (!e) { [pool release]; return 0; }
+	if ([e type] == AK_KEYDOWN) {
+	    if ([e modifierFlags] & AK_FLAG_CMD) {
+		[NSApp sendEvent:e];		/* menu shortcuts */
+	    } else if (key_from_event(e, ev)) {
+		result = 1; done = 1;
+	    }
+	} else if (([e type] == AK_LEFTDOWN || [e type] == AK_RIGHTDOWN)
+		   && [e window] == akwin) {
+	    NSPoint p = [akview convertPoint:[e locationInWindow] fromView:nil];
+	    memset(ev, 0, sizeof *ev);
+	    ev->type = UIEV_CLICK;
+	    ev->x = (int)p.x;
+	    ev->y = (int)([akview bounds].size.height - p.y);
+	    ev->button = ([e type] == AK_RIGHTDOWN
+			  || ([e modifierFlags] & AK_FLAG_CTRL)) ? 2 : 1;
+	    result = 1; done = 1;
+	} else {
+	    [NSApp sendEvent:e];
+	    if (evq_n > 0) {
+		*ev = evq[0];
+		memmove(&evq[0], &evq[1],
+			(size_t)(evq_n - 1) * sizeof(struct ui_event));
+		evq_n--;
+		result = 1; done = 1;
+	    }
+	}
+	[pool release];
+	if (done) return result;
+	if (timeout_ms == 0) return 0;
+    }
+}
+
+void ui_beep(void) { NSBeep(); }
+
+void ui_shutdown(void)
+{
+    if (akwin) { [akwin orderOut:nil]; }
+}
+
+/* ---- drawing ---- */
+
+void ui_fill_rect(int x, int y, int w, int h, unsigned rgb)
+{
+    [rgbcolor(rgb) set];
+    NSRectFill(NSMakeRect(x, curH - y - h, w, h));
+}
+
+void ui_frame_rect(int x, int y, int w, int h, unsigned rgb)
+{
+    [rgbcolor(rgb) set];
+    NSRectFill(NSMakeRect(x, curH - y - 1, w, 1));
+    NSRectFill(NSMakeRect(x, curH - y - h, w, 1));
+    NSRectFill(NSMakeRect(x, curH - y - h, 1, h));
+    NSRectFill(NSMakeRect(x + w - 1, curH - y - h, 1, h));
+}
+
+void ui_text(int x, int y, const char *s, int n, unsigned rgb, int bold)
+{
+    char buf[512];
+
+    if (n <= 0) return;
+    if (n > (int)sizeof buf - 1) n = (int)sizeof buf - 1;
+    memcpy(buf, s, (size_t)n);
+    buf[n] = 0;
+    make_fonts();
+#ifdef OPENSTEP
+    [font_norm set];
+    [rgbcolor(rgb) set];
+    PSmoveto(x, curH - y - cellh + ascent);
+    PSshow(buf);
+    if (bold) {
+	PSmoveto(x + 1, curH - y - cellh + ascent);
+	PSshow(buf);
+    }
+#else
+    {
+	NSString *str = [[NSString alloc] initWithBytes:buf length:(NSUInteger)n
+					       encoding:NSISOLatin1StringEncoding];
+	NSDictionary *attr = [NSDictionary dictionaryWithObjectsAndKeys:
+	    bold ? font_bold : font_norm, NSFontAttributeName,
+	    rgbcolor(rgb), NSForegroundColorAttributeName, nil];
+	[str drawAtPoint:NSMakePoint(x, curH - y - cellh) withAttributes:attr];
+	[str release];
+    }
+#endif
+}
+
+void ui_tile(int index, int x, int y, int size)
+{
+    id rep;
+
+    if (!tilereps || index < 0 || index >= ntiles) return;
+    rep = tilereps[index];
+    if (!rep) {
+	unsigned char *planes[1];
+	planes[0] = (unsigned char *)(tilebytes + (long)index * tilew * tileh * 3);
+	rep = [[NSBitmapImageRep alloc]
+	    initWithBitmapDataPlanes:planes
+			  pixelsWide:tilew
+			  pixelsHigh:tileh
+		       bitsPerSample:8
+		     samplesPerPixel:3
+			    hasAlpha:NO
+			    isPlanar:NO
+		      colorSpaceName:NSDeviceRGBColorSpace
+			 bytesPerRow:tilew * 3
+			bitsPerPixel:24];
+	tilereps[index] = rep;
+    }
+    [(NSBitmapImageRep *)rep drawInRect:NSMakeRect(x, curH - y - size, size, size)];
+}
+
+/* ---- running from a Finder .app: where the game keeps its files ---- */
+
+const char *ui_bundle_playground(void)
+{
+#ifdef OPENSTEP
+    return 0;
+#else
+    static char dir[1024];
+    NSAutoreleasePool *pool;
+    NSString *res, *support;
+    NSFileManager *fm;
+    NSArray *files;
+    NSUInteger i;
+    const char *exe;
+
+    exe = [[[NSBundle mainBundle] bundlePath] fileSystemRepresentation];
+    if (!exe || !strstr(exe, ".app")) return 0;
+    pool = [[NSAutoreleasePool alloc] init];
+    res = [[NSBundle mainBundle] resourcePath];
+    support = [NSHomeDirectory() stringByAppendingPathComponent:
+				     @"Library/Application Support/JadeHack"];
+    fm = [NSFileManager defaultManager];
+    /* the game's umask is 0117: make the directories searchable anyway */
+    {
+	NSDictionary *d755 = [NSDictionary dictionaryWithObject:
+	    [NSNumber numberWithInt:0755] forKey:NSFilePosixPermissions];
+	[fm createDirectoryAtPath:support withIntermediateDirectories:YES
+		       attributes:d755 error:NULL];
+	[fm setAttributes:d755 ofItemAtPath:support error:NULL];
+    }
+    /* read-only data is linked in from the bundle so updates replace it */
+    files = [fm contentsOfDirectoryAtPath:res error:NULL];
+    for (i = 0; i < [files count]; i++) {
+	NSString *f = [files objectAtIndex:i];
+	NSString *dst = [support stringByAppendingPathComponent:f];
+	NSString *src = [res stringByAppendingPathComponent:f];
+	if ([f hasSuffix:@".icns"] || [f isEqualToString:@"Info.plist"]) continue;
+	[fm removeItemAtPath:dst error:NULL];
+	[fm createSymbolicLinkAtPath:dst withDestinationPath:src error:NULL];
+    }
+    /* files the game expects to find and write */
+    {
+	static const char *mine[] = { "perm", "record", "logfile", "xlogfile", 0 };
+	int k;
+	for (k = 0; mine[k]; k++) {
+	    NSString *p = [support stringByAppendingPathComponent:
+				       [NSString stringWithCString:mine[k]]];
+	    if (![fm fileExistsAtPath:p])
+		[fm createFileAtPath:p contents:[NSData data] attributes:nil];
+	}
+	[fm createDirectoryAtPath:[support stringByAppendingPathComponent:@"save"]
+      withIntermediateDirectories:YES
+		       attributes:[NSDictionary dictionaryWithObject:
+			   [NSNumber numberWithInt:0755] forKey:NSFilePosixPermissions]
+			    error:NULL];
+    }
+    strncpy(dir, [support fileSystemRepresentation], sizeof dir - 1);
+    dir[sizeof dir - 1] = 0;
+    [pool release];
+    return dir;
+#endif
+}

@@ -1,0 +1,55 @@
+# The AppKit tiled interface
+
+A graphical front end for JadeHack that runs inside the game process, using
+the tiles from `win/share`.  One game-side file, one AppKit-side file:
+
+- `winappkit.c` -- the window port (`appkit_procs`).  Knows NetHack, not Cocoa.
+  It keeps the messages, map, status and menus, does all of the layout, and
+  draws everything into one window: messages on top, the tiled map (scrolled
+  to follow the hero) in the middle, status below, menus and text as a box
+  over the map.  Plain C89.
+- `appkit_ui.m` / `appkit_ui.h` -- the AppKit side.  Opens the window, turns
+  events into a small set of key/click/resize events, and draws rectangles,
+  text and tiles.  Builds for current macOS and, with `-DOPENSTEP`
+  (set automatically by gcc on NeXT), for OPENSTEP 4.2.
+
+Tiles come from the `x11tiles` file (`make x11tiles` in `dat/`).  Without it
+the port draws the ASCII map.  The View menu (macOS) or the `tile_width`
+option picks the tile size (1x, 2x, 3x; automatic by default).  Closing the
+window or choosing Quit saves the game, as a hangup does.
+
+## macOS (12.0 and later)
+
+In a configured build tree (the same one you build the tty game in):
+
+    win/appkit/macos/build-app.sh /path/to/tree
+
+builds `JadeHack.app` there.  `ARCHS="arm64 x86_64"` makes a universal binary
+(only the native architecture has been tried), `MINVER=` changes the
+deployment target (default 12.0, the oldest the current SDK supports).
+`win/appkit/macos/JadeHack.xcodeproj` is an Xcode project whose one target
+runs the same script (set `JADEHACK_TREE` to the build tree).
+
+Launched from the Finder the app plays in
+`~/Library/Application Support/JadeHack`: the read-only data files are linked
+in from the bundle at every start, and saves, bones and the score file stay
+there.  It selects the appkit interface whatever `~/.jadehackrc` says.
+
+To use the interface from a terminal-built game, build with
+`make APPKIT=1` in `src/` and set `OPTIONS=windowtype:appkit`.
+
+## OPENSTEP 4.2
+
+The same two files build with `make APPKIT=1` (GNU make) and link
+`-framework AppKit -framework Foundation`.  Text is drawn with the PostScript
+operators and tiles with `NSBitmapImageRep`, as StepHack does.  **This has
+not been compiled on OPENSTEP yet**; the lines in `appkit_ui.m` marked `[V]`
+are the ones most likely to need a change (the `psops.h` path, `widthOfString:`
+for the cell width, the event-loop calls).  NeXTSTEP 3.3 is not supported
+yet: it has no Foundation, so it needs its own UI file behind
+`appkit_ui.h`.
+
+## Developer aid
+
+Compile with `-DAK_TESTKEYS` and set `AK_TESTKEYS="wHMN.  i"` to queue keys
+at start-up for scripted screenshots.
