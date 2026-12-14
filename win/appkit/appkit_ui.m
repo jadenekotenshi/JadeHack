@@ -17,6 +17,7 @@
 #ifdef OPENSTEP
 #import <AppKit/psops.h>	/* [V] or <dpsclient/psops.h> */
 #endif
+#include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
 #include <unistd.h>
@@ -364,11 +365,21 @@ int ui_next_event(struct ui_event *ev, int timeout_ms)
 	    }
 	} else if (([e type] == AK_LEFTDOWN || [e type] == AK_RIGHTDOWN)
 		   && [e window] == akwin) {
-	    NSPoint p = [akview convertPoint:[e locationInWindow] fromView:nil];
+	    /* No nested struct-returning sends and no struct-by-value argument:
+	       the content view fills the window and sits at its origin, so the
+	       window point is the view point. */
+	    NSPoint wp;
+	    NSRect vb;
+
+	    wp = [e locationInWindow];
+	    vb = [akview bounds];
+	    if (getenv("JADEHACK_AKTRACE"))
+	        fprintf(stderr, "appkit: click at %d,%d (view height %d)\n",
+	    	    (int)wp.x, (int)wp.y, (int)vb.size.height);
 	    memset(ev, 0, sizeof *ev);
 	    ev->type = UIEV_CLICK;
-	    ev->x = (int)p.x;
-	    ev->y = (int)([akview bounds].size.height - p.y);
+	    ev->x = (int)wp.x;
+	    ev->y = (int)(vb.size.height - wp.y);
 	    ev->button = ([e type] == AK_RIGHTDOWN
 			  || ([e modifierFlags] & AK_FLAG_CTRL)) ? 2 : 1;
 	    result = 1; done = 1;
