@@ -2734,7 +2734,7 @@ pick_animal()
 	return animal_list[rn2(animal_list_count)];
 }
 
-STATIC_OVL /* what a sandestin that can see you turns into: something that your lack of
+/* what a sandestin that can see you turns into: something that your lack of
    some resistance leaves you weak to (NON_PM if you seem to be well covered) */
 STATIC_OVL int
 sandestin_form()
