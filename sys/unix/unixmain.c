@@ -4,6 +4,14 @@
 
 /* main.c - Unix NetHack */
 
+/* The OPENSTEP application wrapper (win/appkit/openstep) runs this same
+   program as JadeHack.app/JadeHack.  OPENSTEP's libc has no setenv(), so it
+   cannot use the macOS way of starting in an app; see main(). */
+#if defined(APPKIT_GRAPHICS) && defined(__NeXT__) && !defined(__APPLE__) \
+	&& !defined(AK_OSTEP_WRAPPER)
+# define AK_OSTEP_WRAPPER
+#endif
+
 #include "hack.h"
 #include "dlb.h"
 
@@ -54,6 +62,9 @@ char *argv[];
 	register char *dir;
 #endif
 	boolean exact_username;
+#ifdef AK_OSTEP_WRAPPER
+	boolean app_wrapper;
+#endif
 
 #if defined(__APPLE__)
 	/* special hack to change working directory to a resource fork when
@@ -88,9 +99,17 @@ char *argv[];
 	hackpid = getpid();
 	(void) umask(0777 & ~FCMASK);
 
-/* Only the macOS app is ever started from a Finder bundle (OPENSTEP's
-   libc has no setenv, and appkit_launch_dir() is always null there). */
-#if defined(APPKIT_GRAPHICS) && !(defined(__NeXT__) && !defined(__APPLE__))
+#ifdef AK_OSTEP_WRAPPER
+	/* OPENSTEP: JadeHack.app/JadeHack is a copy of this program.  Started
+	   by the Workspace Manager (the path it was started by has ".app/" in
+	   it) it plays in the normal playground (HACKDIR, as the shell script
+	   does) with the appkit interface, whatever a ~/.jadehackrc says; the
+	   arguments the Workspace adds (-NXAutoLaunch and the like) are of no
+	   use to the game.  Nothing is changed when it is started otherwise. */
+	app_wrapper = (argv[0] && strstr(argv[0], ".app/") != 0);
+	if (app_wrapper) argc = 1;
+	choose_windows(app_wrapper ? "appkit" : DEFAULT_WINDOW_SYS);
+#elif defined(APPKIT_GRAPHICS)
 	{
 	    /* started from a Finder .app: play in ~/Library/Application Support */
 	    extern const char *appkit_launch_dir(void);
@@ -170,6 +189,10 @@ char *argv[];
 	check_linux_console();
 #endif
 	initoptions();
+#ifdef AK_OSTEP_WRAPPER
+	/* a windowtype in the options file must not win over the app */
+	if (app_wrapper) choose_windows("appkit");
+#endif
 	init_nhwindows(&argc,argv);
 	exact_username = whoami();
 #ifdef _M_UNIX

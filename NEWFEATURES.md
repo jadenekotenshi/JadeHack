@@ -289,4 +289,4 @@ the off hand only with certain partners (Batch 43); Orcrist and Sting are the ex
 - A male Pirate named Edward Teach, or a female one named Grainne Mhaol, starts with a second cutlass (Batch 239).
 - A new true rumor about mimics (Batch 152).
 
-**AppKit tiled interface** (Batch 387). A new graphical window port, `appkit`, in `win/appkit`: tiles, a scrolling map, a message and status area, menus drawn over the map. Builds as `JadeHack.app` for macOS 12 and later (`win/appkit/macos/build-app.sh`, or the Xcode project beside it) and, untested so far, for OPENSTEP 4.2. See `win/appkit/README.md`.
+**AppKit tiled interface** (Batch 387). A new graphical window port, `appkit`, in `win/appkit`: tiles, a scrolling map, a message and status area, menus drawn over the map. Builds as `JadeHack.app` for macOS 12 and later (`win/appkit/macos/build-app.sh`, or the Xcode project beside it) and, untested so far, for OPENSTEP 4.2. On OPENSTEP the build also makes a `JadeHack.app` wrapper for the Workspace Manager, installed in `/usr/local/Apps`. See `win/appkit/README.md`.

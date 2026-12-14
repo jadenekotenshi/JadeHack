@@ -75,6 +75,17 @@ CHGRP = chgrp
 # end of configuration
 #
 
+# The OPENSTEP application wrapper, JadeHack.app (see win/appkit/openstep):
+# a copy of the game that the Workspace Manager starts with the AppKit
+# interface, playing in the same GAMEDIR as the shell script does.  It is
+# built with the game and installed with it, in addition to the normal
+# installation, on NeXTSTEP/OPENSTEP (where /NextLibrary exists) when the game
+# was built with `make APPKIT=1` in src/.  APPBUNDLE=yes builds it anywhere
+# (and fails if the game has no AppKit port), APPBUNDLE=no never; APPDIR is
+# where it is installed.
+APPDIR = /usr/local/Apps
+APPBUNDLE = auto
+
 DATHELP = help hh cmdhelp history opthelp wizhelp
 
 SPEC_LEVS = asmodeus.lev baalz.lev dispater.lev yeenoghu.lev geryon.lev demogorg.lev mephisto.lev bigrm-*.lev castle.lev fakewiz?.lev hellfill.lev \
@@ -93,8 +104,32 @@ DAT = $(DATNODLB) $(DATDLB)
 $(GAME):
 	( cd src ; $(MAKE) )
 
-all:	$(GAME) recover Guidebook $(VARDAT) dungeon spec_levs check-dlb
+all:	$(GAME) recover Guidebook $(VARDAT) dungeon spec_levs check-dlb app
 	@echo "Done."
+
+# true (non-empty $$want) when the wrapper is wanted
+APPWANTED = want= ; case "$(APPBUNDLE)" in yes) want=yes ;; auto) if test -d /NextLibrary; then want=yes; fi ;; esac ;
+
+app:	$(GAME)
+	@$(APPWANTED) \
+	if test -n "$$want"; then \
+	    sh win/appkit/openstep/build-app.sh `pwd` `pwd` || \
+		{ if test "$(APPBUNDLE)" = yes; then exit 1; fi ; \
+		  echo "JadeHack.app was not built." ; } ; \
+	fi
+
+install-app: app
+	@$(APPWANTED) \
+	if test -n "$$want" -a -d JadeHack.app; then \
+	    echo "installing JadeHack.app in $(APPDIR)" ; \
+	    p= ; \
+	    for d in `echo "$(APPDIR)" | sed 's#/# #g'` ; do \
+		p="$$p/$$d" ; test -d "$$p" || mkdir "$$p" || exit 1 ; \
+	    done ; \
+	    rm -rf "$(APPDIR)/JadeHack.app" ; \
+	    cp -R JadeHack.app "$(APPDIR)/JadeHack.app" || exit 1 ; \
+	    chmod $(EXEPERM) "$(APPDIR)/JadeHack.app/JadeHack" ; \
+	fi
 
 # Note: many of the dependencies below are here to allow parallel make
 # to generate valid output
@@ -233,6 +268,7 @@ update: $(GAME) recover $(VARDAT) dungeon spec_levs
 	-touch -c $(VARDIR)/bones* $(VARDIR)/?lock* $(VARDIR)/wizard*
 	-touch -c $(VARDIR)/save/*
 	touch $(VARDIR)/perm $(VARDIR)/record
+	@$(MAKE) install-app
 # and a reminder
 	@echo You may also want to install the man pages via the doc Makefile.
 
@@ -256,6 +292,7 @@ install: $(GAME) recover $(VARDAT) dungeon spec_levs
 	-( cd $(VARDIR) ; $(CHOWN) $(GAMEUID) perm record logfile xlogfile livelog wishtracker ; \
 			$(CHGRP) $(GAMEGRP) perm record logfile xlogfile livelog wishtracker ; \
 			chmod $(FILEPERM) perm record logfile xlogfile livelog wishtracker )
+	@$(MAKE) install-app
 # and a reminder
 	@echo You may also want to reinstall the man pages via the doc Makefile.
 

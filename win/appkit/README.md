@@ -62,6 +62,30 @@ for the cell width, the event-loop calls).  NeXTSTEP 3.3 is not supported
 yet: it has no Foundation, so it needs its own UI file behind
 `appkit_ui.h`.
 
+### JadeHack.app on OPENSTEP
+
+On NeXTSTEP/OPENSTEP (where `/NextLibrary` exists) a game built with
+`make APPKIT=1` also gets an application wrapper for the Workspace Manager.
+`make` in the top directory builds it as `JadeHack.app` (script:
+`win/appkit/openstep/build-app.sh`), and `make install` installs it in
+`/usr/local/Apps` (`APPDIR=`) as well as doing the normal installation.
+`APPBUNDLE=yes` builds it on any system and fails if there is no AppKit port,
+`APPBUNDLE=no` never builds it.  For a staged install (a package) pass
+`APPDIR=$DESTDIR/usr/local/Apps`.
+
+The wrapper holds a copy of the game as `JadeHack.app/JadeHack`, an
+`Info.plist` (also as `Resources/Info-nextstep.plist`) and an icon.  Started
+from the Workspace it plays in the same playground as the shell script
+(`HACKDIR`, built into the program, so saves, bones and scores are shared with
+the terminal game) and always uses the appkit interface, whatever the options
+file says; the arguments the Workspace passes (`-NXAutoLaunch` and the like)
+are ignored.  Run any other way the program behaves as before.  The check is
+that the path the program was started by contains `.app/` (see `unixmain.c`).
+**This has not been tried on OPENSTEP.**  The bundle layout follows the other
+application wrappers in the openstep-pkg tree; if the Workspace does not
+show the icon or will not start the program, the property list and where
+the icon sits are what to look at first.
+
 ## Developer aid
 
 Set `JADEHACK_AKTRACE=1` to have the port print the screen, window, tile and

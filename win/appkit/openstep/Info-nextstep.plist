@@ -1,0 +1,6 @@
+{
+    NSExecutable = JadeHack;
+    NSRole = Application;
+    NSAppVersion = "@VERSION@";
+    NSIcon = "JadeHack.tiff";
+}
