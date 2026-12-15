@@ -4,7 +4,7 @@
 
 /* JadeHack 1.5.0 (derived from SporkHack 0.7.0) */
 #define VERSION_MAJOR	1
-#define VERSION_MINOR	8
+#define VERSION_MINOR	9
 /*
  * PATCHLEVEL is updated for each release.
  */

@@ -3875,3 +3875,7 @@ A pile of changes, mostly small, from one list of ideas.
 **Hallucination.** The Wizard-style "your life force is running out" warnings are replaced, when hallucinating, by "You hear the fat lady warming up."
 
 Checked in wizard mode: the Archeologist's #lore (menu of unknown enchantments, one use, then "no more judgments"), `slotlocks:jkl` (new items skip j, k and l), the orange mold (identified by farlook; hit bare-handed it puts you to sleep), a bone devil that summons skeletons, the acid trap in Gehennom (12 damage, corroded gear), the Werebane ring (worn on the right hand), casting from a wielded spellbook (the menu), the regeneration ring (Pw drains only while hurt; HP heals; Pw stops at zero). The `use`, `items` and `corpse` stress tests all survive. Not tested: the death-taunting Wizard, Koshchei, the lightning from heaven, the stair tumble, the Castle gem-room reroll, the passive barbs, the python message, and the closet skeletons.
+
+## Release 1.9.0
+
+Version marker raised to 1.9.0 (`VERSION_MINOR` 9, `PATCHLEVEL` 0). Since 1.8.0: Batch 400's list of changes (above). Saves and bones from 1.8.0 and earlier will not load: there is a new monster, a new trap type, a new saved experience level and a new saved Wizard flag.
