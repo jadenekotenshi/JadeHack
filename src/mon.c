@@ -2052,6 +2052,97 @@ int how;
 	    You("have a sad feeling for a moment, then it passes.");
 }
 
+/* Withering, for monsters: the same as for you.  The stacks are in
+   mtmp->mwither[]; see make_withering() in potion.c. */
+
+int
+mon_wither_stacks(mtmp)
+struct monst *mtmp;
+{
+	int i, n = 0;
+
+	for (i = 0; i < MAX_WITHER; i++)
+	    if (mtmp->mwither[i] > 0) n++;
+	return n;
+}
+
+void
+mon_wither(mtmp, turns)
+struct monst *mtmp;
+int turns;
+{
+	int i, n, slot = -1;
+
+	if (is_undead(mtmp->data) || DEADMONSTER(mtmp)) return;
+	if (turns < 2) turns = 2;
+	if (turns > 255) turns = 255;
+	n = mon_wither_stacks(mtmp);
+	for (i = 0; i < MAX_WITHER; i++)
+	    if (mtmp->mwither[i] == 0) { slot = i; break; }
+	if (slot < 0) {
+	    slot = 0;
+	    for (i = 1; i < MAX_WITHER; i++)
+		if (mtmp->mwither[i] < mtmp->mwither[slot]) slot = i;
+	    if (mtmp->mwither[slot] >= turns) slot = -1;
+	}
+	if (slot >= 0) mtmp->mwither[slot] = (uchar) turns;
+	if (canseemon(mtmp) && (!n || slot >= 0))
+	    pline("%s %s%s!", Monnam(mtmp), n ? "withers" : "begins to wither",
+		  n ? " further" : "");
+	if (turns > 7 && mtmp->mhpmax > 1) {
+	    mtmp->mhpmax--;
+	    if (mtmp->mhp > mtmp->mhpmax) mtmp->mhp = mtmp->mhpmax;
+	}
+}
+
+void
+mon_cure_wither(mtmp)
+struct monst *mtmp;
+{
+	int i;
+
+	if (!mon_wither_stacks(mtmp)) return;
+	for (i = 0; i < MAX_WITHER; i++) mtmp->mwither[i] = 0;
+	if (canseemon(mtmp)) pline("%s stops withering.", Monnam(mtmp));
+}
+
+/* a monster drinks, or is hit by, a potion: blessed healing, uncursed extra
+   healing and cursed full healing stop the withering */
+void
+mon_potion_wither_cure(mtmp, otmp)
+struct monst *mtmp;
+struct obj *otmp;
+{
+	if ((otmp->otyp == POT_HEALING && otmp->blessed) ||
+	    (otmp->otyp == POT_EXTRA_HEALING && !otmp->blessed && !otmp->cursed) ||
+	    (otmp->otyp == POT_FULL_HEALING && otmp->cursed))
+	    mon_cure_wither(mtmp);
+}
+
+/* once a turn: returns TRUE if the monster died of it */
+boolean
+mon_wither_tick(mtmp)
+struct monst *mtmp;
+{
+	int i, n, dmg;
+
+	if (!(n = mon_wither_stacks(mtmp))) return FALSE;
+	if (is_undead(mtmp->data)) {
+	    mon_cure_wither(mtmp);
+	    return FALSE;
+	}
+	dmg = rnd(2) + n - 1;
+	for (i = 0; i < MAX_WITHER; i++)
+	    if (mtmp->mwither[i] > 0) mtmp->mwither[i]--;
+	mtmp->mhp -= dmg;
+	if (mtmp->mhp < 1) {
+	    mtmp->mhp = 0;
+	    monkilled(mtmp, "withering", AD_PHYS);
+	    return TRUE;
+	}
+	return FALSE;
+}
+
 void
 unstuck(mtmp)
 register struct monst *mtmp;

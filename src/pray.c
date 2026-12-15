@@ -74,6 +74,7 @@ static int p_type; /* (-1)-3: (-1)=really naughty, 3=really good */
  * order to have the values be meaningful.
  */
 
+#define TROUBLE_WITHERING		14
 #define TROUBLE_STONED			13
 #define TROUBLE_SLIMED			12
 #define TROUBLE_STRANGLED		11
@@ -147,6 +148,8 @@ in_trouble()
 	if(u.utrap && u.utraptype == TT_LAVA) return(TROUBLE_LAVA);
 	if(Sick) return(TROUBLE_SICK);
 	if(u.uhs >= WEAK) return(TROUBLE_STARVING);
+	/* a god would sooner stop the rot than top up the hit points */
+	if (wither_stacks()) return TROUBLE_WITHERING;
 	if (Upolyd ? (u.mh <= 5 || u.mh*7 <= u.mhmax) :
 		(u.uhp <= 5 || u.uhp*7 <= u.uhpmax)) return TROUBLE_HIT;
 	if(u.ulycn >= LOW_PM) return(TROUBLE_LYCANTHROPE);
@@ -467,6 +470,9 @@ decurse:
 		    break;
 	    case TROUBLE_TORMENT_STATUS:
 		    cure_torment();
+		    break;
+	    case TROUBLE_WITHERING:
+		    cure_withering();
 		    break;
 #ifdef STEED
 	    case TROUBLE_SADDLE:

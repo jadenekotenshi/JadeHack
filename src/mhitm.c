@@ -632,6 +632,7 @@ mdamagem(magr, mdef, mattk)
 	char buf[BUFSZ];
 	struct permonst *pa = magr->data, *pd = mdef->data;
 	int armpro, num, tmp = d((int)mattk->damn, (int)mattk->damd);
+	int wither_base = tmp, wpct;
 	boolean cancelled;
 
 	/* a butt with horns behind it hurts more */
@@ -1257,6 +1258,10 @@ mdamagem(magr, mdef, mattk)
 
 	    return (MM_DEF_DIED | (grow_up(magr,mdef) ? 0 : MM_AGR_DIED));
 	}
+	/* a withering attack may leave the monster withering */
+	if (!magr->mcan && (wpct = wither_attack_chance(pa, mattk)) > 0 &&
+		rn2(100) < wpct)
+	    mon_wither(mdef, wither_base);
 	return(MM_HIT);
 }
 

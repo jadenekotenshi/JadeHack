@@ -2427,6 +2427,7 @@ arti_invoke(obj)
 		    }
 		    hm->mhp += hamt;
 		    if (hm->mhp > hm->mhpmax) hm->mhp = hm->mhpmax;
+		    mon_cure_wither(hm);
 		    if (hm->mblinded) { hm->mblinded = 0; hm->mcansee = 1; }
 		    pline("%s looks better.", Monnam(hm));
 		    break;
@@ -2434,10 +2435,11 @@ arti_invoke(obj)
 	    }
 
 	    if (Upolyd) healamt = (u.mhmax + 1 - u.mh) / 2;
-	    if (healamt || Sick || Slimed || Blinded > creamed)
+	    if (healamt || Sick || Slimed || Blinded > creamed || wither_stacks())
 		You_feel("better.");
 	    else
 		goto nothing_special;
+	    cure_withering();
 	    if (healamt > 0) {
 		if (Upolyd) u.mh += healamt;
 		else u.uhp += healamt;

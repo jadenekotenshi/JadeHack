@@ -1058,6 +1058,67 @@ static const struct torment_attack {
 	{ 0, 0 }
 };
 
+/* attacks that may leave their victim withering: the monster, the position
+   of the attack in its attack list, and the percentage chance of it when
+   the attack hits.  The duration is the attack's damage. */
+static const struct wither_attack {
+	short pm;
+	uchar idx;
+	uchar pct;
+} wither_attacks[] = {
+	{ PM_KOBOLD_MUMMY, 0, 10 },
+	{ PM_GNOME_MUMMY, 0, 10 },
+	{ PM_ORC_MUMMY, 0, 10 },
+	{ PM_DWARF_MUMMY, 0, 10 },
+	{ PM_ELF_MUMMY, 0, 15 },
+	{ PM_HUMAN_MUMMY, 0, 20 },
+	{ PM_HUMAN_MUMMY, 1, 20 },
+	{ PM_ETTIN_MUMMY, 0, 30 },
+	{ PM_ETTIN_MUMMY, 1, 30 },
+	{ PM_GIANT_MUMMY, 0, 40 },
+	{ PM_GIANT_MUMMY, 1, 40 },
+	{ PM_GHAST, 0, 25 },
+	{ PM_GUG, 1, 25 },
+	{ PM_GUG, 2, 25 },
+	{ PM_MEROZALGHU_WARLOCK, 1, 25 },
+	{ PM_MEROZALGHU_WARLOCK, 2, 25 },
+	{ PM_MEROZALGHU_SHAMAN, 1, 25 },
+	{ PM_MEROZALGHU_SHAMAN, 2, 25 },
+	{ PM_MEROZALGHU_NECROMANCER, 1, 25 },
+	{ PM_MEROZALGHU_NECROMANCER, 2, 25 },
+	{ PM_MEROZALGHU_CULTIST, 2, 25 },
+	{ PM_MEROZALGHU_CULTIST, 3, 25 },
+	{ PM_ORCUS, 1, 50 },
+	{ PM_ORCUS, 2, 50 },
+	{ PM_DEMOGORGON, 2, 50 },
+	{ PM_DEMOGORGON, 3, 50 },
+	{ PM_VECNA, 0, 50 },
+	{ PM_KOSHCHEI_THE_DEATHLESS, 0, 50 },
+	{ PM_GHOUL, 1, 20 },
+	{ PM_REVENANT, 0, 25 },
+	{ PM_REVENANT, 1, 25 },
+	{ PM_SHADE, 0, 20 },
+	{ PM_LICH, 0, 15 },
+	{ PM_DEMILICH, 0, 20 },
+	{ PM_MASTER_LICH, 0, 25 },
+	{ PM_ARCH_LICH, 0, 30 },
+	{ 0, 0, 0 }
+};
+
+int
+wither_attack_chance(mdat, mattk)
+struct permonst *mdat;
+struct attack *mattk;
+{
+	const struct wither_attack *w;
+	int idx = (int) (mattk - mdat->mattk);
+
+	if (idx < 0 || idx >= NATTK) return 0;
+	for (w = wither_attacks; w->pm; w++)
+	    if (&mons[w->pm] == mdat && w->idx == idx) return (int) w->pct;
+	return 0;
+}
+
 STATIC_OVL boolean
 torment_attack(mdat, mattk)
 struct permonst *mdat;
@@ -1085,7 +1146,7 @@ hitmu(mtmp, mattk)
 {
 	register struct permonst *mdat = mtmp->data;
 	register int uncancelled, ptmp;
-	int dmg, armpro, permdmg;
+	int dmg, armpro, permdmg, wither_base, wpct;
 	char	 buf[BUFSZ];
 	struct permonst *olduasmon = youmonst.data;
 	int res;
@@ -1118,6 +1179,7 @@ hitmu(mtmp, mattk)
 
 	/*	First determine the base damage done */
 	dmg = d((int)mattk->damn, (int)mattk->damd);
+	wither_base = dmg;
 	/* a butt with horns behind it hurts more */
 	if (mattk->aatyp == AT_BUTT && has_horns(mdat)) dmg += rnd(4);
 
@@ -1916,6 +1978,18 @@ dopois:
 
 	    Sprintf(cause, "%s torment", s_suffix(mdat->mname));
 	    make_tormented(rn1(3,3), cause,
+			   type_is_pname(mdat) ? KILLED_BY : KILLED_BY_AN);
+	}
+
+	/* withering: a hit with one of these attacks may start you withering,
+	   for as many turns as the damage the attack rolled */
+	if (uncancelled && u.uhp > 0 &&
+		(wpct = wither_attack_chance(mdat, mattk)) > 0 &&
+		rn2(100) < wpct) {
+	    char cause[64];
+
+	    Sprintf(cause, "%s withering", s_suffix(mdat->mname));
+	    make_withering(wither_base, cause,
 			   type_is_pname(mdat) ? KILLED_BY : KILLED_BY_AN);
 	}
 

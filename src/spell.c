@@ -1222,6 +1222,7 @@ boolean atme;
 	case SPE_CURE_SICKNESS:
 		if (Sick) You("are no longer ill.");
 		cure_poison();
+		cure_withering();
 		if (Slimed) {
 		    pline_The("slime disappears!");
 		    Slimed = 0;

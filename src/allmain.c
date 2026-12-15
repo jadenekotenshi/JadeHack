@@ -1157,6 +1157,7 @@ moveloop()
 		    }
 		    if (u.upoison > 0) poison_tick();
 		    if (u.utorment > 0) torment_tick();
+		    wither_tick();
 		    if (u.ucoldres > 0 && --u.ucoldres == 0) {
 			ECold_resistance &= ~W_ARTI;
 			You_feel("less resistant to cold.");
@@ -1211,7 +1212,8 @@ moveloop()
 			if (u.mh < 1)
 			    rehumanize();
 			else if (regen_rx > 0 ||
-				    (!u.upoison && wtcap < MOD_ENCUMBER &&
+				    (!u.upoison && !wither_stacks() &&
+				     wtcap < MOD_ENCUMBER &&
 				     !(moves%20))) {
 			    flags.botl = 1;
 			    u.mh++;
@@ -1228,8 +1230,9 @@ moveloop()
 
 			if (hlev < -1) hlev = -1;	/* keeps the divisor positive */
 			if (Con < 1) Con = 1;
-			if (u.upoison) {
-			    /* poison stops natural healing, but not Regeneration */
+			if (u.upoison || wither_stacks()) {
+			    /* poison and withering stop natural healing, but
+			       not Regeneration */
 			} else if (hlev > 9) {
 			    if (!(moves % 3)) {
 				if (Con <= 12) {

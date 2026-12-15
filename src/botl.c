@@ -511,6 +511,17 @@ bot2()
 	    Strcat(nb = eos(nb), " Pois");
 	    x += strlen(nb);
 	}
+	if(wither_stacks()) {
+	    char wbuf[16];
+
+	    Sprintf(wbuf, wither_stacks() > 1 ? " Wither%d" : " Wither",
+		    wither_stacks());
+#if defined(STATUS_COLORS) && defined(TEXTCOLOR)
+	    add_colored_text(wbuf + 1, x);
+#endif
+	    Strcat(nb = eos(nb), wbuf);
+	    x += strlen(nb);
+	}
 	if(u.utorment) {
 #if defined(STATUS_COLORS) && defined(TEXTCOLOR)
 	    add_colored_text(u.utormentnumb ? "Numb" : "Torm", x);

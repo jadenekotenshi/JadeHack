@@ -343,6 +343,9 @@ int	mntmp;
 		return(0);
 	}
 
+	/* the undead do not wither */
+	if (is_undead(&mons[mntmp])) cure_withering();
+
 	/* KMH, conduct */
 	if(!u.uconduct.polyselfs++)
         #ifdef LIVELOG

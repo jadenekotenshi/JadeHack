@@ -176,6 +176,13 @@ mon_regen(mon, digest_meal)
 struct monst *mon;
 boolean digest_meal;
 {
+	if (mon_wither_stacks(mon)) {
+	    /* withering stops natural healing, but not Regeneration */
+	    if (mon->mhp < mon->mhpmax &&
+		(regenerates(mon->data) ||
+		 mon_worn_ring(mon, RIN_REGENERATION))) mon->mhp++;
+	    if (mon_wither_tick(mon)) return;
+	} else
 	if (mon->mhp < mon->mhpmax &&
 	    (moves % 20 == 0 || regenerates(mon->data) ||
 	     mon_worn_ring(mon, RIN_REGENERATION))) mon->mhp++;

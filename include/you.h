@@ -373,6 +373,9 @@ struct you {
 	int	utormentfmt;		/* killer_format for dying of it */
 	char	utormentcause[64];	/* what tormented you, for the death message */
 	int	utormentnumb;		/* booze is numbing it, for as long as you are confused */
+	int	uwither[MAX_WITHER];	/* turns left on each stack of withering */
+	int	uwitherfmt;		/* killer_format for dying of it */
+	char	uwithercause[64];	/* what withered you, for the death message */
 	short	ugiftobjs[16];		/* kinds of object your god has given you */
 	int	ugiftn;			/* how many of those */
 	int	uenmaxpeak;		/* the highest maximum energy ever had: what a potion

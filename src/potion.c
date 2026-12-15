@@ -947,6 +947,7 @@ peffects(otmp)
 		You_feel("much better.");
 		cure_poison();
 		cure_torment();
+		if (otmp->blessed) cure_withering();
 		healup(d(10 + 2 * bcsign(otmp), 8) / (otmp->odiluted ? 2 : 1),
 		       (otmp->blessed ? 5 : !otmp->cursed ? 2 : 0) / (otmp->odiluted ? 2 : 1),
 		       !otmp->cursed, TRUE);
@@ -964,6 +965,7 @@ peffects(otmp)
 		You_feel("completely healed.");
 		cure_poison();
 		cure_torment();
+		if (!otmp->cursed) cure_withering();
 		healup(400, (4+4*bcsign(otmp)) / (otmp->odiluted ? 2 : 1), !otmp->cursed, TRUE);
 		/* Restore one lost level if blessed */
 		if (otmp->blessed && u.ulevel < u.ulevelmax) {
@@ -1246,6 +1248,110 @@ torment_tick()
 	    You_feel("the searing ache fade.");
 }
 
+/* Withering: a flesh-rotting weakness.  Each hit by a withering attack adds a
+   stack that lasts as many turns as the attack's damage (at least two); the
+   stacks run out one at a time, and between them they cost 1d2 hit points
+   a turn plus one more for each stack beyond the first, and stop natural
+   healing.  Undead do not wither. */
+
+int
+wither_stacks()
+{
+	int i, n = 0;
+
+	for (i = 0; i < MAX_WITHER; i++)
+	    if (u.uwither[i] > 0) n++;
+	return n;
+}
+
+void
+make_withering(turns, cause, fmt)
+int turns, fmt;
+const char *cause;
+{
+	int i, n, slot = -1;
+
+	if (is_undead(youmonst.data)) return;
+	if (turns < 2) turns = 2;
+	n = wither_stacks();
+	for (i = 0; i < MAX_WITHER; i++)
+	    if (u.uwither[i] <= 0) { slot = i; break; }
+	if (slot < 0) {		/* all ten in use: the shortest is renewed */
+	    slot = 0;
+	    for (i = 1; i < MAX_WITHER; i++)
+		if (u.uwither[i] < u.uwither[slot]) slot = i;
+	    if (u.uwither[slot] >= turns) slot = -1;
+	}
+	if (slot >= 0) u.uwither[slot] = turns;
+	if (!n)
+	    You_feel("yourself withering away!");
+	else if (slot >= 0)
+	    You_feel("the withering deepen.");
+	/* more than seven turns in one blow costs a point of maximum hit
+	   points, whatever resists drain */
+	if (turns > 7) {
+	    if (Upolyd) {
+		if (u.mhmax > 1) u.mhmax--;
+		if (u.mh > u.mhmax) u.mh = u.mhmax;
+	    } else if (u.uhpmax > u.ulevel && u.uhpmax > 1) {
+		u.uhpmax--;
+		if (u.uhp > u.uhpmax) u.uhp = u.uhpmax;
+	    }
+	}
+	if (cause) {
+	    (void) strncpy(u.uwithercause, cause, sizeof u.uwithercause - 1);
+	    u.uwithercause[sizeof u.uwithercause - 1] = '\0';
+	    u.uwitherfmt = fmt;
+	}
+	flags.botl = 1;
+}
+
+void
+cure_withering()
+{
+	int i;
+
+	if (!wither_stacks()) return;
+	for (i = 0; i < MAX_WITHER; i++) u.uwither[i] = 0;
+	You_feel("the withering stop.");
+	flags.botl = 1;
+}
+
+/* once a turn: the flesh rots */
+void
+wither_tick()
+{
+	int i, n, dmg;
+
+	if (!(n = wither_stacks())) return;
+	if (is_undead(youmonst.data)) {
+	    cure_withering();
+	    return;
+	}
+	if (u.uinvulnerable) return;	/* praying halts it */
+	dmg = rnd(2) + n - 1;
+	for (i = 0; i < MAX_WITHER; i++)
+	    if (u.uwither[i] > 0) u.uwither[i]--;
+	if (Upolyd) {
+	    u.mh -= dmg;
+	    if (u.mh < 1) {
+		You("wither away!");
+		rehumanize();
+	    }
+	} else {
+	    u.uhp -= dmg;
+	    if (u.uhp < 1) {
+		You("wither away!");
+		killer_format = u.uwitherfmt ? u.uwitherfmt : KILLED_BY_AN;
+		killer = u.uwithercause[0] ? u.uwithercause : "withering";
+		done(DIED);
+	    }
+	}
+	flags.botl = 1;
+	if (!wither_stacks())
+	    You_feel("the withering pass.");
+}
+
 void
 healup(nhp, nxtra, curesick, cureblind)
 	int nhp, nxtra;
@@ -1368,6 +1474,7 @@ boolean your_fault;
 	case POT_EXTRA_HEALING:
 	case POT_FULL_HEALING:
 		if (mon->data == &mons[PM_PESTILENCE]) goto do_illness;
+		mon_potion_wither_cure(mon, obj);
 		/*FALLTHRU*/
 	case POT_GAIN_ABILITY:
  do_healing:
