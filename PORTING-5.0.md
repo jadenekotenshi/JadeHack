@@ -3821,3 +3821,7 @@ Version 1.7.2 (`VERSION_MINOR` 7, `PATCHLEVEL` 2). Since 1.7.1: the AppKit inter
 ## Batch 397
 
 **AppKit: the map's scroll bars are the system's own.** The bars that 1.7.2 drew itself (knob, arrows, groove and the mouse tracking, with its own click, drag and repeat handling) are gone; `appkit_ui.m` puts two `NSScroller` subviews over the game's view (vertical on the left, horizontal along the bottom) and the port tells them where to go (`ui_scroller_place`) and where the view of the map is (`ui_scroller_set`). A click on one goes to the scroller, which does the tracking; its action runs while the mouse is still down and calls back into the game (`ui_scroller_callback`), so the map follows a drag. The scroller's width comes from the system (`ui_scroller_width`) instead of a fixed 17 points, and `UIEV_DRAG`/`UIEV_RELEASE`, which only the old bars used, are removed.
+
+## Release 1.7.3
+
+Version marker raised to 1.7.3: the OPENSTEP application icon (the `__ICON` segment, so the Workspace starts `JadeHack.app`), the map's scroll bars as the system's own `NSScroller`s, jump-scrolling of the map, keys no longer lost after using the main menu, and `JADEHACK_AKTRACE=2` event logging (Batches 395-397). Because the version marker changed, saves and bones from 1.7.2 do not load.
