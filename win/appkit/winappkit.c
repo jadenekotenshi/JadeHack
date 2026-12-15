@@ -483,17 +483,18 @@ ak_scroll_to(int x, int y)
     int mx = (map_cols >= 8) ? 6 : 1;
     int my = (map_rows >= 8) ? 3 : 1;
 
+    /* when the hero gets close to an edge the view jumps to put them in the
+       middle, rather than creeping a cell at a time: every scroll repaints the
+       whole map, which is slow on a slow machine */
     if (map_cols >= COLNO - 1) vx = 1;
     else {
-	if (x < vx + mx) vx = x - mx;
-	if (x > vx + map_cols - 1 - mx) vx = x - (map_cols - 1 - mx);
+	if (x < vx + mx || x > vx + map_cols - 1 - mx) vx = x - map_cols / 2;
 	if (vx < 1) vx = 1;
 	if (vx > COLNO - map_cols) vx = COLNO - map_cols;
     }
     if (map_rows >= ROWNO) vy = 0;
     else {
-	if (y < vy + my) vy = y - my;
-	if (y > vy + map_rows - 1 - my) vy = y - (map_rows - 1 - my);
+	if (y < vy + my || y > vy + map_rows - 1 - my) vy = y - map_rows / 2;
 	if (vy < 0) vy = 0;
 	if (vy > ROWNO - map_rows) vy = ROWNO - map_rows;
     }
@@ -794,7 +795,12 @@ int x, y;
 	    if (part != 5) ak_sb_step(bar, part);
 	    continue;
 	}
-	if (ev.type == UIEV_RELEASE) break;
+	if (ev.type == UIEV_RELEASE || ev.type == UIEV_KEY
+	    || ev.type == UIEV_CLICK || ev.type == UIEV_QUIT) {
+	    /* a lost mouse-up must not leave the game stuck here */
+	    if (ev.type == UIEV_QUIT) (void) ak_handle_other(&ev);
+	    break;
+	}
 	if (ev.type == UIEV_DRAG) {
 	    px = ev.x;
 	    py = ev.y;

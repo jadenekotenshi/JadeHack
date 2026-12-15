@@ -122,6 +122,16 @@ To use the interface from a terminal-built game, build with
 
 ## OPENSTEP 4.2
 
+The Workspace Manager takes an application's icon from a read-only `__ICON`
+segment linked into the program, not from a file in the `.app` folder, and
+refuses to start a bundle whose program has none.  `sys/unix/Makefile.src`
+adds it (`ICONFLAGS`, where `/NextLibrary` exists) from
+`win/appkit/openstep/JadeHack.iconheader` and `JadeHack.tiff`, the icon in
+NeXT's own two-image layout; `gen_icon.py` there makes it from
+`JadeHack-src.tiff`.  If the link with the segment fails, it is retried
+without.  `JADEHACK_AKTRACE=2` lists the events the game is sent on stderr
+(`=1` gives the start-up sizes).
+
 The same two files build with `make APPKIT=1` (GNU make) and link
 `-framework AppKit -framework Foundation`.  Text is drawn with the PostScript
 operators; tiles are copied out of one off-screen `NSImage` atlas built on first

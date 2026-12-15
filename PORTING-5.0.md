@@ -3809,3 +3809,7 @@ Version 1.7.1 (`VERSION_MINOR` 7, `PATCHLEVEL` 1). Since 1.7.0: OPENSTEP build f
 ## Release 1.7.2
 
 Version 1.7.2 (`VERSION_MINOR` 7, `PATCHLEVEL` 2). Since 1.7.1: the AppKit interface's full coloured status line, left and bottom scroll bars for the map, a narrower default window on NeXT, word wrap in the help window and a formatted "What JadeHack adds" topic (Batches 393 and 394). Because the version marker changed, saves and bones from 1.7.1 do not load.
+
+## Batch 395
+
+**AppKit/OPENSTEP: the icon segment, fewer map scrolls, a safer scroll-bar loop.** The Workspace Manager will not start a bundle whose program has no `__ICON` segment (Pilcrow and StepHack hit the same thing): the link now adds one on NeXT (`ICONFLAGS` in `Makefile.src`; `win/appkit/openstep/JadeHack.iconheader`, `JadeHack.tiff` in NeXT's two-image layout made by `gen_icon.py` from `JadeHack-src.tiff`), with a retry without it if the link fails. Reported hangs: the view of the map now jumps to put the hero in the middle when they near an edge instead of moving a few cells at a time (each scroll repaints the whole map, which is very slow on a slow machine); the scroll-bar tracking loop ends on any key, click or quit, so a lost mouse-up cannot leave the game stuck in it; `JADEHACK_AKTRACE=2` lists the events delivered, to show whether a game that seems stuck is still being sent any.

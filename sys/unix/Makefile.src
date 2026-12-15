@@ -250,6 +250,15 @@ WINAPPKITOBJ = winappkit.o appkit_ui.o appkit_panels.o appkit_options.o appkit_h
 	ak_rcfile.o ak_schema.o ak_schema_data.o \
 	md.o md_block.o md_inline.o md_rtf.o md_util.o nsenc.o tile.o
 WINAPPKITLIB = -framework AppKit -framework Foundation
+# On NeXTSTEP/OPENSTEP the Workspace Manager takes an application's icon from a
+# read-only __ICON segment linked into the executable, not from a file in the
+# .app folder, and silently refuses to start a bundle whose program has none.
+# JadeHack.iconheader says which icon belongs to the program (the format of
+# /NextApps/Edit.app's own), JadeHack.tiff is the icon (see gen_icon.py there).
+ICONFLAGS =
+ifneq ($(wildcard /NextLibrary),)
+ICONFLAGS = -sectcreate __ICON __header ../win/appkit/openstep/JadeHack.iconheader -segprot __ICON r r -sectcreate __ICON app ../win/appkit/openstep/JadeHack.tiff
+endif
 ifdef APPKIT
 WINSRC += $(WINAPPKITSRC)
 WINOBJ += $(WINAPPKITOBJ)
@@ -435,7 +444,9 @@ $(GAME):	$(SYSTEM)
 
 Sysunix:	$(HOBJ) Makefile
 	@echo "Loading ..."
-	$(LINK) $(LFLAGS) -o $(GAME) $(HOBJ) $(WINLIB) $(LIBS)
+	$(LINK) $(LFLAGS) $(ICONFLAGS) -o $(GAME) $(HOBJ) $(WINLIB) $(LIBS) || \
+	{ test -n "$(ICONFLAGS)" && echo "make: linking with the __ICON segment failed; retrying without an icon" && \
+	  $(LINK) $(LFLAGS) -o $(GAME) $(HOBJ) $(WINLIB) $(LIBS); }
 	@touch Sysunix
 
 Sys3B2:	$(HOBJ) Makefile

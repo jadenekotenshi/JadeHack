@@ -438,7 +438,7 @@ static int key_from_event(NSEvent *e, struct ui_event *ev)
     return 1;
 }
 
-int ui_next_event(struct ui_event *ev, int timeout_ms)
+static int ui_next_event_raw(struct ui_event *ev, int timeout_ms)
 {
     NSDate *until;
     int result = 0;
@@ -517,6 +517,24 @@ int ui_next_event(struct ui_event *ev, int timeout_ms)
 	if (done) return result;
 	if (timeout_ms == 0) return 0;
     }
+}
+
+/* the events the game gets; JADEHACK_AKTRACE=2 lists them on stderr, which
+   shows whether a game that seems stuck is still being sent anything */
+int ui_next_event(struct ui_event *ev, int timeout_ms)
+{
+    static int trace = -1;
+    int r;
+
+    if (trace < 0) {
+	const char *t = getenv("JADEHACK_AKTRACE");
+	trace = (t && atoi(t) >= 2) ? 1 : 0;
+    }
+    r = ui_next_event_raw(ev, timeout_ms);
+    if (trace && r)
+	fprintf(stderr, "appkit: event %d key %d at %d,%d\n",
+		ev->type, ev->key, ev->x, ev->y);
+    return r;
 }
 
 void ui_beep(void) { NSBeep(); }
