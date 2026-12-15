@@ -470,93 +470,223 @@ MONSTER:random,random
 #
 # The Asmodeus Level
 #
+# Adapted from the lair in SpliceHack, which in turn follows the Lethe
+# patch's map: the arrival hall in the south-east, a trap room and a
+# kennel of hell hounds behind secret passages, a hall of fountains across
+# a river from a stepped block of lemure pits, and Asmodeus's own halls in
+# the west.  The floor and every wall are undiggable.
 LEVEL:"asmodeus"
-FLAGS: noteleport,mazelevel
-INIT_MAP:mazegrid,'-'
-# First part
-GEOMETRY:half-left,center
+FLAGS: noteleport,hardfloor,mazelevel
+INIT_MAP:solidfill,' '
+GEOMETRY:center,center
 MAP
----------------------
-|.............|.....|
-|.............S.....|
-|---+------------...|
-|.....|.........|-+--
-|..---|.........|....
-|..|..S.........|....
-|..|..|.........|....
-|..|..|.........|-+--
-|..|..-----------...|
-|..S..........|.....|
----------------------
+                                          }}}}                          ----
+--------------------    -------         |}}}}--                         |..|
+|............S.....|    |.....|------   --}}}}--------------       #####+..|
+|---+-----------...|    |.....|.....|------}}}}|...........|       #    |..|
+|.....|........|-+------|.....|.....|.....####}|...........|    ---+--- ----
+|..---|........|........|.....|.....|.....|}}}}|..{..{..{..|    |.....|
+|..|..S........|..........................|}}}}|...........+##H#S.....S#
+|..|..|........|........|.....|.....|.....|}}}}|..{..{..{..|    |.....|
+|..|..|........|-+------|.....|.....|.....####}|...........|    ---+---
+|..|..-----S----...|    |.....|.....|------}}}}|...........|       H
+|..S.....|...|.....|    |.....|------    |}}}}--------------       H
+---------|...|------    -------         --}}}}|  --------          H
+         |...|            ###           |}}}}----|......|          #
+         |...|              #  ###       }}}}| |.+......+###########
+     -----+++-----    ####  #  #         }}}}  |.+......+###########
+     |...........|    #     ######  ----  }}}} --|......|          #
+     |...........S#####     #    #  |..|  }}}}   --------       ---+---
+     |...........|    #     #    ###+..|   }}}}                 |.....|
+     |...........|    #######       |..|   }}}}                 |.....|
+     -------------                  ----  }}}}                  -------
 ENDMAP
-STAIR:levregion(01,00,6,20),levregion(6,1,70,16),up
-BRANCH:levregion(01,00,6,20),levregion(6,1,70,16)
-TELEPORT_REGION:levregion(01,00,6,20),levregion(6,1,70,16)
-
+REGION:(00,00,75,19),unlit,"ordinary"
+NON_DIGGABLE:(00,00,75,19)
+# Arrival by stairs, falling or level teleport from above puts you in the
+# hall of the up stairs; arriving from below puts you in Asmodeus's hall.
+STAIR:(65,17),up
+BRANCH:(66,17,68,18),(0,0,0,0)
+TELEPORT_REGION:(65,17,69,18),(0,0,0,0),down
+TELEPORT_REGION:(07,15,16,18),(0,0,0,0),up
+STAIR:(11,17),down
 # Doors
 DOOR:closed,(04,03)
-DOOR:locked,(18,04)
-DOOR:closed,(18,08)
+DOOR:closed,(17,04)
+DOOR:nodoor,(17,08)
+DOOR:closed,(10,14)
+DOOR:closed,(11,14)
+DOOR:closed,(12,14)
+DOOR:closed,(36,17)
+DOOR:closed,(49,13)
+DOOR:closed,(49,14)
+DOOR:closed,(56,13)
+DOOR:closed,(56,14)
+DOOR:closed,(59,06)
+DOOR:closed,(67,04)
+DOOR:closed,(67,08)
+DOOR:closed,(67,16)
+DOOR:closed,(72,02)
+# The two drawbridges over the river between the lemure pits and the
+# hall of fountains
+DRAWBRIDGE:(46,04),east,closed
+DRAWBRIDGE:(46,08),east,closed
 #
-STAIR:(13,07),down
-# Non diggable walls
-NON_DIGGABLE:(00,00,20,11)
-# Entire main area
-REGION:(01,01,20,10),unlit,"ordinary"
-# The fellow in residence
-MONSTER:('&',"Asmodeus"),(12,07) {
+# The arrival hall
+OBJECT:('[',"helm of opposite alignment"),(65,17),cursed,-2
+OBJECT:('*',"loadstone"),(65,18),cursed
+OBJECT:('"',"amulet of strangulation"),(65,18),cursed
+MONSTER:('i',"imp"),(69,17)
+#
+# The trap room, and the two-square room off it
+OBJECT:('?',"fire"),(48,13),cursed
+OBJECT:('?',"earth"),(48,13),cursed
+GOLD:1,(48,13)
+TRAP:"land mine",(48,13)
+OBJECT:('?',"fire"),(48,14),cursed
+GOLD:1,(48,14)
+TRAP:"magic",(48,14)
+OBJECT:('?',"fire"),(50,12),cursed
+GOLD:1,(51,12)
+GOLD:1,(53,13)
+GOLD:1,(52,15)
+GOLD:1,(52,14)
+OBJECT:('!',"polymorph"),(52,13)
+TRAP:"spiked pit",(52,12)
+TRAP:"fire",(50,13)
+TRAP:"magic",(51,13)
+TRAP:"fire",(54,13)
+TRAP:"sleep gas",(50,14)
+TRAP:"anti magic",(52,14)
+TRAP:"magic",(54,14)
+#
+# The kennel, the closet beside it, and the passages around it
+MONSTER:('d',"hell hound"),(68,05)
+MONSTER:('d',"hell hound"),(67,06)
+MONSTER:('d',"hell hound"),(69,06)
+MONSTER:('d',"hell hound"),(68,07)
+TRAP:"polymorph",(68,02)
+MONSTER:('y',"yellow light"),(69,02)
+MONSTER:('j',"blue jelly"),(73,01)
+OBJECT:('?',"teleportation"),(63,06)
+#
+# The hall of fountains
+MONSTER:'&',(49,04)
+MONSTER:'&',(52,04)
+MONSTER:'&',(49,08)
+MONSTER:'&',(52,08)
+MONSTER:'V',(55,04)
+MONSTER:'V',(55,08)
+TRAP:"fire",(56,06)
+TRAP:"rust",(53,06)
+#
+# The lemure pits: a pit on every marked square, and lemures roaming
+TRAP:"pit",(26,03)
+TRAP:"pit",(27,03)
+TRAP:"pit",(28,03)
+TRAP:"pit",(26,09)
+TRAP:"pit",(27,09)
+TRAP:"pit",(28,09)
+TRAP:"pit",(32,04)
+TRAP:"pit",(33,04)
+TRAP:"pit",(34,04)
+TRAP:"pit",(32,08)
+TRAP:"pit",(33,08)
+TRAP:"pit",(34,08)
+TRAP:"pit",(38,04)
+TRAP:"pit",(39,04)
+TRAP:"pit",(40,04)
+TRAP:"pit",(38,08)
+TRAP:"pit",(39,08)
+TRAP:"pit",(40,08)
+MONSTER:('i',"lemure"),(26,06)
+MONSTER:('i',"lemure"),(28,06)
+MONSTER:('i',"lemure"),(27,07)
+MONSTER:('i',"lemure"),(32,06)
+MONSTER:('i',"lemure"),(34,06)
+MONSTER:('i',"lemure"),(33,05)
+MONSTER:('i',"lemure"),(38,06)
+MONSTER:('i',"lemure"),(40,06)
+MONSTER:('i',"lemure"),(39,05)
+#
+# The first of the halls beyond the pits
+TRAP:"anti magic",(19,05)
+TRAP:"sleep gas",(21,06)
+MONSTER:'&',(17,08)
+#
+# The spiked pit room, and the false throne room
+TRAP:"spiked pit",(02,08)
+MONSTER:'&',(07,04)
+MONSTER:'&',(14,04)
+MONSTER:'&',(07,08)
+MONSTER:'&',(14,08)
+OBJECT:('!',"invisibility"),(07,04)
+OBJECT:('!',"invisibility"),(14,04)
+OBJECT:('!',"invisibility"),(07,08)
+OBJECT:('!',"invisibility"),(14,08)
+MONSTER:('m',"giant mimic"),(11,06),m_feature "staircase down"
+TRAP:"magic",(11,05)
+TRAP:"magic",(09,06)
+TRAP:"magic",(13,06)
+TRAP:"magic",(11,07)
+#
+# The little room of sleeping barbed devils, with squeaky boards to wake
+# them and fire traps between them and the way on
+MONSTER:('&',"barbed devil"),(10,13),asleep,"Gogmelon"
+MONSTER:('&',"barbed devil"),(12,13),asleep,"Ulgaxicus"
+TRAP:"board",(10,10)
+TRAP:"board",(12,10)
+TRAP:"board",(11,11)
+TRAP:"fire",(10,12)
+TRAP:"fire",(11,12)
+TRAP:"fire",(12,12)
+#
+# The real throne room
+OBJECT:('\\',"throne"),(11,18)
+MONSTER:('&',"Asmodeus"),(11,16) {
   OBJECT:('/',"cold")
   OBJECT:('/',"fire")
 }
+MONSTER:('&',"incubus"),(11,18),asleep
+MONSTER:('&',"marilith"),(08,16),asleep,"Voran"
+MONSTER:('&',"marilith"),(09,17),asleep,"Joggeruuth"
+MONSTER:('&',"succubus"),(13,17),asleep
+MONSTER:('&',"succubus"),(14,16),asleep
 # Abigor, the knight of Hell, and Buer, the physician, each stay half the time
-MONSTER[50%]:('&',"Abigor"),(10,06)
-MONSTER[50%]:('&',"Buer"),(08,08)
-# Some random weapons and armor.
+MONSTER[50%]:('&',"Abigor"),(10,16)
+MONSTER[50%]:('&',"Buer"),(12,16)
+#
+# The treasure room at the end of the winding passages
+TRAP:"fire",(24,18)
+TRAP:"spiked pit",(28,16)
+TRAP:"anti magic",(31,15)
+TRAP:"magic",(32,13)
+OBJECT:('"',"amulet of change"),(37,16)
+OBJECT:('=',"hunger"),(37,18),cursed
+GOLD:500,(38,16)
+GOLD:500,(38,17)
+GOLD:500,(38,18)
+MONSTER:'&',(38,16)
+MONSTER:'&',(38,17)
+MONSTER:'&',(38,18)
+OBJECT:('*',"diamond"),(38,16),cursed,NAME:"The Tears of Koth"
+OBJECT:('*',"ruby"),(38,17),cursed,NAME:"The Heart of Cassanova"
+OBJECT:('*',"emerald"),(38,18),cursed,NAME:"The Eye of Hera"
+#
+# Scattered across the level
+OBJECT:'[',random
+OBJECT:'[',random
 OBJECT:'[',random
 OBJECT:'[',random
 OBJECT:')',random
 OBJECT:')',random
-OBJECT:'*',random
+OBJECT:')',random
+OBJECT:')',random
 OBJECT:'!',random
 OBJECT:'!',random
 OBJECT:'?',random
 OBJECT:'?',random
 OBJECT:'?',random
-# Some traps.
-TRAP:"spiked pit", (05,02)
-TRAP:"fire", (08,06)
-TRAP:"sleep gas", random
-TRAP:"anti magic", random
-TRAP:"fire", random
-TRAP:"magic", random
-TRAP:"magic", random
-# Random monsters.
-MONSTER:(' ',"ghost"),(11,07)
-MONSTER:('&',"horned devil"),(10,05)
-MONSTER:'L',random
-# Some Vampires for good measure
-MONSTER:'V',random
-MONSTER:'V',random
-MONSTER:'V',random
-# Second part
-GEOMETRY:half-right,center
-MAP
----------------------------------
-................................|
-................................+
-................................|
----------------------------------
-ENDMAP
-MAZEWALK:(32,02),east
-# Non diggable walls
-NON_DIGGABLE:(00,00,32,04)
-DOOR:closed,(32,02)
-MONSTER:'&',random
-MONSTER:'&',random
-MONSTER:'&',random
-TRAP:"anti magic", random
-TRAP:"fire", random
-TRAP:"magic", random
 
 #
 # The Baalzebub level
