@@ -3914,3 +3914,7 @@ What did not translate: the river is four squares wide, but a drawbridge crosses
 
 Arrival by stairs, falling or level teleport from above puts you in the up-stair hall; arriving from below (a level teleport up) puts you in the throne room. The Vlad's Tower branch stair, if this level has it, is placed in the up-stair hall. Checked: the level compiles; it loads in wizard mode with everything in place; arriving from above puts you in the right hall; and every square of the map can be reached from the up stairs once the two drawbridges are open (183 squares can without them). Not exercised: opening or smashing a drawbridge, the secret passages, the mimic, and playing through the fights. No saves or bones break (the level is read from a data file when it is made).
 
+## Batch 404
+
+`src/monst.c`, Asmodeus. He gets a fourth attack, a **4d6 weapon attack** (`ATTK(AT_WEAP, AD_PHYS, 4, 6)`), placed after his 4d4 claw and before his two spells; he now claws, strikes with a weapon and casts cold and mage spells each turn. Checked in wizard mode: a summoned Asmodeus hits, wields a greatsword and casts at you. Nothing else about him changed, and no saves or bones break.
+
