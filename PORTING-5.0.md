@@ -3934,3 +3934,10 @@ Checked in wizard mode with temporary hooks in the build tree (removed afterward
 ## Release 1.11.0
 
 Version marker raised to 1.11.0 (`VERSION_MINOR` 11, `PATCHLEVEL` 0). Since 1.10.0: Bard skill caps (Batch 402), the new Asmodeus's lair from SpliceHack (Batch 403), Asmodeus's 4d6 weapon attack (Batch 404), and the Wizard's Tower as a three-level upward branch of Gehennom, which is now 20 to 23 levels (Batch 405). Saves and bones from 1.10.0 and earlier will not load: the dungeon structure and the version marker changed.
+
+## Batch 406
+
+`include/youprop.h`: a new `ESick_resistance` (extrinsic sickness resistance, `u.uprops[SICK_RES].extrinsic`), and `Sick_resistance` now counts it along with the intrinsic from prayer, a fungus or ghoul form and Plague. `src/do_wear.c`: `Armor_on()`, `Armor_off()` and `Armor_gone()` handle two more kinds of dragon armor, the way they already do for yellow, blue and white: **green dragon scale mail and green dragon scales** set `ESick_resistance` with `W_ARM` (poison resistance still comes from the object itself), and **orange dragon scale mail and orange dragon scales** set `EWarning` with `W_ARM` (sleep resistance still comes from the object), refreshing the display of monsters with `see_monsters()`. The effects of the scales on monsters that hit you (poison and slowing) are unchanged. `Armor_off()` was also missing a `break` after the blue case, which let taking off blue dragon armor clear the yellow armor's three resistance bits: harmless, but fixed.
+
+Checked in wizard mode: wearing green dragon scale mail shows poison resistance and immunity to sickness in the attributes (^X) and taking it off removes both; orange dragon scales show warning and sleep resistance and taking them off removes both.
+

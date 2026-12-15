@@ -80,9 +80,10 @@
 #define Vulnerable_acid	  (HVulnerable_acid || EVulnerable_acid || \
 		vulnerable_to(&youmonst,AD_ACID))
 
-/* Intrinsics only */
+/* Intrinsic, or extrinsic from green dragon scales (do_wear.c) */
 #define HSick_resistance	u.uprops[SICK_RES].intrinsic
-#define Sick_resistance		(HSick_resistance || \
+#define ESick_resistance	u.uprops[SICK_RES].extrinsic
+#define Sick_resistance		(HSick_resistance || ESick_resistance || \
 				 youmonst.data->mlet == S_FUNGUS || \
 				 youmonst.data == &mons[PM_GHOUL] || \
 				 defends(AD_DISE,uwep))

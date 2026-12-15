@@ -796,6 +796,17 @@ Armor_on()
 				EStun_resistance |= W_ARM;
 				EStone_resistance |= W_ARM;
 				break;
+			case GREEN_DRAGON_SCALE_MAIL:
+			case GREEN_DRAGON_SCALES:
+				/* poison resistance comes from the object itself */
+				ESick_resistance |= W_ARM;
+				break;
+			case ORANGE_DRAGON_SCALE_MAIL:
+			case ORANGE_DRAGON_SCALES:
+				/* sleep resistance comes from the object itself */
+				EWarning |= W_ARM;
+				see_monsters();
+				break;
 			case WHITE_DRAGON_SCALE_MAIL:
 			case WHITE_DRAGON_SCALES:
 				EWwalking |= W_ARM;
@@ -824,11 +835,21 @@ Armor_off()
 				if (!Very_fast) {
 					pline("You slow down.");
 				}
+				break;
 			case YELLOW_DRAGON_SCALE_MAIL:
 			case YELLOW_DRAGON_SCALES:
 				EConfusion_resistance &= ~W_ARM;
 				EStun_resistance &= ~W_ARM;
 				EStone_resistance &= ~W_ARM;
+				break;
+			case GREEN_DRAGON_SCALE_MAIL:
+			case GREEN_DRAGON_SCALES:
+				ESick_resistance &= ~W_ARM;
+				break;
+			case ORANGE_DRAGON_SCALE_MAIL:
+			case ORANGE_DRAGON_SCALES:
+				EWarning &= ~W_ARM;
+				see_monsters();
 				break;
 			case WHITE_DRAGON_SCALE_MAIL:
 			case WHITE_DRAGON_SCALES:
@@ -867,6 +888,15 @@ Armor_gone()
 				EConfusion_resistance &= ~W_ARM;
 				EStun_resistance &= ~W_ARM;
 				EStone_resistance &= ~W_ARM;
+				break;
+			case GREEN_DRAGON_SCALE_MAIL:
+			case GREEN_DRAGON_SCALES:
+				ESick_resistance &= ~W_ARM;
+				break;
+			case ORANGE_DRAGON_SCALE_MAIL:
+			case ORANGE_DRAGON_SCALES:
+				EWarning &= ~W_ARM;
+				see_monsters();
 				break;
 			case WHITE_DRAGON_SCALE_MAIL:
 			case WHITE_DRAGON_SCALES:
