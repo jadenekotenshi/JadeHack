@@ -53,7 +53,7 @@ BRANCH:		"The Elemental Planes" @ (1, 0) no_down up
 #		monsters can properly migrate here under certain
 #		circumstances.
 #
-DUNGEON:	"Gehennom" "G" (21, 4)
+DUNGEON:	"Gehennom" "G" (20, 4)
 DESCRIPTION:	mazelike
 DESCRIPTION:	hellish
 ALIGNMENT:	noalign
@@ -69,13 +69,11 @@ LEVEL:		"yeenoghu" "H" @ (5, 4)
 LEVEL:		"orcus" "O" @ (7, 4)
 LEVEL:		"geryon" "S" @ (9, 4)
 CHAINLEVEL:	"mephisto" "K" "geryon" + (1, 3)
+CHAINBRANCH:	"The Wizard's Tower" "mephisto" + (1, -1) up
 LEVEL:		"dispater" "D" @ (11, 4)
 LEVEL:		"baalz" "B" @ (12, 4)
 LEVEL:		"demogorg" "W" @ (14, 3)
 LEVEL:		"asmodeus" "A" @ (-3, 0)
-LEVEL:		"wizard1" "none" @ (-9, 4)
-CHAINLEVEL:	"wizard2" "X" "wizard1" + (1, 0)
-CHAINLEVEL:	"wizard3" "Y" "wizard1" + (2, 0)
 
 #
 #	The Mines of the Gnomes of Zurich.
@@ -170,6 +168,25 @@ PROTOFILE:	"keep"
 DESCRIPTION:	mazelike
 ALIGNMENT:	unaligned
 ENTRY:		-1
+
+#
+#	The Wizard's Tower
+#
+#	A branch of Gehennom, three levels high and surrounded by rock: stairs
+#	up from a plain level between Mephistopheles's fortress and Asmodeus's
+#	lair (parent_dlevel() in dungeon.c keeps it off every special level)
+#	lead to the entry chamber of the bottom floor, wizard3; ladders join
+#	the floors, and Rodney and the Book of the Dead are on the top floor,
+#	wizard1.  Hard floor, no teleporting, no bones.
+#
+DUNGEON:	"The Wizard's Tower" "none" (3, 0)
+DESCRIPTION:	mazelike
+DESCRIPTION:	hellish
+ALIGNMENT:	noalign
+ENTRY:		-1
+LEVEL:		"wizard1" "none" @ (1, 0)
+LEVEL:		"wizard2" "none" @ (2, 0)
+LEVEL:		"wizard3" "none" @ (3, 0)
 
 #
 #	Vecna's Domain: reached by a magic portal from the level below the

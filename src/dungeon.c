@@ -401,6 +401,23 @@ parent_dlevel(s, pd)
 					break;
 				}
 		}
+		/* the Wizard's Tower is entered from a plain level: no special
+		   level, and none from Asmodeus's lair on down (Asmodeus's own
+		   level, the vibrating square level, the Sanctum) */
+		if (!bad && !strcmp(s, "The Wizard's Tower")) {
+			s_level *sl;
+
+			for (sl = sp_levchn; sl; sl = sl->next)
+				if (sl->dlevel.dnum == dnum &&
+				    (sl->dlevel.dlevel == base+i ||
+				     (!strcmp(sl->proto, "asmodeus") &&
+				      sl->dlevel.dlevel <= base+i) ||
+				     (!strcmp(sl->proto, "mephisto") &&
+				      sl->dlevel.dlevel >= base+i))) {
+					bad = TRUE;
+					break;
+				}
+		}
 		/* the Sokoban entrance is fixed to the level below the Oracle,
 		   and a level only ever gets the stairs of one branch (the
 		   first Is_branchlev() finds), so no other branch may take
@@ -1457,18 +1474,9 @@ In_W_tower(x, y, lev)	/* is <x,y> of `lev' inside the Wizard's tower? */
 int	x, y;
 d_level	*lev;
 {
-	if (!On_W_tower_level(lev)) return FALSE;
-	/*
-	 * Both of the exclusion regions for arriving via level teleport
-	 * (from above or below) define the tower's boundary.
-	 *	assert( updest.nIJ == dndest.nIJ for I={l|h},J={x|y} );
-	 */
-	if (dndest.nlx > 0)
-	    return (boolean)within_bounded_area(x, y, dndest.nlx, dndest.nly,
-						dndest.nhx, dndest.nhy);
-	else
-	    impossible("No boundary for Wizard's Tower?");
-	return FALSE;
+	/* the three floors are the tower and nothing else: they are cut into
+	   solid rock, with no maze round them */
+	return On_W_tower_level(lev);
 }
 
 #endif /* OVL1 */

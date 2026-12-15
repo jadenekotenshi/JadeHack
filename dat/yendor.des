@@ -3,36 +3,42 @@
 #	Copyright (c) 1992 by M. Stephenson and Izchak Miller
 # NetHack may be freely redistributed.  See license for details.
 #
+# The Wizard's Tower: a branch of Gehennom three levels high, entered by
+# stairs up from a plain level between Mephistopheles's fortress and
+# Asmodeus's lair.  Each floor is the tower alone, in solid rock; the floors
+# are joined by ladders.  Rodney and the Book of the Dead are on the top
+# floor (wizard1); the way in is the stairs down in the bottom floor's
+# (wizard3) entry chamber.
+#
 # The top (real) wizard level.
 # Keeping the Moat for old-time's sake
 LEVEL:"wizard1"
 FLAGS:noteleport,hardfloor,mazelevel
-INIT_MAP:mazegrid,'-'
+INIT_MAP:solidfill,' '
 GEOMETRY:center,center
 MAP
-----------------------------.
-|.......|..|.........|.....|.
-|.......S..|.}}}}}}}.|.....|.
-|..--S--|..|.}}---}}.|---S-|.
-|..|....|..|.}--.--}.|..|..|.
-|..|....|..|.}|...|}.|..|..|.
-|..--------|.}--.--}.|..|..|.
-|..|.......|.}}---}}.|..|..|.
-|..S.......|.}}}}}}}.|..|..|.
-|..|.......|.........|..|..|.
-|..|.......|-----------S-S-|.
-|..|.......S...............|.
-----------------------------.
+----------------------------
+|.......|..|.........|.....|
+|.......S..|.}}}}}}}.|.....|
+|..--S--|..|.}}---}}.|---S-|
+|..|....|..|.}--.--}.|..|..|
+|..|....|..|.}|...|}.|..|..|
+|..--------|.}--.--}.|..|..|
+|..|.......|.}}---}}.|..|..|
+|..S.......|.}}}}}}}.|..|..|
+|..|.......|.........|..|..|
+|..|.......|-----------S-S-|
+|..|.......S...............|
+----------------------------
 ENDMAP
-STAIR:levregion(01,00,79,20),(0,0,28,12),up
-STAIR:levregion(01,00,79,20),(0,0,28,12),down
-BRANCH:levregion(01,00,79,20),(0,0,28,12)
-TELEPORT_REGION:levregion(01,00,79,20),(0,0,27,12)
+
+# Arriving by level teleport inside the tower puts you by the ladder
+TELEPORT_REGION:(04,04,07,05),(00,00,00,00),down
+TELEPORT_REGION:(04,04,07,05),(00,00,00,00),up
 
 REGION:(12,01,20,09),unlit,"morgue",unfilled {
   ROOMDOOR:true, locked, south|east|west, random
 }
-MAZEWALK:(28,05),east
 LADDER:(06,05),down
 # Non diggable walls
 # Walls inside the moat stay diggable
@@ -93,31 +99,28 @@ OBJECT:'+',random
 # The middle wizard level.
 LEVEL:"wizard2"
 FLAGS:noteleport,hardfloor,mazelevel
-INIT_MAP:mazegrid,'-'
+INIT_MAP:solidfill,' '
 GEOMETRY:center,center
 MAP
-----------------------------.
-|.....|.S....|.............|.
-|.....|.-------S--------S--|.
-|.....|.|.........|........|.
-|..-S--S|.........|........|.
-|..|....|.........|------S-|.
-|..|....|.........|.....|..|.
-|-S-----|.........|.....|..|.
-|.......|.........|S--S--..|.
-|.......|.........|.|......|.
-|-----S----S-------.|......|.
-|............|....S.|......|.
-----------------------------.
+----------------------------
+|.....|.S....|.............|
+|.....|.-------S--------S--|
+|.....|.|.........|........|
+|..-S--S|.........|........|
+|..|....|.........|------S-|
+|..|....|.........|.....|..|
+|-S-----|.........|.....|..|
+|.......|.........|S--S--..|
+|.......|.........|.|......|
+|-----S----S-------.|......|
+|............|....S.|......|
+----------------------------
 ENDMAP
-STAIR:levregion(01,00,79,20),(0,0,28,12),up
-STAIR:levregion(01,00,79,20),(0,0,28,12),down
-BRANCH:levregion(01,00,79,20),(0,0,28,12)
-TELEPORT_REGION:levregion(01,00,79,20),(0,0,27,12)
+TELEPORT_REGION:(14,11,17,11),(00,00,00,00),down
+TELEPORT_REGION:(14,11,17,11),(00,00,00,00),up
 REGION:(09,03,17,09),unlit,"zoo"
 DOOR:closed,(15,02)
 DOOR:closed,(11,10)
-MAZEWALK:(28,05),east
 LADDER:(12,01),up
 LADDER:(14,11),down
 # Non diggable walls everywhere
@@ -143,33 +146,32 @@ OBJECT:'"',(04,06)
 
 
 # The bottom wizard level.
-# There is no portal here any more: the fake wizard levels are gone, and a
-# secret door in the tower's east wall (where the maze begins) leads into the
-# entry chamber.
+# The way in is the stairs down in the entry chamber (the Tower is a branch
+# of Gehennom, entered by stairs up from a plain level).
 LEVEL:"wizard3"
 FLAGS:noteleport,hardfloor,mazelevel
-INIT_MAP:mazegrid,'-'
+INIT_MAP:solidfill,' '
 GEOMETRY:center,center
 MAP
-----------------------------.
-|..|............S..........|.
-|..|..------------------S--|.
-|..|..|.........|..........|.
-|..S..|.}}}}}}}.|..........|.
-|..|..|.}}---}}.|-S--------|.
-|..|..|.}--.--}.|..|.......|.
-|..|..|.}|...|}.|..|.......|.
-|..---|.}--.--}.|..|.......|.
-|.....|.}}---}}.|..|.......S.
-|.....S.}}}}}}}.|..|.......|.
-|.....|.........|..|.......|.
-----------------------------.
+----------------------------
+|..|............S..........|
+|..|..------------------S--|
+|..|..|.........|..........|
+|..S..|.}}}}}}}.|..........|
+|..|..|.}}---}}.|-S--------|
+|..|..|.}--.--}.|..|.......|
+|..|..|.}|...|}.|..|.......|
+|..---|.}--.--}.|..|.......|
+|.....|.}}---}}.|..|.......|
+|.....S.}}}}}}}.|..|.......|
+|.....|.........|..|.......|
+----------------------------
 ENDMAP
-STAIR:levregion(01,00,79,20),(0,0,28,12),up
-STAIR:levregion(01,00,79,20),(0,0,28,12),down
-BRANCH:levregion(01,00,79,20),(0,0,28,12)
-TELEPORT_REGION:levregion(01,00,79,20),(0,0,27,12)
-MAZEWALK:(28,09),east
+# The stairs down are in the entry chamber, the way back to Gehennom.
+BRANCH:(22,08,24,10),(00,00,00,00)
+TELEPORT_REGION:(21,07,25,10),(00,00,00,00),down
+TELEPORT_REGION:(21,07,25,10),(00,00,00,00),up
+
 REGION:(07,03,15,11),unlit,"morgue",unfilled
 REGION:(17,06,18,11),unlit,"beehive"
 # make the entry chamber a real room; it affects monster arrival;

@@ -1382,8 +1382,8 @@ boolean at_stairs, falling, portal;
 	    if (was_in_W_tower && On_W_tower_level(&u.uz))
 		/* Stay inside the Wizard's tower when feasible.	*/
 		/* Note: up vs down doesn't really matter in this case. */
-		place_lregion(dndest.nlx, dndest.nly,
-				dndest.nhx, dndest.nhy,
+		place_lregion(dndest.lx, dndest.ly,
+				dndest.hx, dndest.hy,
 				0,0, 0,0, LR_DOWNTELE, (d_level *) 0);
 	    else if (up)
 		place_lregion(updest.lx, updest.ly,
