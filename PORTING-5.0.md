@@ -3930,3 +3930,7 @@ Checked in wizard mode with temporary hooks in the build tree (removed afterward
 
 **Save change:** the dungeon structure changed, so old saves and bones are not compatible; the data files must be rebuilt.
 
+
+## Release 1.11.0
+
+Version marker raised to 1.11.0 (`VERSION_MINOR` 11, `PATCHLEVEL` 0). Since 1.10.0: Bard skill caps (Batch 402), the new Asmodeus's lair from SpliceHack (Batch 403), Asmodeus's 4d6 weapon attack (Batch 404), and the Wizard's Tower as a three-level upward branch of Gehennom, which is now 20 to 23 levels (Batch 405). Saves and bones from 1.10.0 and earlier will not load: the dungeon structure and the version marker changed.
