@@ -3833,3 +3833,7 @@ Version marker raised to 1.7.3: the OPENSTEP application icon (the `__ICON` segm
 Also: the spare scroll label "ANVIL BONK" is replaced by "RABBIT RABBIT" (same slot, same position in the shuffled list; tile 468's comment follows).
 
 Checked in wizard mode: splitting 4 of 9 daggers to a free letter, splitting more into that stack (merge), moving a stack back onto another (merge), 8 of 9, a taken letter, a count over the stack, a count of 0, and a wielded stack (the 6 left stay wielded and merging back restores 9 wielded).
+
+## Release 1.7.4
+
+Version marker raised to 1.7.4: `#adjust` takes a count to split a stack (backported from NetHack 3.6/5.0) and the scroll label RABBIT RABBIT replaces ANVIL BONK (Batch 398). Because the version marker changed, saves and bones from 1.7.3 do not load.
