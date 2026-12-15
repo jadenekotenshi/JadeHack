@@ -84,9 +84,12 @@ the terminal escape sequences).
 
 When the map is bigger than the window, scroll bars appear in the NeXT
 arrangement: the vertical one on the left, the horizontal one along the
-bottom, the arrows of each at the corner where they meet.  Click an arrow to
-move one cell (hold to repeat), click in the groove to move a page, or drag the
-knob.  The map still follows the hero when they walk out of view.  On OPENSTEP
+bottom.  They are the system's own `NSScroller`s, laid over the game's view by
+`appkit_ui.m` (`ui_scroller_place`, `ui_scroller_set`); `winappkit.c` only says
+where they go and where the view of the map is, and gets told what the user
+did with them (`ui_scroller_callback`) while the mouse is still down, so the
+map follows a drag as it happens.  Arrows move one cell, the groove a page.
+The map still follows the hero when they walk out of view.  On OPENSTEP
 the default window is 150 points narrower than the screen, so it does not
 cover the dock.
 

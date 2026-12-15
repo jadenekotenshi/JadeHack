@@ -211,12 +211,16 @@ static int Wl = 800;			/* width left of the inventory pane */
 static int inv_w = 0;			/* pane width in points; 0 when it is not showing */
 static int map_x0, map_cols, map_rows;	/* visible area in cells */
 /* the map's scroll bars, NeXT style: the vertical one on the left, the
-   horizontal one along the bottom, each with its arrows next to the corner
-   (len 0 = not showing, as the whole map fits) */
-#define SBW 17
+   horizontal one along the bottom (len 0 = not showing, as the whole map
+   fits).  They are the system's own NSScrollers, laid over the game's view by
+   the AppKit side; this is where they go and how wide they are. */
+static int sbw = 17;
+#define SBW (sbw)
 static int sv_x, sv_y, sv_len;
 static int sh_x, sh_y, sh_len;
 static int vx = 1, vy = 0;		/* first visible map cell */
+static void ak_scrollers_place(void);
+static void ak_scrollers_sync(void);
 static int cell_w, cell_h;		/* map cell size in points */
 
 /* messages */
@@ -475,6 +479,7 @@ ak_layout(void)
 	map_x0 = spare + (Wl - spare - cols * cell_w) / 2;
 	if (map_x0 < spare + MARGIN) map_x0 = spare + MARGIN;
     }
+    ak_scrollers_place();
 }
 
 static void
@@ -498,6 +503,7 @@ ak_scroll_to(int x, int y)
 	if (vy < 0) vy = 0;
 	if (vy > ROWNO - map_rows) vy = ROWNO - map_rows;
     }
+    ak_scrollers_sync();
 }
 
 static void
@@ -604,138 +610,28 @@ int color, attr_bits;
 
 /* ---- the map's scroll bars ---- */
 
-#define SB_FACE 0xaaaaaau
-#define SB_HI   0xffffffu
-#define SB_LO   0x404040u
-#define SB_GROOVE 0x585858u
+static int ak_handle_other(struct ui_event *);
 
+/* the scrollers show where the view of the map is: pos of 0..range, with
+   map_rows of ROWNO rows and map_cols of COLNO-1 columns showing */
 static void
-ak_sb_button(x, y)
-int x, y;
+ak_scrollers_sync(void)
 {
-    ui_fill_rect(x, y, SBW, SBW, SB_FACE);
-    ui_fill_rect(x, y, SBW, 1, SB_HI);
-    ui_fill_rect(x, y, 1, SBW, SB_HI);
-    ui_fill_rect(x, y + SBW - 1, SBW, 1, SB_LO);
-    ui_fill_rect(x + SBW - 1, y, 1, SBW, SB_LO);
-}
-
-/* a small black triangle in the SBW square at x,y; dir 0 up, 1 down, 2 left, 3 right */
-static void
-ak_sb_arrow(x, y, dir)
-int x, y, dir;
-{
-    int i, c = SBW / 2;
-
-    for (i = 0; i < 5; i++) {
-	switch (dir) {
-	case 0: ui_fill_rect(x + c - i, y + c - 3 + i, 2 * i + 1, 1, 0u); break;
-	case 1: ui_fill_rect(x + c - i, y + c + 3 - i, 2 * i + 1, 1, 0u); break;
-	case 2: ui_fill_rect(x + c - 3 + i, y + c - i, 1, 2 * i + 1, 0u); break;
-	default: ui_fill_rect(x + c + 3 - i, y + c - i, 1, 2 * i + 1, 0u); break;
-	}
-    }
-}
-
-/* where the knob is: its start and length along a groove of length t, for
-   the position pos of range 0..range with view of 'view' out of 'total' */
-static void
-ak_sb_knob(t, pos, range, view, total, start, len)
-int t, pos, range, view, total, *start, *len;
-{
-    int k = (int) ((long) t * view / total);
-
-    if (k < SBW) k = SBW;
-    if (k > t) k = t;
-    *len = k;
-    *start = (range > 0) ? (int) ((long) (t - k) * pos / range) : 0;
+    ui_scroller_set(1, vy, ROWNO - map_rows, map_rows, ROWNO);
+    ui_scroller_set(2, vx - 1, COLNO - 1 - map_cols, map_cols, COLNO - 1);
 }
 
 static void
-ak_paint_scrollers(void)
+ak_scrollers_place(void)
 {
-    int t, ks, kl, x, y;
-
-    if (sv_len > 0) {
-	t = sv_len - 2 * SBW;
-	ui_fill_rect(sv_x, sv_y, SBW, t, SB_GROOVE);
-	ui_fill_rect(sv_x + SBW - 1, sv_y, 1, t, 0u);
-	ak_sb_knob(t, vy, ROWNO - map_rows, map_rows, ROWNO, &ks, &kl);
-	ak_sb_button(sv_x, sv_y + ks);
-	if (kl > SBW) ui_fill_rect(sv_x, sv_y + ks, SBW, kl, SB_FACE);
-	if (kl > SBW) {
-	    ui_fill_rect(sv_x, sv_y + ks, SBW, 1, SB_HI);
-	    ui_fill_rect(sv_x, sv_y + ks, 1, kl, SB_HI);
-	    ui_fill_rect(sv_x, sv_y + ks + kl - 1, SBW, 1, SB_LO);
-	    ui_fill_rect(sv_x + SBW - 1, sv_y + ks, 1, kl, SB_LO);
-	}
-	y = sv_y + sv_len - 2 * SBW;
-	ak_sb_button(sv_x, y);
-	ak_sb_arrow(sv_x, y, 0);
-	ak_sb_button(sv_x, y + SBW);
-	ak_sb_arrow(sv_x, y + SBW, 1);
-    }
-    if (sh_len > 0) {
-	t = sh_len - 2 * SBW;
-	x = sh_x + 2 * SBW;
-	ui_fill_rect(x, sh_y, t, SBW, SB_GROOVE);
-	ui_fill_rect(x, sh_y, t, 1, 0u);
-	ak_sb_knob(t, vx - 1, COLNO - 1 - map_cols, map_cols, COLNO - 1, &ks, &kl);
-	ui_fill_rect(x + ks, sh_y, kl, SBW, SB_FACE);
-	ui_fill_rect(x + ks, sh_y, kl, 1, SB_HI);
-	ui_fill_rect(x + ks, sh_y, 1, SBW, SB_HI);
-	ui_fill_rect(x + ks, sh_y + SBW - 1, kl, 1, SB_LO);
-	ui_fill_rect(x + ks + kl - 1, sh_y, 1, SBW, SB_LO);
-	ak_sb_button(sh_x, sh_y);
-	ak_sb_arrow(sh_x, sh_y, 2);
-	ak_sb_button(sh_x + SBW, sh_y);
-	ak_sb_arrow(sh_x + SBW, sh_y, 3);
-    }
-}
-
-/* what is at a point: 0 nothing; else which bar (1 vertical, 2 horizontal)
-   in *bar and the part in *part: 1 arrow towards the start, 2 arrow towards
-   the end, 3 page towards the start, 4 page towards the end, 5 the knob */
-static int
-ak_sb_hit(x, y, bar, part)
-int x, y, *bar, *part;
-{
-    int t, ks, kl, d;
-
-    if (sv_len > 0 && x >= sv_x && x < sv_x + SBW
-	&& y >= sv_y && y < sv_y + sv_len) {
-	t = sv_len - 2 * SBW;
-	d = y - sv_y;
-	*bar = 1;
-	if (d >= t + SBW) *part = 2;
-	else if (d >= t) *part = 1;
-	else {
-	    ak_sb_knob(t, vy, ROWNO - map_rows, map_rows, ROWNO, &ks, &kl);
-	    *part = (d < ks) ? 3 : (d >= ks + kl) ? 4 : 5;
-	}
-	return 1;
-    }
-    if (sh_len > 0 && y >= sh_y && y < sh_y + SBW
-	&& x >= sh_x && x < sh_x + sh_len) {
-	d = x - sh_x;
-	*bar = 2;
-	if (d < SBW) *part = 1;
-	else if (d < 2 * SBW) *part = 2;
-	else {
-	    t = sh_len - 2 * SBW;
-	    ak_sb_knob(t, vx - 1, COLNO - 1 - map_cols, map_cols, COLNO - 1, &ks, &kl);
-	    d -= 2 * SBW;
-	    *part = (d < ks) ? 3 : (d >= ks + kl) ? 4 : 5;
-	}
-	return 1;
-    }
-    return 0;
+    ui_scroller_place(1, sv_x, sv_y, sv_len);
+    ui_scroller_place(2, sh_x, sh_y, sh_len);
+    ak_scrollers_sync();
 }
 
 /* move the view of the map by dx, dy cells */
 static void
-ak_sb_scroll(dx, dy)
-int dx, dy;
+ak_sb_scroll(int dx, int dy)
 {
     int ox = vx, oy = vy;
 
@@ -749,82 +645,29 @@ int dx, dy;
 	ak_repaint_rect(0, map_y0, Wl, map_h);
 	ui_flush();
     }
+    ak_scrollers_sync();
 }
 
-/* a left click on a scroll bar: follow the mouse until the button is let go */
-static int ak_handle_other(struct ui_event *);
-
-/* one step of an arrow or a page */
+/* what the user did with a scroller (bar 1 vertical, 2 horizontal; the part is
+   a UISB_* value, and the position 0..1000 matters for the knob).  It runs
+   while the mouse is still down, so the map follows a drag as it happens. */
 static void
-ak_sb_step(bar, part)
-int bar, part;
+ak_scroll_cb(int bar, int part, int value)
 {
-    int step = (part == 1) ? -1 : (part == 2) ? 1 : 0;
+    int range, page, cur, target;
 
-    if (part == 3) step = -((bar == 1 ? map_rows : map_cols) - 1);
-    if (part == 4) step = (bar == 1 ? map_rows : map_cols) - 1;
-    if (bar == 1) ak_sb_scroll(0, step);
-    else ak_sb_scroll(step, 0);
-}
-
-static void
-ak_sb_track(x, y)
-int x, y;
-{
-    struct ui_event ev;
-    int bar, part, first = 1, wait, px = x, py = y;
-    int svx = vx, svy = vy, sx = x, sy = y;
-
-    if (!ak_sb_hit(x, y, &bar, &part)) return;
-    if (part != 5) ak_sb_step(bar, part);
-    for (;;) {
-	wait = (part == 5) ? -1 : first ? 350 : 70;
-	first = 0;
-	if (!ui_next_event(&ev, wait)) {
-	    /* no event: the button is still down, so the arrow or page repeats */
-	    int b2, p2;
-
-	    if ((part == 3 || part == 4) && ak_sb_hit(px, py, &b2, &p2)
-		&& b2 == bar && p2 == 5) {
-		/* a page stops once the knob is under the pointer, and then
-		   the mouse drags the knob */
-		part = 5;
-		svx = vx; svy = vy; sx = px; sy = py;
-		continue;
-	    }
-	    if (part != 5) ak_sb_step(bar, part);
-	    continue;
-	}
-	if (ev.type == UIEV_RELEASE || ev.type == UIEV_KEY
-	    || ev.type == UIEV_CLICK || ev.type == UIEV_QUIT) {
-	    /* a lost mouse-up must not leave the game stuck here */
-	    if (ev.type == UIEV_QUIT) (void) ak_handle_other(&ev);
-	    break;
-	}
-	if (ev.type == UIEV_DRAG) {
-	    px = ev.x;
-	    py = ev.y;
-	    if (part == 5) {
-		int t, ks, kl, range;
-
-		if (bar == 1) {
-		    t = sv_len - 2 * SBW;
-		    ak_sb_knob(t, svy, ROWNO - map_rows, map_rows, ROWNO, &ks, &kl);
-		    range = ROWNO - map_rows;
-		    if (t > kl && range > 0)
-			ak_sb_scroll(0, svy + (int) ((long) (py - sy) * range / (t - kl)) - vy);
-		} else {
-		    t = sh_len - 2 * SBW;
-		    ak_sb_knob(t, svx - 1, COLNO - 1 - map_cols, map_cols, COLNO - 1, &ks, &kl);
-		    range = COLNO - 1 - map_cols;
-		    if (t > kl && range > 0)
-			ak_sb_scroll(svx + (int) ((long) (px - sx) * range / (t - kl)) - vx, 0);
-		}
-	    }
-	    continue;
-	}
-	(void) ak_handle_other(&ev);
+    if (!game_started) return;
+    if (bar == 1) { range = ROWNO - map_rows; page = map_rows; cur = vy; }
+    else { range = COLNO - 1 - map_cols; page = map_cols; cur = vx - 1; }
+    switch (part) {
+    case UISB_LINE_BACK: target = cur - 1; break;
+    case UISB_LINE_FWD: target = cur + 1; break;
+    case UISB_PAGE_BACK: target = cur - (page - 1); break;
+    case UISB_PAGE_FWD: target = cur + (page - 1); break;
+    default: target = (int) (((long) value * range + 500L) / 1000L); break;
     }
+    if (bar == 1) ak_sb_scroll(0, target - cur);
+    else ak_sb_scroll(target - cur, 0);
 }
 
 static void
@@ -1121,7 +964,6 @@ core_paint(int w, int h)
     ak_paint_messages();
     if (game_started) {
 	ak_paint_map();
-	ak_paint_scrollers();
     }
     ak_paint_status();
     if (inv_w > 0) ak_paint_inv();
@@ -1582,6 +1424,16 @@ ak_wait(int *key, int *mx, int *my, int *button, int *shift, int timeout)
 		ak_sb_scroll(sdx, sdy);
 	    }
 	}
+	if (getenv("AK_TESTSBCB") && game_started && moves >= 1) {
+	    static int sbdone = 0;
+	    int b = 0, pt = 0, val = 0;
+
+	    if (!sbdone) {
+		sbdone = 1;
+		sscanf(getenv("AK_TESTSBCB"), "%d,%d,%d", &b, &pt, &val);
+		ak_scroll_cb(b, pt, val);
+	    }
+	}
 	if (getenv("AK_TESTOPT") && game_started && moves >= 1) {
 	    static int applied = 0;
 	    if (!applied) { applied = 1; ak_option_apply(getenv("AK_TESTOPT")); }
@@ -1607,13 +1459,6 @@ ak_wait(int *key, int *mx, int *my, int *button, int *shift, int timeout)
 	    return 1;
 	}
 	if (ev.type == UIEV_CLICK) {
-	    int sbar, spart;
-
-	    if (ov_kind == OV_NONE && ev.button == 1 && game_started
-		&& ak_sb_hit(ev.x, ev.y, &sbar, &spart)) {
-		ak_sb_track(ev.x, ev.y);
-		continue;
-	    }
 	    *button = ev.button;
 	    if (ov_kind == OV_NONE
 		&& ev.x >= map_x0 && ev.x < map_x0 + map_cols * cell_w
@@ -1751,11 +1596,13 @@ char **argv;
     if (dh > sh - 100) dh = sh - 100;
     if (dw < 640) dw = 640;
     if (dh < 480) dh = 480;
+    ui_scroller_callback(ak_scroll_cb);
     if (!ui_init(argcp, argv, &dw, &dh)) {
 	fprintf(stderr, "appkit: cannot open a window\n");
 	exit(EXIT_FAILURE);
     }
     ui_up = 1;
+    sbw = ui_scroller_width();
     W = dw; H = dh;
 #if (defined(__NeXT__) || defined(NeXT) || defined(AK_OSTEP_WRAPPER)) && !defined(__APPLE__)
     {	/* NeXT's libc has getwd, not getcwd */

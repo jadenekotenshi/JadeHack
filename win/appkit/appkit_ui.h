@@ -18,8 +18,6 @@
 #define UIEV_QUIT    4		/* window closed or Quit chosen */
 #define UIEV_SCALE   5		/* View menu: key = new tile scale (0 = auto) */
 #define UIEV_REDRAW  6		/* something needs the whole window repainted */
-#define UIEV_DRAG    7		/* left button held and moved: x, y */
-#define UIEV_RELEASE 8		/* left button let go: x, y */
 
 #define UIK_UP      0x100
 #define UIK_DOWN    0x101
@@ -72,6 +70,24 @@ void ui_tile(int index, int x, int y, int size);
 /* Queue a key as if it had been typed in the game window (the other windows
    use this to send commands). */
 void ui_post_key(int key);
+
+/* The map's scroll bars are the system's own scrollers, laid over the game's
+   view.  bar is 1 (vertical) or 2 (horizontal).  ui_scroller_place puts one
+   at x,y (top left) with the given length -- the other side is
+   ui_scroller_width() -- and a length of 0 takes it away; ui_scroller_set
+   shows position pos of 0..range, with page of total cells in view.  What the
+   user does with a scroller comes to the callback while the mouse is still
+   down, so the game can follow a drag: part is a UISB_* value, and value, for
+   the knob, the new position as 0..1000. */
+#define UISB_LINE_BACK 1
+#define UISB_LINE_FWD  2
+#define UISB_PAGE_BACK 3
+#define UISB_PAGE_FWD  4
+#define UISB_KNOB      5
+int  ui_scroller_width(void);
+void ui_scroller_place(int bar, int x, int y, int len);
+void ui_scroller_set(int bar, int pos, int range, int page, int total);
+void ui_scroller_callback(void (*cb)(int bar, int part, int value));
 
 /* Make the game window the one that gets the keys. */
 void ui_focus_game(void);

@@ -30,8 +30,6 @@
 #define AK_KEYDOWN       NSKeyDown
 #define AK_LEFTDOWN      NSLeftMouseDown
 #define AK_RIGHTDOWN     NSRightMouseDown
-#define AK_LEFTDRAG      NSLeftMouseDragged
-#define AK_LEFTUP        NSLeftMouseUp
 #define AK_FLAG_SHIFT    NSShiftKeyMask
 #define AK_FLAG_CTRL     NSControlKeyMask
 #define AK_FLAG_ALT      NSAlternateKeyMask
@@ -42,8 +40,6 @@
 #define AK_KEYDOWN       NSEventTypeKeyDown
 #define AK_LEFTDOWN      NSEventTypeLeftMouseDown
 #define AK_RIGHTDOWN     NSEventTypeRightMouseDown
-#define AK_LEFTDRAG      NSEventTypeLeftMouseDragged
-#define AK_LEFTUP        NSEventTypeLeftMouseUp
 #define AK_FLAG_SHIFT    NSEventModifierFlagShift
 #define AK_FLAG_CTRL     NSEventModifierFlagControl
 #define AK_FLAG_ALT      NSEventModifierFlagOption
@@ -88,6 +84,9 @@ static void post_event(int type, int key, int x, int y, int button)
 @class AKView;
 static NSWindow *akwin = nil;
 static AKView *akview = nil;
+static NSScroller *akvscr = nil, *akhscr = nil;	/* the map's scroll bars */
+static int akv_in = 0, akh_in = 0;		/* ... and whether they are in the view */
+static void (*scroll_cb)(int, int, int) = NULL;
 static NSFont *font_norm = nil, *font_bold = nil;
 static float cellw = 8, cellh = 16, ascent = 12;
 static int curH = 0;			/* height of the view while painting */
@@ -200,6 +199,7 @@ void panel_about(void)
 - (void)scoresAction:(id)sender;
 - (void)endingsAction:(id)sender;
 - (void)aboutAction:(id)sender;
+- (void)scrollAction:(id)sender;
 @end
 
 @implementation AKDelegate
@@ -213,6 +213,23 @@ void panel_about(void)
 - (void)scoresAction:(id)sender { panel_scores(); }
 - (void)endingsAction:(id)sender { panel_endings(); }
 - (void)aboutAction:(id)sender { panel_about(); }
+- (void)scrollAction:(id)sender
+{
+    int bar = (sender == akhscr) ? 2 : 1, part;
+    float f;
+
+    if (!scroll_cb) return;
+    switch ([sender hitPart]) {
+    case NSScrollerDecrementLine: part = UISB_LINE_BACK; break;
+    case NSScrollerIncrementLine: part = UISB_LINE_FWD; break;
+    case NSScrollerDecrementPage: part = UISB_PAGE_BACK; break;
+    case NSScrollerIncrementPage: part = UISB_PAGE_FWD; break;
+    case NSScrollerKnob: case NSScrollerKnobSlot: part = UISB_KNOB; break;
+    default: return;
+    }
+    f = [sender floatValue];
+    scroll_cb(bar, part, (int)(f * 1000.0 + 0.5));
+}
 @end
 
 static AKDelegate *akdel = nil;
@@ -457,6 +474,18 @@ static int key_from_event(NSEvent *e, struct ui_event *ev)
     return 1;
 }
 
+/* is the point (view coordinates) on this scroll bar?  Plain numbers only: no
+   struct-returning send inside an expression, which gcc 2.7 gets wrong */
+static int point_in_scroller(NSScroller *s, int in, float x, float y)
+{
+    NSRect fr;
+
+    if (!in || !s) return 0;
+    fr = [s frame];
+    return x >= fr.origin.x && x < fr.origin.x + fr.size.width
+	&& y >= fr.origin.y && y < fr.origin.y + fr.size.height;
+}
+
 static int ui_next_event_raw(struct ui_event *ev, int timeout_ms)
 {
     NSDate *until;
@@ -507,30 +536,24 @@ static int ui_next_event_raw(struct ui_event *ev, int timeout_ms)
 
 	    wp = [e locationInWindow];
 	    vb = [akview bounds];
-	    if (getenv("JADEHACK_AKTRACE"))
-	        fprintf(stderr, "appkit: click at %d,%d (view height %d)\n",
-	    	    (int)wp.x, (int)wp.y, (int)vb.size.height);
-	    memset(ev, 0, sizeof *ev);
-	    ev->type = UIEV_CLICK;
-	    ev->x = (int)wp.x;
-	    ev->y = (int)(vb.size.height - wp.y);
-	    ev->button = ([e type] == AK_RIGHTDOWN
-			  || ([e modifierFlags] & AK_FLAG_CTRL)) ? 2 : 1;
-	    result = 1; done = 1;
-	} else if (([e type] == AK_LEFTDRAG || [e type] == AK_LEFTUP)
-		   && [e window] == akwin) {
-	    /* the map's scroll bars follow the mouse with these */
-	    NSPoint wp;
-	    NSRect vb;
-
-	    wp = [e locationInWindow];
-	    vb = [akview bounds];
-	    memset(ev, 0, sizeof *ev);
-	    ev->type = ([e type] == AK_LEFTDRAG) ? UIEV_DRAG : UIEV_RELEASE;
-	    ev->x = (int)wp.x;
-	    ev->y = (int)(vb.size.height - wp.y);
-	    ev->button = 1;
-	    result = 1; done = 1;
+	    if ([e type] == AK_LEFTDOWN
+		&& (point_in_scroller(akvscr, akv_in, wp.x, wp.y)
+		    || point_in_scroller(akhscr, akh_in, wp.x, wp.y))) {
+		/* a click on a scroll bar is the scroller's: it follows the mouse
+		   itself, telling the game as it goes */
+		[NSApp sendEvent:e];
+	    } else {
+		if (getenv("JADEHACK_AKTRACE"))
+		    fprintf(stderr, "appkit: click at %d,%d (view height %d)\n",
+			    (int)wp.x, (int)wp.y, (int)vb.size.height);
+		memset(ev, 0, sizeof *ev);
+		ev->type = UIEV_CLICK;
+		ev->x = (int)wp.x;
+		ev->y = (int)(vb.size.height - wp.y);
+		ev->button = ([e type] == AK_RIGHTDOWN
+			      || ([e modifierFlags] & AK_FLAG_CTRL)) ? 2 : 1;
+		result = 1; done = 1;
+	    }
 	} else {
 	    [NSApp sendEvent:e];
 	    if (evq_n > 0) {
@@ -570,6 +593,86 @@ void ui_beep(void) { NSBeep(); }
 void ui_post_key(int key) { post_event(UIEV_KEY, key, 0, 0, 0); }
 
 void ui_focus_game(void) { if (akwin) [akwin makeKeyWindow]; }
+
+/* ---- the map's scroll bars ---- */
+
+int ui_scroller_width(void)
+{
+#ifdef OPENSTEP
+    return (int)[NSScroller scrollerWidth];
+#else
+    return (int)[NSScroller scrollerWidthForControlSize:NSControlSizeRegular
+					   scrollerStyle:NSScrollerStyleLegacy];
+#endif
+}
+
+void ui_scroller_callback(void (*cb)(int, int, int)) { scroll_cb = cb; }
+
+static NSScroller *make_scroller(int vertical)
+{
+    NSScroller *s;
+    float w = (float)ui_scroller_width();
+    NSRect r;
+
+    /* a scroller is vertical when it is taller than wide */
+    r = NSMakeRect(0, 0, vertical ? w : 100.0, vertical ? 100.0 : w);
+    s = [[NSScroller alloc] initWithFrame:r];
+    [s setTarget:akdel];
+    [s setAction:@selector(scrollAction:)];
+#ifndef OPENSTEP
+    [s setScrollerStyle:NSScrollerStyleLegacy];
+#else
+    /* NeXT puts both scrollers' arrows at the corner where they meet:
+       the vertical one's at the bottom, the horizontal one's at the left
+       (1 is NSScrollerArrowsMinEnd) */
+    [s setArrowsPosition:(vertical ? 0 : 1)];
+#endif
+    [s setEnabled:YES];
+    return s;
+}
+
+void ui_scroller_place(int bar, int x, int y, int len)
+{
+    NSScroller **sp = (bar == 1) ? &akvscr : &akhscr;
+    int *in = (bar == 1) ? &akv_in : &akh_in;
+    NSRect vb, r;
+    float w;
+
+    if (!akview) return;
+    if (len <= 0) {
+	if (*in) {
+	    [*sp removeFromSuperview];
+	    *in = 0;
+	    [akview setNeedsDisplay:YES];
+	}
+	return;
+    }
+    if (!*sp) *sp = make_scroller(bar == 1);
+    w = (float)ui_scroller_width();
+    vb = [akview bounds];
+    if (bar == 1) r = NSMakeRect(x, vb.size.height - y - len, w, len);
+    else r = NSMakeRect(x, vb.size.height - y - w, len, w);
+    [*sp setFrame:r];
+    if (!*in) {
+	[akview addSubview:*sp];
+	*in = 1;
+    }
+    [*sp setNeedsDisplay:YES];
+}
+
+void ui_scroller_set(int bar, int pos, int range, int page, int total)
+{
+    NSScroller *s = (bar == 1) ? akvscr : akhscr;
+    float v = 0.0, p = 1.0;
+
+    if (!s) return;
+    if (range > 0) v = (float)pos / (float)range;
+    if (total > 0) p = (float)page / (float)total;
+    if (v < 0.0) v = 0.0;
+    if (v > 1.0) v = 1.0;
+    if (p > 1.0) p = 1.0;
+    [s setFloatValue:v knobProportion:p];
+}
 
 void ui_shutdown(void)
 {

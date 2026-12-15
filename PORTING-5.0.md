@@ -3817,3 +3817,7 @@ Version 1.7.2 (`VERSION_MINOR` 7, `PATCHLEVEL` 2). Since 1.7.1: the AppKit inter
 ## Batch 396
 
 **AppKit: keys after using the main menu.** The event loop used to pass any keystroke whose window was not the game's own on to the application, so when OPENSTEP's main menu had the keyboard focus (it does after the menu is used) every key was thrown away and the game seemed dead. The panels (options, help, controls, scores, endings, about) now register their windows (`ui_register_panel`); keys typed in one of those go to it, and keys typed anywhere else go to the game, which also gets the focus back. Command-key shortcuts still go to the menus.
+
+## Batch 397
+
+**AppKit: the map's scroll bars are the system's own.** The bars that 1.7.2 drew itself (knob, arrows, groove and the mouse tracking, with its own click, drag and repeat handling) are gone; `appkit_ui.m` puts two `NSScroller` subviews over the game's view (vertical on the left, horizontal along the bottom) and the port tells them where to go (`ui_scroller_place`) and where the view of the map is (`ui_scroller_set`). A click on one goes to the scroller, which does the tracking; its action runs while the mouse is still down and calls back into the game (`ui_scroller_callback`), so the map follows a drag. The scroller's width comes from the system (`ui_scroller_width`) instead of a fixed 17 points, and `UIEV_DRAG`/`UIEV_RELEASE`, which only the old bars used, are removed.
