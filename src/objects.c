@@ -507,7 +507,7 @@ ARMOR("buffcoat", (char *)0,
 ARMOR("orcish gambeson", "crude gambeson",
 	0, 0, 0, 0,	20, 5, 70,   10,  8, 1, ARM_SUIT, CLOTH, CLR_BLACK),
 ARMOR("gambeson", (char *)0,
-	1, 0, 0, 0,	85, 3, 75,    5,  8, 0, ARM_SUIT, CLOTH, HI_CLOTH),
+	1, 0, 0, 0,	75, 3, 75,    5,  8, 0, ARM_SUIT, CLOTH, HI_CLOTH),
 ARMOR("leather jacket", (char *)0,
 	1, 0, 0, 0,	10, 0,	30,  10,  9, 0, ARM_SUIT, LEATHER, CLR_BLACK),
 
@@ -664,7 +664,8 @@ BOOTS("levitation boots", "snow boots",
 BOOTS("boots of shielding", "crystal boots",
 		0, 1,  0,		12, 2, 20, 100,  8, 0, GEMSTONE, HI_GLASS),
 /* belts (from dNetHack): their own slot, worn with W like any armor.  They
-   take 60 points of armor probability from the plain body armors above.
+   take 70 points of armor probability from the plain body armors above
+   (the belt of versatility's 10 came out of the gambeson).
    Only the kidney belt has an armor class or can be enchanted. */
 BELT("belt of power", "segmented belt",   1, 10,  50, 10, 0, IRON),
 BELT("belt of weakness", "articulated belt", 1, 10,  50, 10, 0, IRON),
@@ -672,6 +673,7 @@ BELT("belt of carrying", "braced belt",   1, 10,  50, 10, 0, BONE),
 BELT("belt of weight", "lumpy belt",      1, 10,  30, 10, 0, METAL),
 BELT("utility belt", "bumpy belt",        0, 10,  30, 10, 0, LEATHER),
 BELT("kidney belt", "wide belt",          0, 10,   1,  9, 1, LEATHER),
+BELT("belt of versatility", "studded belt", 1, 10, 100, 10, 0, LEATHER),
 #undef BELT
 #undef HELM
 #undef CLOAK
@@ -1231,10 +1233,12 @@ ROCK("loadstone", "gray",	0,  9, 500,  1, 3, 3, 1, 10, 6, MINERAL, CLR_GRAY),
 /* always generated cursed; adds to natural healing (see healthstone_mod()
  * in allmain.c); as common as a luckstone, so the rocks give up 8 */
 ROCK("healthstone", "gray",	0,  8,  10, 100, 3, 3, 1, 10, 6, MINERAL, CLR_GRAY),
+/* soaks up a curse-items effect (see rndcurse() in sit.c) in your pack */
+ROCK("talisman stone", "gray",	0,  7,  10, 120, 3, 3, 1, 10, 6, MINERAL, CLR_GRAY),
 ROCK("touchstone", "gray",	0,  7,  10, 45, 3, 3, 1, 10, 6, MINERAL, CLR_GRAY),
 ROCK("salt chunk", "gray", 0,  5,   5,  1, 2, 2, 0, 10, 2, MINERAL, CLR_GRAY),
 ROCK("flint", "gray",		0,  9,   1,  1, 6, 6, 0, 10, 7, MINERAL, CLR_GRAY),
-ROCK("rock", (char *)0,		1, 92,  10,  0, 3, 3, 0, 10, 7, MINERAL, CLR_GRAY),
+ROCK("rock", (char *)0,		1, 85,  10,  0, 3, 3, 0, 10, 7, MINERAL, CLR_GRAY),
 #undef GEM
 #undef ROCK
 

@@ -1,6 +1,6 @@
 #	mall.des
-#	The Mall: a shopping branch below the Dungeons of Doom, with the
-#	Rat Sewers underneath it.  Eleven rooms off a lit concourse, each
+#	The Mall: a shopping branch below the Dungeons of Doom, one level.
+#	Eleven rooms off a lit concourse, each
 #	holding its kind of shop only some of the time (an empty room
 #	otherwise): A to F along the north side, G to K along the south.
 #
@@ -214,7 +214,6 @@ IF [20%] {
 # STAIR line, so pin the branch to the west end of the concourse; otherwise
 # it lands anywhere, shops included
 BRANCH:(02,08,02,08),(0,0,0,0)
-STAIR:(72,08),down
 NON_DIGGABLE:(00,00,74,16)
 # a sink in the middle of the concourse, beside the fountain
 SINK:(40,08)
@@ -269,75 +268,3 @@ SWITCH [7] {
 }
 WALLIFY
 
-#
-#	The Rat Sewers: a huge cavern teeming with rats.
-#
-LEVEL: "sewers"
-FLAGS:mazelevel,noflip
-INIT_MAP: mines, '.' , ' ', true, true, unlit, true
-NOMAP
-STAIR: random, up
-# guaranteed treasures, scattered about the cavern
-LOOP [7] {
-  OBJECT: '?', random
-}
-LOOP [2] {
-  OBJECT: '[', random
-}
-LOOP [2] {
-  OBJECT: ')', random
-}
-OBJECT: '/', random
-# a chest lying somewhere in the muck: half the time it holds a cursed magic marker
-CONTAINER: ('(', "chest"), random {
-  OBJECT[50%]: ('(', "magic marker"), cursed
-}
-# an altar of each alignment
-ALTAR: random, law, altar
-ALTAR: random, neutral, altar
-ALTAR: random, chaos, altar
-LOOP [6] {
-  OBJECT: random, random
-}
-LOOP [8] {
-  TRAP: random, random
-}
-LOOP [14 + 2d4] {
-  MONSTER: ('r', "lemming"), random, hostile
-}
-LOOP [14 + 2d4] {
-  MONSTER: ('r', "sewer rat"), random, hostile
-}
-LOOP [12 + 2d4] {
-  MONSTER: ('r', "giant rat"), random, hostile
-}
-LOOP [10 + 2d4] {
-  MONSTER: ('r', "rabid rat"), random, hostile
-}
-LOOP [4 + 2d4] {
-  MONSTER: ('r', "wererat"), random, hostile
-}
-LOOP [6 + 2d4] {
-  MONSTER: ('r', "ghost mouse"), random, hostile
-}
-LOOP [4 + 2d4] {
-  MONSTER: ('r', "ghost rat"), random, hostile
-}
-LOOP [2 + 2d4] {
-  MONSTER: ('r', "demighost"), random, hostile
-}
-LOOP [6 + 2d4] {
-  MONSTER: ('r', "rock mole"), random, hostile
-}
-LOOP [4 + 2d4] {
-  MONSTER: ('r', "woodchuck"), random, hostile
-}
-LOOP [5 + 2d4] {
-  MONSTER: ('r', "stinkbite"), random, hostile
-}
-LOOP [30 + 2d10] {
-  MONSTER: 'r', random, hostile
-}
-LOOP [14 + 2d6] {
-  MONSTER: ('Z', "lemming zombie"), random, hostile
-}

@@ -366,6 +366,13 @@ struct you {
 	int	uacdebufftime;		/* #moves until the penalty ends */
 	int	uhp,uhpmax;
 	int	uen, uenmax;		/* magical energy - M. Stephenson */
+	int	upoison;		/* turns of poisoning left (damage over time) */
+	int	upoisonfmt;		/* killer_format for dying of it */
+	char	upoisoncause[64];	/* what poisoned you, for the death message */
+	short	ugiftobjs[16];		/* kinds of object your god has given you */
+	int	ugiftn;			/* how many of those */
+	int	uenmaxpeak;		/* the highest maximum energy ever had: what a potion
+				   of restore ability can give back */
 	int ugangr;			/* if the gods are angry at you */
 	int ugifts;			/* number of artifacts bestowed */
 	int ulore;			/* Bardic lore, Witch's unhex: see LORE_USES()/LORE_WAIT() below */

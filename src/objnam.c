@@ -2406,6 +2406,13 @@ boolean from_user;
 		goto typfnd;
 	    }
 
+	/* the one gray stone whose name is two words ("touchstone" and the
+	   rest would be fine); keep the " stone" suffix test from eating it */
+	if (!strcmpi(bp, "talisman stone")) {
+		typ = TALISMAN_STONE;
+		goto typfnd;
+	}
+
 	if (!BSTRCMPI(bp, p-6, " stone")) {
 		p[-6] = 0;
 		oclass = GEM_CLASS;

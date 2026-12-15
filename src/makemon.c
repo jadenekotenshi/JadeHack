@@ -2352,6 +2352,16 @@ struct obj *bag;
 
 	if (!rn2(23)) cnt += rn1(7, 1);
 	while (cnt-- > 0) {
+	    /* on Halloween, now and then it is trick or treat */
+	    if (halloween() && !rn2(4)) {
+		struct obj *treat = mksobj_at(CANDY_BAR, u.ux, u.uy, TRUE, FALSE);
+
+		if (treat) {
+		    pline("%s tumbles out of the bag!", An(xname(treat)));
+		    gotone = TRUE;
+		}
+		continue;
+	    }
 	    if (makemon((struct permonst *)0, u.ux, u.uy, NO_MM_FLAGS))
 		gotone = TRUE;
 	}

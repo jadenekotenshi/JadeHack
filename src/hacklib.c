@@ -653,6 +653,71 @@ christmas()
 	/* 'twas the week(ish) before christmas, and all through the dungeon... */
 }
 
+/* ---- holidays ---- */
+
+/* the Hebrew calendar, by the arithmetic rules of Dershowitz & Reingold */
+STATIC_OVL long
+hb_elapsed(y)
+long y;
+{
+	long m = (235L * y - 234L) / 19L;
+	long p = 12084L + 13753L * m;
+	long d = m * 29L + p / 25920L;
+
+	if ((3L * (d + 1L)) % 7L < 3L) d++;
+	return d;
+}
+
+/* rata die of Rosh Hashanah of Hebrew year y */
+STATIC_OVL long
+hb_newyear(y)
+long y;
+{
+	long r0 = hb_elapsed(y - 1L), r1 = hb_elapsed(y), r2 = hb_elapsed(y + 1L);
+	long delay = (r2 - r1 == 356L) ? 2L : ((r1 - r0 == 382L) ? 1L : 0L);
+
+	return -1373427L + r1 + delay;
+}
+
+STATIC_OVL long
+greg_fixed(y, m, d)
+long y, m, d;
+{
+	long leap = (((y % 4L) == 0L) && ((y % 100L) != 0L)) || ((y % 400L) == 0L);
+	long f = 365L * (y - 1L) + (y - 1L) / 4L - (y - 1L) / 100L +
+		 (y - 1L) / 400L + (367L * m - 362L) / 12L + d;
+
+	if (m > 2L) f -= leap ? 1L : 2L;
+	return f;
+}
+
+/* is it one of the eight days of Hanukkah (25 Kislev through 2 Tevet)? */
+boolean
+hanukkah()
+{
+	register struct tm *lt = getlt();
+	long y = lt->tm_year + 1900L;
+	long today = greg_fixed(y, lt->tm_mon + 1L, (long) lt->tm_mday);
+	long hy, ny, len, k;
+
+	for (hy = y + 3760L; hy <= y + 3761L; hy++) {
+	    ny = hb_newyear(hy);
+	    len = hb_newyear(hy + 1L) - ny;
+	    /* 1 Kislev: Tishri's 30 days and Cheshvan's 29 or 30 */
+	    k = ny + 30L + ((len % 10L == 5L) ? 30L : 29L) + 24L;
+	    if (today >= k && today <= k + 7L) return TRUE;
+	}
+	return FALSE;
+}
+
+boolean
+halloween()
+{
+	register struct tm *lt = getlt();
+
+	return (boolean)(lt->tm_mon == 9 && lt->tm_mday == 31);
+}
+
 int
 night()
 {

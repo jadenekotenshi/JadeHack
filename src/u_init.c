@@ -209,6 +209,7 @@ static struct trobj Samurai[] = {
 	{ YUMI, 0, WEAPON_CLASS, 1, UNDEF_BLESS },
 	{ YA, 0, WEAPON_CLASS, 25, UNDEF_BLESS }, /* variable quan */
 	{ BRIGANDINE, 0, ARMOR_CLASS, 1, UNDEF_BLESS },
+	{ KNIFE, 0, WEAPON_CLASS, 1, UNDEF_BLESS },	/* for #twoweapon */
 	{ 0, 0, 0, 0, 0 }
 };
 #ifdef TOURIST
@@ -792,6 +793,7 @@ u_init_roll()
 		Role_if(PM_WITCH) || Role_if(PM_PRIEST) || Role_if(PM_HEALER)))
 	    u.uenmax = 5;
 	u.uen = u.uenmax;
+	u.uenmaxpeak = u.uenmax;
 	u.uspellprot = 0;
 	u.uacdebuff = u.uacdebufftime = 0;
 	adjabil(0,1);
@@ -828,6 +830,7 @@ u_init_roll()
 
 	/* Everyone knows what the scroll of identify is. */
 	knows_object(SCR_IDENTIFY);
+	knows_object(POT_WATER);	/* "clear potion" is plain to see */
 
 	/*** Role-specific initializations ***/
 	switch (Role_switch) {

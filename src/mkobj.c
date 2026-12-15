@@ -549,6 +549,10 @@ boolean artif;
 		    curse(otmp);	/* always cursed, and never a pile */
 		    otmp->quan = 1L;
 		}
+		else if (otmp->otyp == TALISMAN_STONE) {
+		    if (!rn2(3)) bless(otmp);	/* never cursed, never a pile */
+		    otmp->quan = 1L;
+		}
 		else if (otmp->otyp == ROCK) otmp->quan = (long) rn1(6,6);
 		else if (otmp->otyp != LUCKSTONE && !rn2(6)) otmp->quan = 2L;
 		else otmp->quan = 1L;

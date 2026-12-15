@@ -2421,14 +2421,17 @@ int  typ, fatal;
 		i = resist_reduce(d(4,6),POISON_RES);
 		losehp(i,pname,kprefix);
 		gainmaxhp(i/-2);
+		if (u.uhp >= 1) make_poisoned(rn1(6,8), pname, kprefix);
 	} else if(i <= 5) {
 		/* Check that a stat change was made */
 		if (adjattrib(typ, thrown_weapon ? -1 : -resist_reduce(rn1(3,3),POISON_RES), 1))
 		    pline("You%s!", poiseff[typ]);
+		make_poisoned(thrown_weapon ? rn1(3,3) : rn1(5,5), pname, kprefix);
 	} else {
 		i = resist_reduce(thrown_weapon ? rnd(6) : rn1(10,6),POISON_RES);
 		if(Half_physical_damage) i = (i+1) / 2;
 		losehp(i, pname, kprefix);
+		if (u.uhp >= 1) make_poisoned(thrown_weapon ? rn1(3,3) : rn1(5,5), pname, kprefix);
 	}
 	if(u.uhp < 1) {
 		killer_format = kprefix;

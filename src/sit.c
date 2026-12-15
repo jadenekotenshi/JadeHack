@@ -353,6 +353,49 @@ rndcurse()			/* curse a few inventory items at random! */
 	    You(mal_aura, "you");
 	}
 
+	/* a talisman stone in your pack takes the curse in your place (one
+	   of them, if you carry several), losing a level of blessedness; if
+	   it is already cursed, it crumbles */
+	{
+	    int nstones = 0, pick;
+	    struct obj *stone = (struct obj *)0;
+
+	    for (otmp = invent; otmp; otmp = otmp->nobj)
+		if (otmp->otyp == TALISMAN_STONE) nstones++;
+	    if (nstones) {
+		pick = rnd(nstones);
+		for (otmp = invent; otmp; otmp = otmp->nobj)
+		    if (otmp->otyp == TALISMAN_STONE && --pick == 0) {
+			stone = otmp;
+			break;
+		    }
+	    }
+	    if (stone) {
+		if (stone->cursed) {
+		    pline("%s crumbles to dust as it takes the curse!", The(xname(stone)));
+		    if (stone->quan > 1L) {
+			stone->quan--;
+			stone->owt = weight(stone);
+		    } else
+			useup(stone);
+		} else {
+		    boolean one_of = (stone->quan > 1L);
+
+		    if (one_of) {	/* only one of the stack takes it */
+			stone = splitobj(stone, 1L);
+			freeinv(stone);
+		    }
+		    if (stone->blessed) unbless(stone);
+		    else curse(stone);
+		    pline("%s absorbs the curse!", The(xname(stone)));
+		    makeknown(TALISMAN_STONE);
+		    if (one_of) (void) addinv(stone);
+		}
+		update_inventory();
+		return;
+	    }
+	}
+
 	for (otmp = invent; otmp; otmp = otmp->nobj) {
 #ifdef GOLDOBJ
 	    /* gold isn't subject to being cursed or blessed */

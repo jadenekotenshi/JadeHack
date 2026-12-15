@@ -685,6 +685,16 @@ Belt_on()
 		    update_inventory();
 		}
 		break;
+	case BELT_OF_VERSATILITY:
+		/* you can tell if it makes your weapon easier to use */
+		if (uwep && weapon_type(uwep) > P_NONE &&
+		    P_SKILL(weapon_type(uwep)) < P_BASIC) {
+		    You_feel("more versatile with %s.", yname(uwep));
+		    makeknown(uarmb->otyp);
+		    uarmb->known = 1;
+		    update_inventory();
+		}
+		break;
 	case UTILITY_BELT:
 	case KIDNEY_BELT:
 		break;
@@ -713,6 +723,7 @@ Belt_off()
 		(void) encumber_msg();
 		if (encumber_changed) makeknown(otyp);
 		break;
+	case BELT_OF_VERSATILITY:
 	case UTILITY_BELT:
 	case KIDNEY_BELT:
 		break;

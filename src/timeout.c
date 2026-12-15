@@ -849,6 +849,9 @@ long timeout;
 	if (timeout != monstermoves) {
 	    long how_long = monstermoves - timeout;
 
+	    /* a lamp lit during Hanukkah burns at an eighth of the rate */
+	    if (obj->otyp == OIL_LAMP && obj->corpsenm == 1)
+		how_long /= 8L;
 	    if (how_long >= obj->age) {
 		obj->age = 0;
 		end_burn(obj, FALSE);
@@ -1215,7 +1218,18 @@ begin_burn(obj, already_lit)
 	}
 
 	if (do_timer) {
-	    if (start_timer(turns, TIMER_OBJECT,
+	    long real_turns = turns;
+
+	    /* a miracle of oil: during Hanukkah an oil lamp's fuel lasts
+	       eight times as long (corpsenm is otherwise unused on lamps) */
+	    if (obj->otyp == OIL_LAMP) {
+		if (hanukkah() && turns > 0L) {
+		    real_turns = turns * 8L;
+		    obj->corpsenm = 1;
+		} else
+		    obj->corpsenm = 0;
+	    }
+	    if (start_timer(real_turns, TIMER_OBJECT,
 					BURN_OBJECT, (genericptr_t)obj)) {
 		obj->lamplit = 1;
 		obj->age -= turns;
@@ -1286,8 +1300,12 @@ cleanup_burn(arg, expire_time)
 
     del_light_source(LS_OBJECT, arg);
 
-    /* restore unused time */
-    obj->age += expire_time - monstermoves;
+    /* restore unused time (a slow-burning lamp used only an eighth) */
+    if (obj->otyp == OIL_LAMP && obj->corpsenm == 1)
+	obj->age += (expire_time - monstermoves + 7L) / 8L;
+    else
+	obj->age += expire_time - monstermoves;
+    if (obj->otyp == OIL_LAMP) obj->corpsenm = 0;
 
     obj->lamplit = 0;
 

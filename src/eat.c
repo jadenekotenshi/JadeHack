@@ -110,6 +110,9 @@ register struct obj *obj;
 	if (metallivorous(youmonst.data) && is_metallic(obj) &&
 	    (youmonst.data != &mons[PM_RUST_MONSTER] || is_rustprone(obj)))
 		return TRUE;
+	/* a form that gnaws on rock can swallow an amethyst */
+	if (metallivorous(youmonst.data) && obj->otyp == AMETHYST)
+		return TRUE;
 	if (u.umonnum == PM_GELATINOUS_CUBE && is_organic(obj) &&
 		/* [g.cubes can eat containers and retain all contents
 		    as engulfed items, but poly'd player can't do that] */
@@ -900,6 +903,14 @@ register int pm;
 	/* in case `afternmv' didn't get called for previously mimicking
 	   gold, clean up now to avoid `eatmbuf' memory leak */
 	if (eatmbuf) (void)eatmdone();
+
+	/* "fish is brain food" */
+	if ((pm == PM_PIRANHA || pm == PM_SHARK || pm == PM_SAWFISH ||
+		pm == PM_GIANT_EEL || pm == PM_ELECTRIC_EEL) &&
+		!rn2(4) && ABASE(A_INT) < ATTRMAX(A_INT)) {
+	    pline("Fish is brain food!");
+	    (void) adjattrib(A_INT, 1, FALSE);
+	}
 
 	switch(pm) {
 	    case PM_NEWT:
@@ -1890,6 +1901,11 @@ eatspecial() /* called after eating non-food */
 		else
 		    useupf(otmp, otmp->quan);
 		return;
+	}
+	if (otmp->otyp == AMETHYST && u.upoison) {
+		pline(Hallucination ? "Purple rain, purple rain..." :
+		      "The amethyst's purity draws out the poison.");
+		cure_poison();
 	}
 	if (otmp->oclass == POTION_CLASS) {
 		otmp->quan++; /* dopotion() does a useup() */

@@ -143,7 +143,9 @@ OBJECT:'"',(04,06)
 
 
 # The bottom wizard level.
-# Memorialize the fakewiz setup.
+# There is no portal here any more: the fake wizard levels are gone, and a
+# secret door in the tower's east wall (where the maze begins) leads into the
+# entry chamber.
 LEVEL:"wizard3"
 FLAGS:noteleport,hardfloor,mazelevel
 INIT_MAP:mazegrid,'-'
@@ -158,7 +160,7 @@ MAP
 |..|..|.}--.--}.|..|.......|.
 |..|..|.}|...|}.|..|.......|.
 |..---|.}--.--}.|..|.......|.
-|.....|.}}---}}.|..|.......|.
+|.....|.}}---}}.|..|.......S.
 |.....S.}}}}}}}.|..|.......|.
 |.....|.........|..|.......|.
 ----------------------------.
@@ -167,7 +169,6 @@ STAIR:levregion(01,00,79,20),(0,0,28,12),up
 STAIR:levregion(01,00,79,20),(0,0,28,12),down
 BRANCH:levregion(01,00,79,20),(0,0,28,12)
 TELEPORT_REGION:levregion(01,00,79,20),(0,0,27,12)
-PORTAL:(25,11,25,11),(0,0,0,0),"fakewiz1"
 MAZEWALK:(28,09),east
 REGION:(07,03,15,11),unlit,"morgue",unfilled
 REGION:(17,06,18,11),unlit,"beehive"
@@ -218,68 +219,3 @@ OBJECT:'(',random
 # treasures
 OBJECT:'"',(11,07)
 
-
-# The former decoy wizard levels.
-# There are two of these, and we need to
-# distinguish between them for the portal.
-LEVEL:"fakewiz1"
-FLAGS:mazelevel
-INIT_MAP:mazegrid,'-'
-GEOMETRY:center,center
-MAP
-.........
-.}}}}}}}.
-.}}---}}.
-.}--.--}.
-.}|...|}.
-.}--.--}.
-.}}---}}.
-.}}}}}}}.
-ENDMAP
-STAIR:levregion(01,00,79,20),(0,0,8,7),up
-STAIR:levregion(01,00,79,20),(0,0,8,7),down
-BRANCH:levregion(01,00,79,20),(0,0,8,7)
-TELEPORT_REGION:levregion(01,00,79,20),(2,2,6,6)
-PORTAL:(4,4,4,4),(0,0,0,0),"wizard3"
-MAZEWALK:(08,05),east
-REGION:(04,03,06,06),unlit,"ordinary",unfilled,irregular
-MONSTER:'L',(04,04)
-MONSTER:('V',"vampire lord"),(03,04)
-MONSTER:(';',"kraken"),(06,06)
-# And to make things a little harder.
-TRAP:"board",(04,03)
-TRAP:"board",(04,05)
-TRAP:"board",(03,04)
-TRAP:"board",(05,04)
-
-
-LEVEL:"fakewiz2"
-FLAGS:mazelevel
-INIT_MAP:mazegrid,'-'
-GEOMETRY:center,center
-MAP
-.........
-.}}}}}}}.
-.}}---}}.
-.}--.--}.
-.}|...|}.
-.}--.--}.
-.}}---}}.
-.}}}}}}}.
-ENDMAP
-STAIR:levregion(01,00,79,20),(0,0,8,7),up
-STAIR:levregion(01,00,79,20),(0,0,8,7),down
-BRANCH:levregion(01,00,79,20),(0,0,8,7)
-TELEPORT_REGION:levregion(01,00,79,20),(2,2,6,6)
-MAZEWALK:(08,05),east
-REGION:(04,03,06,06),unlit,"ordinary",unfilled,irregular
-MONSTER:'L',(04,04)
-MONSTER:('V',"vampire lord"),(03,04)
-MONSTER:(';',"kraken"),(06,06)
-# And to make things a little harder.
-TRAP:"board",(04,03)
-TRAP:"board",(04,05)
-TRAP:"board",(03,04)
-TRAP:"board",(05,04)
-# treasures
-OBJECT:'"',(04,04)

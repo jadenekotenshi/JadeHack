@@ -76,8 +76,6 @@ LEVEL:		"asmodeus" "A" @ (-3, 0)
 LEVEL:		"wizard1" "none" @ (-9, 4)
 CHAINLEVEL:	"wizard2" "X" "wizard1" + (1, 0)
 CHAINLEVEL:	"wizard3" "Y" "wizard1" + (2, 0)
-LEVEL:		"fakewiz1" "F" @ (-6,3)
-LEVEL:		"fakewiz2" "G" @ (-6,3)
 
 #
 #	The Mines of the Gnomes of Zurich.
@@ -90,12 +88,11 @@ LEVELDESC:	town
 RNDLEVEL:	"minend" "E" @ (-1, 0) 6
 
 #
-#	The Mall, and the Rat Sewers beneath it.
+#	The Mall.
 #
-DUNGEON:	"The Mall" "L" (2, 0)
+DUNGEON:	"The Mall" "L" (1, 0)
 DESCRIPTION:	mazelike
 LEVEL:		"mall" "none" @ (1, 0)
-LEVEL:		"sewers" "none" @ (2, 0)
 
 #
 #	The Questdungeon

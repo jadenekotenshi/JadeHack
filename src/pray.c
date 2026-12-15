@@ -99,6 +99,7 @@ static int p_type; /* (-1)-3: (-1)=really naughty, 3=really good */
 #define TROUBLE_STUNNED		       (-9)
 #define TROUBLE_CONFUSED	      (-10)
 #define TROUBLE_HALLUCINATION	      (-11)
+#define TROUBLE_POISON_STATUS	      (-12)
 
 /* We could force rehumanize of polyselfed people, but we can't tell
    unintentional shape changes from the other kind. Oh well.
@@ -210,6 +211,7 @@ in_trouble()
 	if(HStun) return (TROUBLE_STUNNED);
 	if(HConfusion) return (TROUBLE_CONFUSED);
 	if(Hallucination) return(TROUBLE_HALLUCINATION);
+	if(u.upoison) return(TROUBLE_POISON_STATUS);
 	return(0);
 }
 
@@ -344,6 +346,7 @@ register int trouble;
 		    if (u.uhpmax <= 5) u.uhpmax = 5+1;
 		    u.uhp = u.uhpmax;
 		    flags.botl = 1;
+		    cure_poison();	/* restored hit points leave no poison behind */
 		    break;
 	    case TROUBLE_COLLAPSING:
 		    ABASE(A_STR) = AMAX(A_STR);
@@ -455,6 +458,9 @@ decurse:
 	    case TROUBLE_HALLUCINATION:
 		    pline ("Looks like you are back in Kansas.");
 		    (void) make_hallucinated(0L,FALSE,0L);
+		    break;
+	    case TROUBLE_POISON_STATUS:
+		    cure_poison();
 		    break;
 #ifdef STEED
 	    case TROUBLE_SADDLE:
@@ -1395,6 +1401,34 @@ pick_gift_weapon()
 	return (ncount > 499) ? -1 : typ;
 }
 
+/* has your god already given you something like this?  Weapons count by
+   kind, armor by the place it is worn; artifacts are not tracked. */
+STATIC_OVL boolean
+gift_is_dup(typ)
+int typ;
+{
+	int i;
+
+	for (i = 0; i < u.ugiftn && i < SIZE(u.ugiftobjs); i++) {
+	    int old = u.ugiftobjs[i];
+
+	    if (old == typ) return TRUE;
+	    if (objects[typ].oc_class == ARMOR_CLASS &&
+		objects[old].oc_class == ARMOR_CLASS &&
+		objects[typ].oc_armcat == objects[old].oc_armcat)
+		return TRUE;
+	}
+	return FALSE;
+}
+
+STATIC_OVL void
+note_gift(typ)
+int typ;
+{
+	u.ugiftobjs[u.ugiftn % SIZE(u.ugiftobjs)] = (short) typ;
+	u.ugiftn++;
+}
+
 static NEARDATA const char sacrifice_types[] = { FOOD_CLASS, AMULET_CLASS, 0 };
 
 STATIC_OVL void
@@ -1841,14 +1875,20 @@ dosacrifice()
 
 		 if (rn2(10) >= (nchance*nchance)/100) {
 			 if (u.uluck >= 0 && !rn2(6 + (2 * u.ugifts))) {
-				 int typ;
-				 if (rn2(2)) {
+				 int typ, tries = 0;
+				 boolean wantwep = rn2(2);
+				 /* nothing your god has already given you again */
+				 do {
+				     if (wantwep) {
 					typ = pick_gift_weapon();
 					if (typ < 0) { return 1; }
-				 } else {
+				     } else {
 					 typ = rnd_class(ELVEN_LEATHER_HELM,LEVITATION_BOOTS);
-				 }
+				     }
+				 } while (typ && gift_is_dup(typ) && ++tries < 100);
+				 if (typ && tries >= 100) return 1;
 				 if (typ) {
+					note_gift(typ);
 					otmp = mksobj(typ, FALSE, FALSE);
 					if (otmp) {
 						bless(otmp);

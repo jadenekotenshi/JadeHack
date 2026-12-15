@@ -1152,6 +1152,7 @@ moveloop()
 			EDisplaced &= ~W_ARTI;
 			Your("image steadies.");
 		    }
+		    if (u.upoison > 0) poison_tick();
 		    if (u.ucoldres > 0 && --u.ucoldres == 0) {
 			ECold_resistance &= ~W_ARTI;
 			You_feel("less resistant to cold.");
@@ -1187,6 +1188,7 @@ moveloop()
 		     * Another possible result is rehumanization, which requires
 		     * that encumbrance and movement rate be recalculated.
 		     */
+		    if (u.uenmax > u.uenmaxpeak) u.uenmaxpeak = u.uenmax;
 		    regen_rx = 0;
 		    if (!u.uinvulnerable &&
 			    (Upolyd ? (u.mh >= 1 && u.mh < u.mhmax) :

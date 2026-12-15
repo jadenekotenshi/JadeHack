@@ -1421,6 +1421,14 @@ int type;
 	    else if (sk == P_SKILLED) sk = P_EXPERT;
 	    else sk = P_MASTER;
 	}
+	/* a belt of versatility lifts every weapon skill to Basic (Skilled
+	   when gloves of expertise are worn as well) */
+	if (uarmb && uarmb->otyp == BELT_OF_VERSATILITY &&
+	    type > P_NONE && type <= P_LAST_WEAPON) {
+	    int floor_sk = (uarmg && uarmg->otyp == GLOVES_OF_EXPERTISE) ?
+			   P_SKILLED : P_BASIC;
+	    if (sk < floor_sk) sk = floor_sk;
+	}
 	return sk;
 }
 

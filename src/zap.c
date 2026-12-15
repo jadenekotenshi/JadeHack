@@ -204,6 +204,16 @@ struct obj *otmp;
 			}
 			hit(zap_type_text, mtmp, exclam(dmg));
 			(void) resist(mtmp, otmp->oclass, dmg, TELL);
+			/* cast at Skilled or better, force bolt knocks the monster
+			   it hits back (a bit further for an Expert, if it is not
+			   large); the wand of striking does not */
+			if (otyp == SPE_FORCE_BOLT && otmp->oclass == SPBOOK_CLASS &&
+			    !u.uswallow && (u.dx || u.dy) &&
+			    P_SKILL(P_ATTACK_SPELL) >= P_SKILLED &&
+			    !DEADMONSTER(mtmp) && m_at(mtmp->mx, mtmp->my) == mtmp)
+				mhurtle(mtmp, u.dx, u.dy,
+					(P_SKILL(P_ATTACK_SPELL) >= P_EXPERT &&
+					 !bigmonst(mtmp->data)) ? 1 + rn2(2) : 1);
 		} else miss(zap_type_text, mtmp);
 		makeknown(otyp);
 		break;

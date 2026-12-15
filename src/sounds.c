@@ -60,6 +60,26 @@ dosounds()
 
     hallu = Hallucination ? 1 : 0;
 
+    /* the damned of Gehennom; far rarer than a special room's noises since
+       there is so much more of Gehennom to hear them in */
+    if (Inhell && !rn2(300)) {
+	static const char *const hell_sounds[] = {
+	    "a tortured scream.",
+	    "someone wailing in agony.",
+	    "a damned soul begging for mercy.",
+	    "the wet sounds of evisceration.",
+	    "chanting in an unholy tongue.",
+	    "the clanking of chains.",
+	    "the crack of a whip and a distant shriek.",
+	    "gnashing of teeth.",
+	    "a sinister, dripping laughter.",
+	    "the grinding of a rack.",
+	    "a choir of the damned, horribly out of tune.",
+	    "bones being gnawed somewhere in the dark."
+	};
+	You_hear("%s", hell_sounds[rn2(SIZE(hell_sounds))]);
+    }
+
     /* a shoggoth somewhere on the level (out of your sight) sometimes cries
        out */
     if (!rn2(200)) {

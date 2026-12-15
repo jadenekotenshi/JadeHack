@@ -535,6 +535,23 @@ peffects(otmp)
 			heal_legs();
 			Your("legs feel as good as new.");
 		    }
+		    /* the potion (not the spell) also gives back maximum Pw that
+		       has been drained away, a quarter (blessed: half) of what is
+		       missing, or at least 5 (10) points; current Pw is unchanged */
+		    if (otmp->oclass == POTION_CLASS) {
+			int diff, gain;
+
+			if (u.uenmax > u.uenmaxpeak) u.uenmaxpeak = u.uenmax;
+			diff = u.uenmaxpeak - u.uenmax;
+			if (diff > 0) {
+			    gain = otmp->blessed ? max(diff / 2, 10) : max(diff / 4, 5);
+			    if (gain > diff) gain = diff;
+			    u.uenmax += gain;
+			    You_feel("your magical capacity return%s.",
+				     gain == diff ? "" : " in part");
+			    flags.botl = 1;
+			}
+		    }
 		    if (Stunned) make_stunned(0L, TRUE);
 		    if (Confusion) make_confused(0L, TRUE);
 		    if (Vomiting) make_vomiting(0L, TRUE);
@@ -916,12 +933,14 @@ peffects(otmp)
 		break;
 	case POT_HEALING:
 		You_feel("better.");
+		cure_poison();
 		healup(d(10 + 2 * bcsign(otmp), 4) / (otmp->odiluted ? 2 : 1),
 		       !otmp->cursed ? 1 : 0, !!otmp->blessed, !otmp->cursed);
 		exercise(A_CON, TRUE);
 		break;
 	case POT_EXTRA_HEALING:
 		You_feel("much better.");
+		cure_poison();
 		healup(d(10 + 2 * bcsign(otmp), 8) / (otmp->odiluted ? 2 : 1),
 		       (otmp->blessed ? 5 : !otmp->cursed ? 2 : 0) / (otmp->odiluted ? 2 : 1),
 		       !otmp->cursed, TRUE);
@@ -937,6 +956,7 @@ peffects(otmp)
 		break;
 	case POT_FULL_HEALING:
 		You_feel("completely healed.");
+		cure_poison();
 		healup(400, (4+4*bcsign(otmp)) / (otmp->odiluted ? 2 : 1), !otmp->cursed, TRUE);
 		/* Restore one lost level if blessed */
 		if (otmp->blessed && u.ulevel < u.ulevelmax) {
@@ -992,10 +1012,26 @@ peffects(otmp)
 			    You_feel("lackluster.");
 			else
 			    pline("Magical energies course through your body.");
-			num = rnd(5) + 5 * otmp->blessed + 1;
-			u.uenmax += (otmp->cursed) ? -num : num;
-			num = (otmp->odiluted ? 0 : rnd(75)) + 75 * otmp->blessed + 1;  /* make this part matter */
-			u.uen += (otmp->cursed) ? -num : num;
+			if (otmp->cursed) {
+			    num = rnd(5) + 1;
+			    u.uenmax -= num;
+			    num = (otmp->odiluted ? 0 : rnd(75)) + 1;
+			    u.uen -= num;
+			} else {
+			    /* a potion of restored mana: it refills at least half
+			       (blessed: three quarters) of your pool, a half of
+			       that when diluted, and, like healing potions, only
+			       raises the maximum if it would overfill it */
+			    int floor_pct = otmp->blessed ? 75 : 50;
+			    int incr = rnd(5) + 5 * otmp->blessed + 1;
+
+			    num = (otmp->odiluted ? 0 : rnd(75)) + 75 * otmp->blessed + 1;
+			    if (otmp->odiluted) floor_pct /= 2;
+			    if (num < u.uenmax * floor_pct / 100)
+				num = u.uenmax * floor_pct / 100;
+			    if (u.uen + num > u.uenmax) u.uenmax += incr;
+			    u.uen += num;
+			}
 			if(u.uen > u.uenmax) u.uen = u.uenmax;
 			if(u.uenmax <= 0) u.uenmax = 0;
 			if(u.uen <= 0) u.uen = 0;
@@ -1054,6 +1090,67 @@ peffects(otmp)
 		return(0);
 	}
 	return(-1);
+}
+
+/* Poisoned: a spell of venom in the blood that costs a hit point a turn.
+   Further poisonings add to the time, up to a limit. */
+#define MAX_POISON 30
+
+void
+make_poisoned(turns, cause, fmt)
+int turns, fmt;
+const char *cause;
+{
+	if (Poison_resistance || turns <= 0) return;
+	if (!u.upoison)
+	    You_feel("poison coursing through your veins!");
+	u.upoison += turns;
+	if (u.upoison > MAX_POISON) u.upoison = MAX_POISON;
+	if (cause) {
+	    (void) strncpy(u.upoisoncause, cause, sizeof u.upoisoncause - 1);
+	    u.upoisoncause[sizeof u.upoisoncause - 1] = '\0';
+	    u.upoisonfmt = fmt;
+	}
+	flags.botl = 1;
+}
+
+void
+cure_poison()
+{
+	if (!u.upoison) return;
+	u.upoison = 0;
+	You_feel("the poison leave your system.");
+	flags.botl = 1;
+}
+
+/* once a turn: the poison does its work */
+void
+poison_tick()
+{
+	if (u.upoison <= 0) return;
+	if (Poison_resistance) {
+	    u.upoison = 0;
+	    return;
+	}
+	u.upoison--;
+	if (Upolyd) {
+	    u.mh--;
+	    if (u.mh < 1) {
+		You("succumb to the poison!");
+		rehumanize();
+	    }
+	} else {
+	    u.uhp--;
+	    if (u.uhp < 1) {
+		You("succumb to the poison!");
+		killer_format = u.upoisonfmt ? u.upoisonfmt : KILLED_BY_AN;
+		killer = u.upoisoncause[0] ? u.upoisoncause : "poison";
+		done(POISONING);
+	    }
+	}
+	flags.botl = 1;
+	if (!u.upoison)
+	    You_feel("the poison run its course.");
 }
 
 void
