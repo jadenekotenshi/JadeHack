@@ -172,6 +172,8 @@ struct instance_flags {
 	boolean  num_pad;	/* use numbers for movement commands */
 	boolean  news;		/* print news */
 	boolean  window_inited; /* true if init_nhwindows() completed */
+	char	 juicename[32];	/* fruit that fruit juice is made from; empty: your fruit */
+	char	 slotlocks[53];	/* inventory letters that new items avoid */
 	boolean  perm_inv_set;	/* perm_invent was set in the options file */
 	boolean  vision_inited; /* true if vision is ready */
 	boolean  menu_tab_sep;	/* Use tabs to separate option menu fields */

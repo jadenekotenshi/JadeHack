@@ -901,6 +901,7 @@ dospinweb()
 		case ROCKTRAP:
 		case FIRE_TRAP:
 		case ICE_TRAP:
+		case ACID_TRAP:
 		case LANDMINE:
 		case SLP_GAS_TRAP:
 		case RUST_TRAP:

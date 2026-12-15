@@ -15,6 +15,7 @@ STATIC_DCL void FDECL(at_your_feet, (const char *));
 STATIC_DCL void NDECL(gcrownu);
 #endif	/*ELBERETH*/
 STATIC_DCL void FDECL(pleased,(ALIGNTYP_P));
+STATIC_DCL void NDECL(divine_lightning);
 STATIC_DCL void FDECL(godvoice,(ALIGNTYP_P,const char*));
 STATIC_DCL void FDECL(god_zaps_you,(ALIGNTYP_P));
 STATIC_DCL void FDECL(fry_by_god,(ALIGNTYP_P));
@@ -324,6 +325,10 @@ register int trouble;
 	    case TROUBLE_SICK:
 		    You_feel("better.");
 		    make_sick(0L, (char *) 0, FALSE, SICK_ALL);
+		    /* a grace period, so the cure is not undone at once */
+		    incr_itimeout(&HSick_resistance, rn1(100, 150));
+		    You_feel("%s protected against illness for a while.",
+			     Hallucination ? "cosmically" : "divinely");
 		    break;
 	    case TROUBLE_HIT:
 		    /* "fix all troubles" will keep trying if hero has
@@ -730,6 +735,7 @@ int otyp, anum;
     }
     if (gift && gift->oartifact == anum) {
 	u.ugifts++;
+	gift->bknown = TRUE;
 	discover_artifact(anum);
 	return gift;
     }
@@ -883,6 +889,7 @@ gcrownu()
 	    obj = oname(obj, artiname(ART_VORPAL_BLADE));
 	    obj->oeroded = 0;
 	    obj->spe = 1;
+	    obj->bknown = TRUE;
 	    at_your_feet("A sword");
 	    dropy(obj);
 	    u.ugifts++;
@@ -915,6 +922,7 @@ gcrownu()
 	    at_your_feet(An(swordbuf));
 	    obj->oeroded = 0;
 	    obj->spe = 1;
+	    obj->bknown = TRUE;
 	    dropy(obj);
 	    u.ugifts++;
 	}
@@ -956,6 +964,44 @@ stress_crown()
 }
 #endif
 
+/*
+ * Answering a prayer made with hostile monsters crowding in on the hero, the
+ * god may strike them all with lightning.  It only happens when a good few of
+ * them are right at hand and few are a middling distance away, so it is a
+ * rescue and not a mass-murder tool.  Pets and peacefuls are spared, shock
+ * resistant monsters shrug it off, and the hero is credited with nothing:
+ * no experience, and no alignment or luck penalty for the kills.
+ */
+STATIC_OVL void
+divine_lightning()
+{
+	struct monst *mtmp, *mtmp2;
+	int near = 0, mid = 0, d;
+
+	for (mtmp = fmon; mtmp; mtmp = mtmp->nmon) {
+	    if (DEADMONSTER(mtmp) || mtmp->mtame || mtmp->mpeaceful) continue;
+	    if (!canspotmon(mtmp) && !cansee(mtmp->mx, mtmp->my)) continue;
+	    d = distu(mtmp->mx, mtmp->my);
+	    if (d <= 8) near++;
+	    else if (d <= 64) mid++;
+	}
+	if (near < 2 || mid > near / 2) return;
+
+	pline("%s", Hallucination ? "Zeus is not amused!" :
+		    "A column of lightning descends upon your enemies!");
+	for (mtmp = fmon; mtmp; mtmp = mtmp2) {
+	    mtmp2 = mtmp->nmon;
+	    if (DEADMONSTER(mtmp) || mtmp->mtame || mtmp->mpeaceful) continue;
+	    if (distu(mtmp->mx, mtmp->my) > 8) continue;
+	    if (resists_elec(mtmp)) {
+		if (canseemon(mtmp)) pline("%s is unharmed.", Monnam(mtmp));
+		continue;
+	    }
+	    if (canseemon(mtmp)) shieldeff(mtmp->mx, mtmp->my);
+	    monkilled(mtmp, "divine lightning", AD_ELEC);
+	}
+}
+
 STATIC_OVL void
 pleased(g_align)
 	aligntyp g_align;
@@ -976,6 +1022,10 @@ pleased(g_align)
 		major_sin();
 		return;
 	} else if (u.ualign.record < 2 && trouble <= 0) adjalign(1);
+
+	/* surrounded by enemies, your god may simply smite them */
+	if (u.ualign.record >= STRIDENT && p_type >= 2 && !rn2(3))
+	    divine_lightning();
 
 	/* depending on your luck & align level, the god you prayed to will:
 	   - fix your worst problem if it's major.
@@ -1802,6 +1852,7 @@ dosacrifice()
 					otmp = mksobj(typ, FALSE, FALSE);
 					if (otmp) {
 						bless(otmp);
+						otmp->bknown = TRUE;	/* a gift is known to be blessed */
 						otmp->spe = rn2(3)+3; /* +3 to +5 */
 						if (u_gname() && strcmp(u_gname(), "Loki")) { /* Trickster */
 						    set_erodeproof(otmp);
@@ -1822,8 +1873,30 @@ dosacrifice()
 				 }
 			 }
 		 } else if (u.uluck >= 0 && !rn2(10 + (2 * nartifacts))) {
+			/* a Wizard with no Magic Missile in the spellbook (not
+			   even a forgotten one) is first given that, and only
+			   then Magicbane */
+			if (Role_if(PM_WIZARD) && u.ugifts == 0) {
+			    int sp;
+			    for (sp = 0; sp < MAXSPELL; sp++)
+				if (spl_book[sp].sp_id == SPE_MAGIC_MISSILE) break;
+			    if (sp == MAXSPELL) {
+				otmp = mksobj(SPE_MAGIC_MISSILE, TRUE, FALSE);
+				bless(otmp);
+				otmp->bknown = TRUE;
+				dropy(otmp);
+				at_your_feet("A spellbook");
+				godvoice(u.ualign.type, "Use my gift wisely!");
+				u.ugifts++;
+				u.ublesscnt = rnz(300 + (50 * nartifacts));
+				exercise(A_WIS, TRUE);
+				makeknown(SPE_MAGIC_MISSILE);
+				return(1);
+			    }
+			}
 			otmp = mk_artifact((struct obj *)0, a_align(u.ux,u.uy));
 			if (otmp) {
+				otmp->bknown = TRUE;	/* a gift is known to be blessed */
 				if (otmp->spe < 0) otmp->spe = 0;
 				if (otmp->cursed) uncurse(otmp);
 				set_erodeproof(otmp);

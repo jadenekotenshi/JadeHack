@@ -159,7 +159,7 @@ struct monst *mon;
 /*	Put weapon vs. monster type "to hit" bonuses in below:	*/
 
 	/* Blessed weapons used against undead or demons */
-	if (Is_weapon && (otmp->blessed || heartseeker_shot(otmp)) &&
+	if (Is_weapon && ((otmp->blessed && !ammo_clash(otmp)) || heartseeker_shot(otmp)) &&
 	   (is_demon(ptr) || is_undead(ptr))) tmp += 2;
 
 	if (is_spear(otmp) &&
@@ -222,6 +222,20 @@ struct obj *otmp;
 			 otmp->was_thrown && is_ammo(otmp) &&
 			 uwep && uwep->oartifact == ART_HEARTSEEKER &&
 			 ammo_and_launcher(otmp, uwep));
+}
+
+/* is this ammunition, fired from a launcher whose beatitude is the opposite
+   of its own (a blessed arrow from a cursed bow or the other way around)?
+   Such a shot is treated as uncursed: it neither misfires nor smites */
+boolean
+ammo_clash(otmp)
+struct obj *otmp;
+{
+	return (boolean)(otmp && otmp->oclass == WEAPON_CLASS &&
+			 otmp->was_thrown && is_ammo(otmp) &&
+			 uwep && ammo_and_launcher(otmp, uwep) &&
+			 ((otmp->cursed && uwep->blessed) ||
+			  (otmp->blessed && uwep->cursed)));
 }
 
 /* a critical hit takes the maximum of each weapon damage die instead of
@@ -389,7 +403,7 @@ struct monst *mon;
 		otmp->oclass == BALL_CLASS || otmp->oclass == CHAIN_CLASS) {
 	    int bonus = 0;
 
-	    if ((otmp->blessed || heartseeker_shot(otmp)) && hates_blessed(ptr))
+	    if (((otmp->blessed && !ammo_clash(otmp)) || heartseeker_shot(otmp)) && hates_blessed(ptr))
 		bonus += rnd(4);
 	    /* a blessed Lancea Longini is extra hard on demons and imps */
 	    if (otmp->oartifact == ART_LANCEA_LONGINI && otmp->blessed &&

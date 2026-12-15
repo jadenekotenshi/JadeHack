@@ -505,6 +505,10 @@ Gloves_on()
 		case GLOVES_OF_EXPERTISE:
 			/* it raises your weapon skills at once: you notice */
 			makeknown(uarmg->otyp);
+			if (uwep && (uwep->oclass == WEAPON_CLASS || is_weptool(uwep)))
+			    You("hold %s more confidently.", yname(uwep));
+			else
+			    You("feel more confident in handling weapons.");
 			break;
 		case GAUNTLETS_OF_FORTUNE:
 			set_moreluck();
@@ -2263,8 +2267,9 @@ glibr()
 		}
 	}
 
+	/* (an aklys is tethered to your arm, and does not slip away) */
 	otmp = uswapwep;
-	if (u.twoweap && otmp) {
+	if (u.twoweap && otmp && otmp->otyp != AKLYS) {
 		otherwep = is_sword(otmp) ? c_sword :
 		    makesingular(oclass_names[(int)otmp->oclass]);
 		Your("%s %sslips from your %s.",
@@ -2277,7 +2282,7 @@ glibr()
 			dropx(otmp);
 	}
 	otmp = uwep;
-	if (otmp && !welded(otmp)) {
+	if (otmp && !welded(otmp) && otmp->otyp != AKLYS) {
 		const char *thiswep;
 
 		/* nice wording if both weapons are the same type */

@@ -188,6 +188,7 @@ enum {
     S_falling_rocks_trap,
     S_magic_beam_trap,
     S_ice_trap,
+    S_acid_trap,
 
 /* end traps, begin special effects */
 

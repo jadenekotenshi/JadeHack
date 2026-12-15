@@ -1371,6 +1371,10 @@ struct obj *obj;
 		nomul(-rnd(10), "unconscious from rotten food");
 		nomovemsg = "You are conscious again.";
 		afternmv = Hear_again;
+		/* out cold on a staircase down: you fall down it, and know
+		   nothing about it until you come to */
+		if (tumble_downstairs())
+		    nomovemsg = "You find yourself at the bottom of the stairs.";
 		return(1);
 	}
 	return(0);
@@ -2471,7 +2475,8 @@ gethungry()	/* as time goes by - called by moveloop() and domove() */
 
 	if (moves % 2) {	/* odd turns */
 	    /* Regeneration uses up food, unless due to an artifact */
-	    if (HRegeneration || ((ERegeneration & (~W_ART)) &&
+	    /* (a ring of regeneration is powered by Pw instead: see allmain.c) */
+	    if (HRegeneration || ((ERegeneration & (~(W_ART|W_RING))) &&
 				(ERegeneration != W_WEP || !uwep->oartifact)))
 			u.uhunger--;
 	    /* so do rings of celerity and of energy (one point each, however

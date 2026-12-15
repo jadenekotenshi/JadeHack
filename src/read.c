@@ -142,8 +142,8 @@ doread()
 		return 0;
 	    }
 	    /* can't read a shirt worn under a suit; under a cloak is OK
-	       (NetHack 3.6.0 fix) */
-	    if (uarm && scroll == uarmu) {
+	       (NetHack 3.6.0 fix); a suit of crystal can be seen through */
+	    if (uarm && scroll == uarmu && uarm->otyp != CRYSTAL_CUIRASS) {
 		char sbuf[BUFSZ];
 
 		pline("%s shirt is obscured by %s %s.",
@@ -2277,6 +2277,7 @@ do_class_genocide()
 					killed++;
 					mvitals[i].mvflags |= (G_GENOD|G_NOCORPSE);
 					reset_rndmonst(i);
+					u.uconduct.killer++;	/* wiping out a species is killing */
 					kill_genocided_monsters();
 					update_inventory();		/* eggs & tins */
 					pline("Wiped out all %s.", nam);
@@ -2483,6 +2484,7 @@ int how;
 		rehumanize();
 	    }
 	    reset_rndmonst(mndx);
+	    u.uconduct.killer++;	/* wiping out a species is killing */
 	    kill_genocided_monsters();
 	    update_inventory();	/* in case identified eggs were affected */
 	} else {

@@ -1187,6 +1187,19 @@ int dieroll;
 	/* Narya and Nenya: extra damage with any melee, thrown or fired hit */
 	tmp += lotr_ring_damage(mon);
 
+	/* Werebane, worn: double damage to lycanthropes whatever you strike
+	   with, a silver sear, and a critical hit may kill outright */
+	if (werebane_worn() && is_were(mdat) && mdat != &mons[PM_SHADE]) {
+	    tmp *= 2;
+	    silvermsg = TRUE;
+	    if (dieroll == 20 && rn2(2)) {
+		if (canspotmon(mon))
+		    You("slay %s with the power of Werebane!", mon_nam(mon));
+		tmp = 2 * mon->mhp + FATAL_DAMAGE_MODIFIER;
+		hittxt = TRUE;
+	    }
+	}
+
 	if (valid_weapon_attack) {
 	    struct obj *wep;
 
@@ -1414,6 +1427,15 @@ int dieroll;
 
 	if (needpoismsg)
 		pline_The("poison doesn't seem to affect %s.", mon_nam(mon));
+	/* a blow from a chicken, wielded, can shame a monster into running */
+	if (!destroyed && !poiskilled && !already_killed && obj && !thrown &&
+		obj == uwep && obj->otyp == CORPSE &&
+		obj->corpsenm == PM_CHICKEN && mon->mhp > 0 && !rn2(10) &&
+		!mindless(mdat) && mdat != &mons[PM_CHICKEN]) {
+	    if (canspotmon(mon))
+		pline("%s chickens out!", Monnam(mon));
+	    monflee(mon, rnd(8), TRUE, FALSE);
+	}
 	if (poiskilled) {
 		pline_The("poison was deadly...");
 		if (!already_killed) xkilled(mon, 0);
@@ -1982,6 +2004,9 @@ register struct attack *mattk;
 		    u.uconduct.unvegan++;
 		if (!vegetarian(mdef->data))
 		    violated_vegetarian();
+		/* a lizard's brain is as good a cure for stoning as the rest of it */
+		if (mdef->data == &mons[PM_LIZARD] && Stoned)
+		    fix_petrification();
 		if (mindless(mdef->data)) {
 		    pline("%s doesn't notice.", Monnam(mdef));
 		    break;
@@ -2676,6 +2701,20 @@ uchar aatyp;
 		    passive_obj(mon, (struct obj*)0, &(ptr->mattk[i]));
 	    }
 	    break;
+	  case AD_PHYS:
+	    /* the barbed devil's barbs: a creature that hits it in melee
+	       may be pierced */
+	    if (mhit && !mon->mcan && mon->data == &mons[PM_BARBED_DEVIL] &&
+		    aatyp != AT_NONE && rn2(2)) {
+		if (uarmg && aatyp == AT_WEAP && !uwep)
+		    tmp = (tmp + 1) / 2;	/* gloves blunt the barbs */
+		if (Blind || !flags.verbose)
+		    You("are pierced by barbs!");
+		else
+		    You("are pierced by %s barbs!", s_suffix(mon_nam(mon)));
+		mdamageu(mon, tmp);
+	    }
+	    break;
 	  case AD_MAGM:
 	    /* wrath of gods for attacking Oracle */
 	    if(Antimagic) {
@@ -2764,6 +2803,19 @@ uchar aatyp;
 	      case AD_STUN:		/* specifically yellow mold */
 		if(!Stunned)
 		    make_stunned((long)tmp, TRUE);
+		break;
+	      case AD_SLEE:		/* specifically orange mold */
+		if (monnear(mon, u.ux, u.uy) && multi >= 0) {
+		    if (how_resistant(SLEEP_RES) == 100) {
+			shieldeff(u.ux, u.uy);
+			monstseesu(M_SEEN_SLEEP);
+			You("yawn as drowsy spores settle on you.");
+		    } else {
+			You("are put to sleep by %s spores!",
+			    s_suffix(mon_nam(mon)));
+			fall_asleep(-resist_reduce(rnd(10), SLEEP_RES), TRUE);
+		    }
+		}
 		break;
 	      case AD_FIRE:
 				if(monnear(mon, u.ux, u.uy)) {

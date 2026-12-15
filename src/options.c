@@ -303,6 +303,10 @@ static struct Comp_Opt
 	{ "font_text", "the font to use in text windows", 40, DISP_IN_GAME },	/*WC*/
 	{ "fruit",    "the name of a fruit you enjoy eating",
 						PL_FSIZ, SET_IN_GAME },
+	{ "juicename", "the fruit your potions of fruit juice are made of (default: your fruit)",
+						PL_FSIZ, SET_IN_GAME },
+	{ "slotlocks", "inventory letters that new items avoid until nothing else is free (e.g. slotlocks:aGHsdy)",
+						53, SET_IN_GAME },
 	{ "gender",   "your starting gender (male or female)",
 						8, DISP_IN_GAME },
 	{ "horsename", "the name of your (first) horse (e.g., horsename:Silver)",
@@ -1781,6 +1785,45 @@ goodfruit:
 		 * no fruit option at all.  Also, we don't want people
 		 * setting multiple fruits in their options.)
 		 */
+		return;
+	}
+
+	if (match_optname(opts, "juicename", 5, TRUE)) {
+		op = string_for_opt(opts, negated);
+		if (negated) {
+		    if (op) {
+			bad_negation("juicename", TRUE);
+			return;
+		    }
+		    iflags.juicename[0] = '\0';
+		    return;
+		}
+		if (!op) return;
+		nmcpy(iflags.juicename, op, PL_FSIZ);
+		return;
+	}
+
+	if (match_optname(opts, "slotlocks", 5, TRUE)) {
+		char *s, *d;
+
+		op = string_for_opt(opts, negated);
+		if (negated) {
+		    if (op) {
+			bad_negation("slotlocks", TRUE);
+			return;
+		    }
+		    iflags.slotlocks[0] = '\0';
+		    return;
+		}
+		if (!op) return;
+		/* keep only inventory letters, and each of them once */
+		d = iflags.slotlocks;
+		for (s = op; *s && d < iflags.slotlocks + sizeof iflags.slotlocks - 1; s++)
+		    if (((*s >= 'a' && *s <= 'z') || (*s >= 'A' && *s <= 'Z')) &&
+			    !index(iflags.slotlocks, *s) ) {
+			*d++ = *s;
+			*d = '\0';
+		    }
 		return;
 	}
 
@@ -3568,6 +3611,10 @@ char *buf;
 	}
 	else if (!strcmp(optname, "fruit")) 
 		Sprintf(buf, "%s", pl_fruit);
+	else if (!strcmp(optname, "juicename"))
+		Sprintf(buf, "%s", iflags.juicename[0] ? iflags.juicename : pl_fruit);
+	else if (!strcmp(optname, "slotlocks"))
+		Sprintf(buf, "%s", iflags.slotlocks[0] ? iflags.slotlocks : none);
 	else if (!strcmp(optname, "gender"))
 		Sprintf(buf, "%s", rolestring(flags.initgend, genders, adj));
 	else if (!strcmp(optname, "horsename")) 

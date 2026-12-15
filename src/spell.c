@@ -272,7 +272,17 @@ struct obj *book2;
 raise_dead:
 
 	You("raised the dead!");
-	/* first maybe place a dangerous adversary */
+	/* first maybe place a dangerous adversary: now and then the dead
+	   answer with Koshchei himself, if he has not been seen yet */
+	if (!rn2(18) &&
+	    !(mvitals[PM_KOSHCHEI_THE_DEATHLESS].mvflags & (G_GENOD|G_EXTINCT)) &&
+	    mvitals[PM_KOSHCHEI_THE_DEATHLESS].born == 0 &&
+	    (mtmp = makemon(&mons[PM_KOSHCHEI_THE_DEATHLESS],
+			    u.ux, u.uy, NO_MINVENT)) != 0) {
+	    mtmp->mpeaceful = 0;
+	    set_malign(mtmp);
+	    pline("A deathless presence stirs in the dark.");
+	} else
 	if (!rn2(3) && ((mtmp = makemon(&mons[PM_MASTER_LICH],
 					u.ux, u.uy, NO_MINVENT)) != 0 ||
 			(mtmp = makemon(&mons[PM_NALFESHNEE],
@@ -918,8 +928,35 @@ struct obj *obj;
 		 obj->otyp <= STAFF_OF_ENCHANTMENT)));
 }
 
+/* the hero is wielding the very spellbook that this spell was learned from */
+STATIC_OVL boolean
+wielding_spellbook(spell)
+int spell;
+{
+	return (boolean) (uwep && uwep->oclass == SPBOOK_CLASS &&
+			  uwep->otyp == spellid(spell));
+}
+
+STATIC_DCL int FDECL(spelleffects_main, (int,BOOLEAN_P));
+
 int
 spelleffects(spell, atme)
+int spell;
+boolean atme;
+{
+	int res;
+
+	/* a wielded spellbook lets you read the spell off the page: it can be
+	   cast even if forgotten, costs a quarter less, and heals or harms a
+	   quarter more */
+	spellbook_boost = wielding_spellbook(spell) ? 25 : 0;
+	res = spelleffects_main(spell, atme);
+	spellbook_boost = 0;
+	return res;
+}
+
+STATIC_OVL int
+spelleffects_main(spell, atme)
 int spell;
 boolean atme;
 {
@@ -937,6 +974,9 @@ boolean atme;
 	 */
 	if (ringfree) {
 	    ;	/* Narya/Nenya: nothing but energy matters */
+	} else if (spellbook_boost) {
+	    if (spellknow(spell) <= 0)
+		You("read the spell from %s.", yname(uwep));
 	} else if (spellknow(spell) <= 0) {
 	    Your("knowledge of this spell is twisted.");
 	    pline("It invokes nightmarish images in your mind...");
@@ -948,6 +988,7 @@ boolean atme;
 	    Your("knowledge of this spell is growing faint.");
 	}
 	energy = (spellev(spell) * 5);    /* 5 <= energy <= 35 */
+	if (spellbook_boost) energy = max(1, (energy * 3 + 2) / 4);
 
 
 	if (u.uhunger <= 10 && spellid(spell) != SPE_OBTAIN_FOOD) {
@@ -1070,7 +1111,7 @@ boolean atme;
 				    (pseudo->otyp == SPE_ACID_BLAST) ? 17 :
 				    (pseudo->otyp == SPE_POISON_BLAST) ? 16 :
 				    pseudo->otyp - SPE_MAGIC_MISSILE + 10,
-				    max(1, u.ulevel/2 + 1 + spell_damage_bonus()), 0,
+				    max(1, book_boost(u.ulevel/2 + 1) + spell_damage_bonus()), 0,
 					(pseudo->otyp == SPE_ICE_STRIKE) ?
 						EXPL_FROSTY :
 					(pseudo->otyp == SPE_LIGHTNING_BOLT) ?
@@ -1543,7 +1584,8 @@ int spell;
 	/* (Priests are not bothered by a shield at all, nor is anyone by bracers
 	   or a crystal shield) */
 	if (wearing_shield() && !Role_if(PM_PRIEST) && uarms->otyp != CRYSTAL_SHIELD &&
-	    uarms->oartifact != ART_AEGIS && uarms->oartifact != ART_MIRRORBRIGHT)
+	    uarms->oartifact != ART_AEGIS && uarms->oartifact != ART_MIRRORBRIGHT &&
+	    !(uarmh && uarmh->oartifact == ART_MITRE_OF_HOLINESS))	/* it sanctifies the shield */
 	    splcaster += urole.spelshld;
 
 	/* Arcanos Guard makes every spell easier */
@@ -1629,6 +1671,7 @@ int spell;
 	 */
 	if (wearing_shield() && !Role_if(PM_PRIEST) && uarms->otyp != CRYSTAL_SHIELD &&
 	    uarms->oartifact != ART_AEGIS && uarms->oartifact != ART_MIRRORBRIGHT &&
+	    !(uarmh && uarmh->oartifact == ART_MITRE_OF_HOLINESS) &&
 	    !light_casting_shield(uarms) &&
 	    weight(uarms) > (int) objects[SMALL_SHIELD].oc_weight) {
 		if (spellid(spell) == urole.spelspec) {

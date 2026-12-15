@@ -896,6 +896,9 @@ int retry;
 /* on a ladder, used in goto_level */
 static NEARDATA boolean at_ladder = FALSE;
 
+/* set when the hero is to tumble down the stairs on arrival below */
+static NEARDATA boolean stair_tumble = FALSE;
+
 int
 dodown()
 {
@@ -1349,7 +1352,8 @@ boolean at_stairs, falling, portal;
 		    You("fly down along the %s.",
 			at_ladder ? "ladder" : "stairs");
 		else if (u.dz &&
-		    (near_capacity() > UNENCUMBERED || Punished || Fumbling)) {
+		    (near_capacity() > UNENCUMBERED || Punished || Fumbling ||
+		     stair_tumble)) {
 		    You("fall down the %s.", at_ladder ? "ladder" : "stairs");
 		    if (Punished) {
 			drag_down();
@@ -1660,6 +1664,28 @@ final_level()
 static char *dfr_pre_msg = 0,	/* pline() before level change */
 	    *dfr_post_msg = 0;	/* pline() after level change */
 
+/* the hero has passed out while standing on a staircase down: she falls
+   down it (at the end of this turn).  Returns whether she does. */
+boolean
+tumble_downstairs()
+{
+	d_level newlevel;
+
+	if (Levitation || Flying || u.uswallow || In_endgame(&u.uz))
+	    return FALSE;
+	if (u.ux == xdnstair && u.uy == ydnstair && levl[u.ux][u.uy].typ == STAIRS) {
+	    newlevel.dnum = u.uz.dnum;
+	    newlevel.dlevel = u.uz.dlevel + 1;
+	} else if (u.ux == sstairs.sx && u.uy == sstairs.sy && !sstairs.up &&
+		   levl[u.ux][u.uy].typ == STAIRS) {
+	    assign_level(&newlevel, &sstairs.tolev);
+	} else
+	    return FALSE;
+	stair_tumble = TRUE;
+	schedule_goto(&newlevel, TRUE, FALSE, 0, (char *) 0, (char *) 0);
+	return TRUE;
+}
+
 /* change levels at the end of this turn, after monsters finish moving */
 void
 schedule_goto(tolev, at_stairs, falling, portal_flag, pre_msg, post_msg)
@@ -1696,6 +1722,7 @@ deferred_goto()
 	    assign_level(&dest, &u.utolev);
 	    if (dfr_pre_msg) pline("%s", dfr_pre_msg);
 	    goto_level(&dest, !!(typmask&1), !!(typmask&2), !!(typmask&4));
+	    stair_tumble = FALSE;
 	    if (typmask & 0200) {	/* remove portal */
 		struct trap *t = t_at(u.ux, u.uy);
 
@@ -1799,6 +1826,9 @@ struct obj *corpse;
 		impossible("revive_corpse: lost corpse @ %d", where);
 		break;
 	}
+	/* "It's not pining, it's passed on!" */
+	if (mtmp->data == &mons[PM_PYTHON] && canseemon(mtmp))
+	    pline("%s stops pining for the fjords!", Monnam(mtmp));
 	return TRUE;
     }
     return FALSE;

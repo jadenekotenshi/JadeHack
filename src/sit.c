@@ -255,6 +255,7 @@ dosit()
 			{
 			    struct obj *iobj;
 			    boolean unid = FALSE;
+			    int idlimit = rn2(5);	/* agrees w/seffects() */
 
 			    for (iobj = invent; iobj; iobj = iobj->nobj)
 				if (not_fully_identified(iobj)) {
@@ -262,8 +263,13 @@ dosit()
 				    break;
 				}
 			    if (unid) {
-				/* rn2(5) agrees w/seffects() */
-				identify_pack(rn2(5));
+				identify_pack(idlimit);
+			    } else if (!idlimit && unid_in_containers(invent)) {
+				/* a full identify, and nothing left in the
+				   open to identify: it reaches into the
+				   containers you carry */
+				You_feel("the throne look inside your containers.");
+				identify_in_containers();
 			    } else {
 				/* nothing left to identify: the throne shows
 				   you yourself, as a wand of enlightenment */

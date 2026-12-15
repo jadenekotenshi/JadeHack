@@ -656,12 +656,15 @@ int mode;
 		You("cannot pass that way.");
 	    return FALSE;
 	}
-	if (bigmonst(youmonst.data)) {
+	/* cavemen have squeezed through more tight spots than anyone */
+	if (Role_if(PM_CAVEMAN)) {
+	    ;
+	} else if (bigmonst(youmonst.data)) {
 	    if (mode == DO_MOVE)
 		Your("body is too large to fit through.");
 	    return FALSE;
 	}
-	if (invent && (inv_weight() + weight_cap() > 600)) {
+	if (!Role_if(PM_CAVEMAN) && invent && (inv_weight() + weight_cap() > 600)) {
 	    if (mode == DO_MOVE)
 		You("are carrying too much to get through.");
 	    return FALSE;
@@ -2002,6 +2005,24 @@ register boolean newlev;
 	for (ptr = &u.uentered[0]; *ptr; ptr++) {
 	    register int roomno = *ptr - ROOMOFFSET, rt = rooms[roomno].rtype;
 
+	    /* a room with open lava in it is hot */
+	    if (rt < SHOPBASE) {
+		int lx, ly;
+		boolean hot = FALSE;
+
+		for (lx = rooms[roomno].lx; lx <= rooms[roomno].hx && !hot; lx++)
+		    for (ly = rooms[roomno].ly; ly <= rooms[roomno].hy; ly++)
+			if (isok(lx, ly) && is_lava(lx, ly) &&
+			    levl[lx][ly].roomno == roomno + ROOMOFFSET) {
+			    hot = TRUE;
+			    break;
+			}
+		if (hot) {
+		    pline("It is hot in here.");
+		    if (Hallucination) pline("...but it's a dry heat!");
+		}
+	    }
+
 	    /* Did we just enter some other special room? */
 	    /* vault.c insists that a vault remain a VAULT,
 	     * and temples should remain TEMPLEs,
@@ -2375,6 +2396,10 @@ maybe_wail()
     if (moves <= wailmsg + 50) return;
 
     wailmsg = moves;
+    if (Hallucination) {
+	You_hear("the fat lady warming up.");
+	return;
+    }
     if (Role_if(PM_WIZARD) || Race_if(PM_ELF) || Role_if(PM_VALKYRIE)) {
 	const char *who;
 	int i, powercnt;

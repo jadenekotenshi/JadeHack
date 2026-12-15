@@ -63,6 +63,7 @@ bool	lootabc	0	Use a, b, c in the loot menu
 bool	sortpack	1	Sort inventory by kind	
 enum	sortloot	none	Sort lists of objects on the floor and in containers	none=Do not sort|loot=Containers only|full=Everything
 text	packorder		Order of object kinds in the inventory	
+text	slotlocks		Inventory letters that new items avoid until nothing else is free (e.g. aGHsdy)	
 bool	showbuc	0	Show the known blessed or cursed state of objects	
 group	Pets and names			
 enum	pettype		Starting pet	=Random|cat|dog|none
@@ -73,6 +74,7 @@ text	monkeyname		Name of your monkey
 text	parrotname		Name of your parrot	
 text	familiarname		Name of your familiar	
 text	fruit		Name of your favourite fruit	
+text	juicename		Fruit your potions of fruit juice are made from (default: your fruit)	
 bool	safe_pet	1	Do not hit your pet by walking into it	
 group	Game			
 bool	checkpoint	1	Save checkpoints in case the game crashes	

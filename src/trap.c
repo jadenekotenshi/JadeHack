@@ -8,6 +8,7 @@ extern const char * const destroy_strings[];	/* from zap.c */
 
 STATIC_DCL void FDECL(dofiretrap, (struct obj *));
 STATIC_DCL void NDECL(doicetrap);
+STATIC_DCL void NDECL(doacidtrap);
 STATIC_DCL void NDECL(domagictrap);
 STATIC_DCL void FDECL(rocks_fall, (int, int));
 STATIC_DCL boolean FDECL(emergency_disrobe,(boolean *));
@@ -37,6 +38,7 @@ STATIC_VAR const char *a_your[2];
 STATIC_VAR const char *A_Your[2];
 STATIC_VAR const char tower_of_flame[];
 STATIC_VAR const char column_of_ice[];
+STATIC_VAR const char gout_of_acid[];
 STATIC_VAR const char *A_gush_of_water_hits;
 STATIC_VAR const char * const blindgas[6];
 
@@ -46,6 +48,7 @@ STATIC_VAR const char * const a_your[2] = { "a", "your" };
 STATIC_VAR const char * const A_Your[2] = { "A", "Your" };
 STATIC_VAR const char tower_of_flame[] = "tower of flame";
 STATIC_VAR const char column_of_ice[] = "column of ice";
+STATIC_VAR const char gout_of_acid[] = "gout of acid";
 STATIC_VAR const char * const A_gush_of_water_hits = "A gush of water hits";
 STATIC_VAR const char * const blindgas[6] = 
 	{"humid", "odorless", "pungent", "chilling", "acrid", "biting"};
@@ -241,6 +244,10 @@ register int x, y, typ;
 	register struct trap *ttmp;
 	register struct rm *lev;
 	register boolean oldplace;
+
+	/* below the Valley the water that rusts is acid */
+	if (typ == RUST_TRAP && Inhell) typ = ACID_TRAP;
+	else if (typ == ACID_TRAP && !Inhell) typ = RUST_TRAP;
 
 	if ((ttmp = t_at(x,y)) != 0) {
 	    if (ttmp->ttyp == MAGIC_PORTAL) return (struct trap *)0;
@@ -669,7 +676,8 @@ unsigned trflags;
 		(!rn2(5) ||
 	    ((ttype == PIT || ttype == SPIKED_PIT) && is_clinger(youmonst.data)))) {
 		You("escape %s %s.",
-		    ((ttype == ARROW_TRAP || ttype == ICE_TRAP) &&
+		    ((ttype == ARROW_TRAP || ttype == ICE_TRAP ||
+		      ttype == ACID_TRAP) &&
 		     !trap->madeby_u) ? "an" :
 			a_your[trap->madeby_u],
 		    defsyms[trap_to_defsym(ttype)].explanation);
@@ -952,6 +960,11 @@ glovecheck:		(void) rust_dmg(uarmg, "gauntlets", 1, TRUE, &youmonst);
 	    case ICE_TRAP:
 		seetrap(trap);
 		doicetrap();
+		break;
+
+	    case ACID_TRAP:
+		seetrap(trap);
+		doacidtrap();
 		break;
 
 	    case PIT:
@@ -1469,7 +1482,7 @@ struct obj *otmp;
 			steedhit = TRUE;
 			break;
 		case POLY_TRAP: 
-		    if (!resists_magm(mtmp)) {
+		    if (!resists_magm(mtmp) && !unique_mon(mtmp->data)) {
 			if (!resist(mtmp, WAND_CLASS, 0, NOTELL)) {
 			(void) newcham(mtmp, (struct permonst *)0,
 				       FALSE, FALSE);
@@ -2201,6 +2214,25 @@ glovecheck:		    target = which_armor(mtmp, W_ARMG);
 			if (see_it) seetrap(trap);
 			break;
 
+		case ACID_TRAP:
+			if (in_sight)
+			    pline("A %s sprays from the %s under %s!",
+				  gout_of_acid,
+				  surface(mtmp->mx,mtmp->my), mon_nam(mtmp));
+			else if (see_it)  /* evidently `mtmp' is invisible */
+			    You("see a %s spray from the %s!",
+				gout_of_acid, surface(mtmp->mx,mtmp->my));
+
+			if (resists_acid(mtmp)) {
+			    if (in_sight) {
+				shieldeff(mtmp->mx,mtmp->my);
+				pline("%s is uninjured.", Monnam(mtmp));
+			    }
+			} else if (thitm(0, mtmp, (struct obj *)0, d(3,6), FALSE))
+			    trapkilled = TRUE;
+			if (see_it) seetrap(trap);
+			break;
+
 		case PIT:
 		case SPIKED_PIT:
 			fallverb = "falls";
@@ -2385,7 +2417,7 @@ glovecheck:		    target = which_armor(mtmp, W_ARMG);
 			break;
 
 		case POLY_TRAP:
-		    if (resists_magm(mtmp)) {
+		    if (resists_magm(mtmp) || unique_mon(mtmp->data)) {
 				shieldeff(mtmp->mx, mtmp->my);
 		    } else if (!resist(mtmp, WAND_CLASS, 0, NOTELL)) {
 				(void) newcham(mtmp, (struct permonst *)0, FALSE, FALSE);
@@ -2850,6 +2882,30 @@ doicetrap()
 	    losehp(num, column_of_ice, KILLED_BY_AN);
 	if (rn2(3))
 	    destroy_item(POTION_CLASS, AD_COLD, num);
+}
+
+/* an acid trap (Gehennom, in place of the rust trap): a gout of acid sprays
+   from the floor, burning you badly and corroding what you wear and wield.
+   Acid resistance saves your skin but not your gear; a dwarvish cloak and
+   the like protect exactly as they do from any other acid attack. */
+STATIC_OVL void
+doacidtrap()
+{
+	int num;
+
+	pline("A %s sprays from %s!", gout_of_acid, the(surface(u.ux,u.uy)));
+	if (how_resistant(ACID_RES) == 100) {
+	    shieldeff(u.ux, u.uy);
+	    num = rn2(2);
+	} else
+	    num = resist_reduce(d(3,6), ACID_RES);
+	if (!num)
+	    You("are uninjured.");
+	else
+	    losehp(num, gout_of_acid, KILLED_BY_AN);
+	hurtarmor(AD_CORR);
+	if (rn2(2)) hurtarmor(AD_CORR);
+	if (uwep && !rn2(3)) (void) _erode_obj(uwep, AD_CORR);
 }
 
 STATIC_OVL void
@@ -4310,6 +4366,7 @@ register struct trap *ttmp;
 		     (ttmp->ttyp == LANDMINE) ||
 		     (ttmp->ttyp == FIRE_TRAP) ||
 		     (ttmp->ttyp == ICE_TRAP) ||
+		     (ttmp->ttyp == ACID_TRAP) ||
 		     (ttmp->ttyp == PIT) ||
 		     (ttmp->ttyp == SPIKED_PIT) ||
 		     (ttmp->ttyp == HOLE) ||

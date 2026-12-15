@@ -1777,8 +1777,20 @@ struct mkroom	*croom;
 	    /* KMH -- Create piles of gold properly */
 	    if (oclass == COIN_CLASS)
 		otmp = mkgold(0L, x, y);
-	    else
+	    else {
 		otmp = mkobj_at(oclass, x, y, !named);
+		/* the Castle's room of gems is stocked with gems worth
+		   having (and gray stones), never worthless glass */
+		if (oclass == GEM_CLASS && Is_stronghold(&u.uz)) {
+		    int tries = 0;
+
+		    while (otmp && objects[otmp->otyp].oc_material == GLASS &&
+			   tries++ < 200) {
+			delobj(otmp);
+			otmp = mkobj_at(oclass, x, y, !named);
+		    }
+		}
+	    }
 	}
 
 	if (sunsub) otmp = oname(otmp, artiname(ART_SUNSWORD));

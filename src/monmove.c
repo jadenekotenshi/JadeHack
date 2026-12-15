@@ -11,6 +11,7 @@ extern boolean notonhead;
 
 #ifdef OVL0
 
+STATIC_DCL void FDECL(bone_devil_summon, (struct monst *));
 STATIC_DCL int FDECL(disturb,(struct monst *));
 STATIC_DCL void FDECL(distfleeck,(struct monst *,int *,int *,int *));
 STATIC_DCL void FDECL(grue_adjust,(struct monst *));
@@ -857,6 +858,12 @@ toofar:
 		}
 	}
 
+	/* a bone devil can call up the dead, now and then */
+	if (mdat == &mons[PM_BONE_DEVIL] && !mtmp->mpeaceful && !mtmp->mcan &&
+		!mtmp->mspec_used && inrange && !scared && tmp != 3 &&
+		couldsee(mtmp->mx, mtmp->my) && !rn2(3))
+	    bone_devil_summon(mtmp);
+
 /*	Now, attack the player if possible - one attack set per monst	*/
 
 	if (!mtmp->mpeaceful || (Conflict && !resist_conflict(mtmp))) {
@@ -893,6 +900,43 @@ register struct monst *mtmp;
 		return(TRUE);
 	}
 	return(FALSE);
+}
+
+/* the bone devil's rattle of bones: skeletons rise around it.  It is
+   limited: it cannot do it again for a while, not at all if two skeletons
+   are about it already or six are on the level, and from afar (out of bolt
+   range of you, which is as far as monsters use their items) it raises
+   none or one */
+STATIC_OVL void
+bone_devil_summon(mtmp)
+struct monst *mtmp;
+{
+	struct monst *m;
+	int near = 0, total = 0, n, made = 0;
+	boolean far = (dist2(mtmp->mx, mtmp->my, u.ux, u.uy) >
+		       BOLT_LIM * BOLT_LIM);
+
+	for (m = fmon; m; m = m->nmon) {
+	    if (DEADMONSTER(m) || m->data != &mons[PM_SKELETON]) continue;
+	    total++;
+	    if (dist2(m->mx, m->my, mtmp->mx, mtmp->my) <= 36) near++;
+	}
+	if (near >= 2 || total >= 6) return;
+	mtmp->mspec_used = 10 + rn2(10);
+	n = far ? rn2(2) : 1 + rn2(2);
+	if (n > 2 - near) n = 2 - near;
+	while (n-- > 0) {
+	    coord cc;
+
+	    if (!enexto(&cc, mtmp->mx, mtmp->my, &mons[PM_SKELETON])) break;
+	    if (makemon(&mons[PM_SKELETON], cc.x, cc.y, NO_MM_FLAGS)) made++;
+	}
+	if (made && canseemon(mtmp))
+	    pline("%s rattles, and %s rise%s from the ground!",
+		  Monnam(mtmp), made == 1 ? "a skeleton" : "skeletons",
+		  made == 1 ? "s" : "");
+	else if (made && flags.verbose)
+	    You_hear("bones rattling.");
 }
 
 /* Return values:

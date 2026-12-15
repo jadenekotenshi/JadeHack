@@ -726,6 +726,92 @@ const char * const random_malediction[] = {
 	"Verily, thou shalt be one dead"
 };
 
+#ifdef XLOGFILE
+/*
+ * The Wizard remembers how you died before: the last few deaths in the
+ * extended logfile (not quits, escapes or ascensions) are his to taunt you
+ * with.  The file is read once per game, and only its tail.
+ */
+#define WIZ_DEATHS	4
+#define WIZ_TAIL	8192
+static char wiz_deaths[WIZ_DEATHS][BUFSZ];
+static int wiz_ndeaths = -1;	/* -1: not read yet */
+
+STATIC_OVL void
+read_wiz_deaths()
+{
+	FILE *f;
+	char buf[BUFSZ*2], *p, *q;
+	char all[WIZ_DEATHS * 3][BUFSZ];
+	long len;
+	int n = 0, i;
+
+	wiz_ndeaths = 0;
+	if (!(f = fopen_datafile(XLOGFILE, "r", SCOREPREFIX))) return;
+	if (fseek(f, 0L, SEEK_END) == 0 && (len = ftell(f)) > WIZ_TAIL)
+	    (void) fseek(f, len - WIZ_TAIL, SEEK_SET);
+	else
+	    (void) fseek(f, 0L, SEEK_SET);
+	while (fgets(buf, sizeof buf, f)) {
+	    if (strncmp(buf, "version=", 8)) continue;	/* (maybe a cut line) */
+	    if (!(p = strstr(buf, "\tdeath="))) continue;
+	    p += 7;
+	    if ((q = index(p, '\t')) != 0) *q = '\0';
+	    if ((q = index(p, '\n')) != 0) *q = '\0';
+	    if (!*p || !strncmp(p, "quit", 4) || !strncmp(p, "escaped", 7) ||
+		    !strncmp(p, "ascended", 8) || !strncmp(p, "defied", 6) ||
+		    !strncmp(p, "left", 4) || !strncmp(p, "(", 1))
+		continue;
+	    /* every death is kept in a ring of the last few */
+	    Strcpy(all[n % (WIZ_DEATHS * 3)], p);
+	    all[n % (WIZ_DEATHS * 3)][BUFSZ-1] = '\0';
+	    n++;
+	}
+	(void) fclose(f);
+	if (n > WIZ_DEATHS) {
+	    for (i = 0; i < WIZ_DEATHS; i++)
+		Strcpy(wiz_deaths[i], all[(n - WIZ_DEATHS + i) % (WIZ_DEATHS * 3)]);
+	    wiz_ndeaths = WIZ_DEATHS;
+	} else {
+	    for (i = 0; i < n; i++) Strcpy(wiz_deaths[i], all[i]);
+	    wiz_ndeaths = n;
+	}
+}
+
+/* a taunt that quotes one of your recent deaths, or nothing */
+STATIC_OVL boolean
+wiz_death_taunt()
+{
+	char *how, cap[BUFSZ];
+
+	if (wiz_ndeaths < 0) read_wiz_deaths();
+	if (wiz_ndeaths <= 0) return FALSE;
+	how = wiz_deaths[rn2(wiz_ndeaths)];
+	Strcpy(cap, how);
+	(void) upstart(cap);
+	switch (rn2(4)) {
+	    case 0:
+		verbalize("Dost thou remember? \"%s\"! It shall be worse this time, %s.",
+			  cap,
+			  random_insult[rn2(SIZE(random_insult))]);
+		break;
+	    case 1:
+		verbalize("I have read thy obituaries, %s: \"%s\".",
+			  random_insult[rn2(SIZE(random_insult))], how);
+		break;
+	    case 2:
+		verbalize("%s, last time. Thou art a poor student of thy own end, %s.",
+			  cap, random_insult[rn2(SIZE(random_insult))]);
+		break;
+	    default:
+		verbalize("Thou wert \"%s\" once, %s, and thou shalt be again!",
+			  how, random_insult[rn2(SIZE(random_insult))]);
+		break;
+	}
+	return TRUE;
+}
+#endif /* XLOGFILE */
+
 /* Insult or intimidate the player */
 void
 cuss(mtmp)
@@ -734,6 +820,10 @@ register struct monst	*mtmp;
 	if (mtmp->iswiz) {
 	    if (!rn2(5))  /* typical bad guy action */
 		pline("%s laughs fiendishly.", Monnam(mtmp));
+#ifdef XLOGFILE
+	    else if (!rn2(3) && wiz_death_taunt())
+		;	/* he has reminded you how you died */
+#endif
 	    else
 		if (u.uhave.amulet && !rn2(SIZE(random_insult)))
 		    verbalize("Relinquish the amulet, %s!",

@@ -194,7 +194,7 @@ struct obj *otmp;
 			shieldeff(mtmp->mx, mtmp->my);
 			break;	/* skip makeknown */
 		} else if (u.uswallow || rnd(20) < 10 + find_mac(mtmp)) {
-			dmg = d(2,12);
+			dmg = book_boost(d(2,12));
 			/* a wielded wand of striking hits harder */
 			if (otyp == WAN_STRIKING && otmp == uwep) dmg += rnd(4);
 			if(dbldam) dmg *= 2;
@@ -233,7 +233,7 @@ struct obj *otmp;
 		if (is_undead(mtmp->data)) {
 			reveal_invis = TRUE;
 			wake = TRUE;
-			dmg = rnd(8);
+			dmg = book_boost(rnd(8));
 			if(dbldam) dmg *= 2;
 			if (otyp == SPE_TURN_UNDEAD) {
 				dmg += spell_damage_bonus();
@@ -256,6 +256,11 @@ struct obj *otmp;
 		    /* magic resistance protects from polymorph traps, so make
 		       it guard against involuntary polymorph attacks too... */
 		    shieldeff(mtmp->mx, mtmp->my);
+		} else if (unique_mon(mtmp->data)) {
+		    /* a unique monster's form is not so easily rewritten */
+		    shieldeff(mtmp->mx, mtmp->my);
+		    if (canseemon(mtmp))
+			pline("%s resists the change.", Monnam(mtmp));
 		} else if (!resist(mtmp, otmp->oclass, 0, NOTELL)) {
 		    /* a skilled polymorph spell, cast with polymorph control,
 		       lets you name the new form; the odds fall off with the
@@ -378,8 +383,8 @@ struct obj *otmp;
 	    if (mtmp->data != &mons[PM_PESTILENCE]) {
 		int oldhp = mtmp->mhp;
 		wake = FALSE;		/* wakeup() makes the target angry */
-		mtmp->mhp += d(6, otyp == SPE_SUPERIOR_HEALING ? 12 :
-			       otyp == SPE_EXTRA_HEALING ? 8 : 4);
+		mtmp->mhp += book_boost(d(6, otyp == SPE_SUPERIOR_HEALING ? 12 :
+				       otyp == SPE_EXTRA_HEALING ? 8 : 4));
 		if (mtmp->mhp > mtmp->mhpmax)
 		    mtmp->mhp = mtmp->mhpmax;
 		/* healing a pet is a kind of training: any HP actually
@@ -444,7 +449,7 @@ struct obj *otmp;
 		    wake = FALSE;
 		break;
 	case SPE_DRAIN_LIFE:
-		dmg = rnd(8);
+		dmg = book_boost(rnd(8));
 		if(dbldam) dmg *= 2;
 		if (otyp == SPE_DRAIN_LIFE) {
 			dmg += spell_damage_bonus();
@@ -467,7 +472,7 @@ struct obj *otmp;
 		break;
 	case SPE_HOLY_SMITE:
 		reveal_invis = TRUE;
-		dmg = d(6,12) + spell_damage_bonus();
+		dmg = book_boost(d(6,12)) + spell_damage_bonus();
 		if (dbldam) dmg *= 2;
 		if (dmg < 1) dmg = 1;
 		if (canseemon(mtmp))
@@ -499,7 +504,7 @@ struct obj *otmp;
 			pline("%s is deaf to your insults.", Monnam(mtmp));
 		    break;
 		}
-		dmg = d(2,12) + spell_damage_bonus();
+		dmg = book_boost(d(2,12)) + spell_damage_bonus();
 		if (dmg < 1) dmg = 1;
 		if (canseemon(mtmp))
 		    pline("%s reels from your cutting remarks!", Monnam(mtmp));
@@ -527,7 +532,7 @@ struct obj *otmp;
 		    }
 		}
 		/* it resists (or cannot be charmed), so its mind burns instead */
-		dmg = d(6,10) + spell_damage_bonus();
+		dmg = book_boost(d(6,10)) + spell_damage_bonus();
 		if (dbldam) dmg *= 2;
 		if (dmg < 1) dmg = 1;
 		if (canseemon(mtmp))
@@ -553,7 +558,7 @@ struct obj *otmp;
 		reveal_invis = TRUE;
 		if (is_undead(mtmp->data)) {
 		    if (powerful_undead(mtmp->data)) {
-			dmg = d(6,12) + spell_damage_bonus();
+			dmg = book_boost(d(6,12)) + spell_damage_bonus();
 			if (dbldam) dmg *= 2;
 			if (dmg < 1) dmg = 1;
 			if (canseemon(mtmp))
@@ -565,7 +570,7 @@ struct obj *otmp;
 			break;
 		    }
 		} else {
-		    dmg = d(4,8) + spell_damage_bonus();
+		    dmg = book_boost(d(4,8)) + spell_damage_bonus();
 		    if (dbldam) dmg *= 2;
 		    if (dmg < 1) dmg = 1;
 		    if (canseemon(mtmp))
@@ -640,8 +645,10 @@ struct monst *mtmp;
 #else
 	if (mtmp->minvent) {
 #endif
-	    for (otmp = mtmp->minvent; otmp; otmp = otmp->nobj)
+	    for (otmp = mtmp->minvent; otmp; otmp = otmp->nobj) {
 		otmp->dknown = 1;	/* treat as "seen" */
+		if (otmp->otyp == TIN) otmp->known = 1;
+	    }
 	    (void) display_minventory(mtmp, MINV_ALL, (char *)0);
 	} else {
 	    pline("%s is not carrying anything.", noit_Monnam(mtmp));
@@ -1864,14 +1871,21 @@ struct obj *obj, *otmp;
 		res = !obj->dknown;
 		/* target object has now been "seen (up close)" */
 		obj->dknown = 1;
+		/* ...and a tin is seen right through: what is in it is known */
+		if (obj->otyp == TIN) {
+		    if (!obj->known) res = 1;
+		    obj->known = 1;
+		}
 		if (Is_container(obj) || obj->otyp == STATUE) {
 		    if (!obj->cobj) {
 				pline("%s empty.", Tobjnam(obj, "are"));
 			 } else {
 			struct obj *o;
 			/* view contents (not recursively) */
-			for (o = obj->cobj; o; o = o->nobj)
+			for (o = obj->cobj; o; o = o->nobj) {
 			    o->dknown = 1;	/* "seen", even if blind */
+			    if (o->otyp == TIN) o->known = 1;
+			}
 			(void) display_cinventory(obj);
 		    }
 		    res = 1;
@@ -2477,8 +2491,8 @@ boolean ordinary;
 		case SPE_HEALING:
 		case SPE_EXTRA_HEALING:
 	case SPE_SUPERIOR_HEALING:
-		    healup(d(6, obj->otyp == SPE_SUPERIOR_HEALING ? 12 :
-			       obj->otyp == SPE_EXTRA_HEALING ? 8 : 4),
+		    healup(book_boost(d(6, obj->otyp == SPE_SUPERIOR_HEALING ? 12 :
+				       obj->otyp == SPE_EXTRA_HEALING ? 8 : 4)),
 			   0, FALSE, (obj->otyp == SPE_EXTRA_HEALING ||
 				      obj->otyp == SPE_SUPERIOR_HEALING));
 		    You_feel("%sbetter.",
@@ -2518,8 +2532,10 @@ boolean ordinary;
 		case SPE_WIZARD_LOCK:
 		    break;
 		case WAN_PROBING:
-		    for (obj = invent; obj; obj = obj->nobj)
+		    for (obj = invent; obj; obj = obj->nobj) {
 			obj->dknown = 1;
+			if (obj->otyp == TIN) obj->known = 1;
+		    }
 		    /* note: `obj' reused; doesn't point at wand anymore */
 		    makeknown(WAN_PROBING);
 		    ustatusline();
@@ -2994,13 +3010,13 @@ register struct	obj	*obj;
 			buzz(AD_MAGM + 9, 2, u.ux, u.uy, u.dx, u.dy);
 			ray_sides = 6;
 		 } else if (otyp >= SPE_FLAME && otyp <= SPE_FINGER_OF_DEATH) {
-			buzz(otyp - SPE_MAGIC_MISSILE + 10, u.ulevel / 2 + 1, u.ux, u.uy, u.dx, u.dy);
+			buzz(otyp - SPE_MAGIC_MISSILE + 10, book_boost(u.ulevel / 2 + 1), u.ux, u.uy, u.dx, u.dy);
 		 } else if (otyp == SPE_LIGHTNING_BOLT) {
-			buzz(ZT_SPELL(ZT_LIGHTNING), u.ulevel / 2 + 1, u.ux, u.uy, u.dx, u.dy);
+			buzz(ZT_SPELL(ZT_LIGHTNING), book_boost(u.ulevel / 2 + 1), u.ux, u.uy, u.dx, u.dy);
 		 } else if (otyp == SPE_POISON_BLAST) {
-			buzz(ZT_SPELL(ZT_POISON_GAS), u.ulevel / 2 + 1, u.ux, u.uy, u.dx, u.dy);
+			buzz(ZT_SPELL(ZT_POISON_GAS), book_boost(u.ulevel / 2 + 1), u.ux, u.uy, u.dx, u.dy);
 		 } else if (otyp == SPE_ACID_BLAST) {
-			buzz(ZT_SPELL(ZT_ACID), u.ulevel / 2 + 1, u.ux, u.uy, u.dx, u.dy);
+			buzz(ZT_SPELL(ZT_ACID), book_boost(u.ulevel / 2 + 1), u.ux, u.uy, u.dx, u.dy);
 		 } else if (otyp == WAN_ACID) {
 			/* a wand you hold in your hand is handled with more
 			   authority: one more die of damage */
@@ -3023,6 +3039,19 @@ register struct	obj	*obj;
 }
 #endif /*OVLB*/
 #ifdef OVL0
+
+/*
+ * While casting from a wielded spellbook the damage or healing of a spell
+ * is a quarter more: spelleffects() sets the percentage.
+ */
+int spellbook_boost = 0;
+
+int
+book_boost(n)
+int n;
+{
+    return spellbook_boost ? (n * (100 + spellbook_boost) + 50) / 100 : n;
+}
 
 /*
  * Generate the to damage bonus for a spell. Based on the hero's intelligence

@@ -133,6 +133,14 @@ struct monst *mon;
 	return 0;
 }
 
+/* is Werebane (the ring) being worn? */
+boolean
+werebane_worn()
+{
+	return (boolean)((uleft && uleft->oartifact == ART_WEREBANE) ||
+			 (uright && uright->oartifact == ART_WEREBANE));
+}
+
 /* is Vilya being worn? */
 boolean
 vilya_worn()

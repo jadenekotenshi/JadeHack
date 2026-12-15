@@ -516,9 +516,25 @@ struct monst *mtmp;
 
     if (!otmp) {
 	/* If we get here, real and fake have been set up. */
-	for(otmp = invent; otmp; otmp = otmp->nobj)
-	    if(otmp->otyp == real || (otmp->otyp == fake && !mtmp->iswiz))
-		break;
+	boolean fooled = FALSE;
+
+	/* the Wizard goes for the Amulet that is worn: if that is a fake
+	   (and the real one is not worn), he can be fooled, once */
+	if (mtmp->iswiz && real == AMULET_OF_YENDOR && !u.uevent.wizfooled &&
+		uamul && uamul->otyp == FAKE_AMULET_OF_YENDOR) {
+	    otmp = uamul;
+	    fooled = TRUE;
+	    u.uevent.wizfooled = 1;
+	}
+	if (!otmp)
+	    for(otmp = invent; otmp; otmp = otmp->nobj)
+		if(otmp->otyp == real || (otmp->otyp == fake && !mtmp->iswiz))
+		    break;
+	if (fooled) {
+	    verbalize("At last, the Amulet is mine!");
+	    pline("It is not the real Amulet, and %s will find that out soon enough.",
+		  mon_nam(mtmp));
+	}
     }
 
     if (otmp) { /* we have something to snatch */

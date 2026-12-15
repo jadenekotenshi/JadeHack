@@ -1376,6 +1376,8 @@ impossible("A monster looked at a very strange trap of type %d.", ttmp->ttyp);
 				    !resists_fire(mon))
 				&& (ttmp->ttyp != ICE_TRAP ||
 				    !resists_cold(mon))
+				&& (ttmp->ttyp != ACID_TRAP ||
+				    !resists_acid(mon))
 				&& (ttmp->ttyp != SQKY_BOARD || !is_flyer(mdat) || !is_flying(mon))
 				&& (ttmp->ttyp != WEB || (!amorphous(mdat) &&
 				    !webmaker(mdat)))
@@ -2172,6 +2174,18 @@ xkilled(mtmp, dest)
 							) {
 			int typ;
 
+			/* on the level of the vibrating square a death drop is
+			   now and then a few candles, so that the Candelabrum
+			   cannot be kept from you by the last of them burning
+			   out */
+			if (Invocation_lev(&u.uz) && !rn2(33)) {
+			    otmp = mksobj_at(rn2(2) ? WAX_CANDLE : TALLOW_CANDLE,
+					     x, y, TRUE, FALSE);
+			    otmp->quan = rnd(3);
+			    otmp->owt = weight(otmp);
+			    redisp = TRUE;
+			    goto candles_dropped;
+			}
 			otmp = mkobj_at(RANDOM_CLASS, x, y, TRUE);
 			/* Don't create large objects from small monsters */
 			typ = otmp->otyp;
@@ -2185,6 +2199,7 @@ xkilled(mtmp, dest)
 			    delobj(otmp);
 			} else redisp = TRUE;
 		}
+candles_dropped:
 		/* Whether or not it always makes a corpse is, in theory,
 		 * different from whether or not the corpse is "special";
 		 * if we want both, we have to specify it explicitly.

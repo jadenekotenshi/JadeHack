@@ -148,7 +148,11 @@ A("Demonbane",			SILVER_MACE,
 	(SPFX_WARN|SPFX_RESTR|SPFX_DCLAS), 0, S_DEMON,
 	PHYS(5,4),	SPDF_NONE,	NO_CARY,	0, A_LAWFUL, PM_PRIEST, NON_PM, 2500L ),
 
-A("Werebane",			SILVER_SABER,
+/* Werebane is a ring of protection from shape changers now: worn, it warns
+   of lycanthropes and gives double damage (with any weapon), a silver
+   sear and, on a critical hit, a fair chance of killing them outright
+   (see werebane_worn() and hmon_hitmon()) */
+A("Werebane",			RIN_PROTECTION_FROM_SHAPE_CHAN,
 	(SPFX_WARN|SPFX_RESTR|SPFX_DCLAS|SPFX_POLYC), 0, S_WERE,
 	PHYS(5,4),	SPDF_WERE,	NO_CARY,	0, A_NONE, NON_PM, NON_PM, 1500L ),
 

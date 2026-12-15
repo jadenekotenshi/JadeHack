@@ -428,17 +428,17 @@ HELM("helm of clarity", "tinfoil hat",
 	ARMOR(name,(char *)0,1,mgc,1,power,0,5,40,cost,ac,0,ARM_SUIT,DRAGON_HIDE,color)
 /* 3.4.1: dragon scale mail reclassified as "magic" since magic is
    needed to create them */
-DRGN_ARMR("gray dragon scale mail",   1, ANTIMAGIC,  1200, 3, CLR_GRAY),
-DRGN_ARMR("silver dragon scale mail", 1, REFLECTING, 1200, 3, DRAGON_SILVER),
+DRGN_ARMR("gray dragon scale mail",   1, ANTIMAGIC,  1200, 4, CLR_GRAY),
+DRGN_ARMR("silver dragon scale mail", 1, REFLECTING, 1200, 4, DRAGON_SILVER),
 #if 0	/* DEFERRED */
 DRGN_ARMR("shimmering dragon scale mail", 1, DISPLACED, 1200, 3, CLR_CYAN),
 #endif
-DRGN_ARMR("red dragon scale mail",    1, FIRE_RES,    900, 3, CLR_RED),
-DRGN_ARMR("white dragon scale mail",  1, COLD_RES,    900, 3, CLR_WHITE),
-DRGN_ARMR("orange dragon scale mail", 1, SLEEP_RES,   900, 3, CLR_ORANGE),
+DRGN_ARMR("red dragon scale mail",    1, FIRE_RES,    900, 2, CLR_RED),
+DRGN_ARMR("white dragon scale mail",  1, COLD_RES,    900, 2, CLR_WHITE),
+DRGN_ARMR("orange dragon scale mail", 1, SLEEP_RES,   900, 1, CLR_ORANGE),
 DRGN_ARMR("black dragon scale mail",  1, DISINT_RES, 1200, 3, CLR_BLACK),
-DRGN_ARMR("blue dragon scale mail",   1, SHOCK_RES,   900, 3, CLR_BLUE),
-DRGN_ARMR("green dragon scale mail",  1, POISON_RES,  900, 3, CLR_GREEN),
+DRGN_ARMR("blue dragon scale mail",   1, SHOCK_RES,   900, 2, CLR_BLUE),
+DRGN_ARMR("green dragon scale mail",  1, POISON_RES,  900, 1, CLR_GREEN),
 DRGN_ARMR("gold dragon scale mail",   1, HALLUC_RES,  900, 3, HI_GOLD),	/* NetHack 5.0: hallucination resistance */
 DRGN_ARMR("yellow dragon scale mail", 1, ACID_RES,    900, 3, CLR_YELLOW),
 /* gem dragons: properties not otherwise available from dragon scales */
@@ -774,10 +774,10 @@ AMULET("amulet of guarding",		 "perforated",		PROTECTION,	 95),
 AMULET("amulet of wound closure",	 "crescent",		REGENERATION,	 90),
 OBJECT(OBJ("cheap plastic imitation of the Amulet of Yendor",
 	"Amulet of Yendor"), BITS(0,0,1,0,0,0,0,0,0,0,0,0,PLASTIC), 0,
-	AMULET_CLASS, 0, 0, 20,    0, 0, 0, 0, 0,  1, HI_METAL),
+	AMULET_CLASS, 0, 0, 20,    0, 0, 0, 0, 0,  1, CLR_BRIGHT_MAGENTA),
 OBJECT(OBJ("Amulet of Yendor",	/* note: description == name */
 	"Amulet of Yendor"), BITS(0,0,1,0,1,0,1,1,0,0,0,0,MITHRIL), 0,
-	AMULET_CLASS, 0, 0, 20, 30000, 0, 0, 0, 0, 20, HI_METAL),
+	AMULET_CLASS, 0, 0, 20, 30000, 0, 0, 0, 0, 20, CLR_BRIGHT_MAGENTA),
 #undef AMULET
 
 /* tools ... */

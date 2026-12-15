@@ -225,12 +225,13 @@ fruitname(juice)
 boolean juice;	/* whether or not to append " juice" to the name */
 {
     char *buf = nextobuf();
-    const char *fruit_nam = strstri(pl_fruit, " of ");
+    const char *src = (juice && iflags.juicename[0]) ? iflags.juicename : pl_fruit;
+    const char *fruit_nam = strstri(src, " of ");
 
     if (fruit_nam)
 	fruit_nam += 4;		/* skip past " of " */
     else
-	fruit_nam = pl_fruit;	/* use it as is */
+	fruit_nam = src;	/* use it as is */
 
     Sprintf(buf, "%s%s", makesingular(fruit_nam), juice ? " juice" : "");
     return buf;

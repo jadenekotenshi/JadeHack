@@ -77,6 +77,37 @@ register struct obj *otmp;
 	if((i = otmp->invlet) &&
 	    (('a' <= i && i <= 'z') || ('A' <= i && i <= 'Z')))
 		return;
+	/* letters named in the slotlocks option are the last to be used */
+	if (iflags.slotlocks[0]) {
+		boolean locked[52];
+		const char *c;
+		int found = -1;
+
+		for (i = 0; i < 52; i++) locked[i] = FALSE;
+		for (c = iflags.slotlocks; *c; c++)
+		    if (*c >= 'a' && *c <= 'z') locked[*c - 'a'] = TRUE;
+		    else if (*c >= 'A' && *c <= 'Z') locked[*c - 'A' + 26] = TRUE;
+		for (i = lastinvnr+1; i != lastinvnr; i++) {
+		    if (i == 52) { i = -1; continue; }
+		    if (!inuse[i] && !locked[i]) { found = i; break; }
+		}
+		if (found < 0 && !inuse[lastinvnr] && !locked[lastinvnr])
+		    found = lastinvnr;
+		if (found < 0) {
+		    /* only locked slots are left: the first free one, in the
+		       order the option lists them */
+		    for (c = iflags.slotlocks; *c; c++) {
+			i = (*c >= 'a' && *c <= 'z') ? *c - 'a' : *c - 'A' + 26;
+			if (!inuse[i]) { found = i; break; }
+		    }
+		}
+		if (found >= 0) {
+		    otmp->invlet = (found < 26) ? ('a'+found) : ('A'+found-26);
+		    lastinvnr = found;
+		} else
+		    otmp->invlet = NOINVSYM;
+		return;
+	}
 	for(i = lastinvnr+1; i != lastinvnr; i++) {
 		if(i == 52) { i = -1; continue; }
 		if(!inuse[i]) break;
@@ -1705,18 +1736,26 @@ lore_tick()
 	wait = (uses < LORE_MAXUSES) ? lore_cooldown() : 0;
 	if (Role_if(PM_WITCH))
 	    pline("Your power to lift a hex returns.");
+	else if (Role_if(PM_ARCHEOLOGIST))
+	    pline("Your eye for old craftsmanship sharpens again.");
 	else
 	    pline("A half-forgotten tale comes back to you.");
     }
     u.ulore = LORE_PACK(uses, wait);
 }
 
-/* is there anything #lore could still tell you about this object? */
+/* is there anything #lore could still tell you about this object?  (An
+   Archeologist's lesser lore tells only the enchantment of a weapon, a
+   weapon-tool or armor, as an expert on old craftsmanship might.) */
 STATIC_OVL boolean
 lore_can_teach(obj)
 struct obj *obj;
 {
     if (obj->oclass == COIN_CLASS) return FALSE;
+    if (Role_if(PM_ARCHEOLOGIST))
+	return (boolean) ((obj->oclass == WEAPON_CLASS ||
+			   obj->oclass == ARMOR_CLASS || is_weptool(obj)) &&
+			  !obj->known);
     if (!obj->dknown || !obj->bknown) return TRUE;
     if (!objects[obj->otyp].oc_name_known && OBJ_DESCR(objects[obj->otyp]))
 	return TRUE;
@@ -1733,7 +1772,7 @@ dolore()
     menu_item *pick_list = (menu_item *) 0;
     int n, uses = LORE_USES(u.ulore);
 
-    if (!Role_if(PM_BARD)) {
+    if (!Role_if(PM_BARD) && !Role_if(PM_ARCHEOLOGIST)) {
 	pline("You have no store of tales to draw on.");
 	return 0;
     }
@@ -1745,7 +1784,7 @@ dolore()
 	You("cannot dredge up another tale just yet.");
 	return 0;
     }
-    if (u.uen < LORE_COST) {
+    if (!Role_if(PM_ARCHEOLOGIST) && u.uen < LORE_COST) {
 	You("lack the energy to recall a tale.");
 	return 0;
     }
@@ -1753,16 +1792,31 @@ dolore()
 		      SIGNAL_NOMENU|USE_INVLET|INVORDER_SORT, &pick_list,
 		      PICK_ONE, lore_can_teach);
     if (n <= 0) {
-	if (n < 0) You("know all the tales there are about your belongings.");
+	if (n < 0) {
+	    if (Role_if(PM_ARCHEOLOGIST))
+		You("already know the enchantment of everything you carry.");
+	    else
+		You("know all the tales there are about your belongings.");
+	}
 	return 0;
     }
     obj = pick_list[0].item.a_obj;
     free((genericptr_t) pick_list);
 
-    u.uen -= LORE_COST;
+    if (!Role_if(PM_ARCHEOLOGIST)) u.uen -= LORE_COST;	/* an Archeologist's costs no Pw */
     flags.botl = 1;
     if (uses >= LORE_MAXUSES) u.ulore = LORE_PACK(uses - 1, lore_cooldown());
     else u.ulore = LORE_PACK(uses - 1, LORE_WAIT(u.ulore));
+    if (Role_if(PM_ARCHEOLOGIST)) {
+	obj->known = 1;
+	You("judge the workmanship of %s.", yname(obj));
+	if (obj->owornmask) update_inventory();
+	prinv((char *) 0, obj, 0L);
+	uses--;
+	if (uses > 0) You("could judge %d more item%s.", uses, uses == 1 ? "" : "s");
+	else You("have no more judgments in you for now.");
+	return 1;
+    }
     use_skill(P_BARDIC_LORE, 10);
 
     makeknown(obj->otyp);
@@ -1841,6 +1895,51 @@ dounhex()
     if (uses > 0) You("can lift %d more hex%s.", uses, uses == 1 ? "" : "es");
     else You("cannot lift another hex for now.");
     return 1;
+}
+
+/* anything in a container (in a container, in a container...) that is
+   carried and not fully identified? */
+boolean
+unid_in_containers(list)
+struct obj *list;
+{
+    struct obj *obj;
+
+    for (obj = list; obj; obj = obj->nobj) {
+	if (Has_contents(obj)) {
+	    struct obj *in;
+
+	    for (in = obj->cobj; in; in = in->nobj)
+		if (not_fully_identified(in) || unid_in_containers(in))
+		    return TRUE;
+	}
+    }
+    return FALSE;
+}
+
+/* fully identify everything inside the containers on list, recursively */
+STATIC_OVL void
+identify_containers(list)
+struct obj *list;
+{
+    struct obj *obj, *in;
+
+    for (obj = list; obj; obj = obj->nobj) {
+	if (!Has_contents(obj)) continue;
+	for (in = obj->cobj; in; in = in->nobj) {
+	    if (not_fully_identified(in)) fully_identify_obj(in);
+	    if (Has_contents(in)) identify_containers(in);
+	}
+    }
+}
+
+/* the throne's full identify when your pack is already known: what you
+   carry inside your containers becomes known too */
+void
+identify_in_containers()
+{
+    identify_containers(invent);
+    update_inventory();
 }
 
 /* dialog with user to identify a given number of items; 0 means all */

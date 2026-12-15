@@ -795,7 +795,7 @@ u_init_roll()
 	u.uspellprot = 0;
 	u.uacdebuff = u.uacdebufftime = 0;
 	adjabil(0,1);
-	u.ulevel = u.ulevelmax = 1;
+	u.ulevel = u.ulevelmax = u.ulevelpeak = 1;
 
 	u.u_telepathy_dist = 0;
 
@@ -843,6 +843,7 @@ u_init_roll()
 		knows_object(SACK);
 		knows_object(TOUCHSTONE);
 		skill_init(Skill_A);
+		lore_init();	/* a lesser #lore: enchantments only */
 		break;
 	case PM_BARBARIAN:
 		if (rn2(100) >= 50) {	/* see above comment */

@@ -205,6 +205,18 @@ wildmiss(mtmp, mattk)		/* monster attacked your displaced image */
 		    break;
 		}
 
+	} else if (Displaced && !compat && mtmp != u.ustuck && !mtmp->mtrapped &&
+		   !mtmp->mpeaceful && !rn2(3) &&
+		   (mtmp->mx != mtmp->mux || mtmp->my != mtmp->muy) &&
+		   isok(mtmp->mux, mtmp->muy) &&
+		   distmin(mtmp->mx, mtmp->my, mtmp->mux, mtmp->muy) == 1 &&
+		   (mtmp->mux != u.ux || mtmp->muy != u.uy) &&
+		   goodpos(mtmp->mux, mtmp->muy, mtmp, 0) &&
+		   !m_at(mtmp->mux, mtmp->muy)) {
+	    /* it misses so wildly that it stumbles into the spot where it
+	       thought you were */
+	    pline("%s misses wildly and stumbles forwards!", Monnam(mtmp));
+	    rloc_to(mtmp, mtmp->mux, mtmp->muy);
 	} else if (Displaced) {
 	    if (compat)
 		pline("%s smiles %s at your %sdisplaced image...",

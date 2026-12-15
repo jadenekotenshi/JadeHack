@@ -653,7 +653,8 @@ hurtle_step(arg, x, y)
     	if (ttmp->ttyp == MAGIC_PORTAL) {
     		dotrap(ttmp,0);
     		return FALSE;
-	} else if (ttmp->ttyp == FIRE_TRAP || ttmp->ttyp == ICE_TRAP) {
+	} else if (ttmp->ttyp == FIRE_TRAP || ttmp->ttyp == ICE_TRAP ||
+		   ttmp->ttyp == ACID_TRAP) {
     		dotrap(ttmp,0);
 	} else if ((ttmp->ttyp == PIT || ttmp->ttyp == SPIKED_PIT ||
 		    ttmp->ttyp == HOLE || ttmp->ttyp == TRAPDOOR) &&
@@ -1028,7 +1029,9 @@ boolean twoweap; /* used to restore twoweapon mode if wielded weapon returns */
 		!obj->opoisoned)
 	    obj->opoisoned = 1;
 
-	if ((obj->cursed || obj->greased) && (u.dx || u.dy) && !rn2(7)) {
+	if (((obj->cursed && !(is_ammo(obj) && uwep && uwep->blessed &&
+			       ammo_and_launcher(obj, uwep))) ||
+	     obj->greased) && (u.dx || u.dy) && !rn2(7)) {
 	    boolean slipok = TRUE;
 	    if (ammo_and_launcher(obj, uwep))
 		pline("%s!", Tobjnam(obj, "misfire"));

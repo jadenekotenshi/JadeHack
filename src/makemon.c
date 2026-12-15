@@ -1744,7 +1744,7 @@ rndmonst()
 	    /* determine the level of the weakest monster to make. */
 	    minmlev = zlevel / 6;
 	    /* determine the level of the strongest monster to make. */
-	    maxmlev = (zlevel + u.ulevel) / 2;
+	    maxmlev = (zlevel + max(u.ulevel, u.ulevelpeak)) / 2;
 #ifdef REINCARNATION
 	    upper = Is_rogue_level(&u.uz);
 #endif
@@ -1921,7 +1921,7 @@ register struct permonst *ptr;
 	if(tmp2 < 0) tmp--;		/* if mlevel > u.uz decrement tmp */
 	else tmp += (tmp2 / 5);		/* else increment 1 per five diff */
 
-	tmp2 = (u.ulevel - ptr->mlevel);	/* adjust vs. the player */
+	tmp2 = (max(u.ulevel, u.ulevelpeak) - ptr->mlevel);	/* adjust vs. the player */
 	if(tmp2 > 0) tmp += (tmp2 / 4);		/* level as well */
 
 	tmp2 = (3 * ((int) ptr->mlevel))/ 2;	/* crude upper limit */

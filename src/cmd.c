@@ -758,6 +758,7 @@ wiz_level_change()
 	    pluslvl(FALSE);
     }
     u.ulevelmax = u.ulevel;
+    if (u.ulevelpeak < u.ulevel) u.ulevelpeak = u.ulevel;
     return 0;
 }
 
@@ -1057,6 +1058,11 @@ int final;	/* 0 => still in progress; 1 => over, survived; 2 => dead */
 	if (u.uedibility) you_can("recognize detrimental food");
 	if (Role_if(PM_BARD)) {
 	    Sprintf(buf, "recall %d more tale%s", LORE_USES(u.ulore),
+		    LORE_USES(u.ulore) == 1 ? "" : "s");
+	    you_can(buf);
+	}
+	if (Role_if(PM_ARCHEOLOGIST)) {
+	    Sprintf(buf, "judge the enchantment of %d more item%s", LORE_USES(u.ulore),
 		    LORE_USES(u.ulore) == 1 ? "" : "s");
 	    you_can(buf);
 	}
@@ -2214,7 +2220,7 @@ struct ext_func_tab extcmdlist[] = {
 	{"hex", "hex a monster", dohex, FALSE},
 	{"invoke", "invoke an object's powers", doinvoke, TRUE},
 	{"jump", "jump to a location", dojump, FALSE},
-	{"lore", "recall bardic lore about an item", dolore, FALSE},
+	{"lore", "recall lore about an item", dolore, FALSE},
 	{"unhex", "lift the hex from an item", dounhex, FALSE},
 	{"loot", "loot a box on the floor", doloot, FALSE},
 	{"monster", "use a monster's special ability", domonability, TRUE},

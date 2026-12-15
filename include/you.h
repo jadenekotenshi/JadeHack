@@ -64,6 +64,9 @@ struct u_event {
 	/* true strike has been cast and the next melee hit that connects will
 	   strike a weakness for four times the damage */
 	Bitfield(truestrike,1);
+	/* the Wizard of Yendor has been fooled into stealing a fake Amulet of
+	   Yendor you wore in place of the real one (it works only once) */
+	Bitfield(wizfooled,1);
 };
 #define CAND_GUGS	(-2)	/* candelabrum_holder(): not a monster */
 
@@ -253,6 +256,10 @@ struct you {
 	int last_str_turn;	/* 0: none, 1: half turn, 2: full turn */
 				/* +: turn right, -: turn left */
 	int ulevel;		/* 1 to MAXULEV */
+	int ulevelpeak;		/* the highest experience level ever reached; used for
+				   monster difficulty, so that draining your own levels
+				   buys no easier monsters (u.ulevelmax, in contrast,
+				   is what restore ability can bring you back to) */
 	short uhpinc[MAXULEV];	/* HP gained going from level N to N+1 */
 	short ueninc[MAXULEV];	/* Pw gained going from level N to N+1 */
 	int ulevelmax;

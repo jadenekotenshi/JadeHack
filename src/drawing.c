@@ -283,6 +283,7 @@ const struct symdef defsyms[MAXPCHARS] = {
 	{'^', "falling-rocks trap", C(CLR_GRAY)},	/* trap */
 	{'^', "magic beam trap", C(CLR_YELLOW)},	/* trap */
 	{'^', "ice trap",	C(CLR_BRIGHT_CYAN)},	/* trap */
+	{'^', "acid trap",	C(CLR_BRIGHT_GREEN)},	/* trap */
 	{'|', "wall",		C(CLR_GRAY)},	/* vbeam */
 	{'-', "wall",		C(CLR_GRAY)},	/* hbeam */
 	{'\\',"wall",		C(CLR_GRAY)},	/* lslant */
@@ -403,6 +404,7 @@ static uchar ibm_graphics[MAXPCHARS] = {
 	g_FILLER(S_falling_rocks_trap),
 	g_FILLER(S_magic_beam_trap),
 	g_FILLER(S_ice_trap),
+	g_FILLER(S_acid_trap),
 	0xb3,	/* S_vbeam:	meta-3, vertical rule */
 	0xc4,	/* S_hbeam:	meta-D, horizontal rule */
 	g_FILLER(S_lslant),
@@ -511,6 +513,7 @@ static uchar dec_graphics[MAXPCHARS] = {
 	g_FILLER(S_falling_rocks_trap),
 	g_FILLER(S_magic_beam_trap),
 	g_FILLER(S_ice_trap),
+	g_FILLER(S_acid_trap),
 	0xf8,	/* S_vbeam:	meta-x, vertical rule */
 	0xf1,	/* S_hbeam:	meta-q, horizontal rule */
 	g_FILLER(S_lslant),
@@ -924,6 +927,7 @@ boolean is_rlevel;
 	    showsyms[S_falling_rocks_trap] = 0x04;
 	    showsyms[S_magic_beam_trap] = 0x04;
 	    showsyms[S_ice_trap] = 0x04;
+	    showsyms[S_acid_trap] = 0x04;
 #endif
 	}
 #endif /* ASCIIGRAPH */

@@ -897,6 +897,49 @@ use_stress_test()
 }
 #endif /* USE_STRESS_TEST */
 
+/* how many extra hit points regeneration heals this turn.  A ring of
+   regeneration is powered by Pw rather than by food: it drains a point of
+   energy every third turn it is healing anything, and does nothing at all
+   when you have none.  Any other regeneration (an amulet of wound closure,
+   ruby dragon scales, a troll's blood...) is as ever, and the two add up. */
+static int regen_rx = 0;
+
+STATIC_OVL int
+regen_extra()
+{
+	int n = 0;
+	boolean ring = ((uleft && uleft->otyp == RIN_REGENERATION) ||
+			(uright && uright->otyp == RIN_REGENERATION));
+
+	if (HRegeneration || regenerates(youmonst.data) ||
+	    (ERegeneration & ~W_RING))
+	    n++;
+	if (ring && u.uen > 0) {
+	    n++;
+	    if (!(moves % 3)) {
+		u.uen--;
+		flags.botl = 1;
+	    }
+	}
+	return n;
+}
+
+/* extra energy a role regains every time it regains any */
+STATIC_OVL int
+role_energy_bonus()
+{
+    switch (Role_switch) {
+	case PM_BARD: case PM_HEALER: case PM_PRIEST:
+	case PM_WITCH: case PM_WIZARD:
+	    return 2;
+	case PM_ARCHEOLOGIST: case PM_MONK: case PM_NINJA:
+	case PM_RANGER: case PM_TOURIST:
+	    return 1;
+	default:
+	    return 0;
+    }
+}
+
 void
 moveloop()
 {
@@ -1102,7 +1145,7 @@ moveloop()
 
 		    monstermoves++;
 		    moves++;
-		    if (Role_if(PM_BARD) || Role_if(PM_WITCH)) lore_tick();
+		    if (Role_if(PM_BARD) || Role_if(PM_WITCH) || Role_if(PM_ARCHEOLOGIST)) lore_tick();
 		    if (u.uspellblock > 0 && --u.uspellblock == 0)
 			You_feel("able to cast spells again.");
 		    if (u.udisplace > 0 && --u.udisplace == 0) {
@@ -1144,6 +1187,11 @@ moveloop()
 		     * Another possible result is rehumanization, which requires
 		     * that encumbrance and movement rate be recalculated.
 		     */
+		    regen_rx = 0;
+		    if (!u.uinvulnerable &&
+			    (Upolyd ? (u.mh >= 1 && u.mh < u.mhmax) :
+				      (u.uhp < u.uhpmax)))
+			regen_rx = regen_extra();
 		    if (u.uinvulnerable) {
 			/* for the moment at least, you're in tiptop shape */
 			wtcap = UNENCUMBERED;
@@ -1156,13 +1204,13 @@ moveloop()
 		    } else if (Upolyd && u.mh < u.mhmax) {
 			if (u.mh < 1)
 			    rehumanize();
-			else if (Regeneration ||
+			else if (regen_rx > 0 ||
 				    (wtcap < MOD_ENCUMBER && !(moves%20))) {
 			    flags.botl = 1;
 			    u.mh++;
 			}
 		    } else if (u.uhp < u.uhpmax &&
-			 (wtcap < MOD_ENCUMBER || !u.umoved || Regeneration)) {
+			 (wtcap < MOD_ENCUMBER || !u.umoved || regen_rx > 0)) {
 			/* natural healing, with the healthstone's modifier
 			   added to level and Constitution; Regeneration is
 			   a separate extra hit point on top of it */
@@ -1185,7 +1233,7 @@ moveloop()
 			} else if (!(moves % ((MAXULEV+12) / (hlev+2) + 1))) {
 			    heal = 1;
 			}
-			if (Regeneration) heal++;
+			heal += regen_rx;
 			if (heal) {
 			    flags.botl = 1;
 			    u.uhp += heal;
@@ -1249,7 +1297,14 @@ moveloop()
 				if (Energy_regeneration) {
 					regen_frequency = (MAXULEV - (Role_if(PM_WIZARD) ? 5 : 0) - u.ulevel) * (Role_if(PM_WIZARD) ? 2 : 3) / 6;
 				} else {
-					regen_frequency = (MAXULEV + 8 - u.ulevel) * (Role_if(PM_WIZARD) ? 3 : 4) / 6;
+					/* in twelfths: wizards 6, priests, healers, bards and witches
+					 * 7, cavemen, barbarians and samurai 9, everyone else 8 */
+					int twelfths = Role_if(PM_WIZARD) ? 6 :
+					    (Role_if(PM_PRIEST) || Role_if(PM_HEALER) ||
+					     Role_if(PM_BARD) || Role_if(PM_WITCH)) ? 7 :
+					    (Role_if(PM_CAVEMAN) || Role_if(PM_BARBARIAN) ||
+					     Role_if(PM_SAMURAI)) ? 9 : 8;
+					regen_frequency = (MAXULEV + 8 - u.ulevel) * twelfths / 12;
 				}
 				/* regen_freq should never hit 0 or negative, but let's cover it here just in case
 				 * since we saw a crash earlier at this line -- this is the only thing it could be */
@@ -1263,7 +1318,8 @@ moveloop()
 					if (regen_frequency < 1) { regen_frequency = 1; }
 				}
 				if (!(moves % regen_frequency)) {
-					u.uen += rn1((int)(ACURR(A_WIS) + ACURR(A_INT)) / 15 + 1,1);
+					u.uen += rn1((int)(ACURR(A_WIS) + ACURR(A_INT)) / 15 + 1,1)
+						 + role_energy_bonus();
 					if (u.uen > u.uenmax) {
 						u.uen = u.uenmax;
 					}

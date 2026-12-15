@@ -640,6 +640,29 @@ int trap_type;
 		    dosdoor(xx, yy, aroom, rn2(5) ? SDOOR : DOOR);
 		    /* now and then someone has left something in the closet */
 		    if (!rn2(14)) (void) mkobj_at(0, xx, yy+dy, TRUE);
+		    else if (!rn2(9)) {
+			/* a skeleton: someone who hid here and was never
+			   found.  Deep down it is the monster, asleep
+			   (with whatever it kept); higher up it is old
+			   bones: the skull and a long-dead corpse */
+			if (level_difficulty() >= 10) {
+			    struct monst *sk = makemon(&mons[PM_SKELETON],
+						       xx, yy+dy, NO_MM_FLAGS);
+
+			    if (sk) {
+				sk->msleeping = 1;
+				if (!rn2(2)) (void) mkobj_at(0, xx, yy+dy, TRUE);
+			    }
+			} else {
+			    struct obj *bones =
+				mkcorpstat(CORPSE, (struct monst *)0,
+					   mkclass(S_HUMAN, 0), xx, yy+dy, TRUE);
+
+			    if (bones) bones->age -= 500L;	/* long dead */
+			    (void) mkcorpstat(SKULL, (struct monst *)0,
+					      mkclass(S_HUMAN, 0), xx, yy+dy, TRUE);
+			}
+		    }
 		} else {
 		    if (!rn2(2) && IS_WALL(levl[xx][yy].typ)) {
 			levl[xx][yy].typ = IRONBARS;
@@ -1739,6 +1762,7 @@ coord *tm;
 			if (lvl < 16) kind = NO_TRAP; break;	/* these hurt, put 'em deep */
 		    case FIRE_TRAP:
 		    case ICE_TRAP:
+		    case ACID_TRAP:
 			if (!Inhell) kind = NO_TRAP; break;
 		    case TELEP_TRAP:
 			if (level.flags.noteleport) kind = NO_TRAP; break;

@@ -139,6 +139,7 @@ static struct {
 	{ "collapse",   COLLAPSE_TRAP },
 	{ "magic beam", MAGIC_BEAM_TRAP },
 	{ "ice",	ICE_TRAP },
+	{ "acid",	ACID_TRAP },
 	{ 0, 0 }
 };
 
