@@ -74,6 +74,7 @@ static AKControls *controlsWindow = nil;
 					 backing:NSBackingStoreBuffered
 					   defer:NO];
     [panel setReleasedWhenClosed:NO];
+    ui_register_panel(panel);
     [panel setTitle:@"Controls"];
     [panel setFloatingPanel:YES];
     [panel setBecomesKeyOnlyIfNeeded:YES];

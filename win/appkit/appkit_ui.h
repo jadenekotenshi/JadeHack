@@ -76,6 +76,11 @@ void ui_post_key(int key);
 /* Make the game window the one that gets the keys. */
 void ui_focus_game(void);
 
+/* The other windows tell the event loop that they are theirs: keys typed in
+   one of them go to it, and keys typed anywhere else (the main menu, which on
+   OPENSTEP can take the keyboard focus) go to the game. */
+void ui_register_panel(void *window);
+
 /* The other windows, made of ordinary controls: appkit_options.m,
    appkit_help.m, appkit_controls.m, appkit_scores.m. */
 void panel_options(void);

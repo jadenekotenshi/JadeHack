@@ -61,6 +61,7 @@ static AKHelp *helpWindow = nil;
 					   backing:NSBackingStoreBuffered
 					     defer:NO];
     [window setReleasedWhenClosed:NO];
+    ui_register_panel(window);
     [window setTitle:@"JadeHack Help"];
     [window setMinSize:NSMakeSize(520, 300)];
     v = [window contentView];

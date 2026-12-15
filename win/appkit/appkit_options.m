@@ -213,6 +213,7 @@ static AKOptions *optionsWindow = nil;
 					   backing:NSBackingStoreBuffered
 					     defer:NO];
     [window setReleasedWhenClosed:NO];
+    ui_register_panel(window);
     [window setDelegate:(id)self];
     [window setMinSize:NSMakeSize(WIN_W, 300)];
     v = [window contentView];

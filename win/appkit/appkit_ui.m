@@ -52,6 +52,24 @@
 #endif
 
 #define EVQ 64
+
+/* the windows of the panels (options, help, controls, scores, endings, about) */
+static id panel_windows[16];
+static int n_panel_windows = 0;
+
+void ui_register_panel(void *w)
+{
+    if (n_panel_windows < 16) panel_windows[n_panel_windows++] = (id)w;
+}
+
+static int is_panel_window(id w)
+{
+    int i;
+
+    for (i = 0; i < n_panel_windows; i++)
+	if (panel_windows[i] == w) return 1;
+    return 0;
+}
 static struct ui_event evq[EVQ];
 static int evq_n = 0;
 
@@ -158,6 +176,7 @@ void panel_about(void)
 						 backing:NSBackingStoreBuffered
 						   defer:NO];
 	[aboutwin setReleasedWhenClosed:NO];
+	ui_register_panel(aboutwin);
 	[aboutwin setTitle:@"About JadeHack"];
 	[aboutwin setContentView:[[[AKSplashView alloc] initWithFrame:NSMakeRect(0, 0, 640, 380)] autorelease]];
 	[aboutwin center];
@@ -463,11 +482,20 @@ static int ui_next_event_raw(struct ui_event *ev, int timeout_ms)
 
 	if (!e) { [pool release]; return 0; }
 	if ([e type] == AK_KEYDOWN) {
+	    id kw = [e window];
+
 	    if (([e modifierFlags] & AK_FLAG_CMD)
-		|| ([e window] != akwin && [e window] != nil)) {
+		|| (kw != nil && kw != akwin && is_panel_window(kw))) {
 		[NSApp sendEvent:e];		/* menu shortcuts, and the other windows */
-	    } else if (key_from_event(e, ev)) {
-		result = 1; done = 1;
+	    } else {
+		/* the game's window, no window, or something that is not one of
+		   ours (OPENSTEP's main menu takes the keyboard focus when it is
+		   used): these keys are the game's, and the game's window gets the
+		   focus back */
+		if (kw != nil && kw != akwin) [akwin makeKeyWindow];
+		if (key_from_event(e, ev)) {
+		    result = 1; done = 1;
+		}
 	    }
 	} else if (([e type] == AK_LEFTDOWN || [e type] == AK_RIGHTDOWN)
 		   && [e window] == akwin) {

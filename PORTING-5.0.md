@@ -3813,3 +3813,7 @@ Version 1.7.2 (`VERSION_MINOR` 7, `PATCHLEVEL` 2). Since 1.7.1: the AppKit inter
 ## Batch 395
 
 **AppKit/OPENSTEP: the icon segment, fewer map scrolls, a safer scroll-bar loop.** The Workspace Manager will not start a bundle whose program has no `__ICON` segment (Pilcrow and StepHack hit the same thing): the link now adds one on NeXT (`ICONFLAGS` in `Makefile.src`; `win/appkit/openstep/JadeHack.iconheader`, `JadeHack.tiff` in NeXT's two-image layout made by `gen_icon.py` from `JadeHack-src.tiff`), with a retry without it if the link fails. Reported hangs: the view of the map now jumps to put the hero in the middle when they near an edge instead of moving a few cells at a time (each scroll repaints the whole map, which is very slow on a slow machine); the scroll-bar tracking loop ends on any key, click or quit, so a lost mouse-up cannot leave the game stuck in it; `JADEHACK_AKTRACE=2` lists the events delivered, to show whether a game that seems stuck is still being sent any.
+
+## Batch 396
+
+**AppKit: keys after using the main menu.** The event loop used to pass any keystroke whose window was not the game's own on to the application, so when OPENSTEP's main menu had the keyboard focus (it does after the menu is used) every key was thrown away and the game seemed dead. The panels (options, help, controls, scores, endings, about) now register their windows (`ui_register_panel`); keys typed in one of those go to it, and keys typed anywhere else go to the game, which also gets the focus back. Command-key shortcuts still go to the menus.

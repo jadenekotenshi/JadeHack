@@ -111,6 +111,7 @@ static AKScores *scoresWindow = nil;
 					       backing:NSBackingStoreBuffered
 						 defer:NO];
 	[window setReleasedWhenClosed:NO];
+	ui_register_panel(window);
 	[window setTitle:@"JadeHack Scores"];
 	[window setMinSize:NSMakeSize(520, 260)];
 	v = [window contentView];
@@ -200,6 +201,7 @@ static AKEndings *endingsWindow = nil;
 					       backing:NSBackingStoreBuffered
 						 defer:NO];
 	[window setReleasedWhenClosed:NO];
+	ui_register_panel(window);
 	[window setTitle:@"JadeHack Endings"];
 	[window setMinSize:NSMakeSize(520, 260)];
 	v = [window contentView];
