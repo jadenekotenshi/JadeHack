@@ -3897,3 +3897,7 @@ A pile of small changes.
 Checked in wizard mode with a temporary hook in the build tree (not in the repo): killer bees poisoned me and the status ticked, a potion of healing and a unicorn horn cured it; the talisman stone took a curse, an uncursed one took one, then a cursed one crumbled; restore ability took a Pw maximum of 2 back to its peak of 6; gain energy took 0 of 60 to 30 and then past the maximum; a Samurai starts with a "shito"; an oil lamp lights and goes out; force bolt at Skilled knocked an ogre back one square; the new belt and stone wish and show their right names. Not exercised: Hanukkah (the date is not today's) and Halloween, the Gehennom sounds, prayer curing poison, the amethyst, the Wizard's Tower secret door itself.
 
 **Save change:** two new objects, new saved fields in `struct you`, and a changed dungeon structure, so old saves and bones are not compatible; the data files and utilities must be rebuilt.
+
+## Release 1.10.0
+
+Version marker raised to 1.10.0 (`VERSION_MINOR` 10, `PATCHLEVEL` 0). Since 1.9.0: Batch 401's list of changes (above). Saves and bones from 1.9.0 and earlier will not load: two new objects, new saved fields in `struct you` and a changed dungeon structure.
