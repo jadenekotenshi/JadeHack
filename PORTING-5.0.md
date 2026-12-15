@@ -3901,3 +3901,7 @@ Checked in wizard mode with a temporary hook in the build tree (not in the repo)
 ## Release 1.10.0
 
 Version marker raised to 1.10.0 (`VERSION_MINOR` 10, `PATCHLEVEL` 0). Since 1.9.0: Batch 401's list of changes (above). Saves and bones from 1.9.0 and earlier will not load: two new objects, new saved fields in `struct you` and a changed dungeon structure.
+
+## Batch 402
+
+`src/u_init.c`, `Skill_Bard[]`. A Bard's maximum skill in **long sword** goes from Skilled to **Basic**, **bare-handed combat** from Expert to **Skilled**, and the **healing** spell school from Basic to **Skilled**. Everything else is unchanged. Checked only by building; the skill limits are read from this table when the character is made, so characters already made keep the old ones.
