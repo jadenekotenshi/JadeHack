@@ -831,6 +831,8 @@ const char *action;
 /* object chosen from the 'i' menu; getobj() hands it to the next command
    instead of prompting (NetHack 5.0 "item actions") */
 static struct obj *itemaction_obj = (struct obj *) 0;
+/* the count typed at the #adjust prompt, for doorganize() to split a stack by */
+static long adjust_cnt = 0L;
 
 
 /*
@@ -1209,6 +1211,12 @@ register const char *let,*word;
 	}
 	if(allowcnt == 2) {	/* cnt given */
 	    if(cnt == 0) return (struct obj *)0;
+	    if (!strcmp(word, "adjust")) {
+		/* doorganize() splits the stack itself, once it knows where the
+		   part is to go (so that backing out leaves nothing split) */
+		adjust_cnt = cnt;
+		return(otmp);
+	    }
 	    if(cnt != otmp->quan) {
 		/* don't split a stack of cursed loadstones */
 		if (otmp->otyp == LOADSTONE && otmp->cursed)
@@ -3281,13 +3289,88 @@ doorganize()	/* inventory organizer by Del Lamb */
 	register char let;
 	char alphabet[52+1], buf[52+1];
 	char qbuf[QBUFSZ];
-	char allowall[2];
+	char allowall[3];
 	const char *adj_type;
+	long splitcnt;
+	boolean splitting;
 
 	if (!flags.invlet_constant) reassign();
-	/* get a pointer to the object the user wants to organize */
-	allowall[0] = ALL_CLASSES; allowall[1] = '\0';
+	/* get a pointer to the object the user wants to organize; a count
+	   in front of the letter splits that many off a stack */
+	allowall[0] = ALLOW_COUNT; allowall[1] = ALL_CLASSES; allowall[2] = '\0';
+	adjust_cnt = 0L;
 	if (!(obj = getobj(allowall,"adjust"))) return(0);
+	splitcnt = adjust_cnt;
+	adjust_cnt = 0L;
+	splitting = (splitcnt > 0L && splitcnt < obj->quan);
+	if (splitting) {
+		/* the part goes to a free slot or to a stack it can merge with;
+		   the rest stays where it is */
+		for (let = 'a', ix = 0;  let <= 'z';) alphabet[ix++] = let++;
+		for (let = 'A', ix = 26; let <= 'Z';) alphabet[ix++] = let++;
+		alphabet[52] = 0;
+		for (otmp = invent; otmp; otmp = otmp->nobj)
+			if (otmp == obj || !mergable(otmp,obj)) {
+				if (otmp->invlet <= 'Z')
+					alphabet[(otmp->invlet) - 'A' + 26] = ' ';
+				else	alphabet[(otmp->invlet) - 'a']	    = ' ';
+			}
+		for (ix = cur = 0; ix <= 52; ix++)
+			if (alphabet[ix] != ' ') buf[cur++] = alphabet[ix];
+		if (cur <= 1) {		/* cur counts the terminating nul */
+			You("have no free inventory slot to split %s into.",
+			    the(xname(obj)));
+			return(0);
+		}
+		if (cur > 5) compactify(buf);
+		for (;;) {
+			Sprintf(qbuf, "Split %ld off to what [%s]?", splitcnt, buf);
+			let = yn_function(qbuf, (char *)0, '\0');
+			if (index(quitchars,let)) {
+				pline("%s", Never_mind);
+				return(0);
+			}
+			if (let == '@' || !letter(let)) {
+				pline("Select an inventory slot letter.");
+				continue;
+			}
+			if (let == obj->invlet) {
+				pline("That is where the rest of the stack is.");
+				continue;
+			}
+			for (otmp = invent; otmp; otmp = otmp->nobj)
+				if (otmp->invlet == let) break;
+			if (otmp && !mergable(otmp,obj)) {
+				pline("That slot is already in use.");
+				continue;
+			}
+			break;
+		}
+		/* otmp is the stack the part merges into, or null for a free slot */
+		{
+			struct obj *part = splitobj(obj, splitcnt);
+
+			extract_nobj(part, &invent);
+			if (otmp && merged(&otmp, &part)) {
+				adj_type = "Merging:";
+				prinv(adj_type, otmp, 0L);
+			} else {
+				if (otmp) let = (char) 0;	/* could not merge: any free slot */
+				if (let) part->invlet = let;
+				else {
+					part->invlet = obj->invlet;
+					assigninvlet(part);
+				}
+				part->nobj = invent;	/* insert at beginning */
+				part->where = OBJ_INVENT;
+				invent = part;
+				reorder_invent();
+				prinv("Splitting:", part, 0L);
+			}
+		}
+		update_inventory();
+		return(0);
+	}
 
 	/* initialize the list with all upper and lower case letters */
 	for (let = 'a', ix = 0;  let <= 'z';) alphabet[ix++] = let++;

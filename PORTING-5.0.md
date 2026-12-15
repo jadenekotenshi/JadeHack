@@ -3825,3 +3825,11 @@ Version 1.7.2 (`VERSION_MINOR` 7, `PATCHLEVEL` 2). Since 1.7.1: the AppKit inter
 ## Release 1.7.3
 
 Version marker raised to 1.7.3: the OPENSTEP application icon (the `__ICON` segment, so the Workspace starts `JadeHack.app`), the map's scroll bars as the system's own `NSScroller`s, jump-scrolling of the map, keys no longer lost after using the main menu, and `JADEHACK_AKTRACE=2` event logging (Batches 395-397). Because the version marker changed, saves and bones from 1.7.2 do not load.
+
+## Batch 398
+
+**#adjust takes a count (backported from NetHack 3.6 and 5.0).** Typing a count before the item letter at the `#adjust` prompt (`4` then the letter) splits that many off a stack: "Split 4 off to what [n-zA-Z]?" offers the free inventory letters and the letters of stacks the part can merge with; the rest of the stack stays where it was. A free letter gives "Splitting: x - 4 daggers", a mergeable stack's letter "Merging: ...". Choosing the stack's own letter or a letter used by something else is refused and asked again, and backing out leaves nothing split: `getobj()` no longer splits for `#adjust` (it passes the count on, `adjust_cnt`) and `doorganize()` splits only once the destination is known. A count equal to the whole stack moves the stack as before; a count larger than the stack is refused by `getobj()` ("You don't have that many!"), and a count of 0 cancels. A split-off part of a wielded or quivered stack is not worn itself, so the rest stays wielded. Guidebook updated.
+
+Also: the spare scroll label "ANVIL BONK" is replaced by "RABBIT RABBIT" (same slot, same position in the shuffled list; tile 468's comment follows).
+
+Checked in wizard mode: splitting 4 of 9 daggers to a free letter, splitting more into that stack (merge), moving a stack back onto another (merge), 8 of 9, a taken letter, a count over the stack, a count of 0, and a wielded stack (the 6 left stay wielded and merging back restores 9 wielded).

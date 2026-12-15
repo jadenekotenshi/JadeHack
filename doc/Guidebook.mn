@@ -676,6 +676,8 @@ compiled with.
 Adjust inventory letters (most useful when the
 .op fixinv
 option is ``on'').
+Give a count before the item letter to split that many off a stack
+into a free letter, or into another stack that it can merge with.
 .lp #annotate
 Attach one line of text to the current dungeon level; the text is shown
 by #overview and you are reminded of it each time you arrive on the level
