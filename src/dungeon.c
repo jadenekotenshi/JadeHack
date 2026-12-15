@@ -966,6 +966,7 @@ init_dungeons()		/* initialize the "dungeon" structs */
 	mines_dnum = dname_to_dnum("The Gnomish Mines");
 	realm_dnum = dname_to_dnum("The Merozalghi Realm");
 	tower_dnum = dname_to_dnum("Vlad's Tower");
+	keep_dnum = dname_to_dnum("The Keep");
 
 	/* one special fixup for dummy surface level */
 	if ((x = find_level("dummy")) != 0) {
@@ -1130,6 +1131,11 @@ Is_branchlev(lev)
 	branch *curr;
 
 	for (curr = branches; curr; curr = curr->next) {
+	    /* the ladder up from the Castle to the Keep is made by the level
+	       file, not by place_branch(): the Castle's one special
+	       staircase is the one down to the Valley */
+	    if (curr->end2.dnum == keep_dnum && on_level(lev, &curr->end1))
+		continue;
 	    if (on_level(lev, &curr->end1) || on_level(lev, &curr->end2))
 		return curr;
 	}
@@ -1159,7 +1165,15 @@ void
 prev_level(at_stairs)
 boolean	at_stairs;
 {
-	if (at_stairs && u.ux == sstairs.sx && u.uy == sstairs.sy) {
+	if (at_stairs && Is_stronghold(&u.uz) && xupladder &&
+	    u.ux == xupladder && u.uy == yupladder) {
+		/* the ladder up from the Castle into the Keep */
+		d_level keeplev;
+
+		keeplev.dnum = keep_dnum;
+		keeplev.dlevel = dungeons[keep_dnum].entry_lev;
+		goto_level(&keeplev, at_stairs, FALSE, FALSE);
+	} else if (at_stairs && u.ux == sstairs.sx && u.uy == sstairs.sy) {
 		/* Taking an up dungeon branch. */
 		/* KMH -- Upwards branches are okay if not level 1 */
 		/* (Just make sure it doesn't go above depth 1) */

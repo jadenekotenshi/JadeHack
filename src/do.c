@@ -1320,7 +1320,7 @@ boolean at_stairs, falling, portal;
 	    u_on_newpos(ttrap->tx, ttrap->ty);
 	} else if (at_stairs && !In_endgame(&u.uz)) {
 	    if (up) {
-		if (at_ladder) {
+		if (at_ladder && !newdungeon) {
 		    u_on_newpos(xdnladder, ydnladder);
 		} else {
 		    if (newdungeon) {
@@ -1337,6 +1337,9 @@ boolean at_stairs, falling, portal;
 		    You("climb up the ladder.");
 	    } else {	/* down */
 		if (at_ladder) {
+		    u_on_newpos(xupladder, yupladder);
+		} else if (newdungeon && Is_stronghold(&u.uz) && xupladder) {
+		    /* back down from the Keep: the Castle's ladder up */
 		    u_on_newpos(xupladder, yupladder);
 		} else {
 		    if (newdungeon) u_on_sstairs();

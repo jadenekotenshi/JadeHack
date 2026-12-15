@@ -1,0 +1,193 @@
+#	The Keep: the two floors above the Castle.
+#
+#	keep2, the Garrison: the Keep's lower floor.  The ladder up from the
+#	Castle arrives at the stairs down here; the great hall and its barracks,
+#	armories and stores are held by the Castle's reserves, and the captain's
+#	quarters at the far end hold the ladder to the top floor.
+#	keep1, the Royal Vault: the top floor, where the wand of wishing is,
+#	behind a lava moat.
+#
+#	Neither floor can be dug, and teleporting is not allowed.
+
+# The Garrison
+LEVEL:"keep2"
+FLAGS: noteleport,hardfloor,mazelevel
+INIT_MAP:solidfill,' '
+GEOMETRY:center,center
+MAP
+-------------------------------------------------
+|...............|...............|...............|
+|...............S...............S...............|
+|...............|...............|...............|
+--------+---------------+---------------+--------
+|......|.................................|......|
+|......|.................................|......|
+|......|.................................|......|
+|......+.................................+......|
+|......|.................................|......|
+|......|.................................|......|
+|......|.................................|......|
+--------+---------------+---------------+--------
+|...............|...............|...............|
+|...............S...............S...............|
+|...............|...............|...............|
+-------------------------------------------------
+ENDMAP
+# stairs down to the Castle (the Keep's branch), and the ladder up
+BRANCH:(03,08,03,08),(00,00,00,00)
+LADDER:(46,08),up
+# doors
+DOOR:closed,(07,08)
+DOOR:locked,(41,08)
+DOOR:closed,(08,04)
+DOOR:locked,(24,04)
+DOOR:closed,(40,04)
+DOOR:closed,(08,12)
+DOOR:locked,(24,12)
+DOOR:closed,(40,12)
+# secret doors between the side rooms are plain S in the map
+NON_DIGGABLE:(00,00,48,16)
+# the vestibule: the stairs' own guard
+REGION:(01,05,06,11),lit,"ordinary",unfilled {
+  MONSTER:('@',"sergeant"),random
+  MONSTER:('@',"sergeant"),random
+  MONSTER:('@',"soldier"),random
+  MONSTER:('@',"soldier"),random
+}
+# the great hall
+REGION:(08,05,40,11),lit,"ordinary",unfilled {
+  LOOP [8] {
+    MONSTER:('@',"soldier"),random
+  }
+  LOOP [3] {
+    MONSTER:('@',"sergeant"),random
+  }
+  MONSTER:('@',"lieutenant"),random
+  MONSTER:('@',"lieutenant"),random
+  MONSTER:'T',random
+  MONSTER:'T',random
+  MONSTER:'O',random
+  MONSTER:'O',random
+}
+# barracks, north-west and south-east
+REGION:(01,01,15,03),lit,"barracks"
+REGION:(33,13,47,15),lit,"barracks"
+# the armory (armor), north-middle
+REGION:(17,01,31,03),lit,"ordinary",unfilled {
+  LOOP [14] {
+    OBJECT:'[',random
+  }
+}
+# the weapon store, north-east
+REGION:(33,01,47,03),lit,"ordinary",unfilled {
+  LOOP [14] {
+    OBJECT:')',random
+  }
+}
+# the provisions, south-west
+REGION:(01,13,15,15),lit,"ordinary",unfilled {
+  LOOP [6] {
+    OBJECT:'%',random
+  }
+  LOOP [3] {
+    OBJECT:'!',random
+  }
+  OBJECT:('%',"food ration"),random
+  OBJECT:('%',"food ration"),random
+}
+# the officers' mess, south-middle
+REGION:(17,13,31,15),lit,"ordinary",unfilled {
+  MONSTER:('@',"lieutenant"),random
+  MONSTER:('@',"lieutenant"),random
+  MONSTER:('@',"lieutenant"),random
+  CONTAINER:('(',"chest"),random {
+    OBJECT:'?'
+    OBJECT:'?'
+    OBJECT:'!'
+    OBJECT:'/'
+  }
+}
+# the captain's quarters: four captains, each with an attack wand
+REGION:(42,05,47,11),lit,"ordinary",unfilled {
+}
+MONSTER:('@',"captain"),(44,06) {
+  OBJECT:'/'
+}
+MONSTER:('@',"captain"),(44,10) {
+  OBJECT:'/'
+}
+MONSTER:('@',"captain"),(46,06) {
+  OBJECT:'/'
+}
+MONSTER:('@',"captain"),(46,10) {
+  OBJECT:'/'
+}
+
+# The Royal Vault
+LEVEL:"keep1"
+FLAGS: noteleport,hardfloor,mazelevel
+INIT_MAP:solidfill,' '
+GEOMETRY:center,center
+MAP
+                                             
+      ----------------------                 
+      |....................----------------- 
+      |....................|LLLLLLLLLLLLLLL| 
+      |....................|LLLLLLLLLLLLLLL| 
+-------....................|LLL---------LLL| 
+|.....|....................|.LL|.......|LLL| 
+|.....|....................|.LL|.......|LLL| 
+|.....+....................+.LLS.......|LLL| 
+|.....|....................|.LL|.......|LLL| 
+|.....|....................|.LL|.......|LLL| 
+-------....................|LLL---------LLL| 
+      |....................|LLLLLLLLLLLLLLL| 
+      |....................|LLLLLLLLLLLLLLL| 
+      |....................----------------- 
+      ----------------------                 
+                                             
+ENDMAP
+LADDER:(03,08),down
+# someone who rises up from the Garrison comes out in the antechamber
+TELEPORT_REGION:(01,06,05,10),(00,00,00,00),up
+DOOR:closed,(06,08)
+DOOR:locked,(27,08)
+NON_DIGGABLE:(00,00,44,16)
+# the antechamber
+REGION:(01,06,05,10),lit,"ordinary",unfilled {
+  MONSTER:('@',"captain"),random
+  MONSTER:('@',"captain"),random
+}
+# the gallery, with the royal guard
+REGION:(07,02,26,14),lit,"ordinary",unfilled {
+  MONSTER:'D',random
+  MONSTER:'D',random
+  MONSTER:'D',random
+  MONSTER:'T',random
+  MONSTER:'T',random
+  MONSTER:'T',random
+  MONSTER:'H',random
+  MONSTER:'H',random
+  MONSTER:('H',"titan"),random
+  LOOP [4] {
+    OBJECT:('`',"statue"),random
+  }
+}
+# the lava hall around the sanctum
+REGION:(28,03,42,13),lit,"ordinary"
+MONSTER:('E',"fire elemental"),(33,04)
+MONSTER:('E',"fire elemental"),(37,12)
+MONSTER:('E',"fire elemental"),(41,08)
+# the sanctum and the treasure
+REGION:(32,06,38,10),lit,"ordinary"
+CONTAINER:('(',"chest"),(35,08) {
+  OBJECT:('/',"wishing")
+  OBJECT:('!',"gain level")
+}
+ENGRAVING:(35,08),burn,"Elbereth"
+OBJECT:('?',"scare monster"),(35,08),cursed
+# a little treasure about
+OBJECT:'*',(33,07)
+OBJECT:'*',(37,07)
+OBJECT:'*',(33,09)
+OBJECT:'*',(37,09)

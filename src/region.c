@@ -1205,6 +1205,12 @@ const char *name;
     int kind, dmg, patches, tries, x, y, r, i, dx, dy;
     boolean near_stair;
 
+    boolean over_acid = FALSE;
+
+    if (!strcmp(name, "castle-2") || !strcmp(name, "castle-4")) {
+	/* the Labyrinth and the Lake: their acid pools throw off clouds of acidic mist */
+	kind = MIST_ACID; dmg = 6; patches = rn1(3,5); over_acid = TRUE;
+    } else
     if (!strcmp(name, "citadel")) { kind = MIST_ACID; dmg = 6; patches = rn1(3,4); }
     else if (!strcmp(name, "baalz") || !strcmp(name, "dispater") ||
 	     !strcmp(name, "asmodeus")) {
@@ -1218,6 +1224,9 @@ const char *name;
 	for (tries = 0; tries < 200; tries++) {
 	    x = rn1(COLNO-4, 2);
 	    y = rn1(ROWNO-2, 1);
+	    if (over_acid) {
+		if (!isok(x,y) || levl[x][y].typ != ACID_POOL) continue;
+	    } else
 	    if (!isok(x,y) || !ACCESSIBLE(levl[x][y].typ) ||
 		    is_pool(x,y) || is_lava(x,y) || IS_FURNITURE(levl[x][y].typ))
 		continue;

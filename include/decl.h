@@ -70,6 +70,7 @@ E struct dgn_topology {		/* special dungeon levels for speed */
     d_level	d_astral_level;
     xchar	d_medusa_pick;	/* which of the "medusa-N" maps this game has */
     xchar	d_tower_dnum;
+    xchar	d_keep_dnum;
     xchar	d_sokoban_dnum;
     xchar	d_mines_dnum, d_quest_dnum;
     xchar	d_realm_dnum;
@@ -105,6 +106,7 @@ E struct dgn_topology {		/* special dungeon levels for speed */
 #define air_level		(dungeon_topology.d_air_level)
 #define astral_level		(dungeon_topology.d_astral_level)
 #define tower_dnum		(dungeon_topology.d_tower_dnum)
+#define keep_dnum		(dungeon_topology.d_keep_dnum)
 #define sokoban_dnum		(dungeon_topology.d_sokoban_dnum)
 #define mines_dnum		(dungeon_topology.d_mines_dnum)
 #define realm_dnum		(dungeon_topology.d_realm_dnum)

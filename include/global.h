@@ -339,7 +339,7 @@ struct version_info {
 #define PL_PSIZ		63	/* player-given names for pets, other
 				 * monsters, objects */
 
-#define MAXDUNGEON	16	/* current maximum number of dungeons */
+#define MAXDUNGEON	20	/* current maximum number of dungeons */
 #define MAXLEVEL	48	/* max number of levels in one dungeon */
 #define MAXSTAIRS	1	/* max # of special stairways in a dungeon */
 #define ALIGNWEIGHT	4	/* generation weight of alignment */

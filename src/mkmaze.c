@@ -505,7 +505,12 @@ register const char *s;
 	/* Medusa's map was settled when the dungeon was made */
 	int rl = (sp && sp->rndlevs) ?
 		 ((Is_medusa_level(&u.uz) && medusa_pick) ?
-		  (int) medusa_pick : rnd((int) sp->rndlevs)) : 0;
+		  (int) medusa_pick :
+		  /* the classic Castle (castle-1) is 40% of them; the other
+		     layouts share the rest */
+		  (Is_stronghold(&u.uz) && sp->rndlevs > 1) ?
+		  ((rn2(100) < 40) ? 1 : 2 + rn2((int) sp->rndlevs - 1)) :
+		  rnd((int) sp->rndlevs)) : 0;
 
 	if(*s) {
 	    if(sp && sp->rndlevs) Sprintf(protofile, "%s-%d", s, rl);

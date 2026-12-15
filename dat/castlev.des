@@ -1,0 +1,1087 @@
+#	The other layouts of the Castle: castle-2 to castle-6 (castle.des has the
+#	classic one, castle-1).  They are adapted from the Castle YANI by
+#	Red kangaroo, https://nethackwiki.com/wiki/User:Red_kangaroo/YANIs/Dungeon/Castle
+#	(the Gorge, the Lake, the Labyrinth and the Bog; the Battlefield is new).
+#
+#	What they all share: teleporting is not allowed, the Castle's walls
+#	cannot be dug, the stairs down to the Valley and the trap doors or holes
+#	into it are somewhere, and there is a ladder up to the Keep, where the
+#	wand of wishing now is, inside the walls.  Acid takes the place of the
+#	sludge the page has, plant monsters are `z`, and the Yendorian army are
+#	the usual soldiers.
+
+
+
+
+
+
+
+
+
+# ---------------------------------------------------------------------------
+# castle-2: the Labyrinth.  After the "Castle" YANI by Red kangaroo
+# (https://nethackwiki.com/wiki/User:Red_kangaroo/YANIs/Dungeon/Castle).
+#
+# A fort between two mazes, ringed by acid pools; the ladder up to the Keep is
+# somewhere in the barracks.  The mazes have diggable walls, the fort does not.
+# ---------------------------------------------------------------------------
+LEVEL:"castle-2"
+FLAGS: noteleport,mazelevel,graveyard
+INIT_MAP:mazegrid,'-'
+GEOMETRY:center,center
+MAP
+.....................................
+|-----------------------------------|
+|aa..aa...aaa.a.........aaaaaaaaaaaa|
+|a.aa..aaa...a.aaa...aaaaaaaaaaaaaa.|
+|.aaaa|####|aaaaaaaaaaaaa|####|aaaa.|
+|a.aaa#....|------#------|....#aaaa.|
+|a.aaa#....+#############+....#aaaa.|
+|a.aaa|---+|#-----------#|+---|aaa.a|
+|aa.aaaa#..|#|.........S#|..#aaaaa.a|
+|aa.aaaa#..|#S.........|#|..#aaaa.aa|
+|aa.aa|---+|#-----------#|+---|a.aaa|
+|a.aaa#....+#############+....#a..aa|
+|a.aaa#....|------#------|....#a..aa|
+|.aaaa|####|aaaaaaaaaaaaa|####|.aa..|
+|aaaaaaaaaaaaaa.....aaa...aaa..aaaaa|
+|aaaaaaaaaaaa..........aaa...aaaaaaa|
+|-----------------------------------|
+.....................................
+ENDMAP
+
+# only one of the four doors through the fort's side walls is really there
+$door = { (00,04),(36,04),(00,13),(36,13) }
+SHUFFLE: $door
+TERRAIN:$door[0],'S'
+
+# in from the dungeon by the west maze; the stairs down to the Valley are in
+# the east one
+TELEPORT_REGION:levregion(01,00,20,20),(00,00,36,17),down
+TELEPORT_REGION:levregion(58,00,77,20),(00,00,36,17),up
+STAIR:levregion(01,00,20,20),(00,00,36,17),up
+BRANCH:levregion(58,00,77,20),(00,00,36,17)
+
+# the mazes grow out of the corridors round the fort
+MAZEWALK:(00,00),west
+MAZEWALK:(00,17),west
+MAZEWALK:(36,00),east
+MAZEWALK:(36,17),east
+
+NON_DIGGABLE:(00,00,36,17)
+
+# the towers' doors, and the barracks'
+DOOR:locked,(11,06)
+DOOR:locked,(25,06)
+DOOR:locked,(11,11)
+DOOR:locked,(25,11)
+DOOR:closed,(10,07)
+DOOR:closed,(26,07)
+DOOR:closed,(10,10)
+DOOR:closed,(26,10)
+
+# the barracks, and the ladder up to the Keep somewhere in it
+REGION:(14,08,22,09),lit,"barracks"
+$spot = { (15,08),(17,08),(19,08),(21,08),(15,09),(17,09),(19,09),(21,09) }
+SHUFFLE: $spot
+LADDER:$spot[0],up
+# two chests, standing on a burned Elbereth and a cursed scare monster
+CONTAINER:('(',"chest"),$spot[1] {
+  OBJECT:'/'
+}
+ENGRAVING:$spot[1],burn,"Elbereth"
+OBJECT:('?',"scare monster"),$spot[1],cursed
+CONTAINER:('(',"chest"),$spot[2] {
+  OBJECT:'/'
+}
+ENGRAVING:$spot[2],burn,"Elbereth"
+OBJECT:('?',"scare monster"),$spot[2],cursed
+
+# six trap doors in the corridor round the barracks
+$ring = {
+(12,06),(12,07),(12,08),(12,09),(12,10),(12,11),(13,06),(13,11),(14,06),(14,11),(15,06),(15,11),(16,06),(16,11),(17,06),(17,11),(18,06),(18,11),(19,06),(19,11),(20,06),(20,11),(21,06),(21,11),(22,06),(22,11),(23,06),(23,11),(24,06),(24,07),(24,08),(24,09),(24,10),(24,11)
+}
+SHUFFLE: $ring
+TRAP:"trap door",$ring[0]
+TRAP:"trap door",$ring[1]
+TRAP:"trap door",$ring[2]
+TRAP:"trap door",$ring[3]
+TRAP:"trap door",$ring[4]
+TRAP:"trap door",$ring[5]
+
+# the eight captains, each with at least one attack wand
+
+$w0 = OBJECT: { ('/',"striking"),('/',"magic missile"),('/',"sleep"),('/',"cold"),('/',"fire"),('/',"lightning") }
+SHUFFLE: $w0
+MONSTER:('@',"captain"),(09,05) {
+  OBJECT:$w0[0]
+  OBJECT[50%]:'/'
+  OBJECT[25%]:'/'
+}
+$w1 = OBJECT: { ('/',"striking"),('/',"magic missile"),('/',"sleep"),('/',"cold"),('/',"fire"),('/',"lightning") }
+SHUFFLE: $w1
+MONSTER:('@',"captain"),(27,05) {
+  OBJECT:$w1[0]
+  OBJECT[50%]:'/'
+  OBJECT[25%]:'/'
+}
+$w2 = OBJECT: { ('/',"striking"),('/',"magic missile"),('/',"sleep"),('/',"cold"),('/',"fire"),('/',"lightning") }
+SHUFFLE: $w2
+MONSTER:('@',"captain"),(08,06) {
+  OBJECT:$w2[0]
+  OBJECT[50%]:'/'
+  OBJECT[25%]:'/'
+}
+$w3 = OBJECT: { ('/',"striking"),('/',"magic missile"),('/',"sleep"),('/',"cold"),('/',"fire"),('/',"lightning") }
+SHUFFLE: $w3
+MONSTER:('@',"captain"),(28,06) {
+  OBJECT:$w3[0]
+  OBJECT[50%]:'/'
+  OBJECT[25%]:'/'
+}
+$w4 = OBJECT: { ('/',"striking"),('/',"magic missile"),('/',"sleep"),('/',"cold"),('/',"fire"),('/',"lightning") }
+SHUFFLE: $w4
+MONSTER:('@',"captain"),(08,11) {
+  OBJECT:$w4[0]
+  OBJECT[50%]:'/'
+  OBJECT[25%]:'/'
+}
+$w5 = OBJECT: { ('/',"striking"),('/',"magic missile"),('/',"sleep"),('/',"cold"),('/',"fire"),('/',"lightning") }
+SHUFFLE: $w5
+MONSTER:('@',"captain"),(28,11) {
+  OBJECT:$w5[0]
+  OBJECT[50%]:'/'
+  OBJECT[25%]:'/'
+}
+$w6 = OBJECT: { ('/',"striking"),('/',"magic missile"),('/',"sleep"),('/',"cold"),('/',"fire"),('/',"lightning") }
+SHUFFLE: $w6
+MONSTER:('@',"captain"),(09,12) {
+  OBJECT:$w6[0]
+  OBJECT[50%]:'/'
+  OBJECT[25%]:'/'
+}
+$w7 = OBJECT: { ('/',"striking"),('/',"magic missile"),('/',"sleep"),('/',"cold"),('/',"fire"),('/',"lightning") }
+SHUFFLE: $w7
+MONSTER:('@',"captain"),(27,12) {
+  OBJECT:$w7[0]
+  OBJECT[50%]:'/'
+  OBJECT[25%]:'/'
+}
+# the four dragons guarding the storerooms
+MONSTER:'D',(10,08)
+MONSTER:'D',(26,08)
+MONSTER:'D',(10,09)
+MONSTER:'D',(26,09)
+
+# thirty of the army in the mazes (and some in the fort, if it falls that way)
+LOOP [18] {
+  MONSTER:('@',"soldier"),random
+}
+LOOP [7] {
+  MONSTER:('@',"sergeant"),random
+}
+LOOP [4] {
+  MONSTER:('@',"lieutenant"),random
+}
+MONSTER:('@',"captain"),random
+# and thirty others
+
+MONSTER:'h',random
+MONSTER:'h',random
+MONSTER:'j',random
+MONSTER:'j',random
+MONSTER:'C',random
+MONSTER:'C',random
+MONSTER:'D',random
+MONSTER:'D',random
+MONSTER:'E',random
+MONSTER:'E',random
+MONSTER:'H',random
+MONSTER:'H',random
+MONSTER:'L',random
+MONSTER:'L',random
+MONSTER:'M',random
+MONSTER:'M',random
+MONSTER:'N',random
+MONSTER:'N',random
+MONSTER:'O',random
+MONSTER:'O',random
+MONSTER:'R',random
+MONSTER:'R',random
+MONSTER:'T',random
+MONSTER:'T',random
+MONSTER:'V',random
+MONSTER:'V',random
+MONSTER:'W',random
+MONSTER:'W',random
+
+
+# ---------------------------------------------------------------------------
+# castle-3: the Bog.  After the Castle YANI by Red kangaroo.
+#
+# An open swamp: its moats are water, mud or acid at random (the page has
+# sludge, which we do not have).  The ladder up to the Keep is in the central
+# tower; the plants of the page are all `z` here.
+# ---------------------------------------------------------------------------
+LEVEL:"castle-3"
+FLAGS: noteleport,mazelevel,graveyard
+INIT_MAP:solidfill,' '
+GEOMETRY:center,center
+MAP
+-----.....}}}}}-----}}}...}}}}......................}}}}}}}}}}}}-----------
+|..}|}.}}}}}}}}}#...}...}}}.}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}.........|
+|...}}}}...}}.}|}}...}}}}}}}..-}---------------------}}}}}-----}|}-------.|
+|..}|.}.}}..}}}}}.}..}}}..}}.}}......|............}}.}}}}|...}|}|...|}..|.|
+}..}}..}}...}}.|.}}}}}}.....}}}}}}}}}}}}....#...}}}}}....+....|}|}}.}.|.|.|
+}}-+-}}}}}.}}}}|.}}}}}}.}..|}}}}}...}}}}}}......}}}}}---}|...}|}|}|.|.---.|
+}}}.....}.}}}}}}}}}}}.}}...|}}}}}}}}}}}}}}}}...}}}}}}}}}}-####}}|.|.......|
+}}}}}}}}}}..}}}}}}}}....}}}}}}}}}}}}---}}}}}.}}}}}---}..}}}}}}}}}.--}----}|
+}}...}}...}}.}.}}...}..}..}}}}}.}}}--.--}}.#}}}}}}}..}}}.}}..}.....}}}}}}}}
+}}....}.}}}}}.}..}}}}}}}}}.}}}..|}}|...+}...}}}}..}}}.}}}-..}}}..#.}}}...}}
+}...}}}}.}}}}}}}}}}...}}}}}....}}}}--.--}}.}}..}}}}}.}}}...|.}.}....}}}...|
+}}}----}}}----}}.}....}..}}}.#..}}}}---}}}}}..}.}}}}}}}}}..+}}}}}....}}.}}|
+}}.|..}}}}}...}}}}}#..}}}...}}....}}}}}}}}#...}}...}}}}..}.|..}}...}}}.}}}|
+..}}-+--}}}}..|}.}}}}..}}}}}.}}}}}.}}}..}}}}}}}}}}}.}}}.}}}...}}}}}}}}}}##.
+#.}}....|}}.}}|}}}}}}}}}}}--+--}}}}...}}.}...}}}}}...}..}}}}...}}}...#.....
+..}|...}|}}}}}|}}...}}}}}...}.|}}.}}}}}}}...--}....}}.}}}}}}}}}.}..#.#..#..
+#.}|}...|...}}....}}}}..}}}}..}}}}..}}}.}}...|.}}}}}.}}...}}}}}}#.........#
+#.}}}....}..}.....}}.}}}.....}}}}}}}.}........}}....}}}..}}}}}....#..#...#.
+...}-----}}}}}}}}--}}}}--------}}}}}-----------}}..}}.}}}}}..}---..#...####
+ENDMAP
+
+# the moats: half mud, a fifth acid, the rest water
+REPLACE_TERRAIN:(00,00,74,18),'}','M',50%
+REPLACE_TERRAIN:(00,00,74,18),'}','a',40%
+
+# in from the dungeon at the top left; the Valley is down at the bottom right
+TELEPORT_REGION:(01,01,08,05),(00,00,00,00),down
+TELEPORT_REGION:(62,12,73,17),(00,00,00,00),up
+STAIR:(02,02),up
+BRANCH:(62,12,73,17),(00,00,00,00)
+# a trap door of the Castle, for those who go looking
+TRAP:"trap door",(71,16)
+
+# the central tower, with the way up
+LADDER:(37,09),up
+NON_DIGGABLE:(34,07,40,11)
+DOOR:locked,(39,09)
+CONTAINER:('(',"chest"),(36,09) {
+  OBJECT:'/'
+}
+ENGRAVING:(36,09),burn,"Elbereth"
+OBJECT:('?',"scare monster"),(36,09),cursed
+MONSTER:'L',(38,09)
+MONSTER:('V',"vampire lord"),(37,08)
+MONSTER:('V',"vampire lord"),(37,10)
+
+# the other two chests
+CONTAINER:('(',"chest"),(71,04) {
+  OBJECT:'/'
+}
+ENGRAVING:(71,04),burn,"Elbereth"
+OBJECT:('?',"scare monster"),(71,04),cursed
+CONTAINER:('(',"chest"),(06,17) {
+  OBJECT:'/'
+}
+ENGRAVING:(06,17),burn,"Elbereth"
+OBJECT:('?',"scare monster"),(06,17),cursed
+
+
+# the garrison of the swamp
+LOOP [18] {
+  MONSTER:('@',"soldier"),random
+}
+LOOP [7] {
+  MONSTER:('@',"sergeant"),random
+}
+LOOP [4] {
+  MONSTER:('@',"lieutenant"),random
+}
+MONSTER:('@',"captain"),random
+# and some player monsters
+$pm = MONSTER: { ('@',"archeologist"),('@',"barbarian"),('@',"caveman"),('@',"healer"),('@',"knight"),('@',"monk"),('@',"priest"),('@',"rogue"),('@',"ranger"),('@',"samurai"),('@',"tourist"),('@',"valkyrie"),('@',"wizard") }
+SHUFFLE: $pm
+MONSTER:$pm[0],random
+MONSTER[60%]:$pm[1],random
+MONSTER[40%]:$pm[2],random
+MONSTER[25%]:$pm[3],random
+MONSTER[15%]:$pm[4],random
+# the swamp's own
+MONSTER:('n',"water nymph"),random
+MONSTER:('n',"water nymph"),random
+MONSTER:('e',"floating eye"),random
+MONSTER:('e',"floating eye"),random
+MONSTER:('E',"water elemental"),random
+MONSTER:('E',"water elemental"),random
+MONSTER:('E',"water elemental"),random
+MONSTER:('E',"water elemental"),random
+MONSTER:('H',"storm giant"),random
+LOOP [1d8] {
+  MONSTER:('&',"water demon"),random
+}
+MONSTER:('P',"green slime"),random
+MONSTER:'D',random
+MONSTER:'D',random
+MONSTER:'D',random
+MONSTER:'D',random
+# the plants: ferns, willows, swarms, trees and snares, all of the z kind
+LOOP [4] {
+  MONSTER:'z',random
+}
+LOOP [1d8] {
+  MONSTER:'z',random
+}
+LOOP [1d2] {
+  MONSTER:'z',random
+}
+LOOP [2d3] {
+  MONSTER:'z',random
+}
+LOOP [2d6] {
+  MONSTER:'z',random
+}
+LOOP [4] {
+  MONSTER:'S',random
+}
+LOOP [4] {
+  MONSTER:';',random
+}
+
+
+
+# ---------------------------------------------------------------------------
+# castle-4: the Lake.  After the Castle YANI by Red kangaroo.
+#
+# Two long fortress halves on a lake of acid (the page's lethe water, which we
+# do not have): the throne room with the court, the armory and weapon store in
+# a ring of corridors, the anteroom with the army and its trap doors, and
+# four bastions of captains on either side.  Only one of the two ladders-up
+# marks on the west shore is a way out of the dungeon; the other is a titan.
+# The ladder up to the Keep is in the closet behind the throne room.
+# ---------------------------------------------------------------------------
+LEVEL:"castle-4"
+FLAGS: noteleport,mazelevel,graveyard
+INIT_MAP:solidfill,' '
+GEOMETRY:center,center
+MAP
+aaaaaaaaaaaaaaaaaaaaaaaaaaaaaa...aa..a..................................aa.
+aaaaaaaaaaaaaaaaaaaaaaaaaaaaa.aaa..aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa.aaT
+aaaaaa..#aaaaaaaaaaaaaaaaaaa.aaaaaaaaaa-####-aa-####-aa-####-aa-####-aa.aa.
+aaaaa#....aaaaaaaaaaaaaaaaaa#..aaaaaaaa#....|aa|....|aa|....|aa|....#aa.aaT
+aaaa....aa.aaaaaaa#..aaaaaa...#aaaaaaaa#....----....----....----....#aa.aa.
+aaaaa...#aa..aaaaa.aa..aa.....aaaaaaaa--....SH.S....SH.S....SH.S....|aaaaaT
+aaaaa.#.aaaaa.aa..aaaaa.aa.#..aaaaaaa------------------------------S---#---
+aaaa...aaaaaa.a.aaaaaaaa.....aaaaaaa--.S........|##########|......|#|.....|
+aaaaa#.aaaaaaa.#.aaaaaaaa....aaaaaa-----........|#--------#S......|#|.....|
+aaaaaaaaaaaaaaaaaaaaaaaaaa#..aaaaaa#.S.S........S#|......|#|......|#+.....|
+aaaaaaaaaaaaaaaaaaaaaaaaaa.#..aaaaa-----........|#|......|#--------#|.....|
+aaaaaaaaaaaaaaaaa...aaaaa.....#aaaaa--.S........|#S......|##########|.....|
+aaaaaaaaaaaaaaaa.aaa..aa.a..{.aaaaaaa------------------------------S---#---
+aaaaa.#.aaaaaaa.aaaaaa..a.#...aaaaaaaa--....SH.S....SH.S....SH.S....|aaaaa.
+aaaa.....aaaa..a..aaaaaaaaa...aaaaaaaaa#....----....----....----....#aa.aaT
+aaaaa......a.aaaaa.aaaaaaaaaaa.aaaaaaaa#....|aa|....|aa|....|aa|....#aa.aa.
+aaaa..#..#..aaaaaaa.aaa#.#aaaaa..aaaaaa-####-aa-####-aa-####-aa-####-aa.aaT
+aaa.#....aaaaaaaaaa.aaa.#aaaaaaaaa.#.aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa.aa.
+aaaa.#.aaaaaaaaaaaaa...aaaaaaaaaaaaaa...................................aaT
+ENDMAP
+
+NON_DIGGABLE:(00,00,74,18)
+REGION:(00,00,74,18),lit,"ordinary"
+
+# in from the dungeon on the west shore, and the Valley is by the east shore
+TELEPORT_REGION:(03,02,08,06),(00,00,00,00),down
+TELEPORT_REGION:(71,01,73,05),(00,00,00,00),up
+$up = { (06,04),(07,15) }
+SHUFFLE: $up
+STAIR:$up[0],up
+MONSTER:('H',"titan"),$up[1]
+BRANCH:(72,01,72,05),(00,00,00,00)
+
+# the closet behind the throne room: the ladder up to the Keep
+LADDER:(38,09),up
+
+
+OBJECT:('\\',"throne"),(41,09)
+REGION:(40,07,47,11),lit,"throne",unfilled {
+  MONSTER:('G',"gnome king"),random
+  MONSTER:('G',"gnome king"),random
+  MONSTER:('h',"dwarf king"),random
+  MONSTER:('h',"dwarf king"),random
+  MONSTER:('@',"Elvenking"),random
+  MONSTER:('@',"Elvenking"),random
+  MONSTER:('O',"ogre king"),random
+  MONSTER:('O',"ogre king"),random
+  MONSTER:('S',"cobra"),random
+  MONSTER:('a',"queen bee"),random
+}
+MONSTER:('L',"master lich"),(41,09)
+
+CONTAINER:('(',"chest"),(38,07) {
+  OBJECT:'/'
+  OBJECT:'/'
+  OBJECT:'?'
+}
+ENGRAVING:(38,07),burn,"Elbereth"
+OBJECT:('?',"scare monster"),(38,07),cursed
+CONTAINER:('(',"chest"),(36,09) {
+  OBJECT:'/'
+  OBJECT:'/'
+  OBJECT:'?'
+}
+ENGRAVING:(36,09),burn,"Elbereth"
+OBJECT:('?',"scare monster"),(36,09),cursed
+CONTAINER:('(',"chest"),(38,11) {
+  OBJECT:'/'
+  OBJECT:'/'
+  OBJECT:'?'
+}
+ENGRAVING:(38,11),burn,"Elbereth"
+OBJECT:('?',"scare monster"),(38,11),cursed
+
+# the eight chests in the bastions are all decoys, trapped, with junk in them
+CONTAINER:('(',"chest"),(41,05),trapped {
+  OBJECT:(')',"arrow"),eroded:3
+}
+CONTAINER:('(',"chest"),(49,05),trapped {
+  OBJECT:('[',"dunce cap"),cursed,-2
+}
+CONTAINER:('(',"chest"),(57,05),trapped {
+  OBJECT:('?',"amnesia")
+}
+CONTAINER:('(',"chest"),(65,05),trapped {
+  OBJECT:('=',"aggravate monster"),cursed
+}
+CONTAINER:('(',"chest"),(41,13),trapped {
+  OBJECT:('=',"hunger"),cursed
+}
+CONTAINER:('(',"chest"),(49,13),trapped {
+  OBJECT:('/',"nothing")
+}
+CONTAINER:('(',"chest"),(57,13),trapped {
+  OBJECT:('*',"rock"),quantity:9
+}
+CONTAINER:('(',"chest"),(65,13),trapped {
+  OBJECT:('*',"loadstone"),cursed
+}
+
+# the captains, each with at least one attack wand
+$w0 = OBJECT: { ('/',"striking"),('/',"magic missile"),('/',"sleep"),('/',"cold"),('/',"fire"),('/',"lightning") }
+SHUFFLE: $w0
+MONSTER:('@',"captain"),(41,04) {
+  OBJECT:$w0[0]
+  OBJECT[50%]:'/'
+  OBJECT[25%]:'/'
+}
+$w1 = OBJECT: { ('/',"striking"),('/',"magic missile"),('/',"sleep"),('/',"cold"),('/',"fire"),('/',"lightning") }
+SHUFFLE: $w1
+MONSTER:('@',"captain"),(42,04) {
+  OBJECT:$w1[0]
+  OBJECT[50%]:'/'
+  OBJECT[25%]:'/'
+}
+$w2 = OBJECT: { ('/',"striking"),('/',"magic missile"),('/',"sleep"),('/',"cold"),('/',"fire"),('/',"lightning") }
+SHUFFLE: $w2
+MONSTER:('@',"captain"),(65,04) {
+  OBJECT:$w2[0]
+  OBJECT[50%]:'/'
+  OBJECT[25%]:'/'
+}
+$w3 = OBJECT: { ('/',"striking"),('/',"magic missile"),('/',"sleep"),('/',"cold"),('/',"fire"),('/',"lightning") }
+SHUFFLE: $w3
+MONSTER:('@',"captain"),(66,04) {
+  OBJECT:$w3[0]
+  OBJECT[50%]:'/'
+  OBJECT[25%]:'/'
+}
+$w4 = OBJECT: { ('/',"striking"),('/',"magic missile"),('/',"sleep"),('/',"cold"),('/',"fire"),('/',"lightning") }
+SHUFFLE: $w4
+MONSTER:('@',"captain"),(41,14) {
+  OBJECT:$w4[0]
+  OBJECT[50%]:'/'
+  OBJECT[25%]:'/'
+}
+$w5 = OBJECT: { ('/',"striking"),('/',"magic missile"),('/',"sleep"),('/',"cold"),('/',"fire"),('/',"lightning") }
+SHUFFLE: $w5
+MONSTER:('@',"captain"),(42,14) {
+  OBJECT:$w5[0]
+  OBJECT[50%]:'/'
+  OBJECT[25%]:'/'
+}
+$w6 = OBJECT: { ('/',"striking"),('/',"magic missile"),('/',"sleep"),('/',"cold"),('/',"fire"),('/',"lightning") }
+SHUFFLE: $w6
+MONSTER:('@',"captain"),(65,14) {
+  OBJECT:$w6[0]
+  OBJECT[50%]:'/'
+  OBJECT[25%]:'/'
+}
+$w7 = OBJECT: { ('/',"striking"),('/',"magic missile"),('/',"sleep"),('/',"cold"),('/',"fire"),('/',"lightning") }
+SHUFFLE: $w7
+MONSTER:('@',"captain"),(66,14) {
+  OBJECT:$w7[0]
+  OBJECT[50%]:'/'
+  OBJECT[25%]:'/'
+}
+
+# dragons and the cavalry in the bastions
+MONSTER:'D',(57,04)
+MONSTER:'D',(58,04)
+MONSTER:'D',(49,14)
+MONSTER:'D',(50,14)
+MONSTER:'C',(49,04)
+MONSTER:'C',(50,04)
+MONSTER:'C',(57,14)
+MONSTER:'C',(58,14)
+
+# the armory and the weapon store
+REGION:(60,07,65,09),lit,"ordinary",unfilled {
+  LOOP [18] {
+    OBJECT:'[',random
+  }
+}
+REGION:(51,09,56,11),lit,"ordinary",unfilled {
+  LOOP [18] {
+    OBJECT:')',random
+  }
+}
+# the anteroom: the army, and six trap doors
+REGION:(69,07,73,11),lit,"barracks"
+$ante = {(69,07),(69,08),(69,09),(69,10),(69,11),(70,07),(70,08),(70,09),(70,10),(70,11),(71,07),(71,08),(71,09),(71,10),(71,11),(72,07),(72,08),(72,09),(72,10),(72,11),(73,07),(73,08),(73,09),(73,10),(73,11)}
+SHUFFLE: $ante
+TRAP:"trap door",$ante[0]
+TRAP:"trap door",$ante[1]
+TRAP:"trap door",$ante[2]
+TRAP:"trap door",$ante[3]
+TRAP:"trap door",$ante[4]
+TRAP:"trap door",$ante[5]
+# and ten more in the corridor round the stores
+$corr = {(49,07),(50,07),(51,07),(52,07),(53,07),(54,07),(55,07),(56,07),(57,07),(58,07),(67,07),(49,08),(58,08),(67,08),(49,09),(58,09),(67,09),(49,10),(58,10),(67,10),(49,11),(58,11),(59,11),(60,11),(61,11),(62,11),(63,11),(64,11),(65,11),(66,11),(67,11)}
+SHUFFLE: $corr
+
+MONSTER:'h',$corr[0]
+MONSTER:'H',$corr[1]
+MONSTER:'L',$corr[2]
+MONSTER:'M',$corr[3]
+MONSTER:'N',$corr[4]
+MONSTER:'O',$corr[5]
+MONSTER:'T',$corr[6]
+MONSTER:'V',$corr[7]
+MONSTER:'@',$corr[8]
+MONSTER:'h',$corr[9]
+
+# outside the fortress
+MONSTER:('n',"water nymph"),random
+MONSTER:('n',"water nymph"),random
+MONSTER:('n',"water nymph"),random
+MONSTER:('n',"water nymph"),random
+LOOP [5] {
+  MONSTER:('E',"water elemental"),random
+}
+LOOP [4] {
+  MONSTER:('&',"water demon"),random
+}
+LOOP [4] {
+  MONSTER:('T',"water troll"),random
+}
+MONSTER:('R',"rust monster"),random
+MONSTER:('R',"rust monster"),random
+MONSTER:('g',"winged gargoyle"),random
+MONSTER:('g',"winged gargoyle"),random
+LOOP [4] {
+  MONSTER:('@',"pirate"),random
+}
+LOOP [3] {
+  MONSTER:'S',random
+}
+LOOP [2] {
+  MONSTER:':',random
+}
+MONSTER[25%]:('g',"gremlin"),random
+
+
+
+# ---------------------------------------------------------------------------
+# castle-5: the Gorge.  After the Castle YANI by Red kangaroo.
+#
+# You arrive in the maze on the east side and come to the fortress across a
+# gorge, a field of holes through which you fall to the Valley.  The fort
+# has its own prison cells, barracks, stores, and captains; the ladder up to
+# the Keep is in the barracks on the south side, inside its walls.
+# ---------------------------------------------------------------------------
+LEVEL:"castle-5"
+FLAGS: noteleport,mazelevel,graveyard
+INIT_MAP:mazegrid,'-'
+GEOMETRY:left,center
+MAP
+------------------------------------------
+|...|.|...|##################|.........|--
+|...+#+...|#|-----------S---+---|......S-.
+|...|#|...|.|..S..S..S...|......-|.....|--
+|-#-|#|-#-|S-#--#--#--#--|.......|.....|--
+|...|#|...|..............|......-|.....|--
+|...+#|...+.....aaaa.....|------|......|--
+|...|#|...|....aaaaaa....|...#.........|--
+|-#-|#|-#-|.....aaaa.....+...#.........|--
+|...|#|...|..............|...--|.......|--
+|...+#+...|S--#--#--#--#-|.....#.......|--
+|...|#|...|....S+.S..S..+|...--|.......|--
+|----+------------------S|...#.........|--
+|...............+########|...#.........|--
+|...............|--------|-+----|......|--
+|...............|........|......#......|--
+|---+-------+---|........|......#......|--
+|.......|.......|+----------S---|......S-.
+|.......|.......|############|+........|--
+------------------------------------------
+ENDMAP
+
+NON_DIGGABLE:(00,00,40,19)
+
+# in from the dungeon in the maze, the Valley's stairs in the barracks
+TELEPORT_REGION:levregion(46,01,77,20),(00,00,41,19),down
+TELEPORT_REGION:(01,13,15,15),(00,00,00,00),up
+STAIR:levregion(46,01,77,20),(00,00,41,19),up
+BRANCH:(03,14,05,14),(00,00,00,00)
+LADDER:(24,15),up
+
+# the maze, where the gorge's two secret doors let out
+MAZEWALK:(41,02),east
+MAZEWALK:(41,17),east
+
+# the gorge: holes through to the Valley
+
+TRAP:"hole",(30,01)
+TRAP:"hole",(31,01)
+TRAP:"hole",(32,01)
+TRAP:"hole",(33,01)
+TRAP:"hole",(34,01)
+TRAP:"hole",(35,01)
+TRAP:"hole",(36,01)
+TRAP:"hole",(37,01)
+TRAP:"hole",(38,01)
+TRAP:"trap door",(02,02)
+TRAP:"hole",(33,02)
+TRAP:"hole",(34,02)
+TRAP:"hole",(35,02)
+TRAP:"hole",(36,02)
+TRAP:"hole",(37,02)
+TRAP:"hole",(34,03)
+TRAP:"hole",(35,03)
+TRAP:"hole",(36,03)
+TRAP:"hole",(34,04)
+TRAP:"hole",(35,04)
+TRAP:"hole",(36,04)
+TRAP:"hole",(34,05)
+TRAP:"hole",(35,05)
+TRAP:"hole",(36,05)
+TRAP:"hole",(37,05)
+TRAP:"hole",(33,06)
+TRAP:"hole",(34,06)
+TRAP:"hole",(35,06)
+TRAP:"hole",(36,06)
+TRAP:"hole",(30,07)
+TRAP:"hole",(31,07)
+TRAP:"hole",(32,07)
+TRAP:"hole",(33,07)
+TRAP:"hole",(34,07)
+TRAP:"hole",(35,07)
+TRAP:"hole",(36,07)
+TRAP:"hole",(37,07)
+TRAP:"hole",(38,07)
+TRAP:"hole",(30,08)
+TRAP:"hole",(31,08)
+TRAP:"hole",(32,08)
+TRAP:"hole",(33,08)
+TRAP:"hole",(34,08)
+TRAP:"hole",(35,08)
+TRAP:"hole",(36,08)
+TRAP:"hole",(38,08)
+TRAP:"hole",(32,09)
+TRAP:"hole",(33,09)
+TRAP:"hole",(34,09)
+TRAP:"hole",(35,09)
+TRAP:"hole",(32,10)
+TRAP:"hole",(32,11)
+TRAP:"hole",(33,11)
+TRAP:"hole",(34,11)
+TRAP:"hole",(30,12)
+TRAP:"hole",(31,12)
+TRAP:"hole",(32,12)
+TRAP:"hole",(33,12)
+TRAP:"hole",(34,12)
+TRAP:"hole",(35,12)
+TRAP:"hole",(36,12)
+TRAP:"hole",(30,13)
+TRAP:"hole",(31,13)
+TRAP:"hole",(32,13)
+TRAP:"hole",(33,13)
+TRAP:"hole",(34,13)
+TRAP:"hole",(35,13)
+TRAP:"hole",(36,13)
+TRAP:"hole",(37,13)
+TRAP:"hole",(33,14)
+TRAP:"hole",(34,14)
+TRAP:"hole",(35,14)
+TRAP:"hole",(36,14)
+TRAP:"hole",(37,14)
+TRAP:"hole",(33,15)
+TRAP:"hole",(34,15)
+TRAP:"hole",(35,15)
+TRAP:"hole",(36,15)
+TRAP:"hole",(33,16)
+TRAP:"hole",(34,16)
+TRAP:"hole",(35,16)
+TRAP:"hole",(35,17)
+TRAP:"hole",(36,17)
+
+# the temple's altar
+ALTAR:(30,04),noncoaligned,altar
+# the regions
+REGION:(01,13,15,15),lit,"barracks"
+REGION:(17,15,23,15),lit,"barracks"
+REGION:(01,18,07,18),lit,"ordinary",unfilled {
+  LOOP [8] {
+    OBJECT:')',random
+  }
+}
+REGION:(09,18,15,18),lit,"ordinary",unfilled {
+  LOOP [8] {
+    OBJECT:'[',random
+  }
+}
+# the rest of the fortress is lit
+REGION:(00,00,40,19),lit,"ordinary"
+
+CONTAINER:('(',"chest"),(11,03) {
+  OBJECT:'/'
+}
+ENGRAVING:(11,03),burn,"Elbereth"
+OBJECT:('?',"scare monster"),(11,03),cursed
+CONTAINER:('(',"chest"),(08,06) {
+  OBJECT:'/'
+}
+ENGRAVING:(08,06),burn,"Elbereth"
+OBJECT:('?',"scare monster"),(08,06),cursed
+CONTAINER:('(',"chest"),(13,11) {
+  OBJECT:'/'
+}
+ENGRAVING:(13,11),burn,"Elbereth"
+OBJECT:('?',"scare monster"),(13,11),cursed
+CONTAINER:('(',"chest"),(26,16) {
+  OBJECT:'/'
+}
+ENGRAVING:(26,16),burn,"Elbereth"
+OBJECT:('?',"scare monster"),(26,16),cursed
+
+# the garrison of the cells and the hall
+MONSTER:('@',"soldier"),(05,01)
+MONSTER:('@',"soldier"),(08,02)
+MONSTER:('@',"soldier"),(07,05)
+MONSTER:('@',"soldier"),(02,06)
+MONSTER:('@',"soldier"),(07,07)
+MONSTER:('@',"soldier"),(02,10)
+MONSTER:('@',"sergeant"),(12,11)
+# the captains, each with at least one attack wand
+$w0 = OBJECT: { ('/',"striking"),('/',"magic missile"),('/',"sleep"),('/',"cold"),('/',"fire"),('/',"lightning") }
+SHUFFLE: $w0
+MONSTER:('@',"captain"),(26,03) {
+  OBJECT:$w0[0]
+  OBJECT[50%]:'/'
+  OBJECT[25%]:'/'
+}
+$w1 = OBJECT: { ('/',"striking"),('/',"magic missile"),('/',"sleep"),('/',"cold"),('/',"fire"),('/',"lightning") }
+SHUFFLE: $w1
+MONSTER:('@',"captain"),(28,03) {
+  OBJECT:$w1[0]
+  OBJECT[50%]:'/'
+  OBJECT[25%]:'/'
+}
+$w2 = OBJECT: { ('/',"striking"),('/',"magic missile"),('/',"sleep"),('/',"cold"),('/',"fire"),('/',"lightning") }
+SHUFFLE: $w2
+MONSTER:('@',"captain"),(30,03) {
+  OBJECT:$w2[0]
+  OBJECT[50%]:'/'
+  OBJECT[25%]:'/'
+}
+$w3 = OBJECT: { ('/',"striking"),('/',"magic missile"),('/',"sleep"),('/',"cold"),('/',"fire"),('/',"lightning") }
+SHUFFLE: $w3
+MONSTER:('@',"captain"),(32,04) {
+  OBJECT:$w3[0]
+  OBJECT[50%]:'/'
+  OBJECT[25%]:'/'
+}
+$w4 = OBJECT: { ('/',"striking"),('/',"magic missile"),('/',"sleep"),('/',"cold"),('/',"fire"),('/',"lightning") }
+SHUFFLE: $w4
+MONSTER:('@',"captain"),(27,05) {
+  OBJECT:$w4[0]
+  OBJECT[50%]:'/'
+  OBJECT[25%]:'/'
+}
+$w5 = OBJECT: { ('/',"striking"),('/',"magic missile"),('/',"sleep"),('/',"cold"),('/',"fire"),('/',"lightning") }
+SHUFFLE: $w5
+MONSTER:('@',"captain"),(29,05) {
+  OBJECT:$w5[0]
+  OBJECT[50%]:'/'
+  OBJECT[25%]:'/'
+}
+$w6 = OBJECT: { ('/',"striking"),('/',"magic missile"),('/',"sleep"),('/',"cold"),('/',"fire"),('/',"lightning") }
+SHUFFLE: $w6
+MONSTER:('@',"captain"),(31,05) {
+  OBJECT:$w6[0]
+  OBJECT[50%]:'/'
+  OBJECT[25%]:'/'
+}
+$w7 = OBJECT: { ('/',"striking"),('/',"magic missile"),('/',"sleep"),('/',"cold"),('/',"fire"),('/',"lightning") }
+SHUFFLE: $w7
+MONSTER:('@',"captain"),(30,15) {
+  OBJECT:$w7[0]
+  OBJECT[50%]:'/'
+  OBJECT[25%]:'/'
+}
+$w8 = OBJECT: { ('/',"striking"),('/',"magic missile"),('/',"sleep"),('/',"cold"),('/',"fire"),('/',"lightning") }
+SHUFFLE: $w8
+MONSTER:('@',"captain"),(29,16) {
+  OBJECT:$w8[0]
+  OBJECT[50%]:'/'
+  OBJECT[25%]:'/'
+}
+MONSTER:'D',(17,03)
+MONSTER:'D',(23,03)
+MONSTER:'D',(14,11)
+MONSTER:'D',(19,11)
+MONSTER:'C',(14,03)
+MONSTER:'C',(20,03)
+
+# and a third of the army out in the maze
+LOOP [10] {
+  MONSTER:('@',"soldier"),random
+}
+LOOP [4] {
+  MONSTER:('@',"lieutenant"),random
+}
+LOOP [4] {
+  MONSTER:'H',random
+}
+LOOP [4] {
+  MONSTER:'T',random
+}
+LOOP [3] {
+  MONSTER:'O',random
+}
+LOOP [3] {
+  MONSTER:'L',random
+}
+LOOP [3] {
+  MONSTER:'g',random
+}
+
+
+
+# ---------------------------------------------------------------------------
+# castle-6: the Battlefield.  An original layout (the Castle YANI page leaves
+# this one blank), with the army of the Castle camped on the field to the west,
+# and the dead of the last siege risen to the east.
+#
+# A ruined, moated fort in the open field.  The ladder up to the Keep is in
+# the inner keep, whose only door is secret.
+# ---------------------------------------------------------------------------
+LEVEL:"castle-6"
+FLAGS: noteleport,mazelevel,graveyard
+INIT_MAP:solidfill,' '
+GEOMETRY:center,center
+MAP
+---------------------------------------------------------------------------
+|.........................................................................|
+|.........................................................................|
+|........................}}}}}}}}}}}}}}}}}}}}}}}}}........................|
+|........................}|-----|---------|-----|}........................|
+|........................}|.....|.........|.....|}........................|
+|........................}|.....|.........|.....|}........................|
+|........................}|.....+|-------|+.....|}........................|
+|........................}|-----||.......||-----|}........................|
+|........................}|......S.......|......|}........................|
+|........................}|-----||.......||-----|}........................|
+|........................}|.....+|-------|+.....|}........................|
+|........................}|.....|.........|.....|}........................|
+|........................}|.....|.........|.....|}........................|
+|........................}|-----|---------|-----|}........................|
+|........................}}}}}}}}}}}}}}}}}}}}}}}}}........................|
+|.........................................................................|
+|.........................................................................|
+---------------------------------------------------------------------------
+ENDMAP
+
+NON_DIGGABLE:(26,04,48,14)
+REGION:(00,00,74,18),lit,"ordinary"
+
+# the field: mud, puddles, scrub and the ruins of the siege
+REPLACE_TERRAIN:(01,01,23,17),'.','M',7%
+REPLACE_TERRAIN:(51,01,73,17),'.','M',7%
+REPLACE_TERRAIN:(01,01,73,17),'.','w',3%
+REPLACE_TERRAIN:(01,01,23,17),'.','T',3%
+REPLACE_TERRAIN:(51,01,73,17),'.','T',3%
+# the moat of the fort is acid at least some of the time
+REPLACE_TERRAIN:(25,03,49,15),'}','a',35%
+
+# in from the dungeon at the west edge; the Valley is at the east edge
+TELEPORT_REGION:(01,01,04,17),(00,00,00,00),down
+TELEPORT_REGION:(70,01,73,17),(00,00,00,00),up
+STAIR:(02,09),up
+BRANCH:(71,07,72,11),(00,00,00,00)
+
+DRAWBRIDGE:(25,09),east,closed
+
+# the inner keep
+LADDER:(37,09),up
+CONTAINER:('(',"chest"),(34,08) {
+  OBJECT:'/'
+}
+ENGRAVING:(34,08),burn,"Elbereth"
+OBJECT:('?',"scare monster"),(34,08),cursed
+CONTAINER:('(',"chest"),(40,10) {
+  OBJECT:'/'
+}
+ENGRAVING:(40,10),burn,"Elbereth"
+OBJECT:('?',"scare monster"),(40,10),cursed
+CONTAINER:('(',"chest"),(34,10) {
+  OBJECT:'/'
+}
+ENGRAVING:(34,10),burn,"Elbereth"
+OBJECT:('?',"scare monster"),(34,10),cursed
+MONSTER:('L',"master lich"),(38,09)
+MONSTER:('D',"black dragon"),(36,08)
+MONSTER:('D',"gray dragon"),(38,10)
+
+# the barracks and the stores
+REGION:(27,05,31,07),lit,"barracks"
+REGION:(27,11,31,13),lit,"barracks"
+REGION:(43,05,47,07),lit,"ordinary",unfilled {
+  LOOP [10] {
+    OBJECT:'[',random
+  }
+}
+REGION:(43,11,47,13),lit,"ordinary",unfilled {
+  LOOP [10] {
+    OBJECT:')',random
+  }
+}
+DOOR:locked,(32,07)
+DOOR:locked,(32,11)
+DOOR:locked,(42,07)
+DOOR:locked,(42,11)
+
+# six trap doors in the courtyard
+$yard = { (34,05),(37,05),(40,05),(34,13),(37,13),(40,13),(29,09),(31,09),(44,09),(46,09) }
+SHUFFLE: $yard
+TRAP:"trap door",$yard[0]
+TRAP:"trap door",$yard[1]
+TRAP:"trap door",$yard[2]
+TRAP:"trap door",$yard[3]
+TRAP:"trap door",$yard[4]
+TRAP:"trap door",$yard[5]
+
+# the courtyard garrison, and the captains with wands
+REGION:(27,05,47,13),lit,"ordinary",unfilled {
+  LOOP [12] {
+    MONSTER:('@',"soldier"),random
+  }
+}
+
+$w0 = OBJECT: { ('/',"striking"),('/',"magic missile"),('/',"sleep"),('/',"cold"),('/',"fire"),('/',"lightning") }
+SHUFFLE: $w0
+MONSTER:('@',"captain"),(29,09) {
+  OBJECT:$w0[0]
+  OBJECT[50%]:'/'
+  OBJECT[25%]:'/'
+}
+$w1 = OBJECT: { ('/',"striking"),('/',"magic missile"),('/',"sleep"),('/',"cold"),('/',"fire"),('/',"lightning") }
+SHUFFLE: $w1
+MONSTER:('@',"captain"),(31,09) {
+  OBJECT:$w1[0]
+  OBJECT[50%]:'/'
+  OBJECT[25%]:'/'
+}
+$w2 = OBJECT: { ('/',"striking"),('/',"magic missile"),('/',"sleep"),('/',"cold"),('/',"fire"),('/',"lightning") }
+SHUFFLE: $w2
+MONSTER:('@',"captain"),(44,09) {
+  OBJECT:$w2[0]
+  OBJECT[50%]:'/'
+  OBJECT[25%]:'/'
+}
+$w3 = OBJECT: { ('/',"striking"),('/',"magic missile"),('/',"sleep"),('/',"cold"),('/',"fire"),('/',"lightning") }
+SHUFFLE: $w3
+MONSTER:('@',"captain"),(46,09) {
+  OBJECT:$w3[0]
+  OBJECT[50%]:'/'
+  OBJECT[25%]:'/'
+}
+
+# the army, camped west of the walls
+REGION:(02,01,22,17),lit,"ordinary",unfilled {
+  LOOP [18] {
+    MONSTER:('@',"soldier"),random
+  }
+}
+REGION:(02,01,22,17),lit,"ordinary",unfilled {
+  LOOP [6] {
+    MONSTER:('@',"sergeant"),random
+  }
+}
+REGION:(02,01,22,17),lit,"ordinary",unfilled {
+  LOOP [4] {
+    MONSTER:('@',"lieutenant"),random
+  }
+}
+MONSTER:('@',"captain"),(10,09)
+MONSTER:('@',"captain"),(12,05)
+MONSTER:('@',"captain"),(12,13)
+# and the dead, camped east of them
+REGION:(52,01,72,17),lit,"ordinary",unfilled {
+  LOOP [16] {
+    MONSTER:'Z',random
+  }
+}
+REGION:(52,01,72,17),lit,"ordinary",unfilled {
+  LOOP [6] {
+    MONSTER:'M',random
+  }
+}
+REGION:(52,01,72,17),lit,"ordinary",unfilled {
+  LOOP [4] {
+    MONSTER:'W',random
+  }
+}
+REGION:(52,01,72,17),lit,"ordinary",unfilled {
+  LOOP [3] {
+    MONSTER:'V',random
+  }
+}
+MONSTER:('L',"lich"),(60,09)
+# the ruins of the siege: engines, and the fallen
+REGION:(02,01,72,17),lit,"ordinary",unfilled {
+  LOOP [14] {
+    OBJECT:'`',random
+  }
+}
+REGION:(02,01,72,17),lit,"ordinary",unfilled {
+  LOOP [12] {
+    OBJECT:'%',random
+  }
+}
+REGION:(02,01,72,17),lit,"ordinary",unfilled {
+  LOOP [6] {
+    OBJECT:')',random
+  }
+}
+REGION:(02,01,72,17),lit,"ordinary",unfilled {
+  LOOP [4] {
+    OBJECT:'[',random
+  }
+}
+# the dragons and the engines of the fort's own
+LOOP [4] {
+  MONSTER:'D',random
+}
+LOOP [3] {
+  MONSTER:'T',random
+}
+
