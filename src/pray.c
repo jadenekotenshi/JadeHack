@@ -100,6 +100,7 @@ static int p_type; /* (-1)-3: (-1)=really naughty, 3=really good */
 #define TROUBLE_CONFUSED	      (-10)
 #define TROUBLE_HALLUCINATION	      (-11)
 #define TROUBLE_POISON_STATUS	      (-12)
+#define TROUBLE_TORMENT_STATUS	      (-13)
 
 /* We could force rehumanize of polyselfed people, but we can't tell
    unintentional shape changes from the other kind. Oh well.
@@ -212,6 +213,7 @@ in_trouble()
 	if(HConfusion) return (TROUBLE_CONFUSED);
 	if(Hallucination) return(TROUBLE_HALLUCINATION);
 	if(u.upoison) return(TROUBLE_POISON_STATUS);
+	if(u.utorment) return(TROUBLE_TORMENT_STATUS);
 	return(0);
 }
 
@@ -347,6 +349,7 @@ register int trouble;
 		    u.uhp = u.uhpmax;
 		    flags.botl = 1;
 		    cure_poison();	/* restored hit points leave no poison behind */
+		    cure_torment();
 		    break;
 	    case TROUBLE_COLLAPSING:
 		    ABASE(A_STR) = AMAX(A_STR);
@@ -461,6 +464,9 @@ decurse:
 		    break;
 	    case TROUBLE_POISON_STATUS:
 		    cure_poison();
+		    break;
+	    case TROUBLE_TORMENT_STATUS:
+		    cure_torment();
 		    break;
 #ifdef STEED
 	    case TROUBLE_SADDLE:

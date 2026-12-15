@@ -90,6 +90,8 @@ static const struct statcolor default_colors[] = {
     {"Hallu", CLR_BRIGHT_BLUE},
     {"Ill", CLR_BRIGHT_MAGENTA},
     {"FoodPois", CLR_BRIGHT_MAGENTA},
+    {"Pois", CLR_BRIGHT_MAGENTA},
+    {"Torm", CLR_RED},
     {"Slime", CLR_BRIGHT_MAGENTA},
     {"Lev", CLR_BRIGHT_BLUE},
     {"Fly", CLR_BRIGHT_BLUE},
@@ -887,6 +889,8 @@ curses_add_statuses(WINDOW *win, boolean align_right,
     statprob("Hallu",    Hallucination);
     statprob("Ill",      (u.usick_type & SICK_NONVOMITABLE));
     statprob("FoodPois", (u.usick_type & SICK_VOMITABLE));
+    statprob("Pois",     u.upoison);
+    statprob("Torm",     u.utorment);
     statprob("Slime",    Slimed);
     statprob("Lev",      Levitation);
     statprob("Fly",      Flying);

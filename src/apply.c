@@ -1494,7 +1494,7 @@ void
 use_unicorn_horn(obj)
 struct obj *obj;
 {
-#define PROP_COUNT 7		/* number of properties we're dealing with */
+#define PROP_COUNT 8		/* number of properties we're dealing with */
 #define ATTR_COUNT 0	 	/* number of attribute points we might fix */
 
 	/* Changing this to 0 is going to cause people's hair to stand on end.
@@ -1550,6 +1550,7 @@ struct obj *obj;
 	if (HConfusion) prop_trouble(CONFUSION);
 	if (HStun) prop_trouble(STUNNED);
 	if (u.upoison) prop_trouble(LAST_PROP + 1);	/* poisoned */
+	if (u.utorment) prop_trouble(LAST_PROP + 2);	/* tormented */
 
 	unfixable_trbl = unfixable_trouble_count(TRUE);
 
@@ -1625,6 +1626,10 @@ struct obj *obj;
 				break;
 			case prop2trbl(LAST_PROP + 1):
 				cure_poison();
+				did_prop++;
+				break;
+			case prop2trbl(LAST_PROP + 2):
+				cure_torment();
 				did_prop++;
 				break;
 			default:

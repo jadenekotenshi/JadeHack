@@ -619,6 +619,7 @@ int how;
 {
 	u.uswldtim = 0;
 	u.upoison = 0;
+	u.utorment = u.utormentnumb = 0;
 	u.uhp = u.uhpmax;
 	if (u.uhunger < 500) {
 	    u.uhunger = 500;

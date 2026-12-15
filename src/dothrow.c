@@ -138,6 +138,7 @@ int shotlimit;
 		return(0);
 	}
 	u_wipe_engr(2);
+	torment_act();
 	if (!uarmg && !Stone_resistance && (obj->otyp == CORPSE &&
 		    touch_petrifies(&mons[obj->corpsenm]))) {
 		You("throw the %s corpse with your bare %s.",

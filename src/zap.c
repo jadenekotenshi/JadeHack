@@ -2505,6 +2505,9 @@ boolean ordinary;
 				       obj->otyp == SPE_EXTRA_HEALING ? 8 : 4)),
 			   0, FALSE, (obj->otyp == SPE_EXTRA_HEALING ||
 				      obj->otyp == SPE_SUPERIOR_HEALING));
+		    if (obj->otyp == SPE_EXTRA_HEALING ||
+			obj->otyp == SPE_SUPERIOR_HEALING)
+			cure_torment();
 		    You_feel("%sbetter.",
 			obj->otyp == SPE_SUPERIOR_HEALING ? "vastly " :
 			obj->otyp == SPE_EXTRA_HEALING ? "much " : "");

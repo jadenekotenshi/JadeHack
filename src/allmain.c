@@ -910,11 +910,14 @@ regen_extra()
 	int n = 0;
 	boolean ring = ((uleft && uleft->otyp == RIN_REGENERATION) ||
 			(uright && uright->otyp == RIN_REGENERATION));
+	long other = ERegeneration & ~W_RING;
+	/* poison cuts what rings and amulets give back by three quarters */
+	boolean worn_ok = !u.upoison || !rn2(4);
 
 	if (HRegeneration || regenerates(youmonst.data) ||
-	    (ERegeneration & ~W_RING))
+	    (other & ~W_AMUL) || ((other & W_AMUL) && worn_ok))
 	    n++;
-	if (ring && u.uen > 0) {
+	if (ring && worn_ok && u.uen > 0) {
 	    n++;
 	    if (!(moves % 3)) {
 		u.uen--;
@@ -1153,6 +1156,7 @@ moveloop()
 			Your("image steadies.");
 		    }
 		    if (u.upoison > 0) poison_tick();
+		    if (u.utorment > 0) torment_tick();
 		    if (u.ucoldres > 0 && --u.ucoldres == 0) {
 			ECold_resistance &= ~W_ARTI;
 			You_feel("less resistant to cold.");
@@ -1207,7 +1211,8 @@ moveloop()
 			if (u.mh < 1)
 			    rehumanize();
 			else if (regen_rx > 0 ||
-				    (wtcap < MOD_ENCUMBER && !(moves%20))) {
+				    (!u.upoison && wtcap < MOD_ENCUMBER &&
+				     !(moves%20))) {
 			    flags.botl = 1;
 			    u.mh++;
 			}
@@ -1223,7 +1228,9 @@ moveloop()
 
 			if (hlev < -1) hlev = -1;	/* keeps the divisor positive */
 			if (Con < 1) Con = 1;
-			if (hlev > 9) {
+			if (u.upoison) {
+			    /* poison stops natural healing, but not Regeneration */
+			} else if (hlev > 9) {
 			    if (!(moves % 3)) {
 				if (Con <= 12) {
 				    heal = 1;
@@ -1251,6 +1258,9 @@ moveloop()
 			    !u.uinvulnerable) {
 			int rest = 1 + u.ulevel / 10;
 
+			/* poison cuts it by three quarters */
+			if (u.upoison && rn2(4)) rest = 0;
+
 			if (Upolyd) {
 			    if (u.mh >= 1 && u.mh < u.mhmax) {
 				u.mh += rest;
@@ -1266,7 +1276,10 @@ moveloop()
 
 		    /* Vilya: one extra hit point of regeneration per turn */
 		    if (vilya_worn() && !u.uinvulnerable) {
-			if (Upolyd) {
+			/* poison cuts it by three quarters */
+			if (u.upoison && rn2(4)) {
+			    /* nothing this turn */
+			} else if (Upolyd) {
 			    if (u.mh >= 1 && u.mh < u.mhmax) {
 				u.mh++;
 				flags.botl = 1;

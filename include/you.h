@@ -369,6 +369,10 @@ struct you {
 	int	upoison;		/* turns of poisoning left (damage over time) */
 	int	upoisonfmt;		/* killer_format for dying of it */
 	char	upoisoncause[64];	/* what poisoned you, for the death message */
+	int	utorment;		/* turns of torment left (heavy damage over time) */
+	int	utormentfmt;		/* killer_format for dying of it */
+	char	utormentcause[64];	/* what tormented you, for the death message */
+	int	utormentnumb;		/* booze is numbing it, for as long as you are confused */
 	short	ugiftobjs[16];		/* kinds of object your god has given you */
 	int	ugiftn;			/* how many of those */
 	int	uenmaxpeak;		/* the highest maximum energy ever had: what a potion

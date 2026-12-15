@@ -504,6 +504,20 @@ bot2()
 	    Strcat(nb = eos(nb), " Conf");
 	    x += strlen(nb);
 	}
+	if(u.upoison) {
+#if defined(STATUS_COLORS) && defined(TEXTCOLOR)
+	    add_colored_text("Pois", x);
+#endif
+	    Strcat(nb = eos(nb), " Pois");
+	    x += strlen(nb);
+	}
+	if(u.utorment) {
+#if defined(STATUS_COLORS) && defined(TEXTCOLOR)
+	    add_colored_text(u.utormentnumb ? "Numb" : "Torm", x);
+#endif
+	    Strcat(nb = eos(nb), u.utormentnumb ? " Numb" : " Torm");
+	    x += strlen(nb);
+	}
 	if(Sick) {
 	    if (u.usick_type & SICK_VOMITABLE) {
 #if defined(STATUS_COLORS) && defined(TEXTCOLOR)

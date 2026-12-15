@@ -759,6 +759,7 @@ dokick()
 
 	wake_nearby();
 	u_wipe_engr(2);
+	torment_act();
 
 	maploc = &levl[x][y];
 

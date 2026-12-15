@@ -472,6 +472,7 @@ register struct monst *mtmp;
 	exercise(A_STR, TRUE);		/* you're exercising muscles */
 	/* andrew@orca: prevent unlimited pick-axe attacks */
 	u_wipe_engr(3);
+	torment_act();
 
 	/* Is the "it died" check actually correct? */
 	if(mdat->mlet == S_LEPRECHAUN && !mtmp->mfrozen && !mtmp->msleeping &&

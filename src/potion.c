@@ -631,6 +631,11 @@ peffects(otmp)
 		      Hallucination ? "dandelion wine" : "liquid fire");
 		if (!otmp->blessed)
 		    make_confused(itimeout_incr(HConfusion, d(3,8)), FALSE);
+		/* the booze numbs torment for as long as the confusion lasts */
+		if (u.utorment && Confusion && !u.utormentnumb) {
+		    u.utormentnumb = 1;
+		    pline_The("booze dulls the searing ache.");
+		}
 		/* the whiskey makes us feel better */
 		if (!otmp->odiluted) healup(1, 0, FALSE, FALSE);
 		u.uhunger += 10 * (2 + bcsign(otmp));
@@ -941,6 +946,7 @@ peffects(otmp)
 	case POT_EXTRA_HEALING:
 		You_feel("much better.");
 		cure_poison();
+		cure_torment();
 		healup(d(10 + 2 * bcsign(otmp), 8) / (otmp->odiluted ? 2 : 1),
 		       (otmp->blessed ? 5 : !otmp->cursed ? 2 : 0) / (otmp->odiluted ? 2 : 1),
 		       !otmp->cursed, TRUE);
@@ -957,6 +963,7 @@ peffects(otmp)
 	case POT_FULL_HEALING:
 		You_feel("completely healed.");
 		cure_poison();
+		cure_torment();
 		healup(400, (4+4*bcsign(otmp)) / (otmp->odiluted ? 2 : 1), !otmp->cursed, TRUE);
 		/* Restore one lost level if blessed */
 		if (otmp->blessed && u.ulevel < u.ulevelmax) {
@@ -1151,6 +1158,92 @@ poison_tick()
 	flags.botl = 1;
 	if (!u.upoison)
 	    You_feel("the poison run its course.");
+}
+
+/* Torment: searing pain in the muscles.  It hurts a good deal more each turn
+   than poison does, and again each turn that you move or fight, but it does
+   not last as long; it adds up, to a limit.  Booze numbs it for as long as
+   the confusion lasts.  It does not stop you healing naturally. */
+#define MAX_TORMENT 12
+
+static boolean torment_acted = FALSE;	/* fought or threw something this turn */
+
+/* called when the hero fights, kicks or throws something */
+void
+torment_act()
+{
+	if (u.utorment) torment_acted = TRUE;
+}
+
+void
+make_tormented(turns, cause, fmt)
+int turns, fmt;
+const char *cause;
+{
+	if (turns <= 0) return;
+	if (!u.utorment)
+	    Your("muscles feel like they are on fire!");
+	u.utorment += turns;
+	if (u.utorment > MAX_TORMENT) u.utorment = MAX_TORMENT;
+	if (cause) {
+	    (void) strncpy(u.utormentcause, cause, sizeof u.utormentcause - 1);
+	    u.utormentcause[sizeof u.utormentcause - 1] = '\0';
+	    u.utormentfmt = fmt;
+	}
+	flags.botl = 1;
+}
+
+void
+cure_torment()
+{
+	if (!u.utorment) return;
+	u.utorment = 0;
+	u.utormentnumb = 0;
+	pline_The("searing ache subsides.");
+	flags.botl = 1;
+}
+
+/* once a turn: the pain does its work */
+void
+torment_tick()
+{
+	int n, dmg;
+
+	if (u.utorment <= 0) return;
+	if (u.utormentnumb) {
+	    if (Confusion) {		/* the booze holds it off */
+		torment_acted = FALSE;
+		return;
+	    }
+	    u.utormentnumb = 0;
+	    pline_The("booze wears off, and the searing ache returns.");
+	}
+	n = (u.umoved || torment_acted) ? 2 : 1;
+	torment_acted = FALSE;
+	u.utorment--;
+	while (n-- > 0) {
+	    dmg = rnd(4) + u.ulevel / 4;
+	    if (Upolyd) {
+		u.mh -= dmg;
+		if (u.mh < 1) {
+		    You("succumb to the torment!");
+		    rehumanize();
+		    break;
+		}
+	    } else {
+		u.uhp -= dmg;
+		if (u.uhp < 1) {
+		    You("succumb to the torment!");
+		    killer_format = u.utormentfmt ? u.utormentfmt : KILLED_BY_AN;
+		    killer = u.utormentcause[0] ? u.utormentcause : "torment";
+		    done(DIED);
+		    break;
+		}
+	    }
+	}
+	flags.botl = 1;
+	if (!u.utorment)
+	    You_feel("the searing ache fade.");
 }
 
 void

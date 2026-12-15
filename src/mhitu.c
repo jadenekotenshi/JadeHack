@@ -1023,6 +1023,55 @@ struct monst *mon;
 	return armpro;
 }
 
+/* attacks that may leave you in torment when they hit: the monster and the
+   position of the attack in its attack list */
+static const struct torment_attack {
+	short pm;
+	uchar idx;
+} torment_attacks[] = {
+	{ PM_HORNED_DEVIL, 3 },		/* sting */
+	{ PM_BARBED_DEVIL, 2 },		/* sting */
+	{ PM_CHAIN_DEVIL, 2 },		/* the chains */
+	{ PM_BONE_DEVIL, 1 },		/* sting */
+	{ PM_PIT_FIEND, 2 },		/* hug */
+	{ PM_BALROG, 1 },		/* flaming whip */
+	{ PM_MEPHISTOPHELES, 1 },	/* claws */
+	{ PM_MEPHISTOPHELES, 2 },
+	{ PM_HOUND_OF_TINDALOS, 1 },	/* tentacle */
+	{ PM_NIGHTGAUNT, 2 },		/* the tickle */
+	{ PM_MOONBEAST, 0 },		/* tentacles */
+	{ PM_MOONBEAST, 1 },
+	{ PM_STAR_VAMPIRE, 2 },		/* tentacles */
+	{ PM_STAR_VAMPIRE, 4 },
+	{ PM_GIBBERING_MOUTHER, 0 },	/* bites */
+	{ PM_GIBBERING_MOUTHER, 1 },
+	{ PM_BYAKHEE, 3 },		/* sting */
+	{ PM_GRUE, 1 },			/* bite */
+	{ PM_GERYON, 0 },		/* the lords and princes hit with their */
+	{ PM_DISPATER, 0 },		/* first hand, claw or horn attack */
+	{ PM_ASMODEUS, 0 },
+	{ PM_BELIAL, 0 },
+	{ PM_AGARES, 0 },
+	{ PM_ABIGOR, 0 },
+	{ PM_BUER, 0 },
+	{ PM_AMDUSIAS, 0 },
+	{ 0, 0 }
+};
+
+STATIC_OVL boolean
+torment_attack(mdat, mattk)
+struct permonst *mdat;
+struct attack *mattk;
+{
+	const struct torment_attack *t;
+	int idx = (int) (mattk - mdat->mattk);
+
+	if (idx < 0 || idx >= NATTK) return FALSE;
+	for (t = torment_attacks; t->pm; t++)
+	    if (&mons[t->pm] == mdat && t->idx == idx) return TRUE;
+	return FALSE;
+}
+
 /*
  * hitmu: monster hits you
  *	  returns 2 if monster dies (e.g. "yellow light"), 1 otherwise
@@ -1858,6 +1907,16 @@ dopois:
 		if (mtmp->mhp > mtmp->mhpmax) mtmp->mhp = mtmp->mhpmax;
 	    }
 	    mdamageu(mtmp, dmg);
+	}
+
+	/* torment: a hit with one of these attacks may leave you in agony */
+	if (dmg && uncancelled && u.uhp > 0 && torment_attack(mdat, mattk) &&
+		!rn2(3)) {
+	    char cause[64];
+
+	    Sprintf(cause, "%s torment", s_suffix(mdat->mname));
+	    make_tormented(rn1(3,3), cause,
+			   type_is_pname(mdat) ? KILLED_BY : KILLED_BY_AN);
 	}
 
 	if (dmg)
