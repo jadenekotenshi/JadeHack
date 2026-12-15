@@ -1164,7 +1164,7 @@ poison_tick()
    than poison does, and again each turn that you move or fight, but it does
    not last as long; it adds up, to a limit.  Booze numbs it for as long as
    the confusion lasts.  It does not stop you healing naturally. */
-#define MAX_TORMENT 12
+#define MAX_TORMENT 15
 
 static boolean torment_acted = FALSE;	/* fought or threw something this turn */
 
