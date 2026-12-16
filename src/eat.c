@@ -2006,6 +2006,16 @@ register struct obj *otmp;
 		    }
 		}
 		break;
+	    case GRAPEFRUIT:
+		/* a sharp, bracing fruit: it may burn out a fatal illness or
+		   food poisoning, at the price of a stretch of torment */
+		exercise(A_WIS, TRUE);
+		if (Sick && !rn2(4)) {
+		    pline_The("grapefruit's sourness burns the sickness out of you!");
+		    make_sick(0L, (char *) 0, TRUE, SICK_ALL);
+		    make_tormented(10, "a grapefruit's acid", KILLED_BY);
+		}
+		break;
 	    case BANANA:
 		if (Stunned) {
 		    make_stunned(0L, TRUE);

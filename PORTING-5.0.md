@@ -4069,3 +4069,7 @@ The hero is poisoned only by `poisoned()` in `mon.c`: the poisonous sting or bit
 ## Release 1.15.0
 
 Version marker raised to 1.15.0 (`VERSION_MINOR` 15, `PATCHLEVEL` 0). Since 1.14.0: the snow golem (Batch 422) and the Eye of Vigor (Batch 423). Saves and bones from 1.14.0 are refused (the version marker changed, and the monster and artifact tables grew).
+
+## Batch 424
+
+**Grapefruit** (`eat.c`, `fpostfx()`). A new `GRAPEFRUIT` case: `exercise(A_WIS, TRUE)`, and if `Sick` (either kind, so deadly illness and food poisoning alike) and `!rn2(4)`: "The grapefruit's sourness burns the sickness out of you!", `make_sick(0L, ..., SICK_ALL)`, `make_tormented(10, "a grapefruit's acid", KILLED_BY)`. Blessed, cursed or plain makes no difference. Checked in wizard mode (with `fpostfx()` made visible in the test build): of 200 grapefruits eaten while sick (half of each kind), 45 converted the illness into exactly 10 turns of torment and the other 155 left the illness alone; eaten when healthy it did nothing.
