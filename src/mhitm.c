@@ -192,7 +192,14 @@ struct monst* mtmp;
 
 	resist_chance = ACURR(A_CHA) - mtmp->m_lev + u.ulevel;
 	if (resist_chance > 19) resist_chance = 19;		/* always a small chance */
-	return (rnd(20) > resist_chance);
+	if (rnd(20) > resist_chance) {
+	    /* a monster that shrugged off Conflict is not going to rush to
+	       fill the place with nasties for a while, even if the next roll
+	       goes against it (see spell_would_be_useless()) */
+	    if (Conflict) mtmp->mconfres = 20;
+	    return TRUE;
+	}
+	return FALSE;
 
 }
 

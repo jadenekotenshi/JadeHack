@@ -335,9 +335,13 @@ doread()
 	    return(0);
 	} else if (Blind) {
 	    const char *what = 0;
-	    if (scroll->oclass == SPBOOK_CLASS)
-		what = "mystic runes";
-	    else if (!scroll->dknown)
+	    if (scroll->oclass == SPBOOK_CLASS) {
+		/* the one book that can be read blind is the cure for
+		   blindness, once you know it when you hold it */
+		if (!(scroll->otyp == SPE_CURE_BLINDNESS &&
+		      objects[SPE_CURE_BLINDNESS].oc_name_known))
+		    what = "mystic runes";
+	    } else if (!scroll->dknown)
 		what = "formula on the scroll";
 	    if (what) {
 		pline("Being blind, you cannot read the %s.", what);

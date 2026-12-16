@@ -31,6 +31,8 @@ struct monst *mon;
 	    atyp = (ptr->maligntyp==A_NONE) ? A_NONE : sgn(ptr->maligntyp);
 	}
 	    
+	if (summon_capped()) return;	/* enough have been called already */
+
 	if (ptr == &mons[PM_BAALZEBUB] && !mon->mcan && !rn2(2)) {
 	    /* the Lord of the Flies calls up his swarm */
 	    int swarm = rn1(4, 3);
@@ -41,7 +43,8 @@ struct monst *mon;
 		struct permonst *ip = mkclass(S_ANT, 0);
 
 		if (!ip) break;
-		(void) makemon(ip, u.ux, u.uy, NO_MM_FLAGS);
+		mark_summoned(makemon(ip, u.ux, u.uy, NO_MM_FLAGS));
+		if (summon_capped()) break;
 	    }
 	    return;
 	}
@@ -114,6 +117,7 @@ struct monst *mon;
 
 	while (cnt > 0) {
 	    mtmp = makemon(&mons[dtype], u.ux, u.uy, NO_MM_FLAGS);
+	    mark_summoned(mtmp);
 	    if (mtmp && (dtype == PM_ANGEL)) {
 		/* alignment should match the summoner */
 		EPRI(mtmp)->shralign = atyp;

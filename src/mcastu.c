@@ -550,7 +550,7 @@ int spellnum;
 	count = nasty(mtmp,FALSE);	/* summon something nasty */
 	if (mtmp->iswiz)
 	    verbalize("Destroy the thief, my pet%s!", plur(count));
-	else {
+	else if (count) {
 	    const char *mappear =
 		(count == 1) ? "A monster appears" : "Monsters appear";
 
@@ -573,10 +573,11 @@ int spellnum;
 	   ones: a lesser caster's version of the spell */
 	int count = 0, n = 1 + rn2(2);
 
-	while (n-- > 0) {
+	while (n-- > 0 && !summon_capped()) {
 	    struct monst *sm = makemon((struct permonst *)0, u.ux, u.uy,
 				       MM_ADJACENTOK);
 
+	    mark_summoned(sm);
 	    if (sm) {
 		sm->msleeping = sm->mpeaceful = sm->mtame = 0;
 		set_malign(sm);
@@ -594,13 +595,17 @@ int spellnum;
     {
 	int count = 0, n = 1 + rn2(3);
 
-	while (n-- > 0) {
+	while (n-- > 0 && !summon_capped()) {
 	    int r = rn2(10);
 	    struct permonst *up = mkclass(r < 4 ? S_ZOMBIE :
 					  r < 7 ? S_MUMMY :
 					  r < 9 ? S_WRAITH : S_VAMPIRE, 0);
+	    struct monst *um;
 
-	    if (up && makemon(up, u.ux, u.uy, NO_MM_FLAGS)) count++;
+	    if (up && (um = makemon(up, u.ux, u.uy, NO_MM_FLAGS)) != 0) {
+		mark_summoned(um);
+		count++;
+	    }
 	}
 	if (count) {
 	    if (Invisible && !mon_sees_invis(mtmp) &&
@@ -871,11 +876,13 @@ int spellnum;
 	if (quan < 3) quan = 3;
 	success = pm ? TRUE : FALSE;
 	for (i = 0; i <= quan; i++) {
+	    if (summon_capped()) break;
 	    if (!enexto(&bypos, mtmp->mux, mtmp->muy, mtmp->data))
 		break;
 	    if ((pm = mkclass(let,0)) != 0 &&
 		    (mtmp2 = makemon(pm, bypos.x, bypos.y, NO_MM_FLAGS)) != 0) {
 		success = TRUE;
+		mark_summoned(mtmp2);
 		mtmp2->msleeping = mtmp2->mpeaceful = mtmp2->mtame = 0;
 		set_malign(mtmp2);
 	    }
@@ -1116,6 +1123,15 @@ int spellnum;
 		/* healing when already healed */
 		if (mtmp->mhp == mtmp->mhpmax && spellnum == MGC_CURE_SELF)
 			return TRUE;
+		/* nor when the level is crowded with summoned monsters already */
+		if (summon_capped() && (spellnum == MGC_SUMMON_MONS ||
+			spellnum == MGC_SUMMON_RANDOM ||
+			spellnum == MGC_SUMMON_UNDEAD))
+			return TRUE;
+		/* a monster that has just shrugged off Conflict does not call up
+		   nasties while it lasts, even if it gives in to it later */
+		if (Conflict && mtmp->mconfres > 0 && spellnum == MGC_SUMMON_MONS)
+			return TRUE;
 		/* don't summon monsters if it doesn't think you're around */
 		if (!mcouldseeu && (spellnum == MGC_SUMMON_MONS ||
 			spellnum == MGC_SUMMON_RANDOM ||
@@ -1151,6 +1167,8 @@ int spellnum;
     } else if (adtyp == AD_CLRC) {
 		/* summon insects/sticks to snakes won't be cast by peaceful monsters */
 		if (mtmp->mpeaceful && spellnum == CLC_INSECTS)
+			return TRUE;
+		if (summon_capped() && spellnum == CLC_INSECTS)
 			return TRUE;
 		/* healing when already healed */
 		if (mtmp->mhp == mtmp->mhpmax && spellnum == CLC_CURE_SELF)

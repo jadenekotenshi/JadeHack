@@ -71,6 +71,9 @@ struct monst {
 	int mhexed;		/* turns of a witch's hex left */
 	uchar mwither[MAX_WITHER];	/* turns left on each stack of withering */
 	int mpoison;		/* turns of poison left (see mon_poison()) */
+	int mtorment;		/* turns of torment left (see mon_torment()) */
+	int mconfres;		/* turns it stays wary of summoning nasties after
+				   resisting Conflict */
 
 /* These should stay in the same order as monattk.h so
  * the mask translations will work properly */
@@ -133,6 +136,7 @@ struct monst {
 	Bitfield(mtrapped,1);	/* trapped in a pit, web or bear trap */
 	Bitfield(mleashed,1);	/* monster is on a leash */
 	Bitfield(mberserk,1);    /* monster is berserk */
+	Bitfield(msummoned,1);	/* was summoned by a spell (see summon_capped()) */
 
 	Bitfield(isshk,1);	/* is shopkeeper */
 	Bitfield(isminion,1);	/* is a minion */

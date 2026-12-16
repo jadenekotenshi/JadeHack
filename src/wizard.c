@@ -522,6 +522,55 @@ int difcap;
     return weakest;	/* not reached */
 }
 
+/* Summoned monsters are remembered (msummoned) so that the summoning spells
+   can see how many of them are already about, and stop adding to the pile
+   once the level holds too many. */
+#define MAX_SUMMONED 12
+
+int
+count_summoned()
+{
+    struct monst *m;
+    int n = 0;
+
+    for (m = fmon; m; m = m->nmon)
+	if (!DEADMONSTER(m) && m->msummoned) n++;
+    return n;
+}
+
+boolean
+summon_capped()
+{
+    return (boolean) (count_summoned() >= MAX_SUMMONED);
+}
+
+void
+mark_summoned(mtmp)
+struct monst *mtmp;
+{
+    if (mtmp) mtmp->msummoned = 1;
+}
+
+/* the zombie that a living thing would make, as far as a lich's summoning
+   is concerned; NON_PM if there is none */
+int
+zombie_counterpart(mndx)
+int mndx;
+{
+    struct permonst *ptr = &mons[mndx];
+
+    if (is_undead(ptr) || ptr->mlet == S_LICH) return NON_PM;
+    if (mndx == PM_ETTIN) return PM_ETTIN_ZOMBIE;
+    if (ptr->mlet == S_KOBOLD) return PM_KOBOLD_ZOMBIE;
+    if (is_giant(ptr)) return PM_GIANT_ZOMBIE;
+    if (is_gnome(ptr)) return PM_GNOME_ZOMBIE;
+    if (is_orc(ptr)) return PM_ORC_ZOMBIE;
+    if (is_dwarf(ptr)) return PM_DWARF_ZOMBIE;
+    if (is_elf(ptr)) return PM_ELF_ZOMBIE;
+    if (is_human(ptr)) return PM_HUMAN_ZOMBIE;
+    return NON_PM;
+}
+
 /* create some nasty monsters, aligned or neutral with the caster */
 /* a null caster defaults to a chaotic caster (e.g. the wizard) */
 int
@@ -551,7 +600,9 @@ BOOLEAN_P centered_on_stairs;
 			bypos.x = u.ux;
 			bypos.y = u.uy;
 		}
-		for(i = rnd(tmp); i > 0; --i)
+		for(i = rnd(tmp); i > 0; --i) {
+			/* the level is full of summoned monsters already */
+			if (summon_capped()) break;
 			for(j=0; j<20; j++) {
 				int makeindex;
 
@@ -561,6 +612,13 @@ BOOLEAN_P centered_on_stairs;
 				*/
 				makeindex = pick_nasty_cap(mcast ?
 						(int) monstr[mcast->mnum] : 0);
+				/* a lich raises the dead: where a nasty has a zombie
+				   counterpart, that is what answers the call */
+				if (mcast && mcast->data->mlet == S_LICH) {
+				    int zi = zombie_counterpart(makeindex);
+
+				    if (zi != NON_PM) makeindex = zi;
+				}
 				/* do this after picking the monster to place */
 				if (mcast &&
 					!enexto(&bypos, mcast->mux, mcast->muy, &mons[makeindex]))
@@ -581,12 +639,19 @@ BOOLEAN_P centered_on_stairs;
 				} else /* GENOD? */
 					mtmp = makemon((struct permonst *)0,
 							bypos.x, bypos.y, MM_ADJACENTOK);
+				mark_summoned(mtmp);
 				if(mtmp && (mtmp->data->maligntyp == 0 ||
 								sgn(mtmp->data->maligntyp) == sgn(castalign)) ) {
 					count++;
 					break;
 				}
 			}
+		}
+		/* the Wizard's harassment has no caster to point at */
+		if (!mcast && count) {
+			pline("Monsters appear from nowhere!");
+			display_nhwindow(WIN_MESSAGE, TRUE);	/* --More-- */
+		}
     }
     return count;
 }

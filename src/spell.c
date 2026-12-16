@@ -111,8 +111,11 @@ cursed_book(bp)
 	struct obj *bp;
 {
 	int lev = objects[bp->otyp].oc_level;
+	int mishap = rn2(lev);
 
-	switch(rn2(lev)) {
+	/* the book of cure sickness is never contact-poisoned */
+	if (mishap == 5 && bp->otyp == SPE_CURE_SICKNESS) mishap = rn2(5);
+	switch(mishap) {
 	case 0:
 		You_feel("a wrenching sensation.");
 		tele();		/* teleport him */
@@ -1151,9 +1154,28 @@ boolean atme;
 		weffects(pseudo);
 		break;
 
+	case SPE_SLEEP:
+	    /* a beam up to basic skill, a ray at skilled (both come from
+	       weffects() below), and at expert a burst where you choose */
+	    if (role_skill >= P_EXPERT) {
+		if (throwspell()) {
+		    if (u.uswallow) {
+			boolean could = u.ustuck->mcanmove;
+
+			(void) sleep_monst(u.ustuck, d(u.ulevel / 2 + 1, 25),
+					   '\0');
+			if (could && !u.ustuck->mcanmove) slept_monst(u.ustuck);
+		    } else
+			sleep_burst(u.dx, u.dy);
+		}
+		break;
+	    }
+	    /* fall through */
+
 	/* these spells are all duplicates of wand effects */
 	case SPE_FORCE_BOLT:
-	case SPE_SLEEP:
+	case SPE_BANISH_AGONY:
+	case SPE_BEDEVIL:
 	case SPE_MAGIC_MISSILE:
 	case SPE_KNOCK:
 	case SPE_SLOW_MONSTER:
@@ -1621,6 +1643,7 @@ int spell;
 	if (spellid(spell) == SPE_HEALING ||
 	    spellid(spell) == SPE_EXTRA_HEALING ||
 	    spellid(spell) == SPE_SUPERIOR_HEALING ||
+	    spellid(spell) == SPE_BANISH_AGONY ||
 	    spellid(spell) == SPE_CURE_BLINDNESS ||
 	    spellid(spell) == SPE_CURE_SICKNESS ||
 	    spellid(spell) == SPE_RESTORE_ABILITY ||

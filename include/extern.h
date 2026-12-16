@@ -1720,6 +1720,9 @@ E void NDECL(wither_tick);
 E int NDECL(wither_stacks);
 E int FDECL(wither_attack_chance, (struct permonst *,struct attack *));
 E void FDECL(mon_wither, (struct monst *,int));
+E void FDECL(mon_torment, (struct monst *,int));
+E void FDECL(mon_cure_torment, (struct monst *));
+E boolean FDECL(mon_torment_tick, (struct monst *));
 E int FDECL(mon_wither_stacks, (struct monst *));
 E void FDECL(mon_cure_wither, (struct monst *));
 E boolean FDECL(mon_poison, (struct monst *,int));
@@ -2531,6 +2534,10 @@ E void NDECL(clonewiz);
 E int NDECL(pick_nasty);
 E int FDECL(pick_nasty_cap, (int));
 E int FDECL(nasty, (struct monst*,BOOLEAN_P));
+E int NDECL(count_summoned);
+E boolean NDECL(summon_capped);
+E void FDECL(mark_summoned, (struct monst *));
+E int FDECL(zombie_counterpart, (int));
 E void NDECL(resurrect);
 E void NDECL(intervene);
 E void NDECL(wizdead);
@@ -2582,6 +2589,7 @@ E int FDECL(dowrite, (struct obj *));
 /* ### zap.c ### */
 
 E int FDECL(bhitm, (struct monst *,struct obj *));
+E void FDECL(sleep_burst, (int,int));
 E void FDECL(probe_monster, (struct monst *));
 E boolean FDECL(get_obj_location, (struct obj *,xchar *,xchar *,int));
 E boolean FDECL(get_mon_location, (struct monst *,xchar *,xchar *,int));

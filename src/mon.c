@@ -2159,6 +2159,54 @@ struct monst *mtmp;
 	if (canseemon(mtmp)) pline("%s looks less sick.", Monnam(mtmp));
 }
 
+/* Torment, for monsters: the same as for you (see make_tormented() in
+   potion.c): the turns stack up to fifteen, and every turn hurts a good
+   deal more than poison does.  Things that have no flesh to burn do not
+   feel it. */
+void
+mon_torment(mtmp, turns)
+struct monst *mtmp;
+int turns;
+{
+	boolean was = (mtmp->mtorment > 0);
+
+	if (DEADMONSTER(mtmp) || turns <= 0 || nonliving(mtmp->data)) return;
+	mtmp->mtorment += turns;
+	if (mtmp->mtorment > 15) mtmp->mtorment = 15;
+	if (!was && canseemon(mtmp))
+	    pline("%s writhes in agony!", Monnam(mtmp));
+}
+
+void
+mon_cure_torment(mtmp)
+struct monst *mtmp;
+{
+	if (mtmp->mtorment <= 0) return;
+	mtmp->mtorment = 0;
+	if (canseemon(mtmp)) pline("%s relaxes as the searing ache subsides.",
+				   Monnam(mtmp));
+}
+
+/* once a turn: returns TRUE if the monster died of it */
+boolean
+mon_torment_tick(mtmp)
+struct monst *mtmp;
+{
+	if (mtmp->mtorment <= 0) return FALSE;
+	if (nonliving(mtmp->data)) {
+	    mtmp->mtorment = 0;
+	    return FALSE;
+	}
+	mtmp->mtorment--;
+	mtmp->mhp -= rnd(4) + mtmp->m_lev / 4;
+	if (mtmp->mhp < 1) {
+	    mtmp->mhp = 0;
+	    monkilled(mtmp, "torment", AD_PHYS);
+	    return TRUE;
+	}
+	return FALSE;
+}
+
 /* once a turn: returns TRUE if the monster died of it */
 boolean
 mon_poison_tick(mtmp)
@@ -2189,6 +2237,8 @@ struct obj *otmp;
 	if (otmp->otyp == POT_HEALING || otmp->otyp == POT_EXTRA_HEALING ||
 	    otmp->otyp == POT_FULL_HEALING)
 	    mon_cure_poison(mtmp);
+	if (otmp->otyp == POT_EXTRA_HEALING || otmp->otyp == POT_FULL_HEALING)
+	    mon_cure_torment(mtmp);
 	if ((otmp->otyp == POT_HEALING && otmp->blessed) ||
 	    (otmp->otyp == POT_EXTRA_HEALING && !otmp->blessed && !otmp->cursed) ||
 	    (otmp->otyp == POT_FULL_HEALING && otmp->cursed))

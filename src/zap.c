@@ -163,6 +163,95 @@ int dmg;
 	return FALSE;
 }
 
+/* The healing spells hit harder the better you are at them: four, five,
+   six or eight dice (of four, eight or twelve sides, by spell) for
+   restricted or unskilled, basic, skilled and expert. */
+static int
+heal_dice()
+{
+	switch (P_SKILL(P_HEALING_SPELL)) {
+	    case P_EXPERT:  return 8;
+	    case P_SKILLED: return 6;
+	    case P_BASIC:   return 5;
+	    default:	    return 4;
+	}
+}
+
+/* how many turns each of bedevil's afflictions lasts */
+static int
+bedevil_sides()
+{
+	switch (P_SKILL(P_ATTACK_SPELL)) {
+	    case P_EXPERT:  return 10;
+	    case P_SKILLED: return 8;
+	    default:	    return 6;
+	}
+}
+
+/* which of the afflictions beyond poison bedevil inflicts: withering from
+   basic (half the time) and always from skilled, torment from skilled (half
+   the time) and always from expert */
+static void
+bedevil_extras(wither, torment)
+boolean *wither, *torment;
+{
+	int sk = P_SKILL(P_ATTACK_SPELL);
+
+	*wither = (sk >= P_SKILLED || (sk == P_BASIC && rn2(2)));
+	*torment = (sk >= P_EXPERT || (sk == P_SKILLED && rn2(2)));
+}
+
+/* which of the afflictions beyond poison banish agony lifts: withering from
+   basic (half the time) and always from skilled, torment from basic (half
+   the time) and always from expert; poison it always lifts */
+static void
+banish_extras(wither, torment)
+boolean *wither, *torment;
+{
+	int sk = P_SKILL(P_HEALING_SPELL);
+
+	*wither = (sk >= P_SKILLED || (sk == P_BASIC && rn2(2)));
+	*torment = (sk >= P_EXPERT ||
+		   ((sk == P_BASIC || sk == P_SKILLED) && rn2(2)));
+}
+
+/* the burst of the spell of sleep at expert level: everything near the
+   chosen spot, you included, may go to sleep */
+void
+sleep_burst(x, y)
+int x, y;
+{
+	int i, j, nd = u.ulevel / 2 + 1;
+	boolean you = FALSE;
+	struct monst *mtmp;
+
+	/* the flash itself (it harms nothing: no damage is given) */
+	explode(x, y, 10, 0, 0, EXPL_MAGICAL);
+	for (i = x - 1; i <= x + 1; i++)
+	    for (j = y - 1; j <= y + 1; j++) {
+		if (!isok(i, j)) continue;
+		if (i == u.ux && j == u.uy) { you = TRUE; continue; }
+		mtmp = m_at(i, j);
+		if (mtmp && !DEADMONSTER(mtmp)) {
+		    boolean could = mtmp->mcanmove;
+
+		    (void) sleep_monst(mtmp, d(nd, 25), '\0');
+		    if (could && !mtmp->mcanmove) slept_monst(mtmp);
+		    wakeup(mtmp);
+		}
+	    }
+	if (you) {
+	    if (how_resistant(SLEEP_RES) == 100) {
+		shieldeff(u.ux, u.uy);
+		You("don't feel sleepy.");
+		monstseesu(M_SEEN_SLEEP);
+	    } else {
+		You("are caught in the sleeping burst!");
+		fall_asleep(-resist_reduce(d(nd, 25), SLEEP_RES), TRUE);
+	    }
+	}
+}
+
 /* Routines for IMMEDIATE wands and spells. */
 /* bhitm: monster mtmp was hit by the effect of wand or spell otmp */
 int
@@ -406,7 +495,8 @@ struct obj *otmp;
 	    if (mtmp->data != &mons[PM_PESTILENCE]) {
 		int oldhp = mtmp->mhp;
 		wake = FALSE;		/* wakeup() makes the target angry */
-		mtmp->mhp += book_boost(d(6, otyp == SPE_SUPERIOR_HEALING ? 12 :
+		mtmp->mhp += book_boost(d(heal_dice(),
+				       otyp == SPE_SUPERIOR_HEALING ? 12 :
 				       otyp == SPE_EXTRA_HEALING ? 8 : 4));
 		if (mtmp->mhp > mtmp->mhpmax)
 		    mtmp->mhp = mtmp->mhpmax;
@@ -515,6 +605,45 @@ struct obj *otmp;
 		    }
 		}
 		(void) spell_hurt_mon(mtmp, dmg);
+		break;
+	case SPE_SLEEP:
+		/* below skilled the spell of sleep is a beam like this one (see
+		   weffects()); skilled makes it a ray, expert a burst */
+		reveal_invis = TRUE;
+		{
+		    boolean could = mtmp->mcanmove;
+
+		    (void) sleep_monst(mtmp, d(u.ulevel / 2 + 1, 25), '\0');
+		    if (could && !mtmp->mcanmove) slept_monst(mtmp);
+		}
+		break;
+	case SPE_BANISH_AGONY:
+		/* helps whoever it hits and angers no one */
+		{
+		    boolean cw, ct;
+
+		    reveal_invis = TRUE;
+		    wake = FALSE;
+		    banish_extras(&cw, &ct);
+		    mon_cure_poison(mtmp);
+		    if (cw) mon_cure_wither(mtmp);
+		    if (ct) mon_cure_torment(mtmp);
+		}
+		break;
+	case SPE_BEDEVIL:
+		/* a beam that curses what it strikes with poison, and with
+		   withering and torment as skill grows */
+		{
+		    boolean cw, ct;
+		    int sides = bedevil_sides();
+
+		    reveal_invis = TRUE;
+		    if (resist(mtmp, otmp->oclass, 0, TELL)) break;
+		    bedevil_extras(&cw, &ct);
+		    (void) mon_poison(mtmp, rnd(sides));
+		    if (cw) mon_wither(mtmp, rnd(sides));
+		    if (ct) mon_torment(mtmp, rnd(sides));
+		}
 		break;
 	case SPE_VICIOUS_MOCKERY:
 		/* not a beam: the insult finds the one it is aimed at, however
@@ -2002,6 +2131,8 @@ struct obj *obj, *otmp;
 	case SPE_VICIOUS_MOCKERY:
 	case SPE_EXILE:
 	case SPE_POWER_SURGE:
+	case SPE_BANISH_AGONY:
+	case SPE_BEDEVIL:
 		res = 0;
 		break;
 	case SPE_STONE_TO_FLESH:
@@ -2514,7 +2645,8 @@ boolean ordinary;
 		case SPE_HEALING:
 		case SPE_EXTRA_HEALING:
 	case SPE_SUPERIOR_HEALING:
-		    healup(book_boost(d(6, obj->otyp == SPE_SUPERIOR_HEALING ? 12 :
+		    healup(book_boost(d(heal_dice(),
+				       obj->otyp == SPE_SUPERIOR_HEALING ? 12 :
 				       obj->otyp == SPE_EXTRA_HEALING ? 8 : 4)),
 			   0, FALSE, (obj->otyp == SPE_EXTRA_HEALING ||
 				      obj->otyp == SPE_SUPERIOR_HEALING));
@@ -2631,6 +2763,34 @@ boolean ordinary;
 		    You("are stricken by a sudden wave of self-doubt.");
 		    damage = d(2,6);
 		    break;
+		case SPE_BANISH_AGONY:
+		    {
+			boolean cw, ct;
+
+			banish_extras(&cw, &ct);
+			cure_poison();
+			if (cw) cure_withering();
+			if (ct) cure_torment();
+		    }
+		    break;
+		case SPE_BEDEVIL:
+		    if (Antimagic) {
+			shieldeff(u.ux, u.uy);
+			You_feel("a malevolent presence, but it passes.");
+			monstseesu(M_SEEN_MAGR);
+		    } else {
+			boolean cw, ct;
+			int sides = bedevil_sides();
+
+			You("bedevil yourself!");
+			bedevil_extras(&cw, &ct);
+			make_poisoned(rnd(sides), "a bedeviling spell", KILLED_BY);
+			if (cw) make_withering(rnd(sides), "a bedeviling spell",
+					       KILLED_BY);
+			if (ct) make_tormented(rnd(sides), "a bedeviling spell",
+					       KILLED_BY);
+		    }
+		    break;
 		case SPE_MINDBURN:
 		    if (Antimagic) {
 			shieldeff(u.ux, u.uy);
@@ -2706,6 +2866,8 @@ struct obj *obj;	/* wand or spell */
 		case SPE_HEALING:
 		case SPE_EXTRA_HEALING:
 	case SPE_SUPERIOR_HEALING:
+		case SPE_BANISH_AGONY:
+		case SPE_BEDEVIL:
 		case SPE_DRAIN_LIFE:
 		case WAN_OPENING:
 		case SPE_KNOCK:
@@ -2991,7 +3153,8 @@ register struct	obj	*obj;
 	    }
 	    return;
 	}
-	if (objects[otyp].oc_dir == IMMEDIATE) {
+	if (objects[otyp].oc_dir == IMMEDIATE ||
+	    (otyp == SPE_SLEEP && P_SKILL(P_ENCHANTMENT_SPELL) < P_SKILLED)) {
 	    obj_zapped = FALSE;
 
 		if (obj->otyp == WAN_WIND) {

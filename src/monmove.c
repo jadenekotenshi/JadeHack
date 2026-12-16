@@ -194,6 +194,9 @@ boolean digest_meal;
 	if (mon->mhp < mon->mhpmax &&
 	    (moves % 20 == 0 || regenerates(mon->data) || icy ||
 	     mon_worn_ring(mon, RIN_REGENERATION))) mon->mhp++;
+	/* torment does not stop natural healing, it simply outpaces it */
+	if (mon->mtorment > 0 && mon_torment_tick(mon)) return;
+	if (mon->mconfres > 0) mon->mconfres--;
 	if (mon->mspec_used) mon->mspec_used--;
 	if (digest_meal) {
 	    if (mon->meating) mon->meating--;
@@ -223,6 +226,7 @@ struct monst *buer;
 	best->mhp += heal;
 	for (i = 0; i < MAX_WITHER; i++) best->mwither[i] = 0;
 	if (best->mpoison > 0) best->mpoison = 0;
+	best->mtorment = 0;
 	if (canseemon(buer) || canseemon(best))
 	    pline("%s lays healing hands on %s.", Monnam(buer),
 		  canspotmon(best) ? mon_nam(best) : something);
