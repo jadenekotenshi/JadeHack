@@ -745,6 +745,8 @@ int x;
 #endif
 	} else if (x == A_CON) {
 		if (uwep && (artilist[uwep->oartifact].spfx & SPFX_CON)) return (25);
+		/* the Eye of Vigor, worn */
+		if (uamul && uamul->oartifact == ART_EYE_OF_VIGOR) return (25);
 	} else if (x == A_CHA) {
 		if (tmp < 18 && (youmonst.data->mlet == S_NYMPH ||
 		    u.umonnum==PM_SUCCUBUS || u.umonnum == PM_INCUBUS))

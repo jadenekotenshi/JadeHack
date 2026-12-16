@@ -96,5 +96,6 @@ struct artifact {
 #define TIMED_DISPLACE	(LAST_PROP+20)
 #define ELDER_WARD	(LAST_PROP+21)
 #define ENERGY_SURGE	(LAST_PROP+22)
+#define VIGOR_CURE	(LAST_PROP+23)
 
 #endif /* ARTIFACT_H */

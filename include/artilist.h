@@ -627,6 +627,18 @@ A("Staff of the Archmagi",	WIZARD_STAFF,
 	PHYS(5,12),	SPDF_NONE,	NO_CARY,	ENERGY_SURGE, A_NONE, PM_WIZARD, NON_PM, 5000L ),
 
 /*
+ *	The Eye of Vigor, an unaligned amulet versus poison that anyone may
+ *	wear.  Worn, it is sickness resistance as well as the poison
+ *	resistance of the amulet, takes half of the physical damage you
+ *	suffer (SPFX_HPHDAM), and makes your Constitution 25 (acurr() in
+ *	attrib.c).  #invoke cures poisoning, withering, torment and
+ *	deadly illness (see the VIGOR_CURE case in artifact.c).
+ */
+A("The Eye of Vigor",		AMULET_VERSUS_POISON,
+	(SPFX_HPHDAM), 0, 0,
+	NO_ATTK,	SPDF_NONE,	NO_CARY,	VIGOR_CURE, A_NONE, NON_PM, NON_PM, 4000L ),
+
+/*
  *  terminator; otyp must be zero
  */
 A(0, 0, 0, 0, 0, NO_ATTK, SPDF_NONE, NO_CARY, 0, A_NONE, NON_PM, NON_PM, 0L )

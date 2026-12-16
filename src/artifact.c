@@ -973,6 +973,11 @@ long wp_mask;
 	    if (on) EStone_resistance |= wp_mask;
 	    else EStone_resistance &= ~wp_mask;
 	}
+	if (otmp->oartifact == ART_EYE_OF_VIGOR && wp_mask != W_ART) {
+	    /* worn: sickness resistance (poison resistance is the amulet's) */
+	    if (on) ESick_resistance |= wp_mask;
+	    else ESick_resistance &= ~wp_mask;
+	}
 	if (otmp->oartifact == ART_VILYA && wp_mask != W_ART) {
 	    if (on) EMagical_breathing |= wp_mask;
 	    else EMagical_breathing &= ~wp_mask;
@@ -2673,6 +2678,20 @@ arti_invoke(obj)
 	    }
 	    flags.botl = 1;
 	    exercise(A_WIS, TRUE);
+	    break;
+	  }
+	case VIGOR_CURE: {
+	    boolean ill = (Sick != 0L);
+	    boolean ail = (u.upoison > 0 || u.utorment > 0 ||
+			   wither_stacks() > 0);
+
+	    if (!ill && !ail) goto nothing_special;
+	    You_feel("a surge of vigor.");
+	    if (ill) make_sick(0L, (char *) 0, TRUE, SICK_ALL);
+	    cure_poison();
+	    cure_torment();
+	    cure_withering();
+	    exercise(A_CON, TRUE);
 	    break;
 	  }
 	case ELDER_WARD:
