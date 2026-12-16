@@ -520,24 +520,12 @@ register struct monst *mtmp;
 	/* the grue is invisible in the dark and shuns the light */
 	if (mdat == &mons[PM_GRUE]) grue_adjust(mtmp);
 
-	/* Mephistopheles meditates in the Sanctum until the Amulet is taken */
-	if (mdat == &mons[PM_MEPHISTOPHELES]) {
-	    if (u.uhave.amulet) {
-		if (mtmp->msleeping || (mtmp->mstrategy & STRAT_WAITMASK)) {
-		    mtmp->msleeping = 0;
-		    mtmp->mstrategy &= ~STRAT_WAITMASK;
-		    if (canspotmon(mtmp)) {
-			pline("%s awakens from %s meditation!", Monnam(mtmp),
-			      mhis(mtmp));
-			verbalize("When I claim the Amulet of Yendor, even Asmodeus will be forced to bow to me, and I'm not about to let you get in my way!");
-		    }
-		}
-	    } else if (mtmp->mhp == mtmp->mhpmax) {
-		mtmp->msleeping = 1;
-		mtmp->mstrategy |= STRAT_WAITFORU;
-		return 0;
-	    }
-	}
+	/* Mephistopheles with the Amulet of Yendor does not stay to fight:
+	   he bamfs to the up stairs, and then up them, to his fortress */
+	if (mdat == &mons[PM_MEPHISTOPHELES] && !mtmp->msleeping &&
+	    mtmp->mcanmove && !(mtmp->mstrategy & STRAT_WAITMASK) &&
+	    m_carrying(mtmp, AMULET_OF_YENDOR) && meph_with_amulet(mtmp))
+	    return 0;
 
 	if (mtmp->mstrategy & STRAT_ARRIVE) {
 	    int res = m_arrival(mtmp);
@@ -1120,6 +1108,21 @@ not_special:
 		}
 	}
 
+	/* Mephistopheles is not covetous, but he goes for the Amulet of
+	   Yendor when it is lying about, and picks it up */
+	if (ptr == &mons[PM_MEPHISTOPHELES] && !mtmp->mpeaceful &&
+	    !m_carrying(mtmp, AMULET_OF_YENDOR)) {
+	    struct obj *am;
+
+	    for (am = fobj; am; am = am->nobj)
+		if (am->otyp == AMULET_OF_YENDOR) break;
+	    if (am) {
+		gx = am->ox;
+		gy = am->oy;
+		appr = 1;
+	    }
+	}
+
 	if ((!mtmp->mpeaceful || !rn2(10))
 #ifdef REINCARNATION
 				    && (!Is_rogue_level(&u.uz))
@@ -1570,6 +1573,12 @@ postmov:
 		    if(likemagic) picked |= mpickstuff(mtmp, magical);
 		    if(likerock || breakrock) picked |= mpickstuff(mtmp, boulder_class);
 		    if(likegems) picked |= mpickstuff(mtmp, gem_class);
+		    if (ptr == &mons[PM_MEPHISTOPHELES] && !mtmp->mpeaceful) {
+			static const char amulet_class[] =
+				{ AMULET_CLASS, 0 };
+
+			picked |= mpickstuff(mtmp, amulet_class);
+		    }
 		    if(uses_items) picked |= mpickstuff(mtmp, (char *)0);
 		    if(picked) mmoved = 3;
 		}

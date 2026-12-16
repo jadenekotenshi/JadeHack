@@ -1462,11 +1462,13 @@ struct monst *magr,	/* monster that is currently deciding where to move */
 		(mdef->data == &mons[PM_YEENOGHU] ||
 		 mdef->data == &mons[PM_JUIBLEX] ||
 		 mdef->data == &mons[PM_DEMOGORGON] ||
+		 mdef->data == &mons[PM_ASMODEUS] ||
 		 mdef->data == &mons[PM_ORCUS])) ||
 	    (mdef->data == &mons[PM_MEPHISTOPHELES] &&
 		(magr->data == &mons[PM_YEENOGHU] ||
 		 magr->data == &mons[PM_JUIBLEX] ||
 		 magr->data == &mons[PM_DEMOGORGON] ||
+		 magr->data == &mons[PM_ASMODEUS] ||
 		 magr->data == &mons[PM_ORCUS])))
 	    return ALLOW_M|ALLOW_TM;
 	/* Various other combinations such as dog vs cat, cat vs rat, and

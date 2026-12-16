@@ -67,6 +67,8 @@ struct u_event {
 	/* the Wizard of Yendor has been fooled into stealing a fake Amulet of
 	   Yendor you wore in place of the real one (it works only once) */
 	Bitfield(wizfooled,1);
+	/* Mephistopheles has greeted you in the Sanctum */
+	Bitfield(mephboast,1);
 };
 #define CAND_GUGS	(-2)	/* candelabrum_holder(): not a monster */
 

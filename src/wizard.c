@@ -1006,3 +1006,126 @@ place_candelabrum_marks()
 #endif /* OVLB */
 
 /*wizard.c*/
+
+
+/* ---- Mephistopheles in the Sanctum ---- */
+
+/* the temple, and the ring of fire around it: where he is not found when he
+   is outside it */
+#define IN_TEMPLE_BOX(x,y) ((x) >= 11 && (x) <= 25 && (y) >= 3 && (y) <= 14)
+
+static struct monst *
+find_monster_of(ptr)
+struct permonst *ptr;
+{
+	struct monst *mtmp;
+
+	for (mtmp = fmon; mtmp; mtmp = mtmp->nmon)
+	    if (!DEADMONSTER(mtmp) && mtmp->data == ptr) return mtmp;
+	return (struct monst *) 0;
+}
+
+/* When the Sanctum is made: three times in four Mephistopheles is somewhere
+   outside the temple, awake and waiting for you; otherwise he is in it, the
+   High Cleric of Moloch is dead and Mephistopheles has the Amulet. */
+void
+meph_sanctum_setup()
+{
+	struct monst *meph = find_monster_of(&mons[PM_MEPHISTOPHELES]);
+	struct monst *priest = find_monster_of(&mons[PM_HIGH_PRIEST]);
+	struct obj *obj, *amulet = (struct obj *) 0;
+	int x, y, tries;
+
+	if (!meph) return;
+	meph->msleeping = 0;
+	meph->mstrategy |= STRAT_WAITFORU;
+	if (rn2(4)) {
+	    /* outside the temple, in the western half where the temple is */
+	    for (tries = 0; tries < 200; tries++) {
+		x = rn1(31, 3);
+		y = rn1(16, 2);
+		if (IN_TEMPLE_BOX(x, y)) continue;
+		if (!goodpos(x, y, meph, 0) || levl[x][y].typ != ROOM) continue;
+		rloc_to(meph, x, y);
+		break;
+	    }
+	    return;
+	}
+	/* in the temple, with the Amulet; the High Cleric is dead */
+	if (priest) {
+	    for (obj = priest->minvent; obj; obj = obj->nobj)
+		if (obj->otyp == AMULET_OF_YENDOR) { amulet = obj; break; }
+	    if (amulet) {
+		obj_extract_self(amulet);
+		(void) mpickobj(meph, amulet);
+	    }
+	    mondead(priest);
+	}
+}
+
+/* his boast, the first time you come to the Sanctum */
+void
+meph_boast()
+{
+	if (u.uevent.mephboast) return;
+	if (!find_monster_of(&mons[PM_MEPHISTOPHELES])) return;
+	u.uevent.mephboast = 1;
+	pline("Mephistopheles' voice booms through the Sanctum:");
+	pline("\"Once I seize the Amulet of Yendor, even Asmodeus will have to bow to me!\"");
+}
+
+/* Mephistopheles has the Amulet of Yendor: carry it away.  He bamfs to the
+   up stairs, and from there he goes up to his fortress and calls every demon
+   lord and prince that is left.  Returns TRUE if he used his move. */
+boolean
+meph_with_amulet(mtmp)
+struct monst *mtmp;
+{
+	int i;
+	struct monst *lord;
+	struct obj *obj;
+
+	if (!Is_sanctum(&u.uz) || !xupstair) return FALSE;
+	if (mtmp->mx == xupstair && mtmp->my == yupstair) {
+	    if (canspotmon(mtmp))
+		pline("%s climbs the stairs with the Amulet of Yendor!",
+		      Monnam(mtmp));
+	    else
+		You_hear("a roar of triumph from the stairs!");
+	    /* every demon lord and prince that is still around is called to his
+	       fortress; the ones already killed or genocided stay dead */
+	    for (i = LOW_PM; i < NUMMONS; i++) {
+		struct permonst *pm = &mons[i];
+		unsigned gone;
+
+		if (i == PM_MEPHISTOPHELES) continue;
+		if (!(is_dlord(pm) || is_dprince(pm))) continue;
+		if (mvitals[i].died || (mvitals[i].mvflags & G_GENOD)) continue;
+		if ((lord = find_monster_of(pm)) == 0) {
+		    gone = mvitals[i].mvflags & G_EXTINCT;
+		    mvitals[i].mvflags &= ~G_EXTINCT;
+		    lord = makemon(pm, 0, 0, NO_MM_FLAGS | MM_NOCOUNTBIRTH);
+		    mvitals[i].mvflags |= gone | G_EXTINCT;
+		}
+		if (lord) {
+		    lord->mpeaceful = 0;
+		    lord->msleeping = 0;
+		    lord->mstrategy &= ~STRAT_WAITMASK;
+		    migrate_to_level(lord, ledger_no(&mephisto_level),
+				     MIGR_RANDOM, (coord *) 0);
+		}
+	    }
+	    migrate_to_level(mtmp, ledger_no(&mephisto_level), MIGR_RANDOM,
+			     (coord *) 0);
+	    You_hear("a distant, thunderous call: \"To me, lords of Gehennom!\"");
+	    return TRUE;
+	}
+	/* bamf onto the stairs, unless somebody is standing there */
+	if (m_at(xupstair, yupstair) || (u.ux == xupstair && u.uy == yupstair))
+	    return FALSE;
+	if (canspotmon(mtmp))
+	    pline("%s bamfs away with the Amulet of Yendor!", Monnam(mtmp));
+	rloc_to(mtmp, xupstair, yupstair);
+	newsym(xupstair, yupstair);
+	return TRUE;
+}

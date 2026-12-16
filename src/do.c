@@ -1488,6 +1488,9 @@ boolean at_stairs, falling, portal;
 	/* give room entrance message, if any */
 	check_special_room(FALSE);
 
+	/* Mephistopheles greets you in the Sanctum */
+	if (Is_sanctum(&u.uz)) meph_boast();
+
 	/* Check whether we just entered Gehennom. */
 	if (!In_hell(&u.uz0) && Inhell) {
 	    if (Is_valley(&u.uz)) {

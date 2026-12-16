@@ -469,6 +469,8 @@ fixup_special()
 		    mtmp2 = mtmp->nmon;
 		    if(mtmp->isshk) mongone(mtmp);
 	    }
+    } else if (Is_sanctum(&u.uz)) {
+	meph_sanctum_setup();
     }
 
     /* the Candelabrum of Invocation: a demon's note in Vlad's tower, or the gugs' vault */
