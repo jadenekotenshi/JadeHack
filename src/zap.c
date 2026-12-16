@@ -174,7 +174,7 @@ struct obj *otmp;
 	boolean reveal_invis = FALSE;
 	/* the Staff of the Archmagi doubles the damage of beams */
 	boolean dbldam = (uwep && uwep->oartifact == ART_STAFF_OF_THE_ARCHMAGI);
-	int dmg, otyp = otmp->otyp;
+	int dmg, otyp = otmp->otyp, hp0;
 	int hurtlex,hurtley;
 	const char *zap_type_text = "spell";
 	struct obj *obj;
@@ -193,8 +193,21 @@ struct obj *otmp;
 		if (resists_magm(mtmp)) {	/* match effect on player */
 			shieldeff(mtmp->mx, mtmp->my);
 			break;	/* skip makeknown */
-		} else if (u.uswallow || rnd(20) < 10 + find_mac(mtmp)) {
-			dmg = book_boost(d(2,12));
+		} else if (u.uswallow ||
+			   /* cast at Expert, force bolt never misses a target
+			      whose armor class is above -10 */
+			   (otyp == SPE_FORCE_BOLT &&
+			    P_SKILL(P_ATTACK_SPELL) >= P_EXPERT &&
+			    find_mac(mtmp) > -10) ||
+			   rnd(20) < 10 + find_mac(mtmp) +
+			   /* and the practiced caster aims better */
+			   ((otyp == SPE_FORCE_BOLT &&
+			     P_SKILL(P_ATTACK_SPELL) >= P_SKILLED) ? 4 : 0)) {
+			/* the spell's dice grow with skill in attack spells:
+			   1d12 unskilled, then 2d12, 3d12 and 4d12 */
+			dmg = (otyp == SPE_FORCE_BOLT) ?
+			      book_boost(d(max(1, (int) P_SKILL(P_ATTACK_SPELL)), 12)) :
+			      book_boost(d(2,12));
 			/* a wielded wand of striking hits harder */
 			if (otyp == WAN_STRIKING && otmp == uwep) dmg += rnd(4);
 			if(dbldam) dmg *= 2;
@@ -203,17 +216,17 @@ struct obj *otmp;
 			    if (dmg < 1) dmg = 1;	/* low-Int penalty can't heal */
 			}
 			hit(zap_type_text, mtmp, exclam(dmg));
+			hp0 = mtmp->mhp;
 			(void) resist(mtmp, otmp->oclass, dmg, TELL);
-			/* cast at Skilled or better, force bolt knocks the monster
-			   it hits back (a bit further for an Expert, if it is not
-			   large); the wand of striking does not */
+			/* a force bolt that does 16 or more damage knocks the
+			   monster it hits back a space; the wand of striking
+			   does not */
 			if (otyp == SPE_FORCE_BOLT && otmp->oclass == SPBOOK_CLASS &&
 			    !u.uswallow && (u.dx || u.dy) &&
-			    P_SKILL(P_ATTACK_SPELL) >= P_SKILLED &&
-			    !DEADMONSTER(mtmp) && m_at(mtmp->mx, mtmp->my) == mtmp)
-				mhurtle(mtmp, u.dx, u.dy,
-					(P_SKILL(P_ATTACK_SPELL) >= P_EXPERT &&
-					 !bigmonst(mtmp->data)) ? 1 + rn2(2) : 1);
+			    !DEADMONSTER(mtmp) && mtmp->mhp > 0 &&
+			    hp0 - mtmp->mhp >= 16 &&
+			    m_at(mtmp->mx, mtmp->my) == mtmp)
+				mhurtle(mtmp, u.dx, u.dy, 1);
 		} else miss(zap_type_text, mtmp);
 		makeknown(otyp);
 		break;

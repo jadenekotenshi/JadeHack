@@ -988,6 +988,12 @@ boolean atme;
 	    Your("knowledge of this spell is growing faint.");
 	}
 	energy = (spellev(spell) * 5);    /* 5 <= energy <= 35 */
+	/* wizards and witches cast force bolt cheaply, and ever more so with
+	   skill in attack spells */
+	if (spellid(spell) == SPE_FORCE_BOLT &&
+	    (Role_if(PM_WIZARD) || Role_if(PM_WITCH)))
+	    energy = (P_SKILL(P_ATTACK_SPELL) >= P_EXPERT) ? 3 :
+		     (P_SKILL(P_ATTACK_SPELL) >= P_SKILLED) ? 2 : 1;
 	if (spellbook_boost) energy = max(1, (energy * 3 + 2) / 4);
 
 
