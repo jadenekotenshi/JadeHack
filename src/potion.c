@@ -2184,6 +2184,8 @@ dodip()
 	    }
 	    pline("%s %s and rewrites %s.", Yname2(obj), otense(obj, "shimmer"),
 		  obj->quan > 1L ? "themselves" : "itself");
+	    /* this polymorphs an object, as far as conduct goes */
+	    u.uconduct.polypiles++;
 	    obj->otyp = pick;
 	    obj->dknown = 0;
 	    update_inventory();

@@ -341,3 +341,5 @@ Also: the tile files' comments were tidied (labels for the cmap tiles from 77 to
 **The Eye of Vigor** (Batch 423). A new unaligned artifact, an amulet versus poison that anyone can wear (it may turn up as a random artifact amulet). Worn, it gives sickness resistance on top of the amulet's own poison resistance, halves the physical damage you take, and sets your Constitution to 25. **#invoke** cures poisoning, withering, torment and deadly illness at once ("You feel a surge of vigor."), then rests for a while like any other artifact.
 
 **Grapefruits** (Batch 424). Eating a grapefruit exercises Wisdom, and if you are suffering from deadly illness or food poisoning there is a one in four chance that its sourness burns the sickness out of you at the price of ten turns of torment instead.
+
+**Dipping a spellbook in a potion of gain level** now counts as polymorphing an object for the conduct (Batch 425): the book is rewritten as a book of some spell one level higher, as before, and the polymorph-nothing conduct is broken. (A level 7 book still just gets "Interesting...", and that does not break the conduct.)

@@ -4073,3 +4073,7 @@ Version marker raised to 1.15.0 (`VERSION_MINOR` 15, `PATCHLEVEL` 0). Since 1.14
 ## Batch 424
 
 **Grapefruit** (`eat.c`, `fpostfx()`). A new `GRAPEFRUIT` case: `exercise(A_WIS, TRUE)`, and if `Sick` (either kind, so deadly illness and food poisoning alike) and `!rn2(4)`: "The grapefruit's sourness burns the sickness out of you!", `make_sick(0L, ..., SICK_ALL)`, `make_tormented(10, "a grapefruit's acid", KILLED_BY)`. Blessed, cursed or plain makes no difference. Checked in wizard mode (with `fpostfx()` made visible in the test build): of 200 grapefruits eaten while sick (half of each kind), 45 converted the illness into exactly 10 turns of torment and the other 155 left the illness alone; eaten when healthy it did nothing.
+
+## Batch 425
+
+**Gain level dip and conduct** (`potion.c`, `dodip()`). The spellbook dip from Batch 381 now does `u.uconduct.polypiles++` when the book is actually rewritten (not for the level 7 "Interesting..." case, or for blank paper and the Book of the Dead, which do not change). Checked in wizard mode: after one such dip `#conduct` reported "You have polymorphed 1 item."
