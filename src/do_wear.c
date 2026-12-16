@@ -2178,6 +2178,11 @@ find_ac()
 			uac -= racial_bonus;
 		}
 	}
+	/* a priest is at home in the ornamental cope, whatever it really is */
+	if (uarmc && Role_if(PM_PRIEST) &&
+	    OBJ_DESCR(objects[uarmc->otyp]) &&
+	    !strcmp(OBJ_DESCR(objects[uarmc->otyp]), "ornamental cope"))
+	    uac -= 1;
 	/* amulet of guarding: fixed +2, main benefit is to magic cancellation
 	   (NetHack 5.0) */
 	if (uamul && uamul->otyp == AMULET_OF_GUARDING) uac -= 2;
