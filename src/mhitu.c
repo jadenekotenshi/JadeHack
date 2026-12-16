@@ -1290,9 +1290,17 @@ hitmu(mtmp, mattk)
 	    case AD_COLD:
 			hitmsg(mtmp, mattk);
 			if (uncancelled) {
-				pline("You're covered in frost!");
-				if (how_resistant(COLD_RES) == 100) {
-					pline_The("frost doesn't seem cold!");
+				boolean hellfrost = (mtmp->data == &mons[PM_ICE_DEVIL]);
+
+				pline("You're covered in %s!",
+				      hellfrost ? "hellfrost" : "frost");
+				if (hellfrost && !u.uprops[COLD_RES].extrinsic &&
+				    how_resistant(COLD_RES) > 0) {
+					pline_The("hellfrost bites through your resistance!");
+					dmg = hellfrost_reduce(dmg);
+				} else if (how_resistant(COLD_RES) == 100) {
+					pline_The("%s doesn't seem cold!",
+						 hellfrost ? "hellfrost" : "frost");
 					monstseesu(M_SEEN_COLD);
 					dmg = 0;
 				} else {

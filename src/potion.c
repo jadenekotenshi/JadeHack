@@ -134,6 +134,23 @@ int amount, which;
 	return (int)((float)amount * tmp);
 }
 
+/* Hellfrost, the cold of the ice devils and of Asmodeus, goes through the
+   resistance you were born with or ate your way to: that only halves it (a
+   partial resistance helps half as much as it usually does).  Only
+   resistance from something you wear or wield turns it away altogether. */
+int
+hellfrost_reduce(amount)
+int amount;
+{
+	int r, left;
+
+	if (u.uprops[COLD_RES].extrinsic) return 0;
+	r = how_resistant(COLD_RES);
+	left = (int) ((long) amount * (200 - r) / 200L);
+	if (r > 0 && left < 1 && amount > 0) left = 1;
+	return left;
+}
+
 void
 make_confused(xtime,talk)
 long xtime;

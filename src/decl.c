@@ -291,6 +291,8 @@ NEARDATA winid WIN_MESSAGE = WIN_ERR, WIN_STATUS = WIN_ERR;
 /* how many lines the status window has: 2, or 3 when the window is tall
    enough, in which case the conditions get a line of their own */
 NEARDATA int status_lines = 2;
+/* set while Asmodeus's bolt of frost is in flight: it is hellfrost */
+NEARDATA boolean hellfrost_ray = FALSE;
 NEARDATA winid WIN_MAP = WIN_ERR, WIN_INVEN = WIN_ERR;
 char toplines[TBUFSZ];
 /* Windowing stuff that's really tty oriented, but present for all ports */

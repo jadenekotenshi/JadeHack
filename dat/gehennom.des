@@ -503,6 +503,151 @@ MAP
 ENDMAP
 REGION:(00,00,75,19),unlit,"ordinary"
 NON_DIGGABLE:(00,00,75,19)
+# Asmodeus's halls are frozen: big irregular patches of the floor are ice
+# (a grid of blocks, each frozen two times in three, with a ragged edge)
+IF [66%] {
+  REPLACE_TERRAIN:(00,00,11,05),'.','I', 35%
+  REPLACE_TERRAIN:(01,00,09,04),'.','I', 100%
+}
+IF [66%] {
+  REPLACE_TERRAIN:(00,04,11,10),'.','I', 35%
+  REPLACE_TERRAIN:(01,05,09,09),'.','I', 100%
+}
+IF [66%] {
+  REPLACE_TERRAIN:(00,09,11,15),'.','I', 35%
+  REPLACE_TERRAIN:(01,10,09,14),'.','I', 100%
+}
+IF [66%] {
+  REPLACE_TERRAIN:(00,14,11,19),'.','I', 35%
+  REPLACE_TERRAIN:(01,15,09,19),'.','I', 100%
+}
+IF [66%] {
+  REPLACE_TERRAIN:(08,00,20,05),'.','I', 35%
+  REPLACE_TERRAIN:(10,00,18,04),'.','I', 100%
+}
+IF [66%] {
+  REPLACE_TERRAIN:(08,04,20,10),'.','I', 35%
+  REPLACE_TERRAIN:(10,05,18,09),'.','I', 100%
+}
+IF [66%] {
+  REPLACE_TERRAIN:(08,09,20,15),'.','I', 35%
+  REPLACE_TERRAIN:(10,10,18,14),'.','I', 100%
+}
+IF [66%] {
+  REPLACE_TERRAIN:(08,14,20,19),'.','I', 35%
+  REPLACE_TERRAIN:(10,15,18,19),'.','I', 100%
+}
+IF [66%] {
+  REPLACE_TERRAIN:(17,00,29,05),'.','I', 35%
+  REPLACE_TERRAIN:(19,00,27,04),'.','I', 100%
+}
+IF [66%] {
+  REPLACE_TERRAIN:(17,04,29,10),'.','I', 35%
+  REPLACE_TERRAIN:(19,05,27,09),'.','I', 100%
+}
+IF [66%] {
+  REPLACE_TERRAIN:(17,09,29,15),'.','I', 35%
+  REPLACE_TERRAIN:(19,10,27,14),'.','I', 100%
+}
+IF [66%] {
+  REPLACE_TERRAIN:(17,14,29,19),'.','I', 35%
+  REPLACE_TERRAIN:(19,15,27,19),'.','I', 100%
+}
+IF [66%] {
+  REPLACE_TERRAIN:(26,00,38,05),'.','I', 35%
+  REPLACE_TERRAIN:(28,00,36,04),'.','I', 100%
+}
+IF [66%] {
+  REPLACE_TERRAIN:(26,04,38,10),'.','I', 35%
+  REPLACE_TERRAIN:(28,05,36,09),'.','I', 100%
+}
+IF [66%] {
+  REPLACE_TERRAIN:(26,09,38,15),'.','I', 35%
+  REPLACE_TERRAIN:(28,10,36,14),'.','I', 100%
+}
+IF [66%] {
+  REPLACE_TERRAIN:(26,14,38,19),'.','I', 35%
+  REPLACE_TERRAIN:(28,15,36,19),'.','I', 100%
+}
+IF [66%] {
+  REPLACE_TERRAIN:(35,00,47,05),'.','I', 35%
+  REPLACE_TERRAIN:(37,00,45,04),'.','I', 100%
+}
+IF [66%] {
+  REPLACE_TERRAIN:(35,04,47,10),'.','I', 35%
+  REPLACE_TERRAIN:(37,05,45,09),'.','I', 100%
+}
+IF [66%] {
+  REPLACE_TERRAIN:(35,09,47,15),'.','I', 35%
+  REPLACE_TERRAIN:(37,10,45,14),'.','I', 100%
+}
+IF [66%] {
+  REPLACE_TERRAIN:(35,14,47,19),'.','I', 35%
+  REPLACE_TERRAIN:(37,15,45,19),'.','I', 100%
+}
+IF [66%] {
+  REPLACE_TERRAIN:(44,00,56,05),'.','I', 35%
+  REPLACE_TERRAIN:(46,00,54,04),'.','I', 100%
+}
+IF [66%] {
+  REPLACE_TERRAIN:(44,04,56,10),'.','I', 35%
+  REPLACE_TERRAIN:(46,05,54,09),'.','I', 100%
+}
+IF [66%] {
+  REPLACE_TERRAIN:(44,09,56,15),'.','I', 35%
+  REPLACE_TERRAIN:(46,10,54,14),'.','I', 100%
+}
+IF [66%] {
+  REPLACE_TERRAIN:(44,14,56,19),'.','I', 35%
+  REPLACE_TERRAIN:(46,15,54,19),'.','I', 100%
+}
+IF [66%] {
+  REPLACE_TERRAIN:(53,00,65,05),'.','I', 35%
+  REPLACE_TERRAIN:(55,00,63,04),'.','I', 100%
+}
+IF [66%] {
+  REPLACE_TERRAIN:(53,04,65,10),'.','I', 35%
+  REPLACE_TERRAIN:(55,05,63,09),'.','I', 100%
+}
+IF [66%] {
+  REPLACE_TERRAIN:(53,09,65,15),'.','I', 35%
+  REPLACE_TERRAIN:(55,10,63,14),'.','I', 100%
+}
+IF [66%] {
+  REPLACE_TERRAIN:(53,14,65,19),'.','I', 35%
+  REPLACE_TERRAIN:(55,15,63,19),'.','I', 100%
+}
+IF [66%] {
+  REPLACE_TERRAIN:(62,00,74,05),'.','I', 35%
+  REPLACE_TERRAIN:(64,00,72,04),'.','I', 100%
+}
+IF [66%] {
+  REPLACE_TERRAIN:(62,04,74,10),'.','I', 35%
+  REPLACE_TERRAIN:(64,05,72,09),'.','I', 100%
+}
+IF [66%] {
+  REPLACE_TERRAIN:(62,09,74,15),'.','I', 35%
+  REPLACE_TERRAIN:(64,10,72,14),'.','I', 100%
+}
+IF [66%] {
+  REPLACE_TERRAIN:(62,14,74,19),'.','I', 35%
+  REPLACE_TERRAIN:(64,15,72,19),'.','I', 100%
+}
+#
+# Frost writing, and the frozen bodies of those who came before
+ENGRAVING:(67,18),engrave,"Abandon all warmth, ye who enter here."
+ENGRAVING:(50,06),engrave,"The cold of Hell is older than its fire."
+ENGRAVING:(40,06),engrave,"Cold is the end of all things."
+ENGRAVING:(30,06),engrave,"Do not mistake the frost for mercy."
+ENGRAVING:(22,07),engrave,"Warmth is only a rumor here."
+ENGRAVING:(07,06),engrave,"Frozen where they stood, and standing yet."
+ENGRAVING:(11,10),engrave,"Only what you wear can turn Asmodeus's frost."
+ENGRAVING:(08,17),engrave,"Kneel, and be still, and be cold."
+ENGRAVING:(52,15),engrave,"The winter wolves are his hounds now."
+OBJECT:('`',"statue"),random
+OBJECT:('`',"statue"),random
+OBJECT:('`',"statue"),random
+OBJECT:('`',"statue"),random
 # Arrival by stairs, falling or level teleport from above puts you in the
 # hall of the up stairs; arriving from below puts you in Asmodeus's hall.
 STAIR:(65,17),up
@@ -539,45 +684,45 @@ OBJECT:('"',"amulet of strangulation"),(65,18),cursed
 MONSTER:('i',"imp"),(69,17)
 #
 # The trap room, and the two-square room off it
-OBJECT:('?',"fire"),(48,13),cursed
+OBJECT:('?',"ice"),(48,13),cursed
 OBJECT:('?',"earth"),(48,13),cursed
 GOLD:1,(48,13)
 TRAP:"land mine",(48,13)
-OBJECT:('?',"fire"),(48,14),cursed
+OBJECT:('?',"ice"),(48,14),cursed
 GOLD:1,(48,14)
 TRAP:"magic",(48,14)
-OBJECT:('?',"fire"),(50,12),cursed
+OBJECT:('?',"ice"),(50,12),cursed
 GOLD:1,(51,12)
 GOLD:1,(53,13)
 GOLD:1,(52,15)
 GOLD:1,(52,14)
 OBJECT:('!',"polymorph"),(52,13)
 TRAP:"spiked pit",(52,12)
-TRAP:"fire",(50,13)
+TRAP:"ice",(50,13)
 TRAP:"magic",(51,13)
-TRAP:"fire",(54,13)
+TRAP:"ice",(54,13)
 TRAP:"sleep gas",(50,14)
 TRAP:"anti magic",(52,14)
 TRAP:"magic",(54,14)
 #
-# The kennel, the closet beside it, and the passages around it
-MONSTER:('d',"hell hound"),(68,05)
-MONSTER:('d',"hell hound"),(67,06)
-MONSTER:('d',"hell hound"),(69,06)
-MONSTER:('d',"hell hound"),(68,07)
+# The kennel (winter wolves now), the closet beside it, and the passages around it
+MONSTER:('d',"winter wolf"),(68,05)
+MONSTER:('d',"winter wolf"),(67,06)
+MONSTER:('d',"winter wolf"),(69,06)
+MONSTER:('d',"winter wolf"),(68,07)
 TRAP:"polymorph",(68,02)
 MONSTER:('y',"yellow light"),(69,02)
 MONSTER:('j',"blue jelly"),(73,01)
 OBJECT:('?',"teleportation"),(63,06)
 #
 # The hall of fountains
-MONSTER:'&',(49,04)
-MONSTER:'&',(52,04)
-MONSTER:'&',(49,08)
-MONSTER:'&',(52,08)
+MONSTER:('&',"ice devil"),(49,04)
+MONSTER:('&',"ice devil"),(52,04)
+MONSTER:('&',"ice devil"),(49,08)
+MONSTER:('&',"ice devil"),(52,08)
 MONSTER:'V',(55,04)
 MONSTER:'V',(55,08)
-TRAP:"fire",(56,06)
+TRAP:"ice",(56,06)
 TRAP:"rust",(53,06)
 #
 # The lemure pits: a pit on every marked square, and lemures roaming
@@ -612,14 +757,14 @@ MONSTER:('i',"lemure"),(39,05)
 # The first of the halls beyond the pits
 TRAP:"anti magic",(19,05)
 TRAP:"sleep gas",(21,06)
-MONSTER:'&',(17,08)
+MONSTER:('&',"ice devil"),(17,08)
 #
 # The spiked pit room, and the false throne room
 TRAP:"spiked pit",(02,08)
-MONSTER:'&',(07,04)
-MONSTER:'&',(14,04)
-MONSTER:'&',(07,08)
-MONSTER:'&',(14,08)
+MONSTER:('&',"ice devil"),(07,04)
+MONSTER:('&',"ice devil"),(14,04)
+MONSTER:('&',"ice devil"),(07,08)
+MONSTER:('&',"ice devil"),(14,08)
 OBJECT:('!',"invisibility"),(07,04)
 OBJECT:('!',"invisibility"),(14,04)
 OBJECT:('!',"invisibility"),(07,08)
@@ -630,16 +775,16 @@ TRAP:"magic",(09,06)
 TRAP:"magic",(13,06)
 TRAP:"magic",(11,07)
 #
-# The little room of sleeping barbed devils, with squeaky boards to wake
-# them and fire traps between them and the way on
-MONSTER:('&',"barbed devil"),(10,13),asleep,"Gogmelon"
-MONSTER:('&',"barbed devil"),(12,13),asleep,"Ulgaxicus"
+# The little room of sleeping ice devils, with squeaky boards to wake
+# them and ice traps between them and the way on
+MONSTER:('&',"ice devil"),(10,13),asleep,"Gogmelon"
+MONSTER:('&',"ice devil"),(12,13),asleep,"Ulgaxicus"
 TRAP:"board",(10,10)
 TRAP:"board",(12,10)
 TRAP:"board",(11,11)
-TRAP:"fire",(10,12)
-TRAP:"fire",(11,12)
-TRAP:"fire",(12,12)
+TRAP:"ice",(10,12)
+TRAP:"ice",(11,12)
+TRAP:"ice",(12,12)
 #
 # The real throne room
 OBJECT:('\\',"throne"),(11,18)
@@ -657,7 +802,7 @@ MONSTER[50%]:('&',"Abigor"),(10,16)
 MONSTER[50%]:('&',"Buer"),(12,16)
 #
 # The treasure room at the end of the winding passages
-TRAP:"fire",(24,18)
+TRAP:"ice",(24,18)
 TRAP:"spiked pit",(28,16)
 TRAP:"anti magic",(31,15)
 TRAP:"magic",(32,13)
@@ -666,9 +811,9 @@ OBJECT:('=',"hunger"),(37,18),cursed
 GOLD:500,(38,16)
 GOLD:500,(38,17)
 GOLD:500,(38,18)
-MONSTER:'&',(38,16)
-MONSTER:'&',(38,17)
-MONSTER:'&',(38,18)
+MONSTER:('&',"ice devil"),(38,16)
+MONSTER:('&',"ice devil"),(38,17)
+MONSTER:('&',"ice devil"),(38,18)
 OBJECT:('*',"diamond"),(38,16),cursed,NAME:"The Tears of Koth"
 OBJECT:('*',"ruby"),(38,17),cursed,NAME:"The Heart of Cassanova"
 OBJECT:('*',"emerald"),(38,18),cursed,NAME:"The Eye of Hera"

@@ -3920,7 +3920,11 @@ xchar sx, sy;
 	    }
 	    break;
 	case ZT_COLD:
-	    if (how_resistant(COLD_RES) == 100) {
+	    if (hellfrost_ray && !u.uprops[COLD_RES].extrinsic &&
+		how_resistant(COLD_RES) > 0) {
+			You("are caught in hellfrost; your resistance only blunts it!");
+			dam = hellfrost_reduce(d(nd,ray_sides));
+	    } else if (how_resistant(COLD_RES) == 100) {
 			shieldeff(sx, sy);
 			You("don't feel cold.");
 			monstseesu(M_SEEN_COLD);
