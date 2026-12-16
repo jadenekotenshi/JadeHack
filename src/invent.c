@@ -425,6 +425,15 @@ struct obj *obj;
 	if (is_glowing_potion(obj)) vision_full_recalc = 1;
 	obj->no_charge = 0;	/* not meaningful for invent */
 
+	/* an Archeologist knows old writings: any scroll that comes into the
+	   inventory (while not blind) is identified by type, though not by
+	   blessed/cursed status */
+	if (Role_if(PM_ARCHEOLOGIST) && !Blind && obj->oclass == SCROLL_CLASS &&
+	    !objects[obj->otyp].oc_name_known) {
+	    obj->dknown = 1;
+	    makeknown(obj->otyp);
+	}
+
 	addinv_core1(obj);
 #ifndef GOLDOBJ
 	/* if handed gold, we're done */
