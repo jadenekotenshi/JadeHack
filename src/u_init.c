@@ -1646,8 +1646,11 @@ register struct trobj *trop;
 				    Role_if(PM_MONK))
 				/* wizard patch -- they already have one
 				   and the polymorph wand lets wizards go nuts with spellbooks too easily */
-				|| ((otyp == SPE_FORCE_BOLT || otyp == WAN_POLYMORPH) &&
+				|| ((otyp == SPE_FORCE_BOLT || otyp == SPE_PROTECTION ||
+				     otyp == WAN_POLYMORPH) &&
 				    Role_if(PM_WIZARD))
+				/* never a second copy of a book already carried */
+				|| (obj->oclass == SPBOOK_CLASS && carrying(otyp))
 				/* powerful spells are either useless to
 				   low level players or unbalancing; also
 				   spells in restricted skill categories */

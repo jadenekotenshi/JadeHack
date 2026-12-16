@@ -3985,3 +3985,7 @@ No save changes.
 ## Release 1.13.0
 
 Version marker raised to 1.13.0 (`VERSION_MINOR` 13, `PATCHLEVEL` 0). Since 1.12.0: the Dexterity AC formula of third edition, major critical hits by skill and the THAC0 status field (Batch 409); Mephistopheles in the Sanctum (Batch 410). Old saves and bones are not compatible.
+
+## Batch 411
+
+**Starting spellbooks.** The Wizard's random starting spellbook (`u_init.c`, `ini_inv()`) could come up as a spellbook of protection, a second copy of the one he is already given. The random-item filter, which already refused force bolt for a Wizard, now refuses protection too, and for every role it refuses a spellbook that is already in the starting inventory (the Priest's two random books can no longer match each other or the book of healing). Checked on the build tree: 12 Wizards each had force bolt, protection and one other book, and 6 Priests had healing and two different books.
