@@ -2187,10 +2187,16 @@ xkilled(mtmp, dest)
 	register struct trap *t;
 	boolean redisp = FALSE;
 	boolean wasinside = u.uswallow && (u.ustuck == mtmp);
+	boolean frabjous;
 
 
 	/* KMH, conduct */
 	u.uconduct.killer++;
+
+	/* a hallucinating hero who sees a jabberwock die rejoices */
+	frabjous = ((dest & 1) && Hallucination &&
+		    mtmp->data == &mons[PM_JABBERWOCK] &&
+		    (wasinside || canspotmon(mtmp)));
 
 	if (dest & 1) {
 	    const char *verb = nonliving(mtmp->data) ? "destroy" : "kill";
@@ -2235,6 +2241,8 @@ xkilled(mtmp, dest)
 		if (!cansee(x,y)) pline("Maybe not...");
 		return;
 	}
+
+	if (frabjous) pline("Oh frabjous day! Callooh! Callay!");
 
 	mdat = mtmp->data; /* note: mondead can change mtmp->data */
 	mndx = monsndx(mdat);
