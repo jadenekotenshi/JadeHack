@@ -1930,6 +1930,15 @@ ak_menu_layout(struct awin *w)
     int i, row = 0, page = 0;
     int widest = 0, len;
     char next = 'a';
+    int lx, availw, availh;
+
+    /* The box must not reach the map's scroll bars: they are views of their
+       own, drawn above everything the game paints, so a box under one would
+       be cut across by it.  Keep to the right of the left-hand bar and above
+       the bottom one (the box is centred in what is left). */
+    lx = (sv_len > 0) ? SBW : 0;
+    availw = Wl - lx - 2 * MARGIN;
+    availh = ((sh_len > 0) ? sh_y - 1 : H - MARGIN) - MARGIN;
 
     /* box width: widest line, at most the window */
     for (i = 0; i < w->nitems; i++) {
@@ -1940,10 +1949,10 @@ ak_menu_layout(struct awin *w)
 	widest = (int) strlen(w->prompt) + 4;
     if (widest < 44) widest = 44;
     ov_cols = widest;
-    if (ov_cols > (Wl - 2 * MARGIN) / cw - 2) ov_cols = (Wl - 2 * MARGIN) / cw - 2;
+    if (ov_cols > availw / cw - 2) ov_cols = availw / cw - 2;
     ov_w = ov_cols * cw + 2 * cw;
-    if (ov_w > Wl - 2 * MARGIN) ov_w = Wl - 2 * MARGIN;
-    ov_pagerows = (H - 2 * MARGIN - 4 * chh) / chh;
+    if (ov_w > availw) ov_w = availw;
+    ov_pagerows = (availh - 4 * chh) / chh;
     if (ov_pagerows < 4) ov_pagerows = 4;
 
     for (i = 0; i < w->nitems; i++) {
@@ -1966,9 +1975,9 @@ ak_menu_layout(struct awin *w)
 		if (w->items[i].row + 1 > rows) rows = w->items[i].row + 1;
 	}
 	ov_h = (rows + 3) * chh + chh;
-	if (ov_h > H - 2 * MARGIN) ov_h = H - 2 * MARGIN;
-	ov_x = (Wl - ov_w) / 2;
-	ov_y = (H - ov_h) / 2;
+	if (ov_h > availh) ov_h = availh;
+	ov_x = lx + MARGIN + (availw - ov_w) / 2;
+	ov_y = MARGIN + (availh - ov_h) / 2;
 	if (ov_y < MARGIN) ov_y = MARGIN;
     }
 }
