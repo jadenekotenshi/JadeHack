@@ -4085,3 +4085,7 @@ Version marker raised to 1.15.0 (`VERSION_MINOR` 15, `PATCHLEVEL` 0). Since 1.14
 ## Batch 427
 
 **Ornamental cope** (`do_wear.c`, `find_ac()`). After the cloak's own bonus, a Priest wearing a cloak whose appearance (`OBJ_DESCR`, so the shuffled one) is "ornamental cope" gets one more point of AC. Checked in wizard mode by wearing each of the mystery cloaks in turn: the Priest's cloak with that appearance was one point better than another of the same base AC, and a Valkyrie's was not. The Caveman and Barbarian reroll of a 1 on the weapon die already exists (Batch 381, `dmgval()` in `weapon.c`; single dice only, and not for critical hits).
+
+## Release 1.16.0
+
+Version marker raised to 1.16.0 (`VERSION_MINOR` 16, `PATCHLEVEL` 0). Since 1.15.0: grapefruits (Batch 424), the gain level spellbook dip as a conduct break (425), prayer boon spellbooks and sacrifice fallbacks (426) and the Priest's ornamental cope (427). Saves from 1.15.0 are refused (the version marker changed), though the game data did not change.
