@@ -3999,3 +3999,7 @@ No save changes.
 ## Release 1.13.1
 
 Version marker raised to 1.13.1 (`PATCHLEVEL` 1). Since 1.13.0: the starting spellbook fix (Batch 411) and the force bolt changes (Batch 412). Saves from 1.13.0 are refused (the version marker changed), though the game data is otherwise the same.
+
+## Batch 413
+
+**Archeologist scroll identification** (`pickup_object()` in `pickup.c`). After `pick_obj()` puts the scroll in the inventory and before it is announced, an Archeologist gets `dknown` set and `makeknown(otyp)` called for any scroll type not already known, so the pickup message and inventory show the true name. The blessed/cursed status is not touched. This covers picking up from the floor (and by telekinesis), not scrolls that come from containers, theft or shops' sales. Checked in wizard mode with a temporary hook in the build tree (not in the repo): an Archeologist picking up a cursed scroll of teleportation got "i - a scroll of teleportation" with no "cursed" shown, and a Valkyrie picking up the same scroll got "a scroll labeled ELBIB YLOH". No save changes.

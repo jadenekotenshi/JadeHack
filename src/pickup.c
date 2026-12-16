@@ -1411,6 +1411,14 @@ boolean telekinesis;	/* not picking it up directly by hand */
 	obj = pick_obj(obj);
 	obj->was_thrown = 0;
 
+	/* an Archeologist knows old writings: any scroll picked up is
+	   identified by type (not by blessed/cursed status) */
+	if (Role_if(PM_ARCHEOLOGIST) && obj->oclass == SCROLL_CLASS &&
+	    !objects[obj->otyp].oc_name_known) {
+	    obj->dknown = 1;
+	    makeknown(obj->otyp);
+	}
+
 	if (uwep && uwep == obj) mrg_to_wielded = TRUE;
 	nearload = near_capacity();
 	prinv(nearload == SLT_ENCUMBER ? moderateloadmsg : (char *) 0,
