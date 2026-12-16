@@ -1202,7 +1202,15 @@ boolean atme;
 	case SPE_CHARM_MONSTER:
 	case SPE_MAGIC_MAPPING:
 	case SPE_CREATE_MONSTER:
+		(void) seffects(pseudo);
+		break;
+
 	case SPE_IDENTIFY:
+		/* one thing at restricted or unskilled, one to four at basic,
+		   three to six at skilled, and everything at expert */
+		spell_idcount = (role_skill >= P_EXPERT) ? 0 :
+				(role_skill >= P_SKILLED) ? rnd(4) + 2 :
+				(role_skill >= P_BASIC) ? rnd(4) : 1;
 		(void) seffects(pseudo);
 		break;
 

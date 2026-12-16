@@ -85,6 +85,7 @@ register struct obj *pen;
 	char qbuf[QBUFSZ];
 	int first, last, i;
 	boolean by_descr = FALSE;
+	boolean swapped = FALSE;
 	const char *typeword;
 
 	if (nohands(youmonst.data)) {
@@ -162,6 +163,16 @@ found:
 		return 1;
 	}
 
+	/* a confused hand writes the other enchantment scroll, whether or not
+	   you know it */
+	if (Confusion && paper->oclass == SCROLL_CLASS &&
+	    (i == SCR_ENCHANT_ARMOR || i == SCR_ENCHANT_WEAPON) &&
+	    objects[i].oc_name_known) {
+	    i = (i == SCR_ENCHANT_ARMOR) ? SCR_ENCHANT_WEAPON : SCR_ENCHANT_ARMOR;
+	    by_descr = FALSE;
+	    swapped = TRUE;
+	}
+
 	/* KMH, conduct */
 	u.uconduct.literate++;
 
@@ -203,7 +214,7 @@ found:
 	pen->spe -= actualcost;
 
 	/* can't write if we don't know it - unless we're lucky */
-	if(!(objects[new_obj->otyp].oc_name_known) &&
+	if(!swapped && !(objects[new_obj->otyp].oc_name_known) &&
 	   !(objects[new_obj->otyp].oc_uname) &&
 	   /* a Wizard's bonus is for scrolls only: the books are known
 	      from skill instead (skill_based_spellbook_id()) */

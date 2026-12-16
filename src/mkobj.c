@@ -657,6 +657,14 @@ boolean artif;
 		if (otmp->otyp != SCR_MAIL)
 #endif
 			blessorcurse(otmp, 4);
+		/* identify scrolls are often blessed, rarely cursed: a third
+		   blessed, a half uncursed, a sixth cursed */
+		if (otmp->otyp == SCR_IDENTIFY) {
+		    int r = rn2(6);
+
+		    otmp->blessed = (r < 2);
+		    otmp->cursed = (r == 5);
+		}
 		break;
 	case SPBOOK_CLASS:
 		blessorcurse(otmp, 17);

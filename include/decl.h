@@ -369,6 +369,7 @@ E NEARDATA winid WIN_MESSAGE, WIN_STATUS;
 E NEARDATA int status_lines;
 E NEARDATA long last_sick_turn;
 E NEARDATA boolean hellfrost_ray;
+E NEARDATA int spell_idcount;
 E NEARDATA winid WIN_MAP, WIN_INVEN;
 E char toplines[];
 #ifndef TCAP_H

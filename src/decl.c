@@ -295,6 +295,8 @@ NEARDATA int status_lines = 2;
 NEARDATA long last_sick_turn = 0L;
 /* set while Asmodeus's bolt of frost is in flight: it is hellfrost */
 NEARDATA boolean hellfrost_ray = FALSE;
+/* how many things the spell of identify identifies (0 is everything) */
+NEARDATA int spell_idcount = 1;
 NEARDATA winid WIN_MAP = WIN_ERR, WIN_INVEN = WIN_ERR;
 char toplines[TBUFSZ];
 /* Windowing stuff that's really tty oriented, but present for all ports */

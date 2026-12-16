@@ -1031,6 +1031,39 @@ struct obj *obj;
 			 (obj->oeroded || obj->oeroded2));
 }
 
+/* worn armor an enchant armor scroll may be used on (the kidney belt is the
+   only belt that takes an enchantment) */
+static boolean
+enchantable_worn(obj)
+struct obj *obj;
+{
+	return (boolean) (obj && obj->oclass == ARMOR_CLASS &&
+			  (obj->owornmask & W_ARMOR) &&
+			  (obj != uarmb || obj->otyp == KIDNEY_BELT));
+}
+
+/* let the hero choose which worn piece a blessed scroll of enchant armor goes
+   to; returns null (so one is picked at random) if there is no choice to make
+   or the prompt is given up */
+static struct obj *
+pick_worn_armor()
+{
+	static const char armor_only[] = { ARMOR_CLASS, 0 };
+	struct obj *otmp;
+	int n = 0, tries;
+
+	for (otmp = invent; otmp; otmp = otmp->nobj)
+	    if (enchantable_worn(otmp)) n++;
+	if (n <= 1) return (struct obj *) 0;
+	for (tries = 0; tries < 3; tries++) {
+	    otmp = getobj(armor_only, "enchant");
+	    if (!otmp) return (struct obj *) 0;
+	    if (enchantable_worn(otmp)) return otmp;
+	    You("are not wearing %s that can be enchanted.", something);
+	}
+	return (struct obj *) 0;
+}
+
 int
 seffects(sobj)
 register struct obj	*sobj;
@@ -1059,7 +1092,15 @@ register struct obj	*sobj;
 		boolean special_armor;
 		boolean same_color;
 
-		otmp = some_armor(&youmonst);
+		otmp = (struct obj *) 0;
+		if (sobj->blessed && !confused) {
+		    /* a blessed scroll says what it is, and lets you choose
+		       which of the pieces you wear to enchant */
+		    pline("This is an enchant armor scroll.");
+		    known = TRUE;
+		    otmp = pick_worn_armor();
+		}
+		if (!otmp) otmp = some_armor(&youmonst);
 		if(!otmp) {
 			strange_feeling(sobj,
 					!Blind ? "Your skin glows then fades." :
@@ -1568,7 +1609,8 @@ register struct obj	*sobj;
 			mksobj_at(FOOD_RATION,u.ux,u.uy,TRUE,FALSE);
 		}
 	case SPE_IDENTIFY:
-		cval = rn2(5);
+		/* how much the spell identifies depends on skill (spell.c) */
+		cval = spell_idcount;
 		goto id;
 	case SCR_IDENTIFY:
 		/* known = TRUE; */
@@ -1576,14 +1618,23 @@ register struct obj	*sobj;
 			You("identify this as an identify scroll.");
 		else
 			pline("This is an identify scroll.");
-		if (sobj->blessed || (!sobj->cursed && !rn2(5))) {
+		if (sobj->blessed) {
+			/* everything, or else three to six things */
+			cval = rn2(5);
+			if (cval != 0) cval = rnd(4) + 2;
+		} else if (!sobj->cursed && !rn2(5)) {
 			cval = rn2(5);
 			/* Note: if rn2(5)==0, identify all items */
-			if (cval == 1 && sobj->blessed && Luck > 0) ++cval;
 		} else	cval = 1;
 		if(!objects[sobj->otyp].oc_name_known) more_experienced(0,10);
 		useup(sobj);
 		makeknown(SCR_IDENTIFY);
+		if (confused) {
+		    /* you identify yourself */
+		    You_feel("self-aware.");
+		    enlightenment(0);
+		    return(1);
+		}
 	id:
 		if(invent && !confused) {
 		    identify_pack(cval);
