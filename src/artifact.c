@@ -24,6 +24,7 @@ extern boolean notonhead;	/* for long worms */
 #define get_artifact(o) \
 		(((o)&&(o)->oartifact) ? &artilist[(int) (o)->oartifact] : 0)
 
+STATIC_DCL boolean NDECL(hero_below_half_hp);
 STATIC_DCL int FDECL(spec_applies, (const struct artifact *,struct monst *));
 STATIC_DCL int FDECL(arti_invoke, (struct obj*));
 STATIC_DCL boolean FDECL(Mb_hit, (struct monst *magr,struct monst *mdef,
@@ -1546,6 +1547,16 @@ struct monst *mon;
 			 mon->mflee || (Invis && !mon_sees_invis(mon)));
 }
 
+/* The Vorpal Blade and the Katana of Masamune only finish you off if you are
+   already below half of your hit points (or of your polymorphed form's) */
+STATIC_OVL boolean
+hero_below_half_hp()
+{
+	int hp = Upolyd ? u.mh : u.uhp, hpmax = Upolyd ? u.mhmax : u.uhpmax;
+
+	return (boolean) (hp * 2 < hpmax);
+}
+
 /* Function used when someone attacks someone else with an artifact
  * weapon.  Only adds the special (artifact) damage, and returns a 1 if it
  * did something special (in which case the caller won't print the normal
@@ -1962,6 +1973,15 @@ int dieroll;
 			 * value to the damage so that this reduction in
 			 * damage does not prevent death.
 			 */
+			if (!hero_below_half_hp()) {
+				/* strong enough to take it: it still cuts you
+				   to the bone, but you live */
+				pline("%s cuts you nearly in half!", wepdesc);
+				if (*dmgptr < (Upolyd ? u.mh : u.uhp) - 1)
+				    *dmgptr = (Upolyd ? u.mh : u.uhp) - 1;
+				otmp->dknown = TRUE;
+				return TRUE;
+			}
 			*dmgptr = 2 * (Upolyd ? u.mh : u.uhp) + FATAL_DAMAGE_MODIFIER;
 			pline("%s cuts you in half!", wepdesc);
 			otmp->dknown = TRUE;
@@ -2010,6 +2030,14 @@ int dieroll;
 			if (noncorporeal(youmonst.data) || amorphous(youmonst.data)) {
 				pline("%s slices through your %s.",
 				      wepdesc, body_part(NECK));
+				return TRUE;
+			}
+			if (!hero_below_half_hp()) {
+				pline("%s very nearly takes your head off!",
+				      wepdesc);
+				if (*dmgptr < (Upolyd ? u.mh : u.uhp) - 1)
+				    *dmgptr = (Upolyd ? u.mh : u.uhp) - 1;
+				otmp->dknown = TRUE;
 				return TRUE;
 			}
 			*dmgptr = 2 * (Upolyd ? u.mh : u.uhp)

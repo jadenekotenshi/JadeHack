@@ -9,6 +9,7 @@ STATIC_DCL void NDECL(stoned_dialogue);
 STATIC_DCL void NDECL(vomiting_dialogue);
 STATIC_DCL void NDECL(choke_dialogue);
 STATIC_DCL void NDECL(slime_dialogue);
+STATIC_DCL void NDECL(sick_dialogue);
 STATIC_DCL void NDECL(slip_or_trip);
 STATIC_DCL void FDECL(see_lamp_flicker, (struct obj *, const char *));
 STATIC_DCL void FDECL(lantern_message, (struct obj *));
@@ -47,6 +48,24 @@ static NEARDATA const char * const vomiting_texts[] = {
 	"feel incredibly sick.",		/* 5 */
 	"suddenly vomit!"			/* 2 */
 };
+
+/* the warnings of a deadly illness, like those of stoning and sliming, so
+   that you know how long you have left (and so MSGTYPE=stop can be set) */
+STATIC_OVL void
+sick_dialogue()
+{
+	register long i = (Sick & TIMEOUT);
+
+	switch ((int) i) {
+	case 15: You_feel("feverish."); break;
+	case 11: Your("joints ache and your head throbs."); break;
+	case 8:  You("shiver and sweat at the same time."); break;
+	case 5:  pline("The fever is climbing; your vision blurs."); break;
+	case 3:  You("can barely stand."); break;
+	case 1:  pline("The room swims; your life is slipping away."); break;
+	default: break;
+	}
+}
 
 STATIC_OVL void
 vomiting_dialogue()
@@ -190,6 +209,7 @@ nh_timeout()
 	if(Stoned) stoned_dialogue();
 	if(Slimed) slime_dialogue();
 	if(Vomiting) vomiting_dialogue();
+	if(Sick) sick_dialogue();
 	if(Strangled) choke_dialogue();
 	if(u.mtimedone && !--u.mtimedone) {
 		if (Unchanging)

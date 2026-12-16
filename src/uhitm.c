@@ -1568,6 +1568,11 @@ int dieroll;
 		pline("%s chickens out!", Monnam(mon));
 	    monflee(mon, rnd(8), TRUE, FALSE);
 	}
+	/* a poisoned weapon that does not kill outright may still leave the
+	   monster sick */
+	if (ispoisoned && !needpoismsg && !poiskilled && !destroyed &&
+		mon->mhp > 0 && !rn2(2))
+	    (void) mon_poison(mon, rn1(6,5));
 	if (poiskilled) {
 		pline_The("poison was deadly...");
 		if (!already_killed) xkilled(mon, 0);
@@ -2742,6 +2747,10 @@ use_weapon:
 
 /*	Special (passive) attacks on you by monsters done here.		*/
 
+STATIC_DCL int FDECL(passive_one, (struct monst *,BOOLEAN_P,int,UCHAR_P,int));
+
+/* a monster may have more than one passive attack (Juiblex's blood and
+   his acid): every one of them takes its turn */
 int
 passive(mon, mhit, malive, aatyp)
 register struct monst *mon;
@@ -2750,12 +2759,28 @@ register int malive;
 uchar aatyp;
 {
 	register struct permonst *ptr = mon->data;
-	register int i, tmp;
+	register int i, r = (malive | mhit), rr;
 
-	for(i = 0; ; i++) {
-	    if(i >= NATTK) return(malive | mhit);	/* no passive attacks */
-	    if(ptr->mattk[i].aatyp == AT_NONE) break;	/* try this one */
+	for (i = 0; i < NATTK; i++) {
+	    if (ptr->mattk[i].aatyp != AT_NONE) continue;
+	    rr = passive_one(mon, mhit, malive, aatyp, i);
+	    if (rr == 2) return 2;
+	    r = rr;
 	}
+	return r;
+}
+
+STATIC_OVL int
+passive_one(mon, mhit, malive, aatyp, i)
+register struct monst *mon;
+register boolean mhit;
+register int malive;
+uchar aatyp;
+int i;
+{
+	register struct permonst *ptr = mon->data;
+	register int tmp;
+
 	/* Note: tmp not always used */
 	if (ptr->mattk[i].damn)
 	    tmp = d((int)ptr->mattk[i].damn, (int)ptr->mattk[i].damd);
@@ -3017,7 +3042,7 @@ register struct obj *obj;	/* null means pick uwep, uswapwep or uarmg */
 struct attack *mattk;		/* null means we find one internally */
 {
 	register struct permonst *ptr = mon->data;
-	register int i;
+	register int i, j;
 
 	/* if caller hasn't specified an object, use uwep, uswapwep or uarmg */
 	if (!obj) {
@@ -3033,6 +3058,14 @@ struct attack *mattk;		/* null means we find one internally */
 		if(i >= NATTK) return;	/* no passive attacks */
 		if(ptr->mattk[i].aatyp == AT_NONE) break; /* try this one */
 	    }
+	    /* a monster with several passive attacks (Juiblex) may have one
+	       that matters to a weapon after one that does not */
+	    for (j = i; j < NATTK; j++)
+		if (ptr->mattk[j].aatyp == AT_NONE &&
+		    (ptr->mattk[j].adtyp == AD_ACID ||
+		     ptr->mattk[j].adtyp == AD_RUST ||
+		     ptr->mattk[j].adtyp == AD_CORR ||
+		     ptr->mattk[j].adtyp == AD_ENCH)) { i = j; break; }
 	    mattk = &(ptr->mattk[i]);
 	}
 

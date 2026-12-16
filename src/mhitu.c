@@ -908,9 +908,17 @@ struct permonst *mdat;
 	if (Sick_resistance) {
 		You_feel("a slight illness.");
 		return FALSE;
+	} else if (Sick && last_sick_turn == moves) {
+		/* a second illness attack in the same turn does not shorten
+		   the time you have left; it saps you like famine does */
+		pline_The("illness saps your strength.");
+		exercise(A_CON, FALSE);
+		if (!is_fainted()) morehungry(rn1(40,40));
+		return TRUE;
 	} else {
 		make_sick(Sick ? Sick/3L + 1L : (long)rn1(ACURR(A_CON), 20),
 			mdat->mname, TRUE, SICK_NONVOMITABLE);
+		last_sick_turn = moves;
 		return TRUE;
 	}
 }
@@ -2187,7 +2195,13 @@ gulpmu(mtmp, mattk)	/* monster swallows you, or damage if u.uswallow */
 		    } else tmp = 0;
 		    break;
 		case AD_DISE:
-		    if (!diseasemu(mtmp->data)) tmp = 0;
+		    /* being swallowed again and again must not shorten the
+		       illness every turn: once you are sick it only saps you */
+		    if (Sick && !Sick_resistance && last_sick_turn != moves) {
+			pline_The("illness saps your strength.");
+			exercise(A_CON, FALSE);
+			if (!is_fainted()) morehungry(rn1(40,40));
+		    } else if (!diseasemu(mtmp->data)) tmp = 0;
 		    break;
 		default:
 		    tmp = 0;

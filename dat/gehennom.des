@@ -291,6 +291,9 @@ MONSTER:'j',random
 MONSTER:'j',random
 MONSTER:'j',random
 MONSTER:'j',random
+MONSTER:('j',"pale jelly"),random
+MONSTER:('j',"pale jelly"),random
+MONSTER:('j',"pale jelly"),random
 MONSTER:'P',random
 MONSTER:'P',random
 MONSTER:'P',random

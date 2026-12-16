@@ -1845,6 +1845,18 @@ boolean was_swallowed;			/* digestion */
 	    return FALSE;
 	}
 
+	/* Juiblex bursts in a spray of acid, and clouds of acidic mist are left
+	   where he stood */
+	if (mdat == &mons[PM_JUIBLEX] && !was_swallowed) {
+	    if (canseemon(mon))
+		pline("%s bursts in a spray of acid!", Monnam(mon));
+	    else if (flags.soundok)
+		You_hear("a hideous splash.");
+	    explode(mon->mx, mon->my, -7, d(8,6), 0, EXPL_NOXIOUS);
+	    (void) create_mist(mon->mx, mon->my, 3, 8, MIST_ACID, rn1(6,10));
+	    return FALSE;
+	}
+
 	/* Gas spores always explode upon death */
 	for(i = 0; i < NATTK; i++) {
 	    if (mdat->mattk[i].aatyp == AT_BOOM) {
@@ -2108,13 +2120,64 @@ struct monst *mtmp;
 	if (canseemon(mtmp)) pline("%s stops withering.", Monnam(mtmp));
 }
 
+/* Poison, for monsters: one point a turn for as long as it lasts (up to 30
+   turns, however often it is renewed), no natural healing meanwhile, and
+   a ring of regeneration only a quarter as good; see make_poisoned() in
+   potion.c.  Returns TRUE if the monster has just fallen ill. */
+boolean
+mon_poison(mtmp, turns)
+struct monst *mtmp;
+int turns;
+{
+	boolean was = (mtmp->mpoison > 0);
+
+	if (DEADMONSTER(mtmp) || resists_poison(mtmp) || turns <= 0)
+	    return FALSE;
+	mtmp->mpoison += turns;
+	if (mtmp->mpoison > 30) mtmp->mpoison = 30;
+	if (!was && canseemon(mtmp)) pline("%s looks sick.", Monnam(mtmp));
+	return (boolean) !was;
+}
+
+void
+mon_cure_poison(mtmp)
+struct monst *mtmp;
+{
+	if (mtmp->mpoison <= 0) return;
+	mtmp->mpoison = 0;
+	if (canseemon(mtmp)) pline("%s looks less sick.", Monnam(mtmp));
+}
+
+/* once a turn: returns TRUE if the monster died of it */
+boolean
+mon_poison_tick(mtmp)
+struct monst *mtmp;
+{
+	if (mtmp->mpoison <= 0) return FALSE;
+	if (resists_poison(mtmp)) {
+	    mtmp->mpoison = 0;
+	    return FALSE;
+	}
+	mtmp->mpoison--;
+	if (--mtmp->mhp < 1) {
+	    mtmp->mhp = 0;
+	    monkilled(mtmp, "poison", AD_DRST);
+	    return TRUE;
+	}
+	return FALSE;
+}
+
 /* a monster drinks, or is hit by, a potion: blessed healing, uncursed extra
-   healing and cursed full healing stop the withering */
+   healing and cursed full healing stop the withering; any healing potion
+   clears poison */
 void
 mon_potion_wither_cure(mtmp, otmp)
 struct monst *mtmp;
 struct obj *otmp;
 {
+	if (otmp->otyp == POT_HEALING || otmp->otyp == POT_EXTRA_HEALING ||
+	    otmp->otyp == POT_FULL_HEALING)
+	    mon_cure_poison(mtmp);
 	if ((otmp->otyp == POT_HEALING && otmp->blessed) ||
 	    (otmp->otyp == POT_EXTRA_HEALING && !otmp->blessed && !otmp->cursed) ||
 	    (otmp->otyp == POT_FULL_HEALING && otmp->cursed))

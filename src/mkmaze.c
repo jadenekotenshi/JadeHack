@@ -495,6 +495,63 @@ fixup_special()
 
 int tower_layout = 0;	/* the layout of the top of Vlad's tower being made */
 
+/* A ruined chapel round the vibrating square: a walled room five squares
+   wide and three high, with chunks missing from its walls, rubble and a few
+   boulders inside.  It is not a temple (there is no altar and no priest).
+   Everything within six squares of the vibrating square is levelled by the
+   invocation, so it goes the way of the walls.  The maze passages that
+   already led across the chapel's outline are kept as its doorways, so
+   whatever was joined to the vibrating square stays joined to it. */
+STATIC_OVL void
+mkvschapel(ix, iy)
+int ix, iy;
+{
+	int x, y, i;
+
+	/* the room inside */
+	for (x = ix - 2; x <= ix + 2; x++)
+	    for (y = iy - 1; y <= iy + 1; y++) {
+		levl[x][y].typ = ROOM;
+		levl[x][y].doormask = 0;
+	    }
+	/* the outline: wall, except where a passage crossed it and a few
+	   places where the wall has fallen down */
+	for (x = ix - 3; x <= ix + 3; x++)
+	    for (y = iy - 2; y <= iy + 2; y++) {
+		boolean corner;
+
+		if (x > ix - 3 && x < ix + 3 && y > iy - 2 && y < iy + 2)
+		    continue;
+		corner = ((x == ix - 3 || x == ix + 3) &&
+			  (y == iy - 2 || y == iy + 2));
+		if (levl[x][y].typ == ROOM || levl[x][y].typ == CORR) {
+		    /* a doorway that was already there */
+		    levl[x][y].doormask = 0;
+		} else if (!corner && !rn2(4)) {
+		    levl[x][y].typ = ROOM;	/* a gap in the wall */
+		    levl[x][y].doormask = 0;
+		    if (!rn2(2)) (void) mksobj_at(ROCK, x, y, TRUE, FALSE);
+		} else {
+		    levl[x][y].typ = HWALL;
+		    levl[x][y].doormask = 0;
+		}
+	    }
+	wallification(ix - 4, iy - 3, ix + 4, iy + 3);
+	/* rubble and boulders inside, and none on the vibrating square */
+	for (i = rn1(3,3); i > 0; i--) {
+	    x = ix - 2 + rn2(5);
+	    y = iy - 1 + rn2(3);
+	    if (x != ix || y != iy)
+		(void) mksobj_at(ROCK, x, y, TRUE, FALSE);
+	}
+	for (i = rn1(2,1); i > 0; i--) {
+	    x = ix - 2 + rn2(5);
+	    y = iy - 1 + rn2(3);
+	    if ((x != ix || y != iy) && abs(x - ix) + abs(y - iy) > 1)
+		(void) mksobj_at(BOULDER, x, y, TRUE, FALSE);
+	}
+}
+
 void
 makemaz(s)
 register const char *s;
@@ -640,6 +697,7 @@ register const char *s;
 	    inv_pos.x = x;
 	    inv_pos.y = y;
 		 otmp = mksobj_at(FUR_BRAZIER,(int)inv_pos.x,(int)inv_pos.y,TRUE,FALSE);
+	    mkvschapel((int) inv_pos.x, (int) inv_pos.y);
 #undef INVPOS_X_MARGIN
 #undef INVPOS_Y_MARGIN
 #undef INVPOS_DISTANCE

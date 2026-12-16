@@ -176,12 +176,15 @@ mon_regen(mon, digest_meal)
 struct monst *mon;
 boolean digest_meal;
 {
-	if (mon_wither_stacks(mon)) {
-	    /* withering stops natural healing, but not Regeneration */
+	if (mon_wither_stacks(mon) || mon->mpoison > 0) {
+	    /* withering and poison stop natural healing, but not Regeneration
+	       (a ring of it works a quarter as often while poisoned) */
 	    if (mon->mhp < mon->mhpmax &&
 		(regenerates(mon->data) ||
-		 mon_worn_ring(mon, RIN_REGENERATION))) mon->mhp++;
-	    if (mon_wither_tick(mon)) return;
+		 (mon_worn_ring(mon, RIN_REGENERATION) &&
+		  (mon->mpoison <= 0 || !(moves % 4))))) mon->mhp++;
+	    if (mon_wither_stacks(mon) && mon_wither_tick(mon)) return;
+	    if (mon->mpoison > 0 && mon_poison_tick(mon)) return;
 	} else
 	if (mon->mhp < mon->mhpmax &&
 	    (moves % 20 == 0 || regenerates(mon->data) ||

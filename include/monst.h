@@ -70,6 +70,7 @@ struct monst {
 	int mslowtime;		/* turns of song-induced slowness left */
 	int mhexed;		/* turns of a witch's hex left */
 	uchar mwither[MAX_WITHER];	/* turns left on each stack of withering */
+	int mpoison;		/* turns of poison left (see mon_poison()) */
 
 /* These should stay in the same order as monattk.h so
  * the mask translations will work properly */
