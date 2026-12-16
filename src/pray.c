@@ -15,6 +15,7 @@ STATIC_DCL void FDECL(at_your_feet, (const char *));
 STATIC_DCL void NDECL(gcrownu);
 #endif	/*ELBERETH*/
 STATIC_DCL void FDECL(pleased,(ALIGNTYP_P));
+STATIC_DCL void FDECL(god_boon,(ALIGNTYP_P));
 STATIC_DCL void NDECL(divine_lightning);
 STATIC_DCL void FDECL(godvoice,(ALIGNTYP_P,const char*));
 STATIC_DCL void FDECL(god_zaps_you,(ALIGNTYP_P));
@@ -1020,83 +1021,21 @@ divine_lightning()
 	}
 }
 
+/* a prayer boon: what a god may do for a hero who has been good, and what it
+   falls back on when it has no sacrifice gift to give */
 STATIC_OVL void
-pleased(g_align)
-	aligntyp g_align;
+god_boon(g_align)
+aligntyp g_align;
 {
-	/* don't use p_trouble, worst trouble may get fixed while praying */
-	int trouble = in_trouble();	/* what's your worst difficulty? */
-	int pat_on_head = 0, kick_on_butt;
+    int pick = rn2((Luck + 6)>>1);
 
-	You_feel("that %s is %s.", align_gname(g_align),
-	    u.ualign.record >= DEVOUT ?
-	    Hallucination ? "pleased as punch" : "well-pleased" :
-	    u.ualign.record >= STRIDENT ?
-	    Hallucination ? "ticklish" : "pleased" :
-	    Hallucination ? "full" : "satisfied");
-
-	/* not your deity */
-	if (on_altar() && p_aligntyp != u.ualign.type) {
-		major_sin();
-		return;
-	} else if (u.ualign.record < 2 && trouble <= 0) adjalign(1);
-
-	/* surrounded by enemies, your god may simply smite them */
-	if (u.ualign.record >= STRIDENT && p_type >= 2 && !rn2(3))
-	    divine_lightning();
-
-	/* depending on your luck & align level, the god you prayed to will:
-	   - fix your worst problem if it's major.
-	   - fix all your major problems.
-	   - fix your worst problem if it's minor.
-	   - fix all of your problems.
-	   - do you a gratuitous favor.
-
-	   if you make it to the the last category, you roll randomly again
-	   to see what they do for you.
-
-	   If your luck is at least 0, then you are guaranteed rescued
-	   from your worst major problem. */
-
-	if (!trouble && u.ualign.record >= DEVOUT) {
-	    /* if hero was in trouble, but got better, no special favor */
-	    if (p_trouble == 0) pat_on_head = 1;
-	} else {
-	    int action, prayer_luck;
-
-	    /* Luck can drop during the prayer occupation; keep Luck+2 > 0
-	       so rn1() below can't divide by zero (NetHack 3.6.0 fix) */
-	    prayer_luck = max(Luck, -1);
-	    action = rn1(prayer_luck + (on_altar() ? 3 + on_shrine() : 2), 1);
-
-	    if (!on_altar()) action = min(action, 3);
-	    if (u.ualign.record < STRIDENT)
-		action = (u.ualign.record > 0 || !rnl(2)) ? 1 : 0;
-
-	    switch(min(action,5)) {
-	    case 5: pat_on_head = 1;
-	    case 4: do fix_worst_trouble(trouble);
-		    while ((trouble = in_trouble()) != 0);
-		    break;
-
-	    case 3: fix_worst_trouble(trouble);
-	    case 2: while ((trouble = in_trouble()) > 0)
-		    fix_worst_trouble(trouble);
-		    break;
-
-	    case 1: if (trouble > 0) fix_worst_trouble(trouble);
-	    case 0: break; /* your god blows you off, too bad */
-	    }
-	}
-
-    /* note: can't get pat_on_head unless all troubles have just been
-       fixed or there were no troubles to begin with; hallucination
-       won't be in effect so special handling for it is superfluous */
-
-	 /* Cavemen may be ignored occasionally by god */
-
-    if(pat_on_head && (Role_if(PM_CAVEMAN) ? rn2(5) : 1))
-	switch(rn2((Luck + 6)>>1)) {
+    /* no spellbooks for the unlettered: cavemen, barbarians, samurai and
+       valkyries, or anyone who has kept to not reading */
+    if (pick == 6 && (Role_if(PM_CAVEMAN) || Role_if(PM_BARBARIAN) ||
+		      Role_if(PM_SAMURAI) || Role_if(PM_VALKYRIE) ||
+		      !u.uconduct.literate))
+	pick = 5;
+    switch(pick) {
 	case 0:
 	    /* hemmed in by more than you can handle, your god takes you
 	       out of it */
@@ -1285,6 +1224,16 @@ pleased(g_align)
 	    int sp_no, trycnt = u.ulevel + 1;
 
 	    at_your_feet("An object");
+	    /* your role's own spell, if you do not know it yet */
+	    for (sp_no = 0; sp_no < MAXSPELL; sp_no++)
+		if (spl_book[sp_no].sp_id == urole.spelspec) break;
+	    if (urole.spelspec && sp_no == MAXSPELL) {
+		otmp = mksobj(urole.spelspec, TRUE, FALSE);
+		bless(otmp);
+		otmp->bknown = TRUE;
+		place_object(otmp, u.ux, u.uy);
+		break;
+	    }
 	    /* not yet known spells given preference over already known ones */
 	    /* Also, try to grant a spell for which there is a skill slot */
 	    otmp = mkobj(SPBOOK_CLASS, TRUE);
@@ -1307,7 +1256,87 @@ pleased(g_align)
 	}
 	default:	impossible("Confused deity!");
 	    break;
-	} else if (pat_on_head) {
+	}
+}
+
+STATIC_OVL void
+pleased(g_align)
+	aligntyp g_align;
+{
+	/* don't use p_trouble, worst trouble may get fixed while praying */
+	int trouble = in_trouble();	/* what's your worst difficulty? */
+	int pat_on_head = 0, kick_on_butt;
+
+	You_feel("that %s is %s.", align_gname(g_align),
+	    u.ualign.record >= DEVOUT ?
+	    Hallucination ? "pleased as punch" : "well-pleased" :
+	    u.ualign.record >= STRIDENT ?
+	    Hallucination ? "ticklish" : "pleased" :
+	    Hallucination ? "full" : "satisfied");
+
+	/* not your deity */
+	if (on_altar() && p_aligntyp != u.ualign.type) {
+		major_sin();
+		return;
+	} else if (u.ualign.record < 2 && trouble <= 0) adjalign(1);
+
+	/* surrounded by enemies, your god may simply smite them */
+	if (u.ualign.record >= STRIDENT && p_type >= 2 && !rn2(3))
+	    divine_lightning();
+
+	/* depending on your luck & align level, the god you prayed to will:
+	   - fix your worst problem if it's major.
+	   - fix all your major problems.
+	   - fix your worst problem if it's minor.
+	   - fix all of your problems.
+	   - do you a gratuitous favor.
+
+	   if you make it to the the last category, you roll randomly again
+	   to see what they do for you.
+
+	   If your luck is at least 0, then you are guaranteed rescued
+	   from your worst major problem. */
+
+	if (!trouble && u.ualign.record >= DEVOUT) {
+	    /* if hero was in trouble, but got better, no special favor */
+	    if (p_trouble == 0) pat_on_head = 1;
+	} else {
+	    int action, prayer_luck;
+
+	    /* Luck can drop during the prayer occupation; keep Luck+2 > 0
+	       so rn1() below can't divide by zero (NetHack 3.6.0 fix) */
+	    prayer_luck = max(Luck, -1);
+	    action = rn1(prayer_luck + (on_altar() ? 3 + on_shrine() : 2), 1);
+
+	    if (!on_altar()) action = min(action, 3);
+	    if (u.ualign.record < STRIDENT)
+		action = (u.ualign.record > 0 || !rnl(2)) ? 1 : 0;
+
+	    switch(min(action,5)) {
+	    case 5: pat_on_head = 1;
+	    case 4: do fix_worst_trouble(trouble);
+		    while ((trouble = in_trouble()) != 0);
+		    break;
+
+	    case 3: fix_worst_trouble(trouble);
+	    case 2: while ((trouble = in_trouble()) > 0)
+		    fix_worst_trouble(trouble);
+		    break;
+
+	    case 1: if (trouble > 0) fix_worst_trouble(trouble);
+	    case 0: break; /* your god blows you off, too bad */
+	    }
+	}
+
+    /* note: can't get pat_on_head unless all troubles have just been
+       fixed or there were no troubles to begin with; hallucination
+       won't be in effect so special handling for it is superfluous */
+
+	 /* Cavemen may be ignored occasionally by god */
+
+    if(pat_on_head && (Role_if(PM_CAVEMAN) ? rn2(5) : 1))
+	god_boon(g_align);
+    else if (pat_on_head) {
 		You_feel("that %s is not entirely paying attention.", align_gname(g_align));
 	}
 
@@ -1893,12 +1922,19 @@ dosacrifice()
 				 do {
 				     if (wantwep) {
 					typ = pick_gift_weapon();
-					if (typ < 0) { return 1; }
+					if (typ < 0) {
+					    /* nothing to give: a boon instead */
+					    god_boon(u.ualign.type);
+					    return 1;
+					}
 				     } else {
 					 typ = rnd_class(ELVEN_LEATHER_HELM,LEVITATION_BOOTS);
 				     }
 				 } while (typ && gift_is_dup(typ) && ++tries < 100);
-				 if (typ && tries >= 100) return 1;
+				 if (typ && tries >= 100) {
+				     god_boon(u.ualign.type);
+				     return 1;
+				 }
 				 if (typ) {
 					note_gift(typ);
 					otmp = mksobj(typ, FALSE, FALSE);
@@ -1965,6 +2001,10 @@ dosacrifice()
 				/* make sure we can use this weapon */
 				unrestrict_weapon_skill(weapon_type(otmp));
 				discover_artifact(otmp->oartifact);
+				return(1);
+			} else {
+				/* no artifact left to give: a boon instead */
+				god_boon(u.ualign.type);
 				return(1);
 			}
 	    }

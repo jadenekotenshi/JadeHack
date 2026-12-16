@@ -4077,3 +4077,7 @@ Version marker raised to 1.15.0 (`VERSION_MINOR` 15, `PATCHLEVEL` 0). Since 1.14
 ## Batch 425
 
 **Gain level dip and conduct** (`potion.c`, `dodip()`). The spellbook dip from Batch 381 now does `u.uconduct.polypiles++` when the book is actually rewritten (not for the level 7 "Interesting..." case, or for blank paper and the Book of the Dead, which do not change). Checked in wizard mode: after one such dip `#conduct` reported "You have polymorphed 1 item."
+
+## Batch 426
+
+**Prayer boons** (`pray.c`). The `switch (rn2((Luck + 6) >> 1))` of boons in `pleased()` is now its own function `god_boon(g_align)` (a Caveman is still ignored four times in five, at the call site). Its spellbook case (6) first looks for `urole.spelspec` in the spell list: if the role spell is not known, that book is the gift (blessed, `bknown`); otherwise the old random choice follows. A roll of 6 for a Caveman, Barbarian, Samurai or Valkyrie, or when `u.uconduct.literate` is zero, becomes a 5 (the intrinsics boon). **Sacrifice gifts:** where `dosacrifice()` used to give up quietly (`pick_gift_weapon()` returning -1, no non-duplicate gift found after 100 tries, or `mk_artifact()` returning nothing) it calls `god_boon(u.ualign.type)`. Checked in wizard mode with `god_boon()` called 60 times at Luck 8: a Valkyrie got no books whether or not she had read anything, an illiterate Archeologist got none, a literate Archeologist got eight books of magic mapping (his role spell), and a literate Priest, who starts knowing remove curse, got five random books and no remove curse.
