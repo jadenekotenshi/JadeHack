@@ -89,6 +89,14 @@ static int akv_in = 0, akh_in = 0;		/* ... and whether they are in the view */
 static void (*scroll_cb)(int, int, int) = NULL;
 static NSFont *font_norm = nil, *font_bold = nil;
 static float cellw = 8, cellh = 16, ascent = 12;
+/* The game places text on a grid of whole-pixel cells (the cell width given
+   to the game), but a font's real advance is seldom a whole number of pixels
+   (OPENSTEP's 12 point Courier is 7.2, the game's cell 7), so a run of
+   characters drifts away from the grid and the next run, which starts on the
+   grid, lands on top of its last character ("HP:" and the digits after it).
+   Each glyph is therefore spaced out (or in) to the grid's cell width. */
+static float cellx = 0;		/* OPENSTEP: extra width of a glyph, usually <= 0 */
+static float kern_n = 0, kern_b = 0;	/* macOS: the same, normal and bold */
 static int curH = 0;			/* height of the view while painting */
 static int painting = 0;
 /* the part of the view being repainted (top-left points, x1/y1 exclusive):
@@ -355,6 +363,7 @@ static void make_fonts(void)
     {
 	NSRect bb = [font_norm boundingRectForFont];
 	cellw = [font_norm widthOfString:@"M"];	/* [V] */
+	cellx = (float)((int)cellw) - cellw;	/* the game's cell is the whole pixels */
 	cellh = (float)((int)(bb.size.height + 0.99));
 	ascent = -bb.origin.y;
 	/* PSshow wants the baseline: ascent is measured from the cell bottom */
@@ -370,6 +379,8 @@ static void make_fonts(void)
     {
 	NSSize adv = [font_norm maximumAdvancement];
 	cellw = (float)ceil(adv.width);
+	kern_n = cellw - (float)[font_norm maximumAdvancement].width;
+	kern_b = cellw - (float)[font_bold maximumAdvancement].width;
 	cellh = (float)ceil([font_norm ascender] - [font_norm descender]
 			    + [font_norm leading]);
 	ascent = (float)ceil([font_norm ascender]);
@@ -536,7 +547,13 @@ static int ui_next_event_raw(struct ui_event *ev, int timeout_ms)
 
 	    wp = [e locationInWindow];
 	    vb = [akview bounds];
-	    if ([e type] == AK_LEFTDOWN
+	    if (wp.x < 0 || wp.y < 0 || wp.x >= vb.size.width
+		|| wp.y >= vb.size.height) {
+		/* not on the game at all: the title bar, the resize bar or the
+		   window's edge belong to AppKit (they are how the window is
+		   moved, resized and put away) */
+		[NSApp sendEvent:e];
+	    } else if ([e type] == AK_LEFTDOWN
 		&& (point_in_scroller(akvscr, akv_in, wp.x, wp.y)
 		    || point_in_scroller(akhscr, akh_in, wp.x, wp.y))) {
 		/* a click on a scroll bar is the scroller's: it follows the mouse
@@ -720,10 +737,12 @@ void ui_text(int x, int y, const char *s, int n, unsigned rgb, int bold)
     [font_norm set];
     [rgbcolor(rgb) set];
     PSmoveto(x, curH - y - cellh + ascent);
-    PSshow(buf);
+    if (cellx < -0.01 || cellx > 0.01) PSashow(cellx, 0.0, buf);
+    else PSshow(buf);
     if (bold) {
 	PSmoveto(x + 1, curH - y - cellh + ascent);
-	PSshow(buf);
+	if (cellx < -0.01 || cellx > 0.01) PSashow(cellx, 0.0, buf);
+	else PSshow(buf);
     }
 #else
     {
@@ -731,7 +750,9 @@ void ui_text(int x, int y, const char *s, int n, unsigned rgb, int bold)
 					       encoding:NSISOLatin1StringEncoding];
 	NSDictionary *attr = [NSDictionary dictionaryWithObjectsAndKeys:
 	    bold ? font_bold : font_norm, NSFontAttributeName,
-	    rgbcolor(rgb), NSForegroundColorAttributeName, nil];
+	    rgbcolor(rgb), NSForegroundColorAttributeName,
+	    [NSNumber numberWithFloat:(bold ? kern_b : kern_n)], NSKernAttributeName,
+	    nil];
 	[str drawAtPoint:NSMakePoint(x, curH - y - cellh) withAttributes:attr];
 	[str release];
     }
