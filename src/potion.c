@@ -1110,7 +1110,10 @@ make_poisoned(turns, cause, fmt)
 int turns, fmt;
 const char *cause;
 {
-	if (Poison_resistance || turns <= 0) return;
+	if (turns <= 0) return;
+	/* X% poison resistance is an X% chance to keep the poison out of
+	   your blood (full resistance always does) */
+	if (rn2(100) < how_resistant(POISON_RES)) return;
 	if (!u.upoison)
 	    You_feel("poison coursing through your veins!");
 	u.upoison += turns;
