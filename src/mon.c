@@ -274,6 +274,17 @@ register struct monst *mtmp;
 			obj = mksobj_at(IRON_CHAIN, x, y, TRUE, FALSE);
 		mtmp->mnamelth = 0;
 		break;
+	    case PM_SNOW_GOLEM:
+		/* a snowman's bits and pieces: each may be left behind */
+		if (!rn2(4)) obj = mksobj_at(CARROT, x, y, TRUE, FALSE);
+		if (!rn2(4)) obj = mksobj_at(FEDORA, x, y, TRUE, FALSE);
+		if (!rn2(4)) obj = mksobj_at(LEATHER_CLOAK, x, y, TRUE, FALSE);
+		if (!rn2(4)) obj = mksobj_at(LEATHER_GLOVES, x, y, TRUE, FALSE);
+		if (!rn2(4)) obj = mksobj_at(JET, x, y, TRUE, FALSE);
+		if (!rn2(4))	/* worthless black glass, the seventh glass */
+		    obj = mksobj_at(LAST_GEM + 7, x, y, TRUE, FALSE);
+		mtmp->mnamelth = 0;
+		break;
 	    case PM_ICE_GOLEM:
 		/* it melts: sometimes 1 to 3 flasks of water are left */
 		if (rn2(2)) {

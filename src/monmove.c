@@ -178,18 +178,21 @@ mon_regen(mon, digest_meal)
 struct monst *mon;
 boolean digest_meal;
 {
+	boolean icy = (mon->data == &mons[PM_SNOW_GOLEM] &&
+		       levl[mon->mx][mon->my].typ == ICE);
+
 	if (mon_wither_stacks(mon) || mon->mpoison > 0) {
 	    /* withering and poison stop natural healing, but not Regeneration
 	       (a ring of it works a quarter as often while poisoned) */
 	    if (mon->mhp < mon->mhpmax &&
-		(regenerates(mon->data) ||
+		(regenerates(mon->data) || icy ||
 		 (mon_worn_ring(mon, RIN_REGENERATION) &&
 		  (mon->mpoison <= 0 || !(moves % 4))))) mon->mhp++;
 	    if (mon_wither_stacks(mon) && mon_wither_tick(mon)) return;
 	    if (mon->mpoison > 0 && mon_poison_tick(mon)) return;
 	} else
 	if (mon->mhp < mon->mhpmax &&
-	    (moves % 20 == 0 || regenerates(mon->data) ||
+	    (moves % 20 == 0 || regenerates(mon->data) || icy ||
 	     mon_worn_ring(mon, RIN_REGENERATION))) mon->mhp++;
 	if (mon->mspec_used) mon->mspec_used--;
 	if (digest_meal) {

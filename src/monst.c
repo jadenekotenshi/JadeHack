@@ -3383,6 +3383,18 @@ struct permonst _mons2[] = {
 	SIZ(1550, 0, 0, MS_SILENT, MZ_LARGE), MR_SLEEP|MR_POISON, 0,
 	M1_BREATHLESS|M1_MINDLESS|M1_HUMANOID|M1_THICK_HIDE,
 	M2_HOSTILE|M2_STRONG, 0, M4_VULNERABLE_ACID, CLR_BROWN),
+    /* a snowman come to life: weaker than the ice golem, and it mends
+       itself while it stands on ice; may leave things behind (mon.c,
+       make_corpse) */
+    MON("snow golem", S_GOLEM,
+	LVL(8, 6, 6, 30, 0), (G_NOCORPSE|1),
+	A(ATTK(AT_CLAW, AD_PHYS, 2, 8), ATTK(AT_CLAW, AD_COLD, 1, 6),
+	  NO_ATTK, NO_ATTK, NO_ATTK, NO_ATTK),
+	SIZ(900, 0, 0, MS_SILENT, MZ_LARGE),
+	MR_COLD|MR_SLEEP|MR_POISON, 0,
+	M1_BREATHLESS|M1_MINDLESS|M1_HUMANOID,
+	M2_HOSTILE|M2_STRONG|M2_COLLECT, 0,
+	M4_VULNERABLE_FIRE, CLR_WHITE),
     /* a lesser iron golem that breathes frost, and melts in fire and shatters
        in lightning; may leave water behind (mon.c, make_corpse) */
     MON("ice golem", S_GOLEM,

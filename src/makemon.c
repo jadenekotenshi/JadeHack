@@ -2157,6 +2157,7 @@ int type;
 		case PM_WOOD_GOLEM: return 60;
 		case PM_FLESH_GOLEM: return 40;
 		case PM_CLAY_GOLEM: return 60;
+		case PM_SNOW_GOLEM: return 60;
 		case PM_ICE_GOLEM: return 100;		/* a block of ice */
 		case PM_STONE_GOLEM: return 150;		/* it's a rock */
 		case PM_GLASS_GOLEM: return 80;
