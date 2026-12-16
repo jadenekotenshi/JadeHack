@@ -2242,7 +2242,7 @@ xkilled(mtmp, dest)
 		return;
 	}
 
-	if (frabjous) pline("Oh frabjous day! Callooh! Callay!");
+	if (frabjous) pline("Oh frabjous day!  Callooh!  Callay!");
 
 	mdat = mtmp->data; /* note: mondead can change mtmp->data */
 	mndx = monsndx(mdat);

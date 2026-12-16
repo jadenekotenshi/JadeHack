@@ -324,4 +324,4 @@ The Castle is no longer always the same: it has six layouts (the classic one 40%
 
 Also: the tile files' comments were tidied (labels for the cmap tiles from 77 to 92 and for the ironwood staff), which silences the warnings tile2x11 gave about them. The tile set itself is unchanged.
 
-**Frabjous day** (Batch 416). If you kill a jabberwock while hallucinating (and can see it, or it has swallowed you), you cry "Oh frabjous day! Callooh! Callay!" You see a random monster's name in the kill message, as usual.
+**Frabjous day** (Batch 416). If you kill a jabberwock while hallucinating (and can see it, or it has swallowed you), you cry "Oh frabjous day!  Callooh!  Callay!" You see a random monster's name in the kill message, as usual.
