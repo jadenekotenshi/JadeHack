@@ -57,7 +57,7 @@ sick_dialogue()
 	register long i = (Sick & TIMEOUT);
 
 	switch ((int) i) {
-	case 15: You_feel("feverish."); break;
+	case 15: You_feel("awful."); break;
 	case 11: Your("joints ache and your head throbs."); break;
 	case 8:  You("shiver and sweat at the same time."); break;
 	case 5:  pline("The fever is climbing; your vision blurs."); break;
