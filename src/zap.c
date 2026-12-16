@@ -3902,7 +3902,11 @@ xchar sx, sy;
 		 exercise(A_STR, FALSE);
 	    break;
 	case ZT_FIRE:
-	    if (how_resistant(FIRE_RES) == 100) {
+	    if (hellfrost_ray && !u.uprops[FIRE_RES].extrinsic &&
+		how_resistant(FIRE_RES) > 0) {
+			You("are caught in hellfire; your resistance only blunts it!");
+			dam = hell_reduce(d(nd,ray_sides), FIRE_RES);
+	    } else if (how_resistant(FIRE_RES) == 100) {
 			shieldeff(sx, sy);
 			You("don't feel hot!");
 			monstseesu(M_SEEN_FIRE);

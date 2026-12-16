@@ -31,6 +31,21 @@ struct monst *mon;
 	    atyp = (ptr->maligntyp==A_NONE) ? A_NONE : sgn(ptr->maligntyp);
 	}
 	    
+	if (ptr == &mons[PM_BAALZEBUB] && !mon->mcan && !rn2(2)) {
+	    /* the Lord of the Flies calls up his swarm */
+	    int swarm = rn1(4, 3);
+
+	    if (canseemon(mon))
+		pline("%s calls, and a droning swarm answers!", Monnam(mon));
+	    while (swarm-- > 0) {
+		struct permonst *ip = mkclass(S_ANT, 0);
+
+		if (!ip) break;
+		(void) makemon(ip, u.ux, u.uy, NO_MM_FLAGS);
+	    }
+	    return;
+	}
+
 	if (is_dprince(ptr) || (ptr == &mons[PM_WIZARD_OF_YENDOR])) {
 	    dtype = (!rn2(20)) ? dprince(atyp) :
 				 (!rn2(4)) ? dlord(atyp) : ndemon(atyp);

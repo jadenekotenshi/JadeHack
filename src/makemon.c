@@ -1422,6 +1422,10 @@ register int	mmflags;
 	     * above the 1..49 that indicate "normal" monster levels */
 	    mtmp->mhpmax = mtmp->mhp = 2*(ptr->mlevel - 6);
 	    mtmp->m_lev = mtmp->mhp / 4;	/* approximation */
+	    /* the demon lords and princes are a good deal tougher than the
+	       fixed hit points above would have them */
+	    if (is_dlord(ptr) || is_dprince(ptr))
+		mtmp->mhpmax = mtmp->mhp = 4 * mtmp->mhp;
 	} else if (ptr->mlet == S_DRAGON && mndx >= PM_GRAY_DRAGON && In_endgame(&u.uz)) {
 	    /* dragons in the endgame are always at least average HP
 		  * note modified hit die here as well; they're MZ_GIGANTIC */

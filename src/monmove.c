@@ -170,6 +170,8 @@ struct monst *mtmp;
 #endif /* OVL2 */
 #ifdef OVL0
 
+STATIC_DCL void FDECL(buer_heals_another, (struct monst *));
+
 /* regenerate lost hit points */
 void
 mon_regen(mon, digest_meal)
@@ -193,6 +195,34 @@ boolean digest_meal;
 	if (digest_meal) {
 	    if (mon->meating) mon->meating--;
 	}
+	if (mon->data == &mons[PM_BUER] && !mon->mcan && !rn2(3))
+	    buer_heals_another(mon);
+}
+
+/* Buer, the healer, mends the worst hurt of those who fight beside him */
+STATIC_OVL void
+buer_heals_another(buer)
+struct monst *buer;
+{
+	struct monst *m, *best = (struct monst *) 0;
+	int bestlack = 0, lack, heal, i;
+
+	for (m = fmon; m; m = m->nmon) {
+	    if (m == buer || m->mhp <= 0 || DEADMONSTER(m)) continue;
+	    if (!m->mpeaceful != !buer->mpeaceful) continue;
+	    if (dist2(m->mx, m->my, buer->mx, buer->my) > 64) continue;
+	    lack = m->mhpmax - m->mhp;
+	    if (lack > bestlack) { bestlack = lack; best = m; }
+	}
+	if (!best || bestlack < 10) return;
+	heal = d(4, 12) + 10;
+	if (heal > bestlack) heal = bestlack;
+	best->mhp += heal;
+	for (i = 0; i < MAX_WITHER; i++) best->mwither[i] = 0;
+	if (best->mpoison > 0) best->mpoison = 0;
+	if (canseemon(buer) || canseemon(best))
+	    pline("%s lays healing hands on %s.", Monnam(buer),
+		  canspotmon(best) ? mon_nam(best) : something);
 }
 
 /*

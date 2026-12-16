@@ -378,6 +378,17 @@ castmu(mtmp, mattk, thinks_it_foundyou, foundyou)
 	switch (mattk->adtyp) {
 
 	    case AD_FIRE:
+		if (mtmp->data == &mons[PM_MEPHISTOPHELES]) {
+		    /* hellfire: only a worn item's resistance turns it away */
+		    pline("You're enveloped in hellfire.");
+		    if (!u.uprops[FIRE_RES].extrinsic &&
+			how_resistant(FIRE_RES) > 0) {
+			pline("Your resistance only blunts it.");
+			dmg = hell_reduce(dmg, FIRE_RES);
+			burn_away_slime();
+			break;
+		    }
+		} else
 		pline("You're enveloped in flames.");
 		if (how_resistant(FIRE_RES) == 100) {
 			shieldeff(u.ux, u.uy);
@@ -1185,8 +1196,10 @@ buzzmu(mtmp, mattk)		/* monster uses spell (ranged) */
 		if(canseemon(mtmp))
 		    pline("%s zaps you with a %s!", Monnam(mtmp),
 			  flash_types[ad_to_typ(mattk->adtyp)]);
-		hellfrost_ray = (mattk->adtyp == AD_COLD &&
-				 mtmp->data == &mons[PM_ASMODEUS]);
+		hellfrost_ray = ((mattk->adtyp == AD_COLD &&
+				  mtmp->data == &mons[PM_ASMODEUS]) ||
+				 (mattk->adtyp == AD_FIRE &&
+				  mtmp->data == &mons[PM_MEPHISTOPHELES]));
 		buzz(-ad_to_typ(mattk->adtyp), (int)mattk->damn,
 		     mtmp->mx, mtmp->my, sgn(tbx), sgn(tby));
 		hellfrost_ray = FALSE;

@@ -139,16 +139,23 @@ int amount, which;
    partial resistance helps half as much as it usually does).  Only
    resistance from something you wear or wield turns it away altogether. */
 int
-hellfrost_reduce(amount)
-int amount;
+hell_reduce(amount, prop)
+int amount, prop;
 {
 	int r, left;
 
-	if (u.uprops[COLD_RES].extrinsic) return 0;
-	r = how_resistant(COLD_RES);
+	if (u.uprops[prop].extrinsic) return 0;
+	r = how_resistant(prop);
 	left = (int) ((long) amount * (200 - r) / 200L);
 	if (r > 0 && left < 1 && amount > 0) left = 1;
 	return left;
+}
+
+int
+hellfrost_reduce(amount)
+int amount;
+{
+	return hell_reduce(amount, COLD_RES);
 }
 
 void

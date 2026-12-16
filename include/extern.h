@@ -1702,6 +1702,7 @@ E void FDECL(decr_resistance, (long *,int));
 E int FDECL(how_resistant, (int));
 E int FDECL(resist_reduce, (int,int));
 E int FDECL(hellfrost_reduce, (int));
+E int FDECL(hell_reduce, (int,int));
 E void FDECL(make_confused, (long,BOOLEAN_P));
 E void FDECL(make_stunned, (long,BOOLEAN_P));
 E void FDECL(make_blinded, (long,BOOLEAN_P));
