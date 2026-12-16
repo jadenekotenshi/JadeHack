@@ -4119,3 +4119,7 @@ Version marker raised to 1.16.0 (`VERSION_MINOR` 16, `PATCHLEVEL` 0). Since 1.15
 ## Batch 431
 
 **AppKit overlay vs. scroll bars** (`win/appkit/winappkit.c`, `ak_menu_layout()`). The menu/text box (`ov_x`, `ov_y`, `ov_w`, `ov_h`, drawn by `ak_paint_overlay()` into the game's view) was centred on the full window; the map's `NSScroller`s are subviews, so they draw above it wherever the two meet. The box now lies in `[lx + MARGIN, Wl - MARGIN)` horizontally (`lx` = the left bar's width when `sv_len > 0`) and in `[MARGIN, sh_y - 1)` vertically when the bottom bar is showing (`H - MARGIN` otherwise); width, page length (`ov_pagerows`) and height come from that space, and the box is centred in it. Checked: compiles for macOS, OPENSTEP lint is clean; not run in a window.
+
+## Release 1.16.1
+
+Version marker raised to 1.16.1 (`VERSION_MINOR` 16, `PATCHLEVEL` 1). Since 1.16.0: identify scroll and spell changes, confused writing of enchant scrolls, blessed enchant armor's choice (Batch 428); skill-scaled healing spells, banish agony, bedevil, sleep as beam, ray and burst, the cap on summoned monsters, lich zombies, conflict wariness and monster torment (Batch 429); the AppKit game window resizes and its text sits on the cell grid (Batch 430); the AppKit menu and inventory box keep clear of the map's scroll bars (Batch 431). Saves and bones from 1.16.0 and earlier do not load (new spellbooks, new monster fields).
