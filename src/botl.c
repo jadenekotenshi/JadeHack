@@ -22,6 +22,13 @@ const char * const enc_stat[] = {
 
 STATIC_DCL void NDECL(bot1);
 STATIC_DCL void NDECL(bot2);
+
+/* the status row that coloured pieces are written to (the conditions go to
+   the third row when there are three status lines), and the text of that row
+   when it is kept apart from the vitals */
+static int status_row = 1;
+static boolean split_conditions = FALSE;
+static char newbot3[BUFSZ];
 #endif /* OVL0 */
 
 /* MAXCO must hold longest uncompressed status line, and must be larger
@@ -116,7 +123,7 @@ const char *str;
 int x;
 {
 	if (x >= CO) return;
-	curs(WIN_STATUS, x, 1);
+	curs(WIN_STATUS, x, status_row);
 	if (iflags.use_status_colors) start_color_option(color_option);
 	putstr(WIN_STATUS, 0, str);
 	if (iflags.use_status_colors) end_color_option(color_option);
@@ -498,6 +505,25 @@ bot2()
     Sprintf(nb = eos(nb), " %d:%2.2d", currenttime / 3600, (currenttime % 3600) / 60);
   }
 #endif
+	if (split_conditions) {
+	    /* a third status line: the conditions have it to themselves */
+	    newbot3[0] = '\0';
+	    nb = newbot3;
+	    x = 1;
+	    status_row = 2;
+#if defined(STATUS_COLORS) && defined(TEXTCOLOR)
+	    {
+		/* the pieces that follow are written one at a time, so wipe
+		   the line first (the tty clears the line when botlx is set) */
+		int save_botlx3 = flags.botlx;
+
+		flags.botlx = 1;
+		curs(WIN_STATUS, 1, 2);
+		putstr(WIN_STATUS, 0, "");
+		flags.botlx = save_botlx3;
+	    }
+#endif
+	}
 	x++;
  	if(strcmp(hu_stat[u.uhs], "        ")) {
 #if defined(STATUS_COLORS) && defined(TEXTCOLOR)
@@ -638,12 +664,20 @@ STATIC_OVL void
 bot2()
 {
 	char newbot2[MAXCO];
+	split_conditions = (status_lines >= 3);
+	status_row = 1;
 	bot2str(newbot2);
+	split_conditions = FALSE;
+	status_row = 1;
 #endif
 #if defined(STATUS_COLORS) && defined(TEXTCOLOR)
 #else
 	curs(WIN_STATUS, 1, 1);
 	putstr(WIN_STATUS, 0, newbot2);
+	if (status_lines >= 3) {
+	    curs(WIN_STATUS, 1, 2);
+	    putstr(WIN_STATUS, 0, newbot3);
+	}
 #endif
 }
 

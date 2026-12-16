@@ -536,15 +536,18 @@ tty_create_nhwindow(type)
 	newwin->maxcol = newwin->cols = 0;
 	break;
     case NHW_STATUS:
-	/* status window, 2 lines long, full width, bottom of screen */
+	/* status window, 2 lines long (3 when the screen is tall enough for
+	   the message line, the whole map and three lines), full width,
+	   bottom of screen */
 	newwin->offx = 0;
+	status_lines = ((int) ttyDisplay->rows >= ROWNO + 4) ? 3 : 2;
 #if defined(USE_TILES) && defined(MSDOS)
 	if (iflags.grmode) {
-		newwin->offy = ttyDisplay->rows-2;
+		newwin->offy = ttyDisplay->rows-status_lines;
 	} else
 #endif
-	newwin->offy = min((int)ttyDisplay->rows-2, ROWNO+1);
-	newwin->rows = newwin->maxrow = 2;
+	newwin->offy = min((int)ttyDisplay->rows-status_lines, ROWNO+1);
+	newwin->rows = newwin->maxrow = status_lines;
 	newwin->cols = newwin->maxcol = ttyDisplay->cols;
 	break;
     case NHW_MAP:
@@ -694,6 +697,10 @@ tty_clear_nhwindow(window)
 	cl_end();
 	tty_curs(window, 1, 1);
 	cl_end();
+	if (cw->maxrow >= 3) {
+	    tty_curs(window, 1, 2);
+	    cl_end();
+	}
 	break;
     case NHW_MAP:
 	/* cheap -- clear the whole thing and tell nethack to redraw botl */

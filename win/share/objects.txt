@@ -1819,7 +1819,7 @@ P = (108, 145, 182)
   MMJKAAMMMMMMMMMM
   MMAAAMMMMMMMMMMM
 }
-# tile 95 (holly staff / staff of healing)
+# tile 95 (ironwood staff / staff of healing)
 {
   MMMMMMMMMMMMMMMM
   MMMMMMMMMMMGGAMM

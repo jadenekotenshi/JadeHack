@@ -231,9 +231,9 @@ static int suppress_more = 0;
 
 /* status: the text of the two lines, and the colour and attributes of each
    character (set by botl.c through status_color_hook when statuscolors is on) */
-static char statline[2][BUFSZ];
-static unsigned char statcol[2][BUFSZ];
-static unsigned char statatr[2][BUFSZ];
+static char statline[3][BUFSZ];
+static unsigned char statcol[3][BUFSZ];
+static unsigned char statatr[3][BUFSZ];
 static int stat_color = NO_COLOR;
 static int stat_attr = 0;
 
@@ -438,7 +438,25 @@ ak_layout(void)
     Wl = W - inv_w;
     if (use_tiles) { cell_w = cell_h = ts; }
     else { cell_w = cw; cell_h = chh; }
-    stat_h = 2 * chh;
+    /* three status lines (the conditions get one to themselves) when the
+       window is tall enough to also show the message line and the whole map,
+       two otherwise */
+    {
+	int lines = 2, old = status_lines;
+
+	if (H - MARGIN - 3 * chh - 3 * MARGIN - MSGMIN * chh - ROWNO * cell_h >= 0)
+	    lines = 3;
+	status_lines = lines;
+	if (lines != old) {
+	    int i;
+
+	    /* the third line is not used with two: wipe it, and have botl.c
+	       send the whole status again */
+	    for (i = 0; i < BUFSZ; i++) statline[2][i] = 0;
+	    flags.botl = flags.botlx = 1;
+	}
+    }
+    stat_h = status_lines * chh;
     stat_y0 = H - MARGIN - stat_h;
     /* a tall window gives the extra height to the message lines (up to 4 more) */
     msglines = MSGMIN;
@@ -678,7 +696,7 @@ ak_paint_status(void)
     char run[BUFSZ];
 
     ui_fill_rect(0, stat_y0 - 2, Wl, stat_h + 4, STATBG);
-    for (i = 0; i < 2; i++) {
+    for (i = 0; i < status_lines; i++) {
 	n = (int) strlen(statline[i]);
 	y = stat_y0 + i * chh;
 	for (j = 0; j < n; j = k) {
@@ -1584,7 +1602,7 @@ char **argv;
     /* default window: the whole map plus the text around it */
     dw = (use_tiles ? ts : cw) * (COLNO - 1) + 2 * MARGIN
 	 + 44 * cw + 2 * MARGIN;		/* and the inventory pane */
-    dh = (use_tiles ? ts : chh) * ROWNO + (MSGMIN + 4) * chh + 2 * chh
+    dh = (use_tiles ? ts : chh) * ROWNO + (MSGMIN + 4) * chh + 3 * chh
 	 + 4 * MARGIN;
 #if defined(__NeXT__) || defined(NeXT) || defined(OPENSTEP)
     /* the Workspace's dock runs down the right-hand edge of the screen, and
@@ -2217,7 +2235,7 @@ const char *str;
     case NHW_STATUS:
 	/* as the tty does: the text goes at the cursor column and the rest of
 	   the line is cleared; botl.c writes the second line in pieces */
-	if (w->cury >= 0 && w->cury < 2) {
+	if (w->cury >= 0 && w->cury < status_lines) {
 	    int line = w->cury, col = w->curx, len, n, i;
 
 	    if (col < 0) col = 0;

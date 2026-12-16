@@ -4,6 +4,7 @@
 #include "hack.h"
 #include "wincurs.h"
 #include "cursstat.h"
+#include "cursinit.h"
 
 /* Status window functions for curses interface */
 
@@ -451,9 +452,7 @@ curses_update_stats(void)
     /* Figure out if we have proper window dimensions for horizontal statusbar. */
     if (horiz) {
         /* correct y */
-        int cy = 3;
-        if (iflags.classic_status)
-            cy = 2;
+        int cy = curses_status_height();
 
         /* actual y (and x) */
         int ax = 0;
@@ -609,7 +608,12 @@ draw_horizontal(int x, int y, int hp, int hpmax)
     if (flags.time)
         print_statdiff(" T:", &prevtime, moves, STAT_TIME);
 
-    curses_add_statuses(win, FALSE, FALSE, NULL, NULL);
+    if (curses_status_height() >= 3) {
+        /* the conditions have a line of their own */
+        wmove(win, y + 1, x);
+        curses_add_statuses(win, FALSE, FALSE, NULL, NULL);
+    } else
+        curses_add_statuses(win, FALSE, FALSE, NULL, NULL);
 }
 
 static void

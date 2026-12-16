@@ -6,6 +6,7 @@
 /* Global declarations */
 
 void curses_create_main_windows(void);
+int curses_status_height(void);
 void curses_init_nhcolors(void);
 void curses_choose_character(void);
 int curses_character_dialog(const char **choices, const char *prompt);

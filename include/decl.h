@@ -366,6 +366,7 @@ E NEARDATA char **viz_array;		/* could see/in sight row pointers */
 
 /* Window system stuff */
 E NEARDATA winid WIN_MESSAGE, WIN_STATUS;
+E NEARDATA int status_lines;
 E NEARDATA winid WIN_MAP, WIN_INVEN;
 E char toplines[];
 #ifndef TCAP_H

@@ -184,6 +184,36 @@ set_window_position(int *winx, int *winy, int *winw, int *winh, int orientation,
     }
 }
 
+/* How many lines the horizontal status window has: the classic style takes
+   two, or three when the terminal is tall enough to still have room for the
+   message line and the whole map; the newer style always takes three. */
+int
+curses_status_height(void)
+{
+    int border_space = 0;
+    int min_message_height = 1;
+
+    if (!iflags.classic_status)
+        return 3;
+
+    switch (iflags.wc2_windowborders) {
+    case 1:                     /* On */
+        border_space = 2;
+        break;
+    case 3:                     /* Auto */
+        if ((term_cols > 81) && (term_rows > 25))
+            border_space = 2;
+        break;
+    default:
+        break;
+    }
+    if ((term_cols - border_space) < COLNO)
+        min_message_height++;
+
+    return ((term_rows - border_space) >=
+            ROWNO + min_message_height + 3) ? 3 : 2;
+}
+
 /* Create the "main" nonvolitile windows used by nethack */
 
 void
@@ -287,9 +317,7 @@ curses_create_main_windows()
         message_orientation == ALIGN_RIGHT)
         msg_vertical = TRUE;
 
-    int statusheight = 3;
-    if (iflags.classic_status)
-        statusheight = 2;
+    int statusheight = curses_status_height();
 
     /* Vertical windows have priority. Otherwise, priotity is:
        status > inv > msg */
