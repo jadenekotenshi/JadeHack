@@ -2153,6 +2153,12 @@ Show your accumulated experience points on bottom line (default off).
 Display yourself as the glyph for your race, rather than the glyph
 for your role (default off).  Note that this setting affects only
 the appearance of the display, not the way the game treats you.
+.lp showthac0
+Show your THAC0 on the bottom line, after your armor class, as the roll
+needed on a twenty-sided die (counting from the top) to hit armor class 0
+in melee, then with the object in your quiver (default on).  It leaves
+out what depends on the circumstances: the target, the distance, and how
+burdened you are.
 .lp showscore
 Show your approximate accumulated score on bottom line (default off).
 .lp "silent  "

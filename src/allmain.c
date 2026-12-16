@@ -1457,6 +1457,18 @@ moveloop()
         }
 #endif
   
+	/* the THAC0 on the status line follows the weapon, the quiver, Luck,
+	   skills and so on, which change in many places */
+	if (iflags.showthac0) {
+	    static char lastthac0[24];
+	    char thac[24];
+
+	    thac0_text(thac);
+	    if (strcmp(thac, lastthac0)) {
+		(void) strcpy(lastthac0, thac);
+		flags.botl = 1;
+	    }
+	}
 	if(flags.botl || flags.botlx) bot();
 
 	flags.move = 1;

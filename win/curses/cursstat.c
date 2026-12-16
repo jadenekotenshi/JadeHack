@@ -586,6 +586,12 @@ draw_horizontal(int x, int y, int hp, int hpmax)
     wattroff(win, pwattr);
 
     print_statdiff(" AC:", &prevac, u.uac, STAT_AC);
+    if (iflags.showthac0) {
+        char thac[24];
+
+        thac0_text(thac);
+        wprintw(win, " THAC0:%s", thac);
+    }
 
     if (Upolyd)
         print_statdiff(" HD:", &prevlevel, mons[u.umonnum].mlevel, STAT_OTHER);
@@ -632,6 +638,12 @@ draw_horizontal_new(int x, int y, int hp, int hpmax)
     wprintw(win, "HP:");
     draw_bar(TRUE, hp, hpmax, NULL);
     print_statdiff(" AC:", &prevac, u.uac, STAT_AC);
+    if (iflags.showthac0) {
+        char thac[24];
+
+        thac0_text(thac);
+        wprintw(win, " THAC0:%s", thac);
+    }
     if (Upolyd)
         print_statdiff(" HD:", &prevlevel, mons[u.umonnum].mlevel, STAT_OTHER);
 #ifdef EXP_ON_BOTL
@@ -830,6 +842,14 @@ draw_vertical(int x, int y, int hp, int hpmax)
 
     print_statdiff("Armor Class:   ", &prevac, u.uac, STAT_AC);
     wmove(win, y++, x);
+
+    if (iflags.showthac0) {
+        char thac[24];
+
+        thac0_text(thac);
+        wprintw(win, "THAC0:         %s", thac);
+        wmove(win, y++, x);
+    }
 
     if (Upolyd)
         print_statdiff("Hit Dice:      ", &prevlevel, mons[u.umonnum].mlevel, STAT_OTHER);

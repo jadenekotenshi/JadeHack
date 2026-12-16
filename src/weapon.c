@@ -355,13 +355,14 @@ dmgval(otmp, mon)
 struct obj *otmp;
 struct monst *mon;
 {
-	int tmp = 0, otyp = otmp->otyp;
+	int tmp = 0, otyp = otmp->otyp, base_dice;
 	struct permonst *ptr = mon->data;
 	boolean Is_weapon = (otmp->oclass == WEAPON_CLASS || is_weptool(otmp));
 
 	if (otyp == CREAM_PIE) return 0;
 
 	tmp = weapon_dice(otmp, ptr);
+	base_dice = tmp;
 	/* barbarians and cavemen are practiced brawlers: a 1 on the die is
 	   rolled again (for a single die; stacked dice are left alone) */
 	if (tmp == 1 && !crit_maxdice && !flags.mon_moving &&
@@ -374,6 +375,9 @@ struct monst *mon;
 		 objects[otyp].oc_skill == P_PICK_AXE ||
 		 objects[otyp].oc_skill == P_HAMMER))
 	    tmp *= 2;
+	/* a major critical hit counts the weapon's own dice one time more */
+	if (crit_maxdice && crit_double && tmp > 0)
+	    tmp += base_dice;
 	if (Is_weapon) {
 		tmp += otmp->spe;
 		/* negative enchantment mustn't produce negative damage */

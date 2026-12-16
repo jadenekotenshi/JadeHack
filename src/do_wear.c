@@ -2063,20 +2063,14 @@ doputon()
 
 #ifdef OVL0
 
-/* armor class modifier from Dexterity (the SLASH'EM chart): clumsy heroes
-   are easier to hit, nimble ones harder; lower AC is better */
+/* armor class modifier from Dexterity, the way third edition D&D and later
+   do it: one point for every two above 10 (down to 1 at 12), and a
+   penalty of one for every two below; lower AC is better */
 int
 dex_ac_mod(dex)
 int dex;
 {
-	if (dex <= 3) return 3;
-	if (dex <= 5) return 2;
-	if (dex <= 7) return 1;
-	if (dex <= 14) return 0;
-	if (dex <= 19) return 14 - dex;		/* 15: -1 ... 19: -5 */
-	if (dex <= 21) return -6;
-	if (dex <= 23) return -7;
-	return -8;
+	return (dex >= 10) ? -((dex - 10) / 2) : ((11 - dex) / 2);
 }
 
 /* the damage reduction of a worn ring of shielding: its enchantment (a

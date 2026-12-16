@@ -37,6 +37,7 @@ static const char *const SCHEMA_jadehack[] = {
     "bool\tshowexp\t0\tShow experience points\t",
     "bool\tshowscore\t0\tShow the score\t",
     "bool\tshowrace\t0\tShow your race instead of your role in the status line\t",
+    "bool\tshowthac0\t1\tShow your THAC0 (melee/ranged) after AC\t",
     "bool\tshowrealtime\t0\tShow the real time played\t",
     "bool\tshow_dgn_name\t1\tShow the dungeon name in the status line\t",
     "bool\thitpointbar\t0\tShow a bar behind the hit point figure\t",

@@ -457,6 +457,15 @@ bot2()
 	curs(WIN_STATUS, x, 1);
 	putstr(WIN_STATUS, 0, nb);
 	x += strlen(nb);
+	if (iflags.showthac0) {
+		char tbuf[24];
+
+		thac0_text(tbuf);
+		Sprintf(nb = eos(nb), " THAC0:%s", tbuf);
+		curs(WIN_STATUS, x, 1);
+		putstr(WIN_STATUS, 0, nb);
+		x += strlen(nb);
+	}
 	if (Upolyd) {
 		Sprintf(nb = eos(nb), " HD:%d", mons[u.umonnum].mlevel);
 		curs(WIN_STATUS, x, 1);

@@ -228,6 +228,128 @@ struct monst *mtmp;
 	}
 }
 
+/* the chance, in percent, that a critical hit with this weapon is a major
+   one, by skill: none up to Basic, 10 Skilled, 25 Expert, 50 Master, 75
+   Grand Master */
+int
+crit_double_chance(obj)
+struct obj *obj;
+{
+	int skill = weapon_type(obj);
+
+	if (skill == P_NONE) return 0;
+	switch (P_SKILL(skill)) {
+	    case P_GRAND_MASTER:	return 75;
+	    case P_MASTER:		return 50;
+	    case P_EXPERT:		return 25;
+	    case P_SKILLED:		return 10;
+	    default:			return 0;
+	}
+}
+
+/* the to-hit bonus of a weapon that does not depend on what it hits: its
+   enchantment and its own accuracy */
+STATIC_OVL int
+weapon_hit_base(otmp)
+struct obj *otmp;
+{
+	int tmp = objects[otmp->otyp].oc_hitbon;
+
+	if (otmp->oclass == WEAPON_CLASS || is_weptool(otmp) ||
+	    otmp->oclass == GEM_CLASS)
+	    tmp += otmp->spe;
+	return tmp;
+}
+
+/* Your base to-hit bonus against armor class 0, leaving out whatever
+   depends on the circumstances (the target, distance, how burdened you
+   are).  A melee blow hits when this plus the target's AC is above a d20
+   roll; a thrown or fired missile, when it is at least the roll.  Ranged
+   is for the quivered object, or just you when nothing is quivered. */
+int
+base_to_hit(ranged)
+boolean ranged;
+{
+	int tmp;
+	struct obj *obj;
+
+	if (!ranged) {
+	    tmp = 1 + (Luck/3) + abon() + u.uhitinc +
+		maybe_polyd(youmonst.data->mlevel, (u.ulevel > 20 ? 20 : u.ulevel));
+	    if (glove_look(uarmg, "fencing gloves")) tmp += 3;
+	    if (Role_if(PM_MONK) && !Upolyd) {
+		if (uarm) tmp -= urole.spelarmr;
+		else if (!uwep && !wearing_shield()) tmp += (u.ulevel / 3) + 2;
+	    }
+	    if (!uwep && uarmg) tmp += uarmg->spe;
+	    if (!Upolyd) {
+		if (uwep) tmp += weapon_hit_base(uwep);
+		tmp += weapon_hit_bonus(uwep);
+		if (racial_melee_weapon(uwep)) tmp++;
+	    }
+	    return tmp;
+	}
+
+	tmp = -1 + (Luck/2) + u.uhitinc +
+		maybe_polyd(youmonst.data->mlevel, u.ulevel);
+	if (ACURR(A_DEX) < 4) tmp -= 3;
+	else if (ACURR(A_DEX) < 6) tmp -= 2;
+	else if (ACURR(A_DEX) < 8) tmp -= 1;
+	else if (ACURR(A_DEX) >= 14) tmp += (ACURR(A_DEX) - 14);
+	if (glove_look(uarmg, "fencing gloves")) tmp += 3;
+	if ((obj = uquiver) == 0) return tmp;
+	if (obj->oclass == WEAPON_CLASS || is_weptool(obj) ||
+	    obj->oclass == GEM_CLASS) {
+	    tmp += weapon_hit_base(obj);
+	    if (is_ammo(obj)) {
+		if (!uwep || !ammo_and_launcher(obj, uwep)) {
+		    tmp -= 4;
+		} else {
+		    tmp += uwep->spe - greatest_erosion(uwep);
+		    tmp += weapon_hit_bonus(uwep);
+		    if (racial_launcher_shot(obj, uwep)) tmp++;
+		    if (frostbite_shot(obj)) tmp += 5;
+		    if (uwep->oartifact == ART_HEARTSEEKER &&
+			    objects[obj->otyp].oc_skill == -P_BOW)
+			tmp += 5;
+		    if (uwep->oartifact == ART_PLAGUE &&
+			    objects[obj->otyp].oc_skill == -P_BOW)
+			tmp += 5;
+		    if ((Race_if(PM_ELF) || Role_if(PM_SAMURAI)) &&
+				(!Upolyd || your_race(youmonst.data)) &&
+				objects[uwep->otyp].oc_skill == P_BOW) {
+			tmp++;
+			if (Race_if(PM_ELF) && uwep->otyp == ELVEN_BOW)
+			    tmp++;
+			else if (Role_if(PM_SAMURAI) && uwep->otyp == YUMI)
+			    tmp++;
+		    }
+		}
+	    } else {
+		if (obj->otyp == BOOMERANG) tmp += 4;
+		else if (throwing_weapon(obj)) tmp += 2;
+		else tmp -= 2;
+		if (obj->otyp == SICKLE) tmp--;
+		tmp += weapon_hit_bonus(obj);
+	    }
+	}
+	return tmp;
+}
+
+/* "melee/ranged" THAC0: the roll needed on a d20, counted from the top,
+   to hit armor class 0 (lower is better) */
+void
+thac0_text(buf)
+char *buf;
+{
+	int melee = 22 - base_to_hit(FALSE);
+
+	if (uquiver)
+	    Sprintf(buf, "%d/%d", melee, 21 - base_to_hit(TRUE));
+	else
+	    Sprintf(buf, "%d/-", melee);
+}
+
 schar
 find_roll_to_hit(mtmp)
 register struct monst *mtmp;
@@ -761,9 +883,14 @@ int dieroll;
 			crit_hit = (dmgval_dice(obj, mon) > 0);
 			crit_maxdice = FALSE;
 		    }
+		    /* with skill, a critical hit may be a major one, which
+		       counts the weapon's dice yet one more time */
+		    crit_double = (crit_hit &&
+				   rn2(100) < crit_double_chance(obj));
 		    crit_maxdice = crit_hit;
 		    tmp = dmgval(obj, mon);
 		    crit_maxdice = FALSE;
+		    if (crit_double && tmp <= 0) crit_double = FALSE;
 		    /* an atlatl adds its enchantment to the damage */
 		    if (thrown && atlatl_shot(obj) && uwep->spe > 0)
 			tmp += uwep->spe;
@@ -774,8 +901,12 @@ int dieroll;
 			    mdat == &mons[PM_SILKTAIL] ||
 			    mdat == &mons[PM_STINKBITE])
 			    pline("%s gets whacked!", Monnam(mon));
+			else if (crit_double)
+			    You("land a devastating critical hit on %s!",
+				mon_nam(mon));
 			else
 			    You("critically hit %s!", mon_nam(mon));
+			crit_double = FALSE;
 			hittxt = TRUE;
 		    }
 		    /* pirates and ninjas: a lesser backstab with a blade

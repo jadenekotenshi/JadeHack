@@ -211,6 +211,7 @@ static struct Bool_Opt
 #endif
 	{"show_obj_sym", &iflags.showobjsym, TRUE, SET_IN_GAME},
 	{"showrace", &iflags.showrace, FALSE, SET_IN_GAME},
+	{"showthac0", &iflags.showthac0, TRUE, SET_IN_GAME},
 #ifdef REALTIME_ON_BOTL
   {"showrealtime", &iflags.showrealtime, FALSE, SET_IN_GAME},
 #endif
@@ -2793,6 +2794,7 @@ goodfruit:
 			if (initial) return;
 
 			if ((boolopt[i].addr) == &flags.time
+			 || (boolopt[i].addr) == &iflags.showthac0
 #ifdef EXP_ON_BOTL
 			 || (boolopt[i].addr) == &flags.showexp
 #endif

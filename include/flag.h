@@ -304,6 +304,7 @@ struct instance_flags {
 	boolean	 obsolete;	/* obsolete options can point at this, it isn't used */
 	/* Items which belong in flags, but are here to allow save compatibility */
 	boolean  lootabc;	/* use "a/b/c" rather than "o/i/b" when looting */
+	boolean  showthac0;	/* show your THAC0 in the status line */
 	boolean  showrace;	/* show hero glyph by race rather than by role */
 	boolean  showobjsym;	/* show object class symbol in menus where available */
 	boolean  travelcmd;	/* allow travel command */
