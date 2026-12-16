@@ -21,6 +21,7 @@ STATIC_VAR NEARDATA struct monst zeromonst;
 
 #ifdef OVL0
 STATIC_DCL boolean FDECL(uncommon, (int));
+STATIC_DCL int FDECL(corridor_ways, (int,int));
 STATIC_DCL boolean FDECL(no_devil_bunny_here, (int));
 STATIC_DCL int FDECL(align_shift, (struct permonst *));
 #endif /* OVL0 */
@@ -1238,6 +1239,62 @@ boolean ghostly;
  *
  *	In case we make a monster group, only return the one at [x,y].
  */
+/* True if (x,y) is in one of the narrow corridors of Sokoban that hold pits
+   or holes: a square with at most two orthogonal ways in or out, joined by
+   other such squares to a pit, a spiked pit, a hole or a trap door. */
+boolean
+soko_pit_corridor(x, y)
+int x, y;
+{
+	static const int dx[4] = { 1, -1, 0, 0 }, dy[4] = { 0, 0, 1, -1 };
+	char seen[COLNO][ROWNO];
+	xchar stackx[80], stacky[80];
+	int sp = 0, n = 0, i, cx, cy, nx, ny, ways;
+	struct trap *t;
+
+#define CORRIDOR_SQUARE(px, py, ways_out) \
+	(isok(px, py) && ACCESSIBLE(levl[px][py].typ) && \
+	 ((ways_out = corridor_ways(px, py)) <= 2))
+	if (!CORRIDOR_SQUARE(x, y, ways)) return FALSE;
+	(void) memset((genericptr_t) seen, 0, sizeof seen);
+	seen[x][y] = 1;
+	stackx[sp] = x; stacky[sp++] = y;
+	while (sp > 0 && n < 400) {
+	    cx = stackx[--sp];
+	    cy = stacky[sp];
+	    n++;
+	    if ((t = t_at(cx, cy)) != 0 &&
+		(t->ttyp == PIT || t->ttyp == SPIKED_PIT ||
+		 t->ttyp == HOLE || t->ttyp == TRAPDOOR))
+		return TRUE;
+	    for (i = 0; i < 4; i++) {
+		nx = cx + dx[i];
+		ny = cy + dy[i];
+		if (isok(nx, ny) && !seen[nx][ny] &&
+		    CORRIDOR_SQUARE(nx, ny, ways)) {
+		    seen[nx][ny] = 1;
+		    if (sp < 80) { stackx[sp] = nx; stacky[sp++] = ny; }
+		}
+	    }
+	}
+#undef CORRIDOR_SQUARE
+	return FALSE;
+}
+
+/* how many of the four squares next to (x,y) can be walked on */
+STATIC_OVL int
+corridor_ways(x, y)
+int x, y;
+{
+	int n = 0;
+
+	if (isok(x + 1, y) && ACCESSIBLE(levl[x + 1][y].typ)) n++;
+	if (isok(x - 1, y) && ACCESSIBLE(levl[x - 1][y].typ)) n++;
+	if (isok(x, y + 1) && ACCESSIBLE(levl[x][y + 1].typ)) n++;
+	if (isok(x, y - 1) && ACCESSIBLE(levl[x][y - 1].typ)) n++;
+	return n;
+}
+
 struct monst *
 makemon(ptr, x, y, mmflags)
 register struct permonst *ptr;
@@ -1263,6 +1320,9 @@ register int	mmflags;
 			x = rn1(COLNO-3,2);
 			y = rn2(ROWNO);
 		} while(!goodpos(x, y, ptr ? &fakemon : (struct monst *)0, gpflags) ||
+			/* nothing is born in the corridors of Sokoban that hold
+			   the pits and holes */
+			(In_sokoban(&u.uz) && soko_pit_corridor(x, y)) ||
 			(!in_mklev && tryct++ < 50 && cansee(x, y)));
 	} else if (byyou && !in_mklev) {
 		coord bypos;

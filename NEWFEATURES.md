@@ -325,3 +325,5 @@ The Castle is no longer always the same: it has six layouts (the classic one 40%
 Also: the tile files' comments were tidied (labels for the cmap tiles from 77 to 92 and for the ironwood staff), which silences the warnings tile2x11 gave about them. The tile set itself is unchanged.
 
 **Frabjous day** (Batch 416). If you kill a jabberwock while hallucinating (and can see it, or it has swallowed you), you cry "Oh frabjous day!  Callooh!  Callay!" You see a random monster's name in the kill message, as usual.
+
+**Sokoban's pit corridors stay empty** (Batch 417). Monsters are no longer born in the narrow corridors of Sokoban that hold the pits and holes (the corridor squares and the bends between them), so nothing wanders in and fills a pit or blocks the way before you get there. Monsters that are already on the level, or that are made next to you, can still be there.
