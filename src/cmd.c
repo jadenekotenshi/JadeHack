@@ -73,6 +73,7 @@ extern int NDECL(dowhatdoes); /**/
 extern int NDECL(dohelp); /**/
 extern int NDECL(dohistory); /**/
 extern int NDECL(doloot); /**/
+extern int NDECL(dotip); /**/
 extern int NDECL(dodrink); /**/
 extern int NDECL(dodip); /**/
 extern int NDECL(dosacrifice); /**/
@@ -2159,6 +2160,7 @@ static const struct func_tab cmdlist[] = {
 	{'t', FALSE, dothrow},
 	{'T', FALSE, dotakeoff},
 	{M('t'), TRUE, doturn},
+	{M('T'), FALSE, dotip},
 /*	'u', 'U' : go ne */
 	{'u', FALSE, dountrap}, /* if number_pad is on */
 	{M('u'), FALSE, dountrap},
@@ -2223,6 +2225,7 @@ struct ext_func_tab extcmdlist[] = {
 	{"lore", "recall lore about an item", dolore, FALSE},
 	{"unhex", "lift the hex from an item", dounhex, FALSE},
 	{"loot", "loot a box on the floor", doloot, FALSE},
+	{"tip", "empty a container onto the floor", dotip, FALSE},
 	{"monster", "use a monster's special ability", domonability, TRUE},
 	{"name", "name an item or type of object", ddocall, TRUE},
 	{"offer", "offer a sacrifice to the gods", dosacrifice, FALSE},

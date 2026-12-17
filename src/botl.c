@@ -493,6 +493,15 @@ bot2()
 		putstr(WIN_STATUS, 0, nb);
 		x += strlen(nb);
 	}
+	if (iflags.showweight) {
+	    int wcap = weight_cap();
+	    long wcur = (long) (inv_weight() + wcap);
+
+	    Sprintf(nb = eos(nb), " Wt:%ld/%ld", wcur, (long) wcap);
+	    curs(WIN_STATUS, x, 1);
+	    putstr(WIN_STATUS, 0, nb);
+	    x += strlen(nb);
+	}
 	if(flags.time) {
 	    Sprintf(nb = eos(nb), " T:%ld", moves);
 	    curs(WIN_STATUS, x, 1);

@@ -605,6 +605,10 @@ draw_horizontal(int x, int y, int hp, int hpmax)
     else
         print_statdiff(" Exp:", &prevlevel, u.ulevel, STAT_OTHER);
 
+    if (iflags.showweight)
+        wprintw(win, " Wt:%ld/%ld", (long) (inv_weight() + weight_cap()),
+                (long) weight_cap());
+
     if (flags.time)
         print_statdiff(" T:", &prevtime, moves, STAT_TIME);
 
@@ -702,6 +706,10 @@ draw_horizontal_new(int x, int y, int hp, int hpmax)
     if (flags.showscore)
         print_statdiff(" S:", &prevscore, botl_score(), STAT_OTHER);
 #endif /* SCORE_ON_BOTL */
+
+    if (iflags.showweight)
+        wprintw(win, " Wt:%ld/%ld", (long) (inv_weight() + weight_cap()),
+                (long) weight_cap());
 
     if (flags.time)
         print_statdiff(" T:", &prevtime, moves, STAT_TIME);
@@ -868,6 +876,12 @@ draw_vertical(int x, int y, int hp, int hpmax)
     else
         print_statdiff("Level:         ", &prevlevel, u.ulevel, STAT_OTHER);
     wmove(win, y++, x);
+
+    if (iflags.showweight) {
+        wprintw(win, "Weight:        %ld/%ld",
+                (long) (inv_weight() + weight_cap()), (long) weight_cap());
+        wmove(win, y++, x);
+    }
 
     if (flags.time) {
         print_statdiff("Time:          ", &prevtime, moves, STAT_TIME);

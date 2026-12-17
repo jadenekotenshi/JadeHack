@@ -1067,6 +1067,13 @@ static const struct torment_attack {
 	{ PM_ABIGOR, 0 },
 	{ PM_BUER, 0 },
 	{ PM_AMDUSIAS, 0 },
+	{ PM_JUIBLEX, 1 },		/* and the rest hit with their */
+	{ PM_YEENOGHU, 0 },		/* weapon or claw */
+	{ PM_ORCUS, 0 },
+	{ PM_BAALZEBUB, 0 },		/* bite */
+	{ PM_DEMOGORGON, 1 },		/* sting */
+	{ PM_ARIOCH, 0 },
+	{ PM_FOCALOR, 0 },
 	{ 0, 0 }
 };
 
@@ -1102,6 +1109,8 @@ static const struct wither_attack {
 	{ PM_MEROZALGHU_CULTIST, 3, 25 },
 	{ PM_ORCUS, 1, 50 },
 	{ PM_ORCUS, 2, 50 },
+	{ PM_GERYON, 1, 40 },		/* the lesser claws */
+	{ PM_GERYON, 2, 40 },
 	{ PM_DEMOGORGON, 2, 50 },
 	{ PM_DEMOGORGON, 3, 50 },
 	{ PM_VECNA, 0, 50 },

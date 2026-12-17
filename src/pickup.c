@@ -39,6 +39,7 @@ STATIC_DCL int FDECL(container_at, (int, int, BOOLEAN_P));
 STATIC_DCL boolean FDECL(able_to_loot, (int, int));
 STATIC_DCL boolean FDECL(mon_beside, (int, int));
 STATIC_DCL int FDECL(dump_container, (struct obj*, BOOLEAN_P));
+STATIC_DCL int FDECL(tip_container, (struct obj *,BOOLEAN_P));
 
 /* define for query_objlist() and autopickup() */
 #define FOLLOW(curr, flags) \
@@ -2156,6 +2157,129 @@ struct obj *box;
 }
 
 #undef Icebox
+
+/*
+ * #tip: empty a container onto the floor.  The container may be one of the
+ * hero's own or one lying on the square; it stays where it is and the
+ * contents land in a heap beneath the hero, as when everything is dropped.
+ * (From NetHack 3.6.)
+ */
+STATIC_OVL int
+tip_container(box, held)
+struct obj *box;
+boolean held;
+{
+	struct obj *otmp, *next;
+	long loss = 0L;
+	int cnt = 0, spilled = 0;
+	boolean ice = (box->otyp == ICE_BOX);
+
+	if (box->olocked) {
+	    pline("%s to be locked.", Tobjnam(box, "seem"));
+	    if (held) You("must put it down to unlock.");
+	    return 0;
+	} else if (box->otrapped) {
+	    if (held) You("open %s...", the(xname(box)));
+	    (void) chest_trap(box, HAND, FALSE);
+	    if (multi >= 0) {	/* in case we didn't become paralyzed */
+		nomul(-1, "opening a container");
+		nomovemsg = "";
+	    }
+	    return 1;
+	}
+	if (box->spe == 1) {	/* Schroedinger's box */
+	    observe_quantum_cat(box);
+	    cnt = 1;		/* the cat, dead, is in the box now */
+	}
+	if (!box->cobj) {
+	    pline("%s empty.", Tobjnam(box, "are"));
+	    return cnt;
+	}
+
+	for (otmp = box->cobj; otmp; otmp = next) {
+	    next = otmp->nobj;
+	    if (Is_mbag(box) && box->cursed && !rn2(13)) {
+		obj_extract_self(otmp);
+		loss += mbag_item_gone(held, otmp);
+		continue;
+	    }
+	    obj_extract_self(otmp);
+	    box->owt = weight(box);
+	    /* things in an ice box have been kept from aging: start the clock */
+	    if (ice && !age_is_relative(otmp)) {
+		otmp->age = monstermoves - otmp->age;
+		if (otmp->otyp == CORPSE) start_corpse_timeout(otmp);
+	    }
+	    if (held) obj_no_longer_held(otmp);
+	    spilled++;
+	    if (flooreffects(otmp, u.ux, u.uy, "fall")) continue;
+	    place_object(otmp, u.ux, u.uy);
+	    sellobj(otmp, u.ux, u.uy);
+	    stackobj(otmp);
+	}
+	if (loss)
+	    You("owe %ld %s for lost merchandise.", loss, currency(loss));
+	box->owt = weight(box);
+	if (spilled) {
+	    You("%s the contents of %s out.", Is_box(box) ? "tip" : "pour",
+		yname(box));
+	    if (Blind && Levitation) map_object(level.objects[u.ux][u.uy], 0);
+	    newsym(u.ux, u.uy);
+	}
+	update_inventory();
+	return 1;
+}
+
+/* #tip: choose a container, from the floor here or from the inventory */
+int
+dotip()
+{
+	static const char tippables[] = { TOOL_CLASS, 0 };
+	struct obj *box, *nobj;
+	char qbuf[QBUFSZ], c;
+	boolean here = FALSE, got = FALSE;
+
+	if (u.uswallow) {
+	    You_cant("tip anything out while %s.", Hallucination ?
+		     "being digested" : "engulfed");
+	    return 0;
+	}
+	if (nohands(youmonst.data)) {
+	    You("have no hands!");
+	    return 0;
+	} else if (!freehand()) {
+	    You("have no free %s.", body_part(HAND));
+	    return 0;
+	}
+
+	/* a container lying here? (not in the water, where it is out of reach) */
+	if (!is_pool(u.ux, u.uy) && !is_lava(u.ux, u.uy) &&
+	    can_reach_floor() && container_at(u.ux, u.uy, FALSE)) {
+	    for (box = level.objects[u.ux][u.uy]; box; box = nobj) {
+		nobj = box->nexthere;
+		if (!Is_container(box) || box->otyp == BAG_OF_TRICKS) continue;
+		here = TRUE;
+		Sprintf(qbuf, "There is %s here, tip it?", doname(box));
+		c = ynq(qbuf);
+		if (c == 'q') return 0;
+		if (c == 'y') { got = TRUE; break; }
+	    }
+	    if (got) return tip_container(box, FALSE);
+	}
+	if (!invent) {
+	    if (!here) You("have nothing to tip.");
+	    return 0;
+	}
+	box = getobj(tippables, "tip");
+	if (!box) return 0;
+	if (!Is_container(box) || box->otyp == BAG_OF_TRICKS) {
+	    pline("%s", box->otyp == BAG_OF_TRICKS ?
+		  "Tipping a bag of tricks out would not help." :
+		  "That is not something you can tip out.");
+	    return 0;
+	}
+	return tip_container(box, TRUE);
+}
 
 int
 use_container(obj, held)

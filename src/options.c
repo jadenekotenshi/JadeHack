@@ -132,6 +132,7 @@ static struct Bool_Opt
 #else
 	{"ignintr", (boolean *)0, FALSE, SET_IN_FILE},
 #endif
+	{"invweight", &iflags.invweight, FALSE, SET_IN_GAME},
 	{"large_font", &iflags.obsolete, FALSE, SET_IN_FILE},	/* OBSOLETE */
 	{"legacy", &flags.legacy, TRUE, DISP_IN_GAME},
 	{"lit_corridor", &flags.lit_corridor, FALSE, SET_IN_GAME},
@@ -212,6 +213,7 @@ static struct Bool_Opt
 	{"show_obj_sym", &iflags.showobjsym, TRUE, SET_IN_GAME},
 	{"showrace", &iflags.showrace, FALSE, SET_IN_GAME},
 	{"showthac0", &iflags.showthac0, TRUE, SET_IN_GAME},
+	{"showweight", &iflags.showweight, FALSE, SET_IN_GAME},
 #ifdef REALTIME_ON_BOTL
   {"showrealtime", &iflags.showrealtime, FALSE, SET_IN_GAME},
 #endif
@@ -2795,6 +2797,7 @@ goodfruit:
 
 			if ((boolopt[i].addr) == &flags.time
 			 || (boolopt[i].addr) == &iflags.showthac0
+			 || (boolopt[i].addr) == &iflags.showweight
 #ifdef EXP_ON_BOTL
 			 || (boolopt[i].addr) == &flags.showexp
 #endif
@@ -2804,6 +2807,9 @@ goodfruit:
 			    )
 			    flags.botl = TRUE;
 
+			else if ((boolopt[i].addr) == &iflags.invweight) {
+			    update_inventory();
+			}
 			else if ((boolopt[i].addr) == &flags.invlet_constant) {
 			    if (flags.invlet_constant) reassign();
 			}

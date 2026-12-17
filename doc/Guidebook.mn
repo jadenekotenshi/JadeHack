@@ -733,6 +733,12 @@ Ride (or stop riding) a monster.
 Rub a lamp or a stone.
 .lp #sit
 Sit down.
+.lp #tip
+Empty a container onto the floor: one lying beneath you (you are asked
+about each) or one you carry.  The container stays where it is and its
+contents land in a heap on your square.  A locked container must be
+unlocked first, and a cursed bag of holding may lose items as it does
+when looted.
 .lp #turn
 Turn undead.
 .lp #twoweapon
@@ -795,6 +801,8 @@ can be used in this fashion.
 #sit
 .lp M-t
 #turn
+.lp M-T
+#tip
 .lp M-u
 #untrap
 .lp M-v
@@ -1917,6 +1925,9 @@ characters for such terminals, so you should specify it when appropriate
 even if you override the selections with your own graphics strings.
 .lp ignintr
 Ignore interrupt signals, including breaks (default off).
+.lp invweight
+Show the weight of each item (the whole stack) in braces after its name in
+inventory lists, including the permanent inventory window (default off).
 .lp legacy
 Display an introductory message when starting the game (default on).
 .lp lit_corridor
@@ -2159,6 +2170,10 @@ needed on a twenty-sided die (counting from the top) to hit armor class 0
 in melee, then with the object in your quiver (default on).  It leaves
 out what depends on the circumstances: the target, the distance, and how
 burdened you are.
+.lp showweight
+Show the weight you are carrying and the most you can carry without being
+burdened on the bottom line, as Wt:\fIcarried\fP/\fIcapacity\fP, after your
+experience (default off).
 .lp showscore
 Show your approximate accumulated score on bottom line (default off).
 .lp "silent  "

@@ -2357,4 +2357,27 @@ xchar x, y;
 	place_branch(br, x, y);
 }
 
+/*
+ * If no vault has held the portal to Ludios by the time Medusa's level is
+ * made (the grue's cavern is one of that level's variants), the portal goes
+ * on Medusa's level instead, so that Fort Ludios can always be found.
+ */
+void
+knox_portal_fallback()
+{
+	extern int n_dgns;		/* from dungeon.c */
+	d_level *source;
+	branch *br;
+
+	if (!Is_medusa_level(&u.uz)) return;
+	br = dungeon_branch("Fort Ludios");
+	if (!br || on_level(&knox_level, &br->end1)) return;
+	source = &br->end1;
+	if (source->dnum < n_dgns) return;	/* already placed above */
+	if (Is_branchlev(&u.uz)) return;	/* one branch on a level at most */
+
+	*source = u.uz;
+	insert_branch(br, TRUE);
+}
+
 /*mklev.c*/

@@ -2264,6 +2264,22 @@ find_unpaid(list, last_found)
     return (struct obj *) 0;
 }
 
+/* the name of an inventory item for a list, with its weight after it when
+   the invweight option is on */
+static char *
+invname(otmp)
+struct obj *otmp;
+{
+	static char wbuf[BUFSZ + 24];
+	char *nm = doname(otmp);
+
+	if (!iflags.invweight) return nm;
+	(void) strncpy(wbuf, nm, BUFSZ - 1);
+	wbuf[BUFSZ - 1] = '\0';
+	Sprintf(eos(wbuf), " {%d}", weight(otmp));
+	return wbuf;
+}
+
 /*
  * Internal function used by display_inventory and getobj that can display
  * inventory and return a count as well as a letter. If out_cnt is not null,
@@ -2438,13 +2454,13 @@ nextclass:
 			if (want_disp)
 #endif
 	    add_menu(win, obj_to_glyph(otmp),
-		     &any, ilet, 0, ATR_NONE, doname(otmp),
+		     &any, ilet, 0, ATR_NONE, invname(otmp),
 		     MENU_UNSELECTED);
 #ifdef DUMP_LOG
 	    if (want_dump) {
 	      char letbuf[7];
 	      sprintf(letbuf, "  %c - ", ilet);
-	      dump(letbuf, doname(otmp));
+	      dump(letbuf, invname(otmp));
 	    }
 #endif
 	  }
@@ -2470,12 +2486,12 @@ nextclass:
 			    if (want_dump) {
 			      char letbuf[7];
 			      sprintf(letbuf, "  %c - ", ilet);
-			      dump(letbuf, doname(otmp));
+			      dump(letbuf, invname(otmp));
 			    }
 			    if (want_disp)
 #endif
 			    add_menu(win, obj_to_glyph(otmp),
-					&any, ilet, 0, ATR_NONE, doname(otmp),
+					&any, ilet, 0, ATR_NONE, invname(otmp),
 					MENU_UNSELECTED);
 			}
 		}

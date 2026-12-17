@@ -372,3 +372,14 @@ Also: the tile files' comments were tidied (labels for the cmap tiles from 77 to
 **Cancelled mind flayers cannot use their tentacles.** A cancelled mind flayer or master mind flayer no longer makes its brain-eating tentacle attacks, against you or against other monsters; it still hits with its weapon and can still use its psychic blast.
 
 **Wendigo, inflict wounds and regenerate wounds** (Batch 436). The wendigo is a new Z-class undead that chills with every claw and bite and may leave you withering; if you resist cold it starves you instead, with the hunger of Famine. Eating your own race (when you may not) has a 1 in 4 chance of turning you into one. Inflict wounds (clerical, level 3, "neon purple") is a beam that rolls to hit like force bolt and does 5d6, 7d6, 9d6 or 12d6 by skill. Regenerate wounds (clerical, level 2, "royal blue") heals 1 hit point a turn for 2d6, 2d10, 3d10 or 4d10 turns by skill, on top of any other healing.
+
+**invweight and showweight** (Batch 437). `showweight` shows `Wt:carried/capacity` after your experience on the status line (capacity is what you can carry before you are Burdened); `invweight` shows the weight of each item, or of the whole stack, in braces in inventory lists, the permanent inventory included. Both are off by default.
+
+**Floating eyes are bright green.** They were blue, like giant beetles, soldier ants and water nymphs.
+
+**Fort Ludios portal.** If no vault has held the portal to Fort Ludios by the time Medusa's level is made (including the grue's cavern), the portal is made on Medusa's level, so Ludios can always be found.
+
+**#tip** (M-T). Empty a container onto the floor, one beneath you or one you carry; handy in Gehennom when you need to see everything at once.
+
+**Torment from every demon lord and prince.** Juiblex, Yeenoghu, Orcus, Baalzebub, Demogorgon, Arioch and Focalor join the others in being able to leave you in torment on a hit. Geryon trades his second 4d6 claw for two lighter claws that can leave you withering.
+

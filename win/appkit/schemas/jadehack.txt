@@ -31,6 +31,7 @@ bool	showexp	0	Show experience points
 bool	showscore	0	Show the score	
 bool	showrace	0	Show your race instead of your role in the status line	
 bool	showthac0	1	Show your THAC0 (melee/ranged) after AC	
+bool	showweight	0	Show the weight you carry and what you can carry	
 bool	showrealtime	0	Show the real time played	
 bool	show_dgn_name	1	Show the dungeon name in the status line	
 bool	hitpointbar	0	Show a bar behind the hit point figure	
@@ -66,6 +67,7 @@ enum	sortloot	none	Sort lists of objects on the floor and in containers	none=Do 
 text	packorder		Order of object kinds in the inventory	
 text	slotlocks		Inventory letters that new items avoid until nothing else is free (e.g. aGHsdy)	
 bool	showbuc	0	Show the known blessed or cursed state of objects	
+bool	invweight	0	Show the weight of each item in inventory lists	
 group	Pets and names			
 enum	pettype		Starting pet	=Random|cat|dog|none
 text	catname		Name of your kitten	

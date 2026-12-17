@@ -1470,6 +1470,18 @@ moveloop()
 		flags.botl = 1;
 	    }
 	}
+	/* so does the weight of what you carry, against what you can carry */
+	if (iflags.showweight) {
+	    static long lastwt = -1L, lastcap = -1L;
+	    int wcap = weight_cap();
+	    long wcur = (long) (inv_weight() + wcap);
+
+	    if (wcur != lastwt || (long) wcap != lastcap) {
+		lastwt = wcur;
+		lastcap = (long) wcap;
+		flags.botl = 1;
+	    }
+	}
 	if(flags.botl || flags.botlx) bot();
 
 	flags.move = 1;

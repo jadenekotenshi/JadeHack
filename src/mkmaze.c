@@ -361,6 +361,7 @@ fixup_special()
 	   before calling place_lregions etc. */
 	setup_waterlevel();
     }
+    knox_portal_fallback();		/* Ludios' portal, if still unplaced */
     for(x = 0; x < num_lregions; x++, r++) {
 	switch(r->rtype) {
 	case LR_BRANCH:
