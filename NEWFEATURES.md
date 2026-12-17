@@ -368,3 +368,5 @@ Also: the tile files' comments were tidied (labels for the cmap tiles from 77 to
 **AppKit port: runs on GNUstep; two fixes** (Batch 433). The GNUstep mode of Batch 432 now builds and plays on Debian with GNUstep 0.32 (see the AppKit README for what was tried). The window learns of a resize from the window's delegate as well as the view (GNUstep does not always tell the view), the map's scroll bars are hidden on the character selection and title screens, and quitting from the selection screen removes the lock file as the tty port does (the next start no longer says a game is in progress).
 
 **Talking snakes.** Chatting to a pit viper gets "Asmodeussss... Asmodeussss..."; chatting to a cobra gets "Mephisssstophelessss..." about one time in ten, and hisses (or stays silent if peaceful) otherwise.
+
+**Cancelled mind flayers cannot use their tentacles.** A cancelled mind flayer or master mind flayer no longer makes its brain-eating tentacle attacks, against you or against other monsters; it still hits with its weapon and can still use its psychic blast.

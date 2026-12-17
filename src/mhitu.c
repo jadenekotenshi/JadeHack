@@ -661,6 +661,10 @@ mattacku(mtmp)
 	    if (mdat == &mons[PM_GRUE] && mattk->aatyp != AT_BITE &&
 		    grue_lit(mtmp->mx, mtmp->my))
 		continue;
+	    /* a cancelled mind flayer cannot use its tentacles */
+	    if (mattk->aatyp == AT_TENT && mattk->adtyp == AD_DRIN &&
+		    mtmp->mcan)
+		continue;
 	    switch(mattk->aatyp) {
 		case AT_CLAW:	/* "hand to hand" attacks */
 		case AT_KICK:

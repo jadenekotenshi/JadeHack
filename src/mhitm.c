@@ -285,6 +285,9 @@ mattackm(magr, mdef)
     for (i = 0; i < NATTK; i++) {
 	res[i] = MM_MISS;
 	mattk = getmattk(pa, i, res, &alt_attk);
+	/* a cancelled mind flayer cannot use its tentacles */
+	if (mattk->aatyp == AT_TENT && mattk->adtyp == AD_DRIN && magr->mcan)
+	    continue;
 	otmp = (struct obj *)0;
 	attk = 1;
 	switch (mattk->aatyp) {
