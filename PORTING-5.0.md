@@ -4183,3 +4183,7 @@ Version marker raised to 1.18.0 (`VERSION_MINOR` 18, `PATCHLEVEL` 0). Since 1.17
 ## Release 1.18.1
 
 Version marker raised to 1.18.1 (`VERSION_MINOR` 18, `PATCHLEVEL` 1). Since 1.18.0: toxic mimics are no longer generated in shops above DL10. Saves and bones from 1.18.0 do not load, because the version marker changed.
+
+## Batch 439
+
+**The dao has an unidentified look** (`src/objects.c`): it is no longer pre-identified and shows as a "long saber" until you identify it by the usual means (scroll, price, naming it, and so on). Its stats and the monsters that carry one are unchanged. Checked in wizard mode: wishing for a dao puts "a long saber" in the inventory, and a stack of enchanted ones too. Use, items and corpse stress tests survived with no mismatches. Saves from earlier builds are unaffected by anything but the object table, which they are checked against anyway.
