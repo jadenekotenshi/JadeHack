@@ -755,6 +755,13 @@ register struct monst *mtmp;
 			break;
 		    case PM_YEENOGHU:
 			(void)mongets(mtmp, FLAIL);
+			/* his flail is a +5 flail of torment */
+			if ((otmp = m_carrying(mtmp, FLAIL)) != 0) {
+			    otmp->spe = 5;
+			    otmp->oprops = ITEM_TORMENT;
+			    otmp->cursed = otmp->blessed = FALSE;
+			    set_erodeproof(otmp);
+			}
 			break;
 		    case PM_ARIOCH:
 			(void)mongets(mtmp, BROADSWORD);

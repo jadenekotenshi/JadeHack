@@ -410,14 +410,14 @@ struct obj *obj;
 	    if (j & (ITEM_DRLI | ITEM_OILSKIN))
 		continue;
 	    if (is_launcher(otmp) &&
-		(j & (ITEM_DMG_PROPS | ITEM_THUNDERING)))
+		(j & (ITEM_DMG_PROPS | ITEM_HIT_PROPS)))
 		continue;
 	    if ((is_ammo(otmp) || is_missile(otmp)) &&
 		(j & (ITEM_ESP | ITEM_EXCEL | ITEM_SEARCHING | ITEM_WARNING)))
 		continue;
 	} else {
 	    /* armor */
-	    if (j & ITEM_THUNDERING) continue;
+	    if (j & ITEM_HIT_PROPS) continue;
 	    if ((j & ITEM_OILSKIN) && objects[otmp->otyp].oc_material != CLOTH)
 		continue;
 	    if (otmp->otyp == OILSKIN_CLOAK && (j & ITEM_OILSKIN)) continue;
@@ -459,7 +459,7 @@ long wp_mask;
     OPROP_E(ITEM_WARNING, EWarning);
     OPROP_E(ITEM_EXCEL, ELucky);
 #undef OPROP_E
-    if (on) obj->oprops_known |= (p & ~ITEM_THUNDERING) &
+    if (on) obj->oprops_known |= (p & ~ITEM_HIT_PROPS) &
 		(armor ? ITEM_PROP_MASK : ~ITEM_DMG_PROPS);
     if (p & ITEM_ESP) see_monsters();
 }
@@ -476,7 +476,7 @@ int *dmgptr;
     const char *verb = 0;
     int extra = 0;
 
-    if (!(p & (ITEM_DMG_PROPS | ITEM_THUNDERING))) return;
+    if (!(p & (ITEM_DMG_PROPS | ITEM_HIT_PROPS))) return;
     if (otmp->oclass != WEAPON_CLASS && !is_weptool(otmp)) return;
 
     if (p & ITEM_FIRE) {
@@ -514,6 +514,37 @@ int *dmgptr;
 	    if (youattack || canseemon(mdef))
 		pline("%s is stunned by the thunderous blow!", Monnam(mdef));
 	    if (youattack) otmp->oprops_known |= ITEM_THUNDERING;
+	}
+    }
+
+    /* withering: a hit may start the target withering for as many turns as
+       the damage dealt (as with the monsters that wither), up to fifteen */
+    if ((p & ITEM_WITHERING) && !rn2(3)) {
+	int turns = (*dmgptr > 15) ? 15 : *dmgptr;
+
+	if (youdefend) {
+	    char cause[BUFSZ];
+
+	    Sprintf(cause, "%s withering", s_suffix(Monnam(magr)));
+	    make_withering(turns, cause,
+			   type_is_pname(magr->data) ? KILLED_BY : KILLED_BY_AN);
+	} else if (!is_undead(mdef->data)) {
+	    mon_wither(mdef, turns);
+	    if (youattack) otmp->oprops_known |= ITEM_WITHERING;
+	}
+    }
+
+    /* torment: a hit may leave the target in agony for three to five turns */
+    if ((p & ITEM_TORMENT) && !rn2(3)) {
+	if (youdefend) {
+	    char cause[BUFSZ];
+
+	    Sprintf(cause, "%s torment", s_suffix(Monnam(magr)));
+	    make_tormented(rn1(3,3), cause,
+			   type_is_pname(magr->data) ? KILLED_BY : KILLED_BY_AN);
+	} else if (!nonliving(mdef->data)) {
+	    mon_torment(mdef, rn1(3,3));
+	    if (youattack) otmp->oprops_known |= ITEM_TORMENT;
 	}
     }
 }

@@ -254,6 +254,8 @@ struct obj *obj;
 	    { ITEM_VENOM, "venom", "poison resistance" },
 	    { ITEM_DRLI, "decay", "drain resistance" },
 	    { ITEM_THUNDERING, "thunder", "thunder" },
+	    { ITEM_WITHERING, "withering", "withering" },
+	    { ITEM_TORMENT, "torment", "torment" },
 	    { ITEM_ESP, "telepathy", "telepathy" },
 	    { ITEM_SEARCHING, "searching", "searching" },
 	    { ITEM_WARNING, "warning", "warning" },
@@ -2078,6 +2080,10 @@ boolean from_user;
 			isgreased=1;
 		} else if (wizard && !strncmpi(bp, "thundering ", l=11)) {
 			wishprops |= ITEM_THUNDERING;
+		} else if (wizard && !strncmpi(bp, "withering ", l=10)) {
+			wishprops |= ITEM_WITHERING;
+		} else if (wizard && !strncmpi(bp, "tormenting ", l=11)) {
+			wishprops |= ITEM_TORMENT;
 		} else if (wizard && !strncmpi(bp, "flaming ", l=8)) {
 			wishprops |= ITEM_FIRE;
 		} else if (wizard && !strncmpi(bp, "freezing ", l=9)) {

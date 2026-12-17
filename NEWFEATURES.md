@@ -387,3 +387,5 @@ Also: the tile files' comments were tidied (labels for the cmap tiles from 77 to
 **Toxic mimics stay out of shops above DL10.** A shop mimic that comes up toxic on a shallower level is rerolled, so the level 11 mimic with the poisonous claws no longer shares a DL5 shop with the small ones.
 
 **Dao look.** An unidentified dao is a "long saber".
+
+**Withering and torment on weapons.** Weapons can carry the withering and torment properties: a hit has a one in three chance to start the target withering (for as long as the damage dealt, up to fifteen turns) or in torment (three to five turns), and a monster wielding one does the same to you. Yeenoghu now carries a +5 flail of torment.

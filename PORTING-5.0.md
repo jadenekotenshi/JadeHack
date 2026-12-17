@@ -4187,3 +4187,11 @@ Version marker raised to 1.18.1 (`VERSION_MINOR` 18, `PATCHLEVEL` 1). Since 1.18
 ## Batch 439
 
 **The dao has an unidentified look** (`src/objects.c`): it is no longer pre-identified and shows as a "long saber" until you identify it by the usual means (scroll, price, naming it, and so on). Its stats and the monsters that carry one are unchanged. Checked in wizard mode: wishing for a dao puts "a long saber" in the inventory, and wishing for an enchanted blessed one shows "a long saber" too. Use, items and corpse stress tests survived with no mismatches. The save format is unchanged, but a dao in an old save now shows as a long saber unless it was already identified.
+
+## Batch 440
+
+**Two new object properties, withering and torment** (`include/obj.h` `ITEM_WITHERING`/`ITEM_TORMENT`, `src/artifact.c` `oprop_hit()`, `src/objnam.c`): weapons can now be "of withering" and "of torment". A hit has a one in three chance to leave the target withering for as many turns as the damage dealt (at most fifteen), or in torment for three to five turns, using the same conditions as the monsters that inflict them: undead cannot wither and things without flesh feel no torment. They work in both directions, so a monster wielding one afflicts you ("You feel yourself withering away!", "Your muscles feel like they are on fire!"). Like thundering, they are weapon-only: never generated on launchers or armor, and you learn of one when it first takes effect on something you hit (the names show as "flail of withering and torment"). They join the random pool of properties (`MAX_ITEM_PROPS` is now 15), and a wizard can wish for "withering" or "tormenting" weapons.
+
+**Yeenoghu's flail** (`src/makemon.c`) is now a +5 flail of torment: erodeproof, uncursed, in place of the plain flail.
+
+Checked in wizard mode: a wished-for withering, tormenting flail in the hero's hands made a quivering blob "writhe in agony" and wither (one died "killed by the withering"); a gnome lord given such a flail tormented and withered the hero; five generated Yeenoghus each carried a +5 flail with the torment property, erodeproof and uncursed (through a temporary build-only hook, removed; no hook strings in the binary). Use, items and corpse stress tests survived with no mismatches.

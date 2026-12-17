@@ -225,9 +225,14 @@ struct obj {
    properties; they were removed, and the bits stay unused so that
    ITEM_THUNDERING and saved objects keep their numbers */
 #define ITEM_THUNDERING	0x00001000L	/* weapon: 50% to stun for 1d4 turns */
-#define ITEM_PROP_MASK	0x00001FFFL
+#define ITEM_WITHERING	0x00002000L	/* weapon: may leave the target withering */
+#define ITEM_TORMENT	0x00004000L	/* weapon: may leave the target in torment */
+#define ITEM_PROP_MASK	0x00007FFFL
 #define ITEM_DMG_PROPS	(ITEM_FIRE|ITEM_FROST|ITEM_SHOCK|ITEM_VENOM|ITEM_DRLI)
-#define MAX_ITEM_PROPS	13
+/* the weapon properties that do something to the target when they hit,
+   found only on weapons (never launchers or armor) */
+#define ITEM_HIT_PROPS	(ITEM_THUNDERING|ITEM_WITHERING|ITEM_TORMENT)
+#define MAX_ITEM_PROPS	15
 /* a potion with the "glowing" appearance sheds a faint light (radius 2) while carried in the hero's open inventory */
 #define is_glowing_potion(o)	((o)->oclass == POTION_CLASS && \
 				 OBJ_DESCR(objects[(o)->otyp]) && \
