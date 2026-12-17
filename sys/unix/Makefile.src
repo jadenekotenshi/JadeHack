@@ -264,6 +264,14 @@ WINSRC += $(WINAPPKITSRC)
 WINOBJ += $(WINAPPKITOBJ)
 override CFLAGS += -DAPPKIT_GRAPHICS
 endif
+# GNUstep (make APPKIT=1 GNUSTEP=1, or use win/appkit/gnustep/GNUmakefile):
+# gnustep-config gives the Objective-C flags and the libraries in place of the
+# -framework options; use a compiler that reads .m files (CC=clang)
+ifdef GNUSTEP
+GS_OBJC_FLAGS := $(shell gnustep-config --objc-flags)
+WINAPPKITLIB := $(shell gnustep-config --gui-libs)
+override CFLAGS += -DGNUSTEP $(GS_OBJC_FLAGS)
+endif
 
 # on some systems the termcap library is in -ltermcap or -lcurses
 # on 386 Xenix, the -ltermlib tputs() seems not to work; use -lcurses instead

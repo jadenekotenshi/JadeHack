@@ -11,6 +11,14 @@
 #ifndef APPKIT_UI_H
 #define APPKIT_UI_H
 
+/* GNUstep (gnustep-config puts -DGNUSTEP on the command line): the calls and
+   constant names this port already has for OPENSTEP, whose AppKit GNUstep
+   follows, with the drawing of current AppKit (text by NSString, tiles by
+   NSBitmapImageRep).  AK_GNUSTEP is what the sources test. */
+#if defined(GNUSTEP) && !defined(OPENSTEP) && !defined(__APPLE__)
+#define AK_GNUSTEP 1
+#endif
+
 #define UIEV_NONE    0
 #define UIEV_KEY     1		/* key: character; see UIK_* for specials */
 #define UIEV_CLICK   2		/* x, y, button (1 left, 2 right/ctrl) */

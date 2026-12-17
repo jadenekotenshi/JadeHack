@@ -3,7 +3,9 @@
  *
  * Opens one window with one view, turns AppKit events into the small event
  * set of appkit_ui.h, and draws the rectangles, text and tiles that
- * winappkit.c asks for.  Builds for current macOS (12.0 and later) and, with
+ * winappkit.c asks for.  Builds for current macOS (12.0 and later), with
+ * -DGNUSTEP (set by gnustep-config) for GNUstep (macOS' drawing, OPENSTEP's
+ * constant names and scroller calls; see AK_GNUSTEP in appkit_ui.h) and, with
  * -DOPENSTEP, for OPENSTEP 4.2, whose AppKit is older: text is drawn with the
  * PostScript operators and tiles with NSBitmapImageRep, as StepHack does.
  * Lines marked [V] are the ones not yet checked on a real OPENSTEP machine.
@@ -25,7 +27,7 @@
 #include "appkit_ui.h"
 
 /* ---- names that differ between OPENSTEP and current AppKit ---- */
-#ifdef OPENSTEP
+#if defined(OPENSTEP) || defined(AK_GNUSTEP)	/* GNUstep: the older names are the safe ones */
 #define AK_ANYEVENT      NSAnyEventMask
 #define AK_KEYDOWN       NSKeyDown
 #define AK_LEFTDOWN      NSLeftMouseDown
@@ -192,8 +194,9 @@ void panel_about(void)
 }
 
 /* ---- application and window delegate (menu actions) ---- */
-#ifdef OPENSTEP
-/* OPENSTEP's delegate protocols are informal: no protocol list */
+#if defined(OPENSTEP) || defined(AK_GNUSTEP)
+/* OPENSTEP's delegate protocols are informal: no protocol list (and older
+   GNUstep has no NSApplicationDelegate / NSWindowDelegate to adopt) */
 @interface AKDelegate : NSObject
 #else
 @interface AKDelegate : NSObject <NSApplicationDelegate, NSWindowDelegate>
@@ -319,7 +322,9 @@ int ui_init(int *argc, char **argv, int *w, int *h)
     akdel = [[AKDelegate alloc] init];
     [NSApp setDelegate:akdel];
 #ifndef OPENSTEP
+#ifndef AK_GNUSTEP
     [NSApp setActivationPolicy:NSApplicationActivationPolicyRegular];
+#endif
 #endif
     build_menus();
 
@@ -404,7 +409,7 @@ void ui_screen_size(int *w, int *h)
 {
     NSRect f;
     [NSApplication sharedApplication];
-#ifdef OPENSTEP
+#if defined(OPENSTEP) || defined(AK_GNUSTEP)
     f = [[NSScreen mainScreen] frame];
 #else
     f = [[NSScreen mainScreen] visibleFrame];
@@ -615,7 +620,7 @@ void ui_focus_game(void) { if (akwin) [akwin makeKeyWindow]; }
 
 int ui_scroller_width(void)
 {
-#ifdef OPENSTEP
+#if defined(OPENSTEP) || defined(AK_GNUSTEP)
     return (int)[NSScroller scrollerWidth];
 #else
     return (int)[NSScroller scrollerWidthForControlSize:NSControlSizeRegular
@@ -636,13 +641,13 @@ static NSScroller *make_scroller(int vertical)
     s = [[NSScroller alloc] initWithFrame:r];
     [s setTarget:akdel];
     [s setAction:@selector(scrollAction:)];
-#ifndef OPENSTEP
-    [s setScrollerStyle:NSScrollerStyleLegacy];
-#else
+#if defined(OPENSTEP) || defined(AK_GNUSTEP)
     /* NeXT puts both scrollers' arrows at the corner where they meet:
        the vertical one's at the bottom, the horizontal one's at the left
        (1 is NSScrollerArrowsMinEnd) */
     [s setArrowsPosition:(vertical ? 0 : 1)];
+#else
+    [s setScrollerStyle:NSScrollerStyleLegacy];
 #endif
     [s setEnabled:YES];
     return s;
@@ -766,7 +771,7 @@ void ui_text(int x, int y, const char *s, int n, unsigned rgb, int bold)
    size on screen changes.  AK_ATLAS builds the same path on current macOS
    so it can be tried there. */
 #define ATLAS_COLS 32
-#ifdef OPENSTEP
+#if defined(OPENSTEP) || defined(AK_GNUSTEP)
 #define AK_COPY NSCompositeCopy
 #else
 #define AK_COPY NSCompositingOperationCopy
@@ -879,8 +884,23 @@ const char *ui_bundle_playground(void)
     if (!exe || !strstr(exe, ".app")) return 0;
     pool = [[NSAutoreleasePool alloc] init];
     res = [[NSBundle mainBundle] resourcePath];
+#ifdef AK_GNUSTEP
+    {
+	/* GNUstep's user library (~/GNUstep/Library/ApplicationSupport) */
+	NSArray *dirs = NSSearchPathForDirectoriesInDomains(
+	    NSApplicationSupportDirectory, NSUserDomainMask, YES);
+
+	if ([dirs count] > 0)
+	    support = [[dirs objectAtIndex:0]
+			  stringByAppendingPathComponent:@"JadeHack"];
+	else
+	    support = [NSHomeDirectory() stringByAppendingPathComponent:
+			   @"GNUstep/Library/ApplicationSupport/JadeHack"];
+    }
+#else
     support = [NSHomeDirectory() stringByAppendingPathComponent:
 				     @"Library/Application Support/JadeHack"];
+#endif
     fm = [NSFileManager defaultManager];
     /* the game's umask is 0117: make the directories searchable anyway */
     {
@@ -896,7 +916,9 @@ const char *ui_bundle_playground(void)
 	NSString *f = [files objectAtIndex:i];
 	NSString *dst = [support stringByAppendingPathComponent:f];
 	NSString *src = [res stringByAppendingPathComponent:f];
-	if ([f hasSuffix:@".icns"] || [f isEqualToString:@"Info.plist"]) continue;
+	if ([f hasSuffix:@".icns"] || [f isEqualToString:@"Info.plist"]
+	    || [f isEqualToString:@"Info-gnustep.plist"]
+	    || [f hasSuffix:@".tiff"]) continue;
 	[fm removeItemAtPath:dst error:NULL];
 	[fm createSymbolicLinkAtPath:dst withDestinationPath:src error:NULL];
     }

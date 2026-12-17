@@ -1,0 +1,10 @@
+{
+    ApplicationName = "JadeHack";
+    ApplicationDescription = "JadeHack, a roguelike (the tiled AppKit interface)";
+    ApplicationRelease = "@VERSION@";
+    FullVersionID = "@VERSION@";
+    NSExecutable = "JadeHack";
+    NSIcon = "JadeHack.tiff";
+    NSPrincipalClass = "NSApplication";
+    NSRole = "Application";
+}
