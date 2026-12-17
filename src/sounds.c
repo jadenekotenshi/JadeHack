@@ -643,7 +643,13 @@ register struct monst *mtmp;
 	    pline_msg = mtmp->mpeaceful ? "clucks." : "glares menacingly at you.";
 	    break;
 	case MS_HISS:
-	    if (!mtmp->mpeaceful)
+	    /* Redwall: the snakes speak (as the serpents of Asmodeus and
+	     * Mephistopheles) */
+	    if (ptr == &mons[PM_PIT_VIPER])
+		verbl_msg = "Asmodeussss... Asmodeussss...";
+	    else if (ptr == &mons[PM_COBRA] && !rn2(10))
+		verbl_msg = "Mephisssstophelessss...";
+	    else if (!mtmp->mpeaceful)
 		pline_msg = "hisses!";
 	    else return 0;	/* no sound */
 	    break;
