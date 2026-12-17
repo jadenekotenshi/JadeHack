@@ -177,6 +177,32 @@ heal_dice()
 	}
 }
 
+/* the dice (of d6) that inflict wounds rolls: 5, 7, 9 and 12 as clerical
+   skill grows from restricted or unskilled to expert */
+static int
+wounds_dice()
+{
+	switch (P_SKILL(P_CLERIC_SPELL)) {
+	    case P_EXPERT:  return 12;
+	    case P_SKILLED: return 9;
+	    case P_BASIC:   return 7;
+	    default:	    return 5;
+	}
+}
+
+/* how many turns of regeneration regenerate wounds gives, by clerical skill:
+   2d6, 2d10, 3d10 and 4d10 */
+int
+regen_wounds_turns()
+{
+	switch (P_SKILL(P_CLERIC_SPELL)) {
+	    case P_EXPERT:  return d(4,10);
+	    case P_SKILLED: return d(3,10);
+	    case P_BASIC:   return d(2,10);
+	    default:	    return d(2,6);
+	}
+}
+
 /* how many turns each of bedevil's afflictions lasts */
 static int
 bedevil_sides()
@@ -605,6 +631,23 @@ struct obj *otmp;
 		    }
 		}
 		(void) spell_hurt_mon(mtmp, dmg);
+		break;
+	case SPE_INFLICT_WOUNDS:
+		/* a beam that rolls to hit as force bolt does (a practiced
+		   caster aims better; at expert it never misses what has armor
+		   class above -10) and opens wounds on what it strikes */
+		reveal_invis = TRUE;
+		if (u.uswallow ||
+		    (P_SKILL(P_CLERIC_SPELL) >= P_EXPERT && find_mac(mtmp) > -10) ||
+		    rnd(20) < 10 + find_mac(mtmp) +
+			      (P_SKILL(P_CLERIC_SPELL) >= P_SKILLED ? 4 : 0)) {
+		    dmg = book_boost(d(wounds_dice(), 6)) + spell_damage_bonus();
+		    if (dbldam) dmg *= 2;
+		    if (dmg < 1) dmg = 1;
+		    if (canseemon(mtmp))
+			pline("Wounds open across %s!", mon_nam(mtmp));
+		    (void) resist(mtmp, otmp->oclass, dmg, TELL);
+		} else miss("spell", mtmp);
 		break;
 	case SPE_SLEEP:
 		/* below skilled the spell of sleep is a beam like this one (see
@@ -2133,6 +2176,7 @@ struct obj *obj, *otmp;
 	case SPE_POWER_SURGE:
 	case SPE_BANISH_AGONY:
 	case SPE_BEDEVIL:
+	case SPE_INFLICT_WOUNDS:
 		res = 0;
 		break;
 	case SPE_STONE_TO_FLESH:
@@ -2759,6 +2803,10 @@ boolean ordinary;
 		    You("are smitten by holy fire!");
 		    damage = d(4,6);
 		    break;
+		case SPE_INFLICT_WOUNDS:
+		    You("open wounds across your own flesh!");
+		    damage = d(wounds_dice(), 6);
+		    break;
 		case SPE_VICIOUS_MOCKERY:
 		    You("are stricken by a sudden wave of self-doubt.");
 		    damage = d(2,6);
@@ -2868,6 +2916,7 @@ struct obj *obj;	/* wand or spell */
 	case SPE_SUPERIOR_HEALING:
 		case SPE_BANISH_AGONY:
 		case SPE_BEDEVIL:
+		case SPE_INFLICT_WOUNDS:
 		case SPE_DRAIN_LIFE:
 		case WAN_OPENING:
 		case SPE_KNOCK:

@@ -1159,6 +1159,22 @@ cure_poison()
 	flags.botl = 1;
 }
 
+/* one turn of regenerate wounds: an extra hit point, whatever else heals you */
+void
+regen_wounds_tick()
+{
+	if (u.uregenwounds <= 0) return;
+	u.uregenwounds--;
+	if (Upolyd) {
+	    if (u.mh >= 1 && u.mh < u.mhmax) { u.mh++; flags.botl = 1; }
+	} else if (u.uhp >= 1 && u.uhp < u.uhpmax) {
+	    u.uhp++;
+	    flags.botl = 1;
+	}
+	if (!u.uregenwounds)
+	    Your("wounds stop knitting closed.");
+}
+
 /* once a turn: the poison does its work */
 void
 poison_tick()

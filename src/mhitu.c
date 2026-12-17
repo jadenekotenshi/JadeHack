@@ -1109,6 +1109,9 @@ static const struct wither_attack {
 	{ PM_GHOUL, 1, 20 },
 	{ PM_REVENANT, 0, 25 },
 	{ PM_REVENANT, 1, 25 },
+	{ PM_WENDIGO, 0, 100 },
+	{ PM_WENDIGO, 1, 100 },
+	{ PM_WENDIGO, 2, 100 },
 	{ PM_SHADE, 0, 20 },
 	{ PM_LICH, 0, 15 },
 	{ PM_DEMILICH, 0, 20 },
@@ -1301,6 +1304,17 @@ hitmu(mtmp, mattk)
 		break;
 	    case AD_COLD:
 			hitmsg(mtmp, mattk);
+			if (mdat == &mons[PM_WENDIGO] && how_resistant(COLD_RES) > 0) {
+				/* what the cold cannot touch, the wendigo starves:
+				   the hunger of Famine, plus the normal damage */
+				if (uncancelled) {
+				    pline("%s hunger gnaws at you!",
+					  s_suffix(Monnam(mtmp)));
+				    exercise(A_CON, FALSE);
+				    if (!is_fainted()) morehungry(rn1(40,40));
+				} else dmg = 0;
+				break;
+			}
 			if (uncancelled) {
 				boolean hellfrost = (mtmp->data == &mons[PM_ICE_DEVIL]);
 

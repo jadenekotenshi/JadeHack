@@ -827,6 +827,11 @@ mdamagem(magr, mdef, mattk)
 		    tmp = 0;
 		    break;
 		}
+		/* a wendigo starves what the cold cannot touch: full damage */
+		if (magr->data == &mons[PM_WENDIGO] && resists_cold(mdef)) {
+		    if (vis) pline("%s is gnawed by hunger!", Monnam(mdef));
+		    break;
+		}
 		if (vis) pline("%s is covered in frost!", Monnam(mdef));
 		if (resists_cold(mdef)) {
 		    if (vis)

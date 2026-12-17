@@ -912,6 +912,13 @@ register int pm;
 	    (void) adjattrib(A_INT, 1, FALSE);
 	}
 
+	/* the cannibal's hunger may turn it into a wendigo */
+	if (your_race(&mons[pm]) && !CANNIBAL_ALLOWED() && !rn2(4) &&
+		!Unchanging && youmonst.data != &mons[PM_WENDIGO]) {
+	    You_feel("a terrible, unending hunger take hold of you!");
+	    polymon(PM_WENDIGO);
+	}
+
 	switch(pm) {
 	    case PM_NEWT:
 		/* MRKR: "eye of newt" may give small magical energy boost */

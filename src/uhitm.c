@@ -1948,6 +1948,11 @@ register struct attack *mattk;
 		    tmp = 0;
 		    break;
 		}
+		/* a wendigo starves what the cold cannot touch: full damage */
+		if (youmonst.data == &mons[PM_WENDIGO] && resists_cold(mdef)) {
+		    if (!Blind) pline("%s is gnawed by hunger!", Monnam(mdef));
+		    break;
+		}
 		if (!Blind) pline("%s is covered in frost!", Monnam(mdef));
 		if (resists_cold(mdef)) {
 		    shieldeff(mdef->mx, mdef->my);

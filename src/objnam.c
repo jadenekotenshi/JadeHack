@@ -1740,6 +1740,8 @@ const char *oldstr;
 
 	/* "cloak of thorns" is not a plural of "cloak of thorn" */
 	if (!BSTRCMPI(bp, eos(bp)-9, "of thorns")) return bp;
+	/* nor are "inflict wounds" and "regenerate wounds" plurals */
+	if (!BSTRCMPI(bp, eos(bp)-7, " wounds")) return bp;
 
 	/* remove -s or -es (boxes) or -ies (rubies) */
 	p = eos(bp);

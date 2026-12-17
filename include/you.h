@@ -368,6 +368,7 @@ struct you {
 	int	uacdebufftime;		/* #moves until the penalty ends */
 	int	uhp,uhpmax;
 	int	uen, uenmax;		/* magical energy - M. Stephenson */
+	int	uregenwounds;		/* turns of regenerate wounds left (1 HP a turn) */
 	int	upoison;		/* turns of poisoning left (damage over time) */
 	int	upoisonfmt;		/* killer_format for dying of it */
 	char	upoisoncause[64];	/* what poisoned you, for the death message */

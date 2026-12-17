@@ -1155,6 +1155,7 @@ moveloop()
 			EDisplaced &= ~W_ARTI;
 			Your("image steadies.");
 		    }
+		    if (u.uregenwounds > 0) regen_wounds_tick();
 		    if (u.upoison > 0) poison_tick();
 		    if (u.utorment > 0) torment_tick();
 		    wither_tick();

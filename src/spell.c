@@ -1176,6 +1176,7 @@ boolean atme;
 	case SPE_FORCE_BOLT:
 	case SPE_BANISH_AGONY:
 	case SPE_BEDEVIL:
+	case SPE_INFLICT_WOUNDS:
 	case SPE_MAGIC_MISSILE:
 	case SPE_KNOCK:
 	case SPE_SLOW_MONSTER:
@@ -1279,6 +1280,17 @@ boolean atme;
 		break;
 	case SPE_PROTECTION:
 		cast_protection();
+		break;
+	case SPE_REGENERATE_WOUNDS:
+		/* one more hit point a turn, on top of everything else that
+		   heals you, for a while; casting it again renews the time
+		   if the new casting runs longer */
+		{
+		    int turns = regen_wounds_turns();
+
+		    if (turns > u.uregenwounds) u.uregenwounds = turns;
+		    You_feel("your wounds begin to knit closed.");
+		}
 		break;
 	/* the targeted spells: pick a monster or a square in view and the
 	   spell takes effect on whatever is there */
@@ -1644,6 +1656,7 @@ int spell;
 	    spellid(spell) == SPE_EXTRA_HEALING ||
 	    spellid(spell) == SPE_SUPERIOR_HEALING ||
 	    spellid(spell) == SPE_BANISH_AGONY ||
+	    spellid(spell) == SPE_REGENERATE_WOUNDS ||
 	    spellid(spell) == SPE_CURE_BLINDNESS ||
 	    spellid(spell) == SPE_CURE_SICKNESS ||
 	    spellid(spell) == SPE_RESTORE_ABILITY ||

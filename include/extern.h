@@ -1731,6 +1731,8 @@ E boolean FDECL(mon_poison_tick, (struct monst *));
 E void FDECL(mon_potion_wither_cure, (struct monst *,struct obj *));
 E boolean FDECL(mon_wither_tick, (struct monst *));
 E void NDECL(poison_tick);
+E void NDECL(regen_wounds_tick);
+E int NDECL(regen_wounds_turns);
 E boolean FDECL(make_hallucinated, (long,BOOLEAN_P,long));
 E int NDECL(dodrink);
 E int FDECL(dopotion, (struct obj *));
