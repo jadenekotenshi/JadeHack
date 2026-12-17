@@ -4179,3 +4179,7 @@ Version marker raised to 1.18.0 (`VERSION_MINOR` 18, `PATCHLEVEL` 0). Since 1.17
 ## Batch 438
 
 **No toxic mimics in shops above DL10** (`src/shknam.c`, new `shop_mimic_kind()`): a shop square that rolls a mimic and gets a toxic mimic (level 11) on a level shallower than depth 10 is rerolled with `mkclass()` up to ten times, and falls back to a small mimic if it keeps coming up toxic. Mimics made elsewhere (`mklev.c` niches and the like) are untouched. Checked with a temporary build-only hook (removed; no hook strings in the binary) that drew 200000 mimics per depth at experience level 8: before the filter a toxic mimic came up 2.5% of the time at every depth tried, after it 0 at depths 5 and 9 and unchanged at 10 and 14. At experience level 1 the pick is skewed to weaker monsters and a toxic mimic never comes up, so the odds depend on how experienced you are.
+
+## Release 1.18.1
+
+Version marker raised to 1.18.1 (`VERSION_MINOR` 18, `PATCHLEVEL` 1). Since 1.18.0: toxic mimics are no longer generated in shops above DL10. Saves and bones from 1.18.0 do not load, because the version marker changed.
