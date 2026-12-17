@@ -389,3 +389,5 @@ Also: the tile files' comments were tidied (labels for the cmap tiles from 77 to
 **Dao look.** An unidentified dao is a "long saber".
 
 **Withering and torment on weapons.** Weapons can carry the withering and torment properties: a hit has a one in three chance to start the target withering (for as long as the damage dealt, up to fifteen turns) or in torment (three to five turns), and a monster wielding one does the same to you. Yeenoghu now carries a +5 flail of torment.
+
+**Lawful attendants.** Belial, Focalor, Agares, Abigor and Buer, the lords who attend the lawful princes in their lairs, are now lawful themselves, and call on lawful princes when they summon.
