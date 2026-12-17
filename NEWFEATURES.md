@@ -391,3 +391,5 @@ Also: the tile files' comments were tidied (labels for the cmap tiles from 77 to
 **Withering and torment on weapons.** Weapons can carry the withering and torment properties: a hit has a one in three chance to start the target withering (for as long as the damage dealt, up to fifteen turns) or in torment (three to five turns), and a monster wielding one does the same to you. Yeenoghu now carries a +5 flail of torment.
 
 **Lawful attendants.** Belial, Focalor, Agares, Abigor and Buer, the lords who attend the lawful princes in their lairs, are now lawful themselves, and call on lawful princes when they summon.
+
+**The way down is easy to find on the first four levels.** On levels 1 to 4 the up stairs always have a plain route to the down stairs (and to the Mines stairs): secret doors and corridors on that route are revealed, a tree across a narrow room is cut down, and if the stairs are cut off altogether a corridor is dug or the down stairs are moved. A missing branch staircase is no longer possible either.

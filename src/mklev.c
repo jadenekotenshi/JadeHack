@@ -40,6 +40,7 @@ STATIC_DCL void FDECL(mkgrave,(struct mkroom *));
 STATIC_DCL void NDECL(makevtele);
 STATIC_DCL void NDECL(clear_level_structures);
 STATIC_DCL void NDECL(makelevel);
+STATIC_DCL void NDECL(ensure_stair_routes);
 STATIC_DCL void NDECL(mineralize);
 STATIC_DCL struct mkroom *FDECL(find_branch_room, (coord *));
 STATIC_DCL struct mkroom *FDECL(pos_to_room, (XCHAR_P, XCHAR_P));
@@ -904,6 +905,136 @@ struct mkroom *croom;
 }
 
 
+/*
+ * On the first few levels the way to the stairs down must not hide behind a
+ * secret door or corridor (or be missing altogether, which the corridor
+ * code allows now and then): a new hero with no food should not starve
+ * while searching for it.  After the level is laid out, look for a route
+ * from the up stairs to each way down; if the plain squares do not make
+ * one, reveal the secret squares on the shortest route that uses them, and
+ * if even those do not, dig corridors until there is a route.
+ */
+#define EARLY_ROUTE_DEPTH 4
+
+STATIC_OVL boolean
+stair_route(sx, sy, tx, ty, mode, reveal)
+int sx, sy, tx, ty;
+int mode;	/* 0: plain squares; 1: and secret doors and corridors;
+		   2: and trees and hedges (which can be cut down) */
+boolean reveal;
+{
+	static char seen[COLNO][ROWNO];
+	static int qx[COLNO*ROWNO], qy[COLNO*ROWNO], par[COLNO*ROWNO];
+	int h = 0, t = 0, x, y, dx, dy, nx, ny, i, end = -1;
+
+	(void) memset((genericptr_t) seen, 0, sizeof seen);
+	seen[sx][sy] = 1;
+	qx[t] = sx; qy[t] = sy; par[t++] = -1;
+	while (h < t && end < 0) {
+	    i = h++;
+	    x = qx[i]; y = qy[i];
+	    if (x == tx && y == ty) { end = i; break; }
+	    for (dx = -1; dx <= 1; dx++) for (dy = -1; dy <= 1; dy++) {
+		if (!dx && !dy) continue;
+		nx = x + dx; ny = y + dy;
+		if (!isok(nx, ny) || seen[nx][ny]) continue;
+		if (!ACCESSIBLE(levl[nx][ny].typ) &&
+		    !(mode >= 1 && (levl[nx][ny].typ == SDOOR ||
+				    levl[nx][ny].typ == SCORR)) &&
+		    !(mode >= 2 && (levl[nx][ny].typ == TREE ||
+				    levl[nx][ny].typ == HEDGE)))
+		    continue;
+		/* no diagonal steps into or out of a real door */
+		if (dx && dy &&
+		    (levl[nx][ny].typ == SDOOR || levl[x][y].typ == SDOOR ||
+		     (IS_DOOR(levl[nx][ny].typ) &&
+		      (levl[nx][ny].doormask & ~(D_NODOOR|D_BROKEN))) ||
+		     (IS_DOOR(levl[x][y].typ) &&
+		      (levl[x][y].doormask & ~(D_NODOOR|D_BROKEN)))))
+		    continue;
+		seen[nx][ny] = 1;
+		qx[t] = nx; qy[t] = ny; par[t++] = i;
+	    }
+	}
+	if (end < 0) return FALSE;
+	if (reveal) {
+	    for (i = end; i >= 0; i = par[i]) {
+		x = qx[i]; y = qy[i];
+		if (levl[x][y].typ == TREE || levl[x][y].typ == HEDGE) {
+		    levl[x][y].typ = ROOM;
+		} else if (levl[x][y].typ == SCORR) {
+		    levl[x][y].typ = CORR;
+		} else if (levl[x][y].typ == SDOOR) {
+		    levl[x][y].typ = DOOR;
+		    if (!(levl[x][y].doormask & (D_CLOSED|D_LOCKED)))
+			levl[x][y].doormask = D_CLOSED;
+		}
+	    }
+	}
+	return TRUE;
+}
+
+STATIC_OVL void
+ensure_stair_route_to(tx, ty, troom)
+int tx, ty;
+struct mkroom *troom;
+{
+	int a, b, k, tries;
+
+	if (!tx || !xupstair || !upstairs_room || !troom) return;
+	if (stair_route(xupstair, yupstair, tx, ty, 0, FALSE)) return;
+	if (stair_route(xupstair, yupstair, tx, ty, 1, TRUE)) return;
+	/* a tree or hedge across a narrow room: cut it down */
+	if (stair_route(xupstair, yupstair, tx, ty, 2, TRUE)) return;
+
+	/* cut off: dig a corridor between the two rooms, or through another */
+	a = (int) (upstairs_room - rooms);
+	b = (int) (troom - rooms);
+	for (tries = 0; tries < 3; tries++) {
+	    join(a, b, FALSE);
+	    if (stair_route(xupstair, yupstair, tx, ty, 2, TRUE)) return;
+	    join(b, a, FALSE);
+	    if (stair_route(xupstair, yupstair, tx, ty, 2, TRUE)) return;
+	}
+	for (k = 0; k < nroom; k++) {
+	    if (k == a || k == b || rooms[k].rtype == VAULT) continue;
+	    join(a, k, FALSE);
+	    join(k, b, FALSE);
+	    if (stair_route(xupstair, yupstair, tx, ty, 2, TRUE)) return;
+	}
+
+	/* still cut off: put the stairs down where the up stairs can reach */
+	if (troom == dnstairs_room && tx == xdnstair && ty == ydnstair) {
+	    int start = rn2(nroom);
+	    coord pos;
+
+	    for (k = 0; k < nroom; k++) {
+		struct mkroom *croom = &rooms[(start + k) % nroom];
+
+		if (croom->rtype != OROOM || croom == troom) continue;
+		if (!somexy(croom, &pos) || levl[pos.x][pos.y].typ != ROOM ||
+		    (pos.x == xupstair && pos.y == yupstair))
+		    continue;
+		if (!stair_route(xupstair, yupstair, pos.x, pos.y,
+				 2, TRUE))
+		    continue;
+		levl[tx][ty].typ = ROOM;
+		levl[tx][ty].ladder = 0;
+		mkstairs(pos.x, pos.y, 0, croom);
+		return;
+	    }
+	}
+}
+
+STATIC_OVL void
+ensure_stair_routes()
+{
+	if (depth(&u.uz) > EARLY_ROUTE_DEPTH) return;
+	ensure_stair_route_to(xdnstair, ydnstair, dnstairs_room);
+	if (sstairs.sx && !sstairs.up)
+	    ensure_stair_route_to(sstairs.sx, sstairs.sy, sstairs_room);
+}
+
 STATIC_OVL void
 makelevel()
 {
@@ -1097,6 +1228,9 @@ skip0:
 #endif
 	/* Place multi-dungeon branch. */
 	place_branch(branchp, 0, 0);
+
+	/* the first levels never hide the way down */
+	ensure_stair_routes();
 
 	/* choose the one ordinary room that may receive a bonus item */
 	{
@@ -1580,8 +1714,22 @@ find_branch_room(mp)
 
 	if (!somexyspace(croom, mp, 2)) {
 	    if (!somexyspace(croom, mp, 0)) {
-		if (!somexy(croom, mp))
-		    impossible("can't place branch!");
+		if (!somexy(croom, mp)) {
+		    /* that room has no free square (or was a poor pick): try
+		       the others before giving up */
+		    int k, start = rn2(nroom);
+
+		    croom = (struct mkroom *) 0;
+		    for (k = 0; k < nroom; k++) {
+			struct mkroom *r = &rooms[(start + k) % nroom];
+
+			if (r->rtype == OROOM && somexy(r, mp)) {
+			    croom = r;
+			    break;
+			}
+		    }
+		    if (!croom) impossible("can't place branch!");
+		}
 	    }
 	}
     }
