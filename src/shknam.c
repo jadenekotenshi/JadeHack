@@ -12,6 +12,7 @@ extern const struct shclass shtypes[];
 
 #else
 
+STATIC_DCL struct permonst *FDECL(shop_mimic_kind, (struct permonst *));
 STATIC_DCL boolean FDECL(mkshobj_at, (const struct shclass *,int,int,BOOLEAN_P));
 STATIC_DCL void FDECL(nameshk, (struct monst *,const char * const *));
 STATIC_DCL int  FDECL(shkinit, (const struct shclass *,struct mkroom *,int));
@@ -248,6 +249,20 @@ init_shop_selection()
 }
 #endif /*0*/
 
+STATIC_OVL struct permonst *
+shop_mimic_kind(ptr)
+struct permonst *ptr;
+{
+	int tries = 0;
+
+	while (ptr == &mons[PM_TOXIC_MIMIC] && depth(&u.uz) < 10) {
+	    if (++tries > 10) return &mons[PM_SMALL_MIMIC];
+	    ptr = mkclass(S_MIMIC,0);
+	    if (!ptr) return (struct permonst *) 0;
+	}
+	return ptr;
+}
+
 STATIC_OVL boolean
 mkshobj_at(shp, sx, sy, forcemimic)
 /* make an object of the appropriate type for a shop square; returns TRUE
@@ -262,6 +277,9 @@ boolean forcemimic;	/* the mimic shop wants a mimic here */
 
 	if ((forcemimic || rn2(100) < depth(&u.uz)) &&
 		!MON_AT(sx, sy) && (ptr = mkclass(S_MIMIC,0)) &&
+		/* toxic mimics are too nasty for a shop above DL10: pick again,
+		   and settle for a small mimic if the dice keep saying toxic */
+		((ptr = shop_mimic_kind(ptr)) != 0) &&
 		(mtmp = makemon(ptr,sx,sy,NO_MM_FLAGS)) != 0) {
 	    /* note: makemon will set the mimic symbol to a shop item */
 	    if (!forcemimic && rn2(10) >= depth(&u.uz)) {

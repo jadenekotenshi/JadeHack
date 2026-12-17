@@ -383,3 +383,5 @@ Also: the tile files' comments were tidied (labels for the cmap tiles from 77 to
 
 **Torment from every demon lord and prince.** Juiblex, Yeenoghu, Orcus, Baalzebub, Demogorgon, Arioch and Focalor join the others in being able to leave you in torment on a hit. Geryon trades his second 4d6 claw for two lighter claws that can leave you withering.
 
+
+**Toxic mimics stay out of shops above DL10.** A shop mimic that comes up toxic on a shallower level is rerolled, so the level 11 mimic with the poisonous claws no longer shares a DL5 shop with the small ones.
