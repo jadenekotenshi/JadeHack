@@ -23,7 +23,8 @@ touch ../win/appkit/*.c ../win/appkit/*.m ../sys/unix/unixmain.c windows.c
 make APPKIT=1 CFLAGS="$cflags" LFLAGS="$archflags -mmacosx-version-min=$MINVER" \
      LINK="cc $archflags -mmacosx-version-min=$MINVER"
 cd "$tree/util" && make tile2x11
-cd "$tree/dat" && make x11tiles && make nhdat
+cd "$tree/dat" && make && make x11tiles
+cd "$tree" && make dlb
 
 app="$tree/JadeHack.app"
 version=$(sed -n 's/.*HACKDIR "\/jadehack-\([0-9.]*\)\/var".*/\1/p' "$tree/include/config.h" | head -1)

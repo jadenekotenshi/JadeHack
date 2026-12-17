@@ -292,6 +292,18 @@ static const unsigned colors[16] = {
 static void ak_repaint(void);
 static void ak_repaint_rect(int, int, int, int);
 static void ak_layout(void);
+
+/* the overlay kind changes: the character-selection grid and the title picture
+   cover the whole window, so the map's scroll bars are not wanted then */
+static void
+ak_set_overlay(int kind)
+{
+    int was = (ov_kind == OV_GRID || ov_kind == OV_SPLASH);
+    int now = (kind == OV_GRID || kind == OV_SPLASH);
+
+    ov_kind = kind;
+    if (was != now && ui_up) ak_layout();
+}
 static void ak_quit_now(void);
 static void ak_more(void);
 
@@ -493,6 +505,9 @@ ak_layout(void)
 	    sh_y = map_y0 + map_h - SBW;
 	    sh_len = Wl - sh_x;
 	}
+	if (!game_started || ov_kind == OV_GRID || ov_kind == OV_SPLASH)
+	    sv_len = sh_len = 0;	/* no map showing: no bars (the character
+					   selection screen, the title picture) */
 	spare = need_v ? SBW : 0;	/* the map starts right of the vertical bar */
 	map_x0 = spare + (Wl - spare - cols * cell_w) / 2;
 	if (map_x0 < spare + MARGIN) map_x0 = spare + MARGIN;
@@ -1671,10 +1686,10 @@ ak_splash()
     int key, mx, my, button, shift, r;
 
     if (!iflags.wc_splash_screen || keyq_n > 0 || getenv("JADEHACK_NOSPLASH")) return;
-    ov_kind = OV_SPLASH;
+    ak_set_overlay(OV_SPLASH);
     ak_repaint();
     r = ak_wait(&key, &mx, &my, &button, &shift, 6000);
-    ov_kind = OV_NONE;
+    ak_set_overlay(OV_NONE);
     ak_repaint();
     ak_flush();
 }
@@ -1722,11 +1737,13 @@ ak_player_selection()
     int r;
 
     ak_grid_clear();
-    ov_kind = OV_GRID;
+    ak_set_overlay(OV_GRID);
     r = player_selection_menu(AK_GRID, ak_toggle_color);
-    ov_kind = OV_NONE;
+    ak_set_overlay(OV_NONE);
     ak_repaint();
     if (r < 0) {
+	clearlocks();	/* as tty does: the lock file would otherwise stay and
+			   the next start would claim a game is in progress */
 	ak_exit_nhwindows((char *) 0);
 	terminate(EXIT_SUCCESS);
     }
@@ -1817,7 +1834,7 @@ const char *str;
 	ak_mark_seen();
 	ak_grid_puts("", 0);
 	ak_grid_puts("Press any key to close the window.", 0);
-	ov_kind = OV_GRID;
+	ak_set_overlay(OV_GRID);
 	ak_repaint();
 	(void) ak_wait(&key, &mx, &my, &button, &shift, -1);
     } else if (game_started) {
@@ -1857,6 +1874,7 @@ int type;
     if (type == NHW_MAP) {
 	int x, y;
 	game_started = 1;
+	ak_layout();		/* the map's scroll bars may now be shown */
 	for (y = 0; y < ROWNO; y++)
 	    for (x = 0; x < COLNO; x++) mapg[y][x] = cmap_to_glyph(S_stone);
     }
@@ -2124,7 +2142,7 @@ ak_menu_run(winid win, int how)
 	count = 0;
 	ov_count = 0;
     }
-    ov_kind = OV_NONE;
+    ak_set_overlay(OV_NONE);
     ov_win = WIN_ERR;
     ak_repaint();
     if (cancelled) return -1;
@@ -2436,7 +2454,7 @@ const char *str;
     if (nraw == 0) ak_grid_clear();
     if (nraw < RAWMAX) rawlines[nraw++] = ak_dup(str);
     ak_grid_puts(str, 0);
-    ov_kind = OV_GRID;
+    ak_set_overlay(OV_GRID);
     ak_repaint();
     ak_flush();
 }

@@ -123,32 +123,40 @@ there.  It selects the appkit interface whatever `~/.jadehackrc` says.
 To use the interface from a terminal-built game, build with
 `make APPKIT=1` in `src/` and set `OPTIONS=windowtype:appkit`.
 
-## GNUstep (first version, never built)
+## GNUstep
 
 `-DGNUSTEP` (gnustep-config sets it) turns on `AK_GNUSTEP`: the constant names
 and scroller calls that OPENSTEP has (GNUstep follows them in every version),
 with macOS' drawing (text by `NSString`, tiles by `NSBitmapImageRep`), no
-delegate protocols and no activation policy.  In a configured build tree:
+delegate protocols and no activation policy.  The window's size is learned
+from `-windowDidResize:` as well as `-setFrameSize:` (GNUstep may not call the
+second).  In a configured build tree (`sh sys/unix/setup.sh`; bison, flex and
+the ncurses development files are needed, as for any build of the game):
 
-    make -C win/appkit/gnustep [TREE=/path/to/tree] [CC=clang]
+    make -C win/appkit/gnustep [TREE=/path/to/tree] [CC=gcc]
 
 builds the game with `make APPKIT=1 GNUSTEP=1` (the Objective-C flags and the
 libraries come from `gnustep-config`; see `Makefile.src`) and wraps it in
 `TREE/JadeHack.app`; `make -C win/appkit/gnustep install` copies that to
 `~/GNUstep/Applications` (`APPS=` changes it) and you start it with
-`openapp JadeHack`.  Started that way the app plays in
+`openapp JadeHack` (or run `JadeHack.app/JadeHack` after sourcing
+`GNUstep.sh`).  Started that way the app plays in
 `~/GNUstep/Library/ApplicationSupport/JadeHack` (filled from the bundle's
 Resources the first time) with the appkit interface; started from a terminal
-it is the ordinary game (`OPTIONS=windowtype:appkit` for the window).  The
-GNUmakefile is in its own directory because GNU make would read a `GNUmakefile`
-in the source tree's top before the game's `Makefile`.
+the program is the ordinary game (`OPTIONS=windowtype:appkit` for the window).
+The GNUmakefile is in its own directory because GNU make would read a
+`GNUmakefile` in the source tree's top before the game's `Makefile`.
 
-This has only been compiled with macOS' AppKit with `-DAK_GNUSTEP`, to check
-the branches.  What may need work on a real GNUstep: the constants and calls
-above on an old GNUstep, `NSKernAttributeName` (the text is spaced to the cell
-grid by it) if the backend ignores it, the scroller look, tile drawing
-speed (OPENSTEP's atlas path is there as `-DAK_ATLAS`), and the RTF of the
-help window.
+Tried on Debian 13 (arm64) with gnustep-gui 0.32, gnustep-back (Cairo) and
+gcc/gobjc 14, no clang: it compiles without errors, and in the X11 session
+the character selection, a new game with tiles, the inventory pane, the three
+status lines, menus clear of the scroll bars, the options window (Alt-O),
+saving and restoring, quitting from the selection screen and resizing the
+window by the window manager all work.  Not yet looked at on GNUstep: the
+help, controls and scores windows, the View menu's tile sizes, mouse clicks on
+the map, the arrow keys and the Alt key as meta, `make install` and `openapp`,
+and anything on a GNUstep older than 0.32.  The main menu is its own small
+window there, as on any GNUstep application.
 
 ## OPENSTEP 4.2
 

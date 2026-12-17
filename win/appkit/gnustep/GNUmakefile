@@ -47,7 +47,9 @@ game: check
 	$(MAKE) -C $(TREE)/src APPKIT=1 GNUSTEP=1 CC="$(CC)"
 	@touch $(STAMP)
 	$(MAKE) -C $(TREE)/util tile2x11
-	$(MAKE) -C $(TREE)/dat x11tiles nhdat
+	$(MAKE) -C $(TREE)/dat
+	$(MAKE) -C $(TREE)/dat x11tiles
+	$(MAKE) -C $(TREE) dlb
 
 app: game
 	rm -rf $(APP)

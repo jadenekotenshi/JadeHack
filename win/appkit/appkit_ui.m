@@ -117,6 +117,21 @@ static NSColor *rgbcolor(unsigned rgb)
 				     alpha:1.0];
 }
 
+/* The game learns of a new size here.  AppKit calls -setFrameSize: on the
+   view for a resize, GNUstep's window sends -windowDidResize: to its delegate
+   and may not call -setFrameSize:, so both come here; a size already known is
+   not told again. */
+static int last_vw = -1, last_vh = -1;
+
+static void ak_view_resized(int w, int h)
+{
+    if (w == last_vw && h == last_vh) return;
+    last_vw = w;
+    last_vh = h;
+    core_resized(w, h);
+    post_event(UIEV_REDRAW, 0, 0, 0, 0);
+}
+
 /* ---- the view ---- */
 @interface AKView : NSView
 @end
@@ -145,8 +160,7 @@ static NSColor *rgbcolor(unsigned rgb)
 - (void)setFrameSize:(NSSize)s
 {
     [super setFrameSize:s];
-    core_resized((int)s.width, (int)s.height);
-    post_event(UIEV_REDRAW, 0, 0, 0, 0);
+    ak_view_resized((int)s.width, (int)s.height);
 }
 @end
 
@@ -202,6 +216,7 @@ void panel_about(void)
 @interface AKDelegate : NSObject <NSApplicationDelegate, NSWindowDelegate>
 #endif
 - (BOOL)windowShouldClose:(id)sender;
+- (void)windowDidResize:(NSNotification *)note;
 - (void)quitAction:(id)sender;
 - (void)scaleAction:(id)sender;
 - (void)optionsAction:(id)sender;
@@ -215,6 +230,14 @@ void panel_about(void)
 
 @implementation AKDelegate
 - (BOOL)windowShouldClose:(id)sender { post_event(UIEV_QUIT, 0, 0, 0, 0); return NO; }
+- (void)windowDidResize:(NSNotification *)note
+{
+    NSRect b;
+
+    if ([note object] != akwin || !akview) return;
+    b = [akview bounds];
+    ak_view_resized((int)b.size.width, (int)b.size.height);
+}
 - (BOOL)applicationShouldTerminate:(id)sender { post_event(UIEV_QUIT, 0, 0, 0, 0); return NO; }
 - (void)quitAction:(id)sender { post_event(UIEV_QUIT, 0, 0, 0, 0); }
 - (void)scaleAction:(id)sender { post_event(UIEV_SCALE, (int)[sender tag], 0, 0, 0); }
@@ -880,9 +903,11 @@ const char *ui_bundle_playground(void)
     NSUInteger i;
     const char *exe;
 
-    exe = [[[NSBundle mainBundle] bundlePath] fileSystemRepresentation];
-    if (!exe || !strstr(exe, ".app")) return 0;
+    /* the pool first: this runs before the program has opened any, and the
+       strings made here are autoreleased (GNUstep says so for each one) */
     pool = [[NSAutoreleasePool alloc] init];
+    exe = [[[NSBundle mainBundle] bundlePath] fileSystemRepresentation];
+    if (!exe || !strstr(exe, ".app")) { [pool release]; return 0; }
     res = [[NSBundle mainBundle] resourcePath];
 #ifdef AK_GNUSTEP
     {
