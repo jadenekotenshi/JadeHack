@@ -2629,6 +2629,7 @@ register int n;
 		u.mh -= n;
 		if (u.mh < 1) rehumanize();
 	} else {
+		if (massive_damage_spared(n)) return;
 		u.uhp -= n;
 		if(u.uhp < 1) done_in_by(mtmp);
 	}

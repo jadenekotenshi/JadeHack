@@ -2429,8 +2429,16 @@ candles_dropped:
 		 * different from whether or not the corpse is "special";
 		 * if we want both, we have to specify it explicitly.
 		 */
-		if (corpse_chance(mtmp, (struct monst *)0, FALSE))
-			(void) make_corpse(mtmp);
+		if (corpse_chance(mtmp, (struct monst *)0, FALSE)) {
+			if (brand_nocorpse) {
+			    /* the blade leaves nothing to eat */
+			    if (cansee(x, y))
+				pline("%s %s!", Monnam(mtmp),
+				      brand_nocorpse == 1 ? "burns to ash" :
+						"freezes solid and shatters");
+			} else
+			    (void) make_corpse(mtmp);
+		}
 	}
 	if(redisp) newsym(x,y);
 cleanup:

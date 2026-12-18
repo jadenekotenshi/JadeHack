@@ -620,6 +620,12 @@ hurtle_step(arg, x, y)
 	}
     }
 
+    if (bolt_jump && (mon = m_at(x, y)) != 0 && *range > 1) {
+	/* the Bolt Boots carry you through, striking as a wand of lightning */
+	bolt_strike_mon(mon);
+	if (--*range < 0) *range = 0;
+	return TRUE;
+    }
     if ((mon = m_at(x, y)) != 0) {
 	You("bump into %s.", a_monnam(mon));
 	wakeup(mon);
@@ -1695,6 +1701,8 @@ register struct obj   *obj;
 		mon->msleeping = 0;
 		end_wait(mon);
 	    }
+	} else if (pacify_with_food(mon, obj)) {
+	    return 1;			/* eaten */
 	} else if ((otyp == ORANGE || otyp == GRAPEFRUIT) &&
 		   !guaranteed_hit && tmp >= dieroll) {
 	    /* a thrown citrus fruit that hits goes "Splork!" (hmon()) */

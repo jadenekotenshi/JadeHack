@@ -134,11 +134,11 @@ A("The Boline of Cerridwen",	SICKLE,
 
 A("Frost Brand",		BROADSWORD,
 	(SPFX_RESTR|SPFX_ATTK|SPFX_DEFN), 0, 0,
-	COLD(5,0),	SPDF_COLD,	NO_CARY,	0, A_NONE, NON_PM, NON_PM, 3000L ),
+	COLD(5,0),	SPDF_COLD,	NO_CARY,	ICE_BLAST, A_NONE, NON_PM, NON_PM, 3000L ),
 
 A("Fire Brand",			BROADSWORD,
 	(SPFX_RESTR|SPFX_ATTK|SPFX_DEFN), 0, 0,
-	FIRE(5,0),	SPDF_FIRE,	NO_CARY,	0, A_NONE, NON_PM, NON_PM, 3000L ),
+	FIRE(5,0),	SPDF_FIRE,	NO_CARY,	FIRE_BLAST, A_NONE, NON_PM, NON_PM, 3000L ),
 
 A("Dragonbane",			DWARVISH_SPEAR,
 	(SPFX_WARN|SPFX_RESTR|SPFX_DCLAS), 0, S_DRAGON,
@@ -637,6 +637,18 @@ A("Staff of the Archmagi",	WIZARD_STAFF,
 A("The Eye of Vigor",		AMULET_VERSUS_POISON,
 	(SPFX_HPHDAM), 0, 0,
 	NO_ATTK,	SPDF_NONE,	NO_CARY,	VIGOR_CURE, A_NONE, NON_PM, NON_PM, 4000L ),
+
+/*
+ *	The Bolt Boots: jumping boots of copper.  Worn they give shock
+ *	resistance (SPDF_ELEC) and double the damage of a kick, which then
+ *	counts as a shock and can destroy the rings and wands a creature
+ *	carries (dokick.c).  Their jump passes through other creatures, each
+ *	struck as by a wand of lightning (apply.c, dothrow.c).  The copper is
+ *	in obj_mat() of objclass.h.
+ */
+A("Bolt Boots",			JUMPING_BOOTS,
+	(SPFX_DEFN), 0, 0,
+	NO_ATTK,	SPDF_ELEC,	NO_CARY,	0, A_NONE, NON_PM, NON_PM, 3000L ),
 
 /*
  *  terminator; otyp must be zero

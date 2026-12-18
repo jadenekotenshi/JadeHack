@@ -643,6 +643,8 @@ char *prefix;
 		Strcat(prefix, !is_damageable(obj) ? "deteriorated " : 
 				is_corrodeable(obj) ? "corroded " : "rotted ");
 	}
+	if (obj->otyp == LANCE && obj->ocracked)
+		Strcat(prefix, obj->ocracked > 1 ? "badly cracked " : "cracked ");
 	if (obj->rknown && obj->oerodeproof)
 		Strcat(prefix,
 		       iscrys ? "fixed " :
@@ -1798,7 +1800,7 @@ const char *oldstr;
 			    !BSTRCMP(bp, p-6, "scales"))
 				return bp;
 
-		} else if (!BSTRCMP(bp, p-5, "boots") ||
+		} else if (!BSTRCMPI(bp, p-5, "boots") ||
 			   !BSTRCMP(bp, p-7, "bracers") ||
 			   !BSTRCMP(bp, p-9, "gauntlets") ||
 			   !BSTRCMP(bp, p-6, "tricks") ||

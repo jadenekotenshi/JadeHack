@@ -2438,6 +2438,11 @@ boolean k_format;
 		return;
 	}
 
+	if (n > 0 && massive_damage_spared(n)) {
+		flags.botl = 1;
+		maybe_wail();
+		return;
+	}
 	u.uhp -= n;
 	if(u.uhp > u.uhpmax)
 		u.uhpmax = u.uhp;	/* perhaps n was negative */
@@ -2450,6 +2455,43 @@ boolean k_format;
 	} else if (n > 0 && u.uhp*10 < u.uhpmax) {
 		maybe_wail();
 	}
+}
+
+/* A hero at full hit points is not killed by any one blow of damage (a
+   maximum under 10 is too small for this to be fair): it leaves 1 hit
+   point.  Instadeaths do not come through here, and an amulet of life
+   saving is used up instead.  Returns TRUE when it saved the hero, with
+   the hit points already set. */
+boolean
+massive_damage_spared(n)
+int n;
+{
+	if (Upolyd || u.uhp < u.uhpmax || u.uhpmax < 10 || n < u.uhp)
+	    return FALSE;
+	if (uamul && uamul->otyp == AMULET_OF_LIFE_SAVING)
+	    return FALSE;
+	u.uhp = 1;
+	flags.botl = 1;
+	pline("That should have been the end of you, but you cling to life!");
+	return TRUE;
+}
+
+/* the most hit points this role and race can reach: half as much again as
+   a hero of this kind would have after growing to level 30 */
+int
+maxhp_ceiling()
+{
+	int i, natural, con = con_hpbonus();
+
+	natural = urole.hpadv.infix + urole.hpadv.inrnd +
+		  urace.hpadv.infix + urace.hpadv.inrnd + con;
+	for (i = 1; i <= 30; i++)
+	    natural += ((i < urole.xlev) ?
+		(urole.hpadv.lofix + urole.hpadv.lornd +
+		 urace.hpadv.lofix + urace.hpadv.lornd) :
+		(urole.hpadv.hifix + urole.hpadv.hirnd +
+		 urace.hpadv.hifix + urace.hpadv.hirnd)) + con;
+	return natural + natural / 2;
 }
 
 int
@@ -2488,11 +2530,9 @@ int desired;
 	 * an effective hard cap at 150% of possible natural maxHP at L30.  */
 	
 	/* first determine the maximum natural amounts this character could have */
-	conbonus = ACURR(A_CON) - 15;
-	if (conbonus < 0) conbonus = 0; 
-	if (conbonus > 4) conbonus = 4;
+	conbonus = con_hpbonus();
 	hardcap = softcap = urole.hpadv.infix + urole.hpadv.inrnd + 
-								urace.hpadv.infix + urace.hpadv.inrnd;
+				urace.hpadv.infix + urace.hpadv.inrnd + conbonus;
 
 	for (i=1;i<=30;i++) {
 		if (i <= u.ulevel) {
@@ -2525,6 +2565,7 @@ int desired;
 		u.uhpmax += desired; 
 	} 
 
+	if (u.uhpmax > maxhp_ceiling()) u.uhpmax = maxhp_ceiling();
 	if (u.uhp > u.uhpmax) { u.uhp = u.uhpmax; }
 	return u.uhpmax;
 

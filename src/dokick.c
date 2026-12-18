@@ -88,6 +88,26 @@ register boolean clumsy;
 	if (blessed_foot_damage) dmg += rnd(4);
 	if (uarmf) dmg += uarmf->spe;
 	dmg += u.udaminc;	/* add ring(s) of increase damage */
+	if (uarmf && uarmf->oartifact == ART_BOLT_BOOTS) {
+	    /* the kick counts as a shock, and hits twice as hard */
+	    dmg *= 2;
+	    if (resists_elec(mon)) {
+		shieldeff(mon->mx, mon->my);
+		if (canseemon(mon))
+		    pline("%s is unharmed by the shock.", Monnam(mon));
+		dmg = 0;
+	    } else {
+		if (canseemon(mon))
+		    pline("Lightning arcs from your %s into %s!",
+			  xname(uarmf), mon_nam(mon));
+		if (dmg > 0) damage_mon(mon, dmg, AD_ELEC);
+		dmg = 0;
+		if (mon->mhp > 0) {
+		    (void) destroy_mitem(mon, RING_CLASS, AD_ELEC);
+		    (void) destroy_mitem(mon, WAND_CLASS, AD_ELEC);
+		}
+	    }
+	}
 	if (dmg > 0) {
 		damage_mon(mon,dmg,AD_PHYS);
 	}

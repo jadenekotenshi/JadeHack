@@ -1015,8 +1015,18 @@ register int amount;
 	    return(1);
 	}
 	/* there is a (soft) upper and lower limit to uwep->spe */
-	if(((uwep->spe > 5 && amount >= 0) || (uwep->spe < -5 && amount < 0))
-								&& rn2(3)) {
+	if(((uwep->spe > (bimanual(uwep) ? 8 : 5) && amount >= 0) ||
+	    (uwep->spe < -5 && amount < 0)) && rn2(3)) {
+	    /* artifacts now and then hold together, but get nothing for it */
+	    if (uwep->oartifact && obj_resists(uwep, 0, 25)) {
+		if (!Blind)
+		    Your("%s %s for a while, but holds together.",
+			 aobjnam(uwep, "violently glow"), color);
+		else
+		    Your("%s for a while, but holds together.",
+			 aobjnam(uwep, "violently vibrate"));
+		return(1);
+	    }
 	    if (!Blind)
 	    Your("%s %s for a while and then %s.",
 		 aobjnam(uwep, "violently glow"), color,
@@ -1024,6 +1034,7 @@ register int amount;
 	    else
 		Your("%s.", aobjnam(uwep, "evaporate"));
 
+	    exercise(A_WIS, FALSE);	/* destroying good gear is foolish */
 	    useupall(uwep);	/* let all of them disappear */
 	    return(1);
 	}
@@ -1053,7 +1064,7 @@ register int amount;
 
 	/* an elven magic clue, cookie@keebler */
 	/* elven weapons vibrate warningly when enchanted beyond a limit */
-	if ((uwep->spe > 5)
+	if ((uwep->spe > (bimanual(uwep) ? 8 : 5))
 		&& (is_elven_weapon(uwep) || uwep->oartifact || !rn2(7)))
 	    Your("%s unexpectedly.",
 		aobjnam(uwep, "suddenly vibrate"));

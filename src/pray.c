@@ -151,6 +151,12 @@ in_trouble()
 	if(u.uhs >= WEAK) return(TROUBLE_STARVING);
 	/* a god would sooner stop the rot than top up the hit points */
 	if (wither_stacks()) return TROUBLE_WITHERING;
+	/* hit points of a werecreature's beast form hardly matter: curing the
+	   lycanthropy comes first, and the regular form's hit points are looked
+	   at again once it is back */
+	if (Upolyd && u.ulycn >= LOW_PM && is_were(youmonst.data) &&
+		!Unchanging)
+	    return TROUBLE_LYCANTHROPE;
 	if (Upolyd ? (u.mh <= 5 || u.mh*7 <= u.mhmax) :
 		(u.uhp <= 5 || u.uhp*7 <= u.uhpmax)) return TROUBLE_HIT;
 	if(u.ulycn >= LOW_PM) return(TROUBLE_LYCANTHROPE);
@@ -1116,8 +1122,8 @@ aligntyp g_align;
 
 		/* fix any rust/burn/rot damage, but don't protect
 		   against future damage */
-		if (uwep->oeroded || uwep->oeroded2) {
-		    uwep->oeroded = uwep->oeroded2 = 0;
+		if (uwep->oeroded || uwep->oeroded2 || uwep->ocracked) {
+		    uwep->oeroded = uwep->oeroded2 = uwep->ocracked = 0;
 		    /* only give this message if we didn't just bless
 		       or uncurse (which has already given a message) */
 		    if (*repair_buf)

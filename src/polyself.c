@@ -169,6 +169,7 @@ newman()
 	u.uhpmax = ((u.uhpmax - 10) * (long)u.ulevel / oldlvl + 10) + (9 - rn2(19));
 #endif
 
+	if (u.uhpmax > maxhp_ceiling()) u.uhpmax = maxhp_ceiling();
 #ifdef LINT
 	u.uhp = u.uhp + tmp;
 #else

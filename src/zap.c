@@ -3446,6 +3446,27 @@ chain_lightning()
 	}
 }
 
+/* a creature the hero jumps through in the Bolt Boots is struck as by a
+   wand of lightning */
+void
+bolt_strike_mon(mon)
+struct monst *mon;
+{
+	struct obj *otmp = (struct obj *)0;
+	boolean seen = canspotmon(mon);
+	int tmp;
+
+	wakeup(mon);
+	tmp = zhitm(mon, ZT_WAND(ZT_LIGHTNING), 6, &otmp);
+	if (mon->mhp < 1) {
+	    roast_kill = TRUE;
+	    killed(mon);
+	    roast_kill = FALSE;
+	} else if (seen) {
+	    hit("lightning bolt", mon, exclam(tmp));
+	}
+}
+
 /*
  * Generate the to hit bonus for a spell.  Based on the hero's skill in
  * spell class and dexterity.

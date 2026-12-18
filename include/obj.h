@@ -66,13 +66,14 @@ struct obj {
 	Bitfield(oeroded,2);	/* rusted/burnt weapon/armor */
 	Bitfield(oeroded2,2);	/* corroded/rotted weapon/armor */
 #define greatest_erosion(otmp) (int)((otmp)->oeroded > (otmp)->oeroded2 ? (otmp)->oeroded : (otmp)->oeroded2)
-#define set_erodeproof(otmp) { (otmp)->oeroded = (otmp)->oeroded2 = 0; (otmp)->oerodeproof = TRUE; }
+#define set_erodeproof(otmp) { (otmp)->oeroded = (otmp)->oeroded2 = (otmp)->ocracked = 0; (otmp)->oerodeproof = TRUE; }
 
 #define MAX_ERODE 3
 #define orotten oeroded		/* rotten food */
 #define odiluted oeroded	/* diluted potions */
 #define norevive oeroded2
 	Bitfield(oerodeproof,1); /* erodeproof weapon/armor */
+	Bitfield(ocracked,2);	/* a lance: 1 cracked, 2 badly cracked (another crack breaks it) */
 	Bitfield(olocked,1);	/* object is locked */
 	Bitfield(obroken,1);	/* lock has been broken */
 	Bitfield(lknown,1);	/* locked or unlocked state is known */
@@ -372,10 +373,10 @@ struct obj {
 
 /* misc */
 #ifdef KOPS
-#define is_flimsy(otmp)		(objects[(otmp)->otyp].oc_material <= LEATHER || \
+#define is_flimsy(otmp)		(obj_mat(otmp) <= LEATHER || \
 				 (otmp)->otyp == RUBBER_HOSE)
 #else
-#define is_flimsy(otmp)		(objects[(otmp)->otyp].oc_material <= LEATHER)
+#define is_flimsy(otmp)		(obj_mat(otmp) <= LEATHER)
 #endif
 
 /* helpers, simple enough to be macros */

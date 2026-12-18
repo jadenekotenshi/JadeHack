@@ -654,6 +654,20 @@ int oldlevel, newlevel;
 }
 
 
+/* hit point bonus (or penalty) from constitution, for each level and now
+   for the starting hit points too */
+int
+con_hpbonus()
+{
+	if (ACURR(A_CON) <= 3) return -2;
+	else if (ACURR(A_CON) <= 6) return -1;
+	else if (ACURR(A_CON) <= 14) return 0;
+	else if (ACURR(A_CON) <= 16) return 1;
+	else if (ACURR(A_CON) == 17) return 2;
+	else if (ACURR(A_CON) == 18) return 3;
+	return 4;
+}
+
 int
 newhp()
 {
@@ -669,7 +683,9 @@ newhp()
 	    u.ualign.type = aligns[flags.initalign].value;
 	    u.ualign.record = urole.initrecord;
 
-		return hp;
+	    /* constitution counts from the start */
+	    hp += con_hpbonus();
+	    return((hp <= 0) ? 1 : hp);
 	} else {
 		if (u.ulevel < urole.xlev) {
 	    	hp = urole.hpadv.lofix + urace.hpadv.lofix;
@@ -701,14 +717,7 @@ newhp()
 		}
 	}
 
-	if (ACURR(A_CON) <= 3) conplus = -2;
-	else if (ACURR(A_CON) <= 6) conplus = -1;
-	else if (ACURR(A_CON) <= 14) conplus = 0;
-	else if (ACURR(A_CON) <= 16) conplus = 1;
-	else if (ACURR(A_CON) == 17) conplus = 2;
-	else if (ACURR(A_CON) == 18) conplus = 3;
-	else conplus = 4;
-	
+	conplus = con_hpbonus();
 	hp += conplus;
 	return((hp <= 0) ? 1 : hp);
 }

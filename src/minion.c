@@ -37,8 +37,12 @@ struct monst *mon;
 	    /* the Lord of the Flies calls up his swarm */
 	    int swarm = rn1(4, 3);
 
-	    if (canseemon(mon))
-		pline("%s calls, and a droning swarm answers!", Monnam(mon));
+	    if (canseemon(mon)) {
+		if (Hallucination)
+		    pline("Baalzebub has a devil put aside for you!");
+		else
+		    pline("%s calls, and a droning swarm answers!", Monnam(mon));
+	    }
 	    while (swarm-- > 0) {
 		struct permonst *ip = mkclass(S_ANT, 0);
 
@@ -103,6 +107,9 @@ struct monst *mon;
 	}
 
 	if (dtype == NON_PM) return;
+
+	if (ptr == &mons[PM_BAALZEBUB] && Hallucination && canseemon(mon))
+	    pline("Baalzebub has a devil put aside for you!");
 
 	/* sanity checks */
 	if (cnt > 1 && (mons[dtype].geno & G_UNIQ)) cnt = 1;

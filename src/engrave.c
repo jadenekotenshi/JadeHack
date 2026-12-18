@@ -901,7 +901,11 @@ doengrave()
 		break;
 
 	    case WEAPON_CLASS:
-		if (is_blade(otmp)) {
+		if (otmp->oartifact == ART_FIRE_BRAND ||
+		    otmp->oartifact == ART_MJOLLNIR) {
+		    /* they burn their message into the floor */
+		    type = BURN;
+		} else if (is_blade(otmp)) {
 		    if ((int)otmp->spe > -3)
 			type = ENGRAVE;
 		    else
@@ -1172,7 +1176,8 @@ doengrave()
 	    case ENGRAVE:
 		multi = -(len/10);
 		if ((otmp->oclass == WEAPON_CLASS) &&
-		    (!is_athame(otmp) || otmp->cursed)) {
+		    ((!is_athame(otmp) && otmp->oartifact != ART_VORPAL_BLADE) ||
+		     otmp->cursed)) {
 		    multi = -len;
 		    maxelen = ((otmp->spe + 3) * 2) + 1;
 			/* -2 = 3, -1 = 5, 0 = 7, +1 = 9, +2 = 11
@@ -1203,6 +1208,8 @@ doengrave()
 		break;
 	    case BURN:
 		multi = -(len/10);
+		/* a burning weapon works slowly, but it takes no damage */
+		if (otmp->oclass == WEAPON_CLASS) multi = -len;
 		if (multi)
 		    nomovemsg = is_ice(u.ux,u.uy) ?
 			"You finish melting your message into the ice.":

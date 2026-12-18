@@ -1430,6 +1430,15 @@ int dieroll;
 	    tmp += d(2, (obj == uwep) ? joustdmg : 2);	/* [was in dmgval()] */
 	    You("joust %s%s",
 			 mon_nam(mon), canseemon(mon) ? exclam(tmp) : ".");
+	    if (jousting < 0 && obj->oerodeproof) {
+		/* an erodeproof lance does not crack, let alone break */
+		jousting = 1;
+	    } else if (jousting < 0 && obj->ocracked < 2) {
+		obj->ocracked++;
+		Your("%s %s!", xname(obj),
+		     obj->ocracked > 1 ? "is badly cracked now" : "cracks under the impact");
+		jousting = 1;
+	    }
 	    if (jousting < 0) {
 		Your("%s shatters on impact!", xname(obj));
 		/* (must be either primary or secondary weapon to get here) */
@@ -1583,7 +1592,11 @@ int dieroll;
 		    roast_kill = (obj && (obj->oartifact == ART_FIRE_BRAND ||
 				obj->oartifact == ART_SUNSWORD ||
 				obj->oartifact == ART_MJOLLNIR));
+		    brand_nocorpse = (!thrown && obj && !rn2(20)) ?
+			(obj->oartifact == ART_FIRE_BRAND ? 1 :
+			 obj->oartifact == ART_FROST_BRAND ? 2 : 0) : 0;
 		    killed(mon);	/* takes care of most messages */
+		    brand_nocorpse = 0;
 		    roast_kill = FALSE;
 		}
 	} else if(u.umconf && !thrown) {

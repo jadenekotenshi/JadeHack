@@ -51,6 +51,36 @@ static NEARDATA const char nofetch[] = { BALL_CLASS, CHAIN_CLASS, ROCK_CLASS, 0 
 
 #endif /* OVL0 */
 
+/* thrown food can make a wild dog or cat peaceful, though never tame; it
+   eats the food, so a morsel works only once.  Returns TRUE if it did. */
+boolean
+pacify_with_food(mtmp, obj)
+struct monst *mtmp;
+struct obj *obj;
+{
+	if (obj->oclass != FOOD_CLASS) return FALSE;
+	if (mtmp->mtame || mtmp->mpeaceful || !mtmp->mcanmove || mtmp->msleeping)
+	    return FALSE;
+	if (mtmp->data->mlet != S_DOG && mtmp->data->mlet != S_FELINE)
+	    return FALSE;
+	if ((mtmp->data->geno & G_UNIQ) || is_were(mtmp->data) ||
+	    is_demon(mtmp->data) || is_covetous(mtmp->data) ||
+	    mtmp->isminion || mtmp->iswiz)
+	    return FALSE;
+	/* only what it would eat: dog food, a corpse, or acceptable fare */
+	if (dogfood(mtmp, obj) >= MANFOOD) return FALSE;
+	if (canseemon(mtmp))
+	    pline("%s %s %s, and seems to lose interest in fighting.",
+		  Monnam(mtmp), is_animal(mtmp->data) ? "devours" : "eats",
+		  the(xname(obj)));
+	mtmp->mpeaceful = 1;
+	set_malign(mtmp);
+	mtmp->mflee = 0;
+	mtmp->mfleetim = 0;
+	obfree(obj, (struct obj *)0);
+	return TRUE;
+}
+
 STATIC_OVL boolean FDECL(cursed_object_at, (struct monst *, int, int));
 
 STATIC_VAR xchar gtyp, gx, gy;	/* type and position of dog's current goal */

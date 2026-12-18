@@ -348,7 +348,7 @@ int expltype;
 		if (uhurt == 2) {
 		    if (Upolyd)
 		    	u.mh  -= damu;
-		    else
+		    else if (!massive_damage_spared(damu))
 			u.uhp -= damu;
 		    flags.botl = 1;
 		}

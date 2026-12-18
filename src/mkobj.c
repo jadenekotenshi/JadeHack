@@ -493,6 +493,7 @@ boolean artif;
 		if (is_poisonable(otmp) && !rn2(100))
 			otmp->opoisoned = 1;
 		if (!artif && is_damageable(otmp) && !rn2(10)) otmp->oeroded = rn2(2)+1;
+		else if (is_damageable(otmp) && !rn2(50)) otmp->oerodeproof = 1;
 
 		if (artif && !rn2(artifact_chance(20)))
 		    otmp = mk_artifact(otmp, (aligntyp)A_NONE);
@@ -1338,7 +1339,7 @@ is_flammable(otmp)
 register struct obj *otmp;
 {
 	int otyp = otmp->otyp;
-	int omat = objects[otyp].oc_material;
+	int omat = obj_mat(otmp);
 
 	if (objects[otyp].oc_oprop == FIRE_RES || otyp == WAN_FIRE)
 		return FALSE;
@@ -1354,8 +1355,8 @@ register struct obj *otmp;
 	int otyp = otmp->otyp;
 
 	if (glove_look(otmp, "old gloves")) return FALSE;
-	return((boolean)(objects[otyp].oc_material <= WOOD &&
-			objects[otyp].oc_material != LIQUID));
+	return((boolean)(obj_mat(otmp) <= WOOD &&
+			obj_mat(otmp) != LIQUID));
 }
 
 #endif /* OVLB */

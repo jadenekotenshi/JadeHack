@@ -1336,7 +1336,9 @@ int magic; /* 0=Physical, otherwise skill level */
 		 */
 		pline("Illegal move!");
 		return 0;
-	} else if (distu(cc.x, cc.y) > (magic ? 6+magic*3 : 9)) {
+	} else if (distu(cc.x, cc.y) > (magic ? 6+magic*3 :
+		   (uarmf && uarmf->otyp == JUMPING_BOOTS && uarmf->blessed) ?
+			12 : 9)) {
 		pline("Too far!");
 		return 0;
 	} else if (!cansee(cc.x, cc.y)) {
@@ -1344,6 +1346,11 @@ int magic; /* 0=Physical, otherwise skill level */
 		return 0;
 	} else if (!isok(cc.x, cc.y)) {
 		You("cannot jump there!");
+		return 0;
+	} else if (!magic && uarmf && uarmf->oartifact == ART_BOLT_BOOTS &&
+		   m_at(cc.x, cc.y) && canspotmon(m_at(cc.x, cc.y))) {
+		/* it passes through creatures, but must land on open ground */
+		You("cannot land on %s!", a_monnam(m_at(cc.x, cc.y)));
 		return 0;
 	} else {
 	    coord uc;
@@ -1391,7 +1398,9 @@ int magic; /* 0=Physical, otherwise skill level */
 	    if (temp < 0) temp = -temp;
 	    if (range < temp)
 		range = temp;
+	    bolt_jump = (!magic && uarmf && uarmf->oartifact == ART_BOLT_BOOTS);
 	    (void) walk_path(&uc, &cc, hurtle_step, (genericptr_t)&range);
+	    bolt_jump = FALSE;
 
 	    /* A little Sokoban guilt... */
 	    if (In_sokoban(&u.uz))

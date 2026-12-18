@@ -1210,7 +1210,20 @@ glovecheck:		(void) rust_dmg(uarmg, "gauntlets", 1, TRUE, &youmonst);
 
 	    case ANTI_MAGIC:
 		seetrap(trap);
-		if (u.uen > 1) {
+		if (Antimagic) {
+		    /* magic resistance keeps the field from draining your
+		       power, but it lashes back: the bigger your reserve of
+		       power, the harder (never more than half your hit
+		       points, and one trap alone cannot kill a hero at full
+		       health) */
+		    int dmgval2 = rnd(4) + rnd(4) + rnd(1 + u.uenmax / 2);
+
+		    shieldeff(u.ux, u.uy);
+		    if (Half_spell_damage) dmgval2 = (dmgval2 + 1) / 2;
+		    if (dmgval2 > u.uhpmax / 2) dmgval2 = max(1, u.uhpmax / 2);
+		    You_feel("your magic resistance fight the field!");
+		    losehp(dmgval2, "an anti-magic field", KILLED_BY_AN);
+		} else if (u.uen > 1) {
 			drain_en(rnd(u.uen / 2) + 2);
 		} else {
 			You_feel("momentarily lethargic.");
@@ -3429,6 +3442,22 @@ register int n;
 		u.uen = 0;
 	}
 	flags.botl = 1;
+}
+
+/* what a hallucinating hero may call a trap that is looked at: about half
+   the time a made up one, else the real name of the (possibly random) type */
+const char *
+trap_look_name(tt)
+int tt;
+{
+	static const char *const nonesuch[] = {
+	    "slime pit", "jack-in-a-box", "buzzsaw trap", "spiked floor",
+	    "axeblade trap", "queasy board", "revolving wall", "uneven floor",
+	    "anti-anti-magic field", "lightning trap", "finger trap"
+	};
+
+	if (Hallucination && !rn2(2)) return nonesuch[rn2(SIZE(nonesuch))];
+	return defsyms[trap_to_defsym(tt)].explanation;
 }
 
 int

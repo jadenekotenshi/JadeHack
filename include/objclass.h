@@ -64,25 +64,29 @@ struct objclass {
 #define MINERAL		21
 #define CRYSTAL		22
 
-#define is_organic(otmp)	(objects[otmp->otyp].oc_material <= WOOD)
-#define is_metallic(otmp)	(objects[otmp->otyp].oc_material >= IRON && \
-				 objects[otmp->otyp].oc_material <= MITHRIL)
+/* what an object is made of: the Bolt Boots are copper, whatever jumping
+   boots are made of otherwise */
+#define obj_mat(otmp)		((otmp)->oartifact == ART_BOLT_BOOTS ? COPPER : \
+				 objects[(otmp)->otyp].oc_material)
+#define is_organic(otmp)	(obj_mat(otmp) <= WOOD)
+#define is_metallic(otmp)	(obj_mat(otmp) >= IRON && \
+				 obj_mat(otmp) <= MITHRIL)
 /* helmets hard enough to protect against falling rocks and piercers:
    metal, and also glass, crystal, gemstone and mineral (helm of brilliance) */
 #define is_hard_helmet(otmp)	(is_metallic(otmp) || \
-				 objects[otmp->otyp].oc_material == GLASS || \
-				 objects[otmp->otyp].oc_material == CRYSTAL || \
-				 objects[otmp->otyp].oc_material == GEMSTONE || \
-				 objects[otmp->otyp].oc_material == MINERAL)
+				 obj_mat(otmp) == GLASS || \
+				 obj_mat(otmp) == CRYSTAL || \
+				 obj_mat(otmp) == GEMSTONE || \
+				 obj_mat(otmp) == MINERAL)
 
 /* primary damage: fire/rust/--- */
 /* is_flammable(otmp), is_rottable(otmp) in mkobj.c */
-#define is_rustprone(otmp)	(objects[otmp->otyp].oc_material == IRON && \
+#define is_rustprone(otmp)	(obj_mat(otmp) == IRON && \
 				 !glove_look(otmp, "old gloves"))
-#define is_meltable(otmp)	(objects[otmp->otyp].oc_material == COPPER || objects[otmp->otyp].oc_material == GOLD)
+#define is_meltable(otmp)	(obj_mat(otmp) == COPPER || obj_mat(otmp) == GOLD)
 
 /* secondary damage: rot/acid/acid */
-#define is_corrodeable(otmp)	((objects[otmp->otyp].oc_material == COPPER || objects[otmp->otyp].oc_material == IRON) && \
+#define is_corrodeable(otmp)	((obj_mat(otmp) == COPPER || obj_mat(otmp) == IRON) && \
 				 !glove_look(otmp, "old gloves"))
 
 #define is_damageable(otmp) (is_rustprone(otmp) || is_flammable(otmp) || \

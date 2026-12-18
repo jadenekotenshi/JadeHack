@@ -401,6 +401,34 @@ register struct obj *obj;
 	    return;
 	}
 
+	/* a magic fountain now and then blesses what is dipped, or protects
+	   a weapon or armor from rust and the like */
+	if (levl[u.ux][u.uy].blessedftn == 1 && !rn2(12)) {
+	    if ((obj->oclass == WEAPON_CLASS || obj->oclass == ARMOR_CLASS ||
+		 is_weptool(obj)) && is_damageable(obj) &&
+		(!obj->oerodeproof || obj->oeroded || obj->oeroded2 || obj->ocracked)) {
+		if (!Blind)
+		    pline_The("water shimmers %s as it runs over %s.",
+			      hcolor(NH_GOLDEN), yname(obj));
+		set_erodeproof(obj);
+		obj->rknown = TRUE;
+		Your("%s %s.", cxname(obj),
+		     otense(obj, "now look protected"));
+		update_inventory();
+		dryup(u.ux, u.uy, TRUE);
+		return;
+	    } else if (!obj->blessed) {
+		if (!Blind)
+		    pline_The("water glows %s as it runs over %s.",
+			      hcolor(NH_LIGHT_BLUE), yname(obj));
+		bless(obj);
+		obj->bknown = TRUE;
+		update_inventory();
+		dryup(u.ux, u.uy, TRUE);
+		return;
+	    }
+	}
+
 	switch (rnd(30)) {
 		case 16: /* Curse the item */
 			curse(obj);

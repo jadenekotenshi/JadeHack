@@ -4230,3 +4230,30 @@ Version marker raised to 1.19.0 (`VERSION_MINOR` 19, `PATCHLEVEL` 0). Since 1.18
 - **No silver for demons.** Demons and imps (`&` and `i`) have any silver removed from their starting inventory (3420 made, none carried silver). Random objects made in Gehennom that come out silver are rolled once more within their class and kept if silver again (6.9% of random weapons silver in the Dungeons, 0.5% in Gehennom).
 - **Demonbane warns of `&` and `i`.** It used to warn of major demons only. New warning type `S_IMPDEMON`; it covers demons and imps (manes and tengu are imps) and shows up as "aware of the presence of demons and imps" in enlightenment.
 - **Pets shun blessed items.** A demon, imp or undead pet treats a square with a blessed object the way any pet treats a cursed one: it moves "only reluctantly" and takes other squares when it can (a kitten stepped on blessed squares 600 of 600 times, an imp or zombie 3% of the time). New macro `is_unholy()` in `include/mondata.h`.
+
+## Batch 445
+
+- **Overenchanting.** A weapon or armor destroyed by an over-enchant scroll abuses Wisdom. An artifact now and then (1 in 4) holds together instead, and gets no extra enchantment for it. Two-handed weapons are safe up to +9 (the soft limit is above +8 instead of above +5); one-handed weapons are unchanged and can still be pushed to +7 by a blessed scroll. The "vibrates unexpectedly" warning follows the same limit. Measured: a +6 long sword vaporized 65% of the time, a +6 two-handed sword and a +8 one never, a +9 two-handed sword 68%.
+- **Lances crack.** When a joust would break a lance it first gets "cracked", then "badly cracked" (shown in its name), and only the third time shatters. An erodeproof lance is immune to cracking and breaking. New object field `ocracked`; mending (scroll of repair, the confused scroll of enchant weapon, a god's fix) clears it, and `set_erodeproof()` does too.
+- **Weapons erodeproof.** 1 weapon in 50 that can erode is generated erodeproof (armor never is).
+- **Magic fountains** now and then (1 dip in 12) either make a dipped weapon or armor that can erode erodeproof (and mend it), or bless whatever else is dipped. Measured on a magic fountain: 7% of long sword dips erodeproofed, 8% of mithril coat and scroll dips blessed, none on ordinary fountains.
+- **Fire Brand and Frost Brand** can be #invoked: with worn red (white) dragon scale mail (or scales) it casts a ray as the spell of flame (ice strike) at Basic skill. Without it, "stirs, but nothing in your armor answers it". The usual invoke cool-down applies (`FIRE_BLAST`, `ICE_BLAST` in artifact.h).
+- **Brands leave no corpse.** 5% of killing blows with Fire Brand ("burns to ash") or Frost Brand ("freezes solid and shatters") on a monster that would leave a corpse leave none; the kill is not otherwise changed. (1500 ogres: 5.1% each, 0.1% for a plain broadsword.)
+- **Engraving.** Fire Brand and Mjollnir burn text into the floor, slowly (one turn per letter) and without damage; the Vorpal Blade engraves like an athame, fast and without dulling.
+- **Baalzebub.** Hallucinating, when he gates something in: "Baalzebub has a devil put aside for you!".
+- **Pacifying d and f.** Thrown food that a dog or cat would eat makes a wild one (jackal, wolf, tiger, hell hound and so on, not were-creatures, demons or uniques) peaceful but never tame, and it eats the food (`pacify_with_food()` in dogmove.c).
+
+## Batch 446
+
+- **No death from full health.** A hero at full hit points (maximum 10 or more) who takes a single blow that would kill is left at 1 hit point ("That should have been the end of you, but you cling to life!"); `massive_damage_spared()` in hack.c, used by `losehp()`, `mdamageu()` and explosions. Instadeaths, stoning, and all ticking damage (poison, withering, torment) are untouched, and an amulet of life saving is used up instead as before.
+- **Starting hit points** now include the Constitution bonus, like every level after (`con_hpbonus()` in attrib.c, which also feeds the caps below).
+- **Maximum hit points ceiling.** Raising maximum HP by magic was already slowed and stopped at one and a half times what a hero of the same role and race has at level 30 (`gainmaxhp()`). That ceiling is now `maxhp_ceiling()` (Valkyrie 280 at Con 14 or less, 420 at Con 18), also applied when you polymorph into a new man.
+- **Praying in beast form.** A werecreature in animal form, with lycanthropy, has that as the trouble to fix rather than the beast form's low hit points; once cured and back to human, low hit points count again as the next trouble.
+
+## Batch 447
+
+- **Anti-magic fields.** With magic resistance the field no longer does nothing: it lashes back for 2d4 plus a random amount up to half your maximum Pw (at most half your maximum HP), halved with half spell damage. Without resistance it drains Pw as before. (Pw 60: mean 22, up to 36; Pw 600: mean 136.)
+- **Digging out of an engulfer** costs it half its hit points (a quarter if it is amorphous or unsolid like Juiblex) instead of leaving it at 1; you are expelled as before. Whirly engulfers still cannot be dug out of.
+- **Hallucinatory trap names**: about half the looks at a trap while hallucinating give slime pit, jack-in-a-box, buzzsaw trap, spiked floor, axeblade trap, queasy board, revolving wall, uneven floor, anti-anti-magic field, lightning trap or finger trap; the rest give a random real name as before.
+- **Bolt Boots** (artifact jumping boots, made of copper): shock resistance when worn; kicks do double damage as shock (shock resistant monsters take none) and can destroy rings and wands in the monster's inventory; a jump passes through creatures, striking each as a wand of lightning (6d6) but must land on open ground. `obj_mat()` in objclass.h gives the copper.
+- **Blessed jumping boots** (any) jump as far as the Basic skill spell (radius 12) instead of 9.

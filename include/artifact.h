@@ -97,5 +97,7 @@ struct artifact {
 #define ELDER_WARD	(LAST_PROP+21)
 #define ENERGY_SURGE	(LAST_PROP+22)
 #define VIGOR_CURE	(LAST_PROP+23)
+#define FIRE_BLAST	(LAST_PROP+24)	/* Fire Brand with red dragon scale mail */
+#define ICE_BLAST	(LAST_PROP+25)	/* Frost Brand with white dragon scale mail */
 
 #endif /* ARTIFACT_H */

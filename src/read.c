@@ -1032,7 +1032,7 @@ struct obj *obj;
 	return (boolean)((obj->oclass == WEAPON_CLASS ||
 			  obj->oclass == ARMOR_CLASS || is_weptool(obj)) &&
 			 obj->otyp != CRYSKNIFE &&
-			 (obj->oeroded || obj->oeroded2));
+			 (obj->oeroded || obj->oeroded2 || obj->ocracked));
 }
 
 /* worn armor an enchant armor scroll may be used on (the kidney belt is the
@@ -1155,6 +1155,13 @@ register struct obj	*sobj;
 		s = sobj->cursed ? -otmp->spe : otmp->spe;
 		if (s > (otmp->otyp == DWARVISH_BRACERS ? 7 :
 			 special_armor ? 5 : 3) && rn2(s)) {
+		if (otmp->oartifact && obj_resists(otmp, 0, 25)) {
+		    /* it holds together, and gets nothing for the trouble */
+		    Your("%s violently %s for a while, but holds together.",
+			 xname(otmp), otense(otmp, Blind ? "vibrate" : "glow"));
+		    break;
+		}
+		exercise(A_WIS, FALSE);	/* destroying good gear is foolish */
 		Your("%s violently %s%s%s for a while, then %s.",
 		     xname(otmp),
 		     otense(otmp, Blind ? "vibrate" : "glow"),
@@ -1537,8 +1544,8 @@ register struct obj	*sobj;
 				hcolor(sobj->cursed ? NH_PURPLE : NH_GOLDEN),
 				sobj->cursed ? "glow" : "shield");
 			}
-			if (uwep->oerodeproof && (uwep->oeroded || uwep->oeroded2)) {
-			    uwep->oeroded = uwep->oeroded2 = 0;
+			if (uwep->oerodeproof && (uwep->oeroded || uwep->oeroded2 || uwep->ocracked)) {
+			    uwep->oeroded = uwep->oeroded2 = uwep->ocracked = 0;
 			    Your("%s as good as new!",
 				 aobjnam(uwep, Blind ? "feel" : "look"));
 			}
@@ -1913,7 +1920,7 @@ register struct obj	*sobj;
 		    for (otmp = invent; otmp; otmp = otmp->nobj)
 			if (repairable(otmp) && !rn2(++n)) cand = otmp;
 		    if (!cand) break;
-		    cand->oeroded = cand->oeroded2 = 0;
+		    cand->oeroded = cand->oeroded2 = cand->ocracked = 0;
 		    if (cand->owornmask) {
 			find_ac();
 			flags.botl = 1;

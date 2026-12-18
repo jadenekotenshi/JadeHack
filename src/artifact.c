@@ -2455,6 +2455,17 @@ arti_invoke(obj)
     }
 
     if(oart->inv_prop > LAST_PROP) {
+	/* the Brands answer only to dragon scale mail of their own element */
+	if ((oart->inv_prop == FIRE_BLAST &&
+	     !(uarm && (uarm->otyp == RED_DRAGON_SCALE_MAIL ||
+			uarm->otyp == RED_DRAGON_SCALES))) ||
+	    (oart->inv_prop == ICE_BLAST &&
+	     !(uarm && (uarm->otyp == WHITE_DRAGON_SCALE_MAIL ||
+			uarm->otyp == WHITE_DRAGON_SCALES)))) {
+	    pline("%s stirs, but nothing in your armor answers it.",
+		  The(xname(obj)));
+	    return 1;
+	}
 	/* It's a special power, not "just" a property */
 	if(obj->age > monstermoves) {
 	    /* the artifact is tired :-) */
@@ -2606,6 +2617,32 @@ arti_invoke(obj)
 		else You_feel("weightless for a moment.");
 		goto_level(&newlev, FALSE, FALSE, FALSE);
 	    }
+	    break;
+	  }
+	case FIRE_BLAST:
+	case ICE_BLAST: {
+	    /* a ray as the spell of flame or ice strike, cast at Basic skill */
+	    int sp = (oart->inv_prop == FIRE_BLAST) ? SPE_FLAME : SPE_ICE_STRIKE;
+	    boolean wasknown = objects[sp].oc_name_known;
+	    struct obj *pseudo;
+	    int damage;
+
+	    if (!getdir((char *)0)) {
+		pline("%s", Never_mind);
+		obj->age = monstermoves;
+		return 0;
+	    }
+	    pseudo = mksobj(sp, FALSE, FALSE);
+	    if (!u.dx && !u.dy && !u.dz) {
+		if ((damage = zapyourself(pseudo, TRUE)) != 0) {
+		    char buf[BUFSZ];
+		    Sprintf(buf, "zapped %sself with %s", uhim(), the(xname(obj)));
+		    losehp(damage, buf, NO_KILLER_PREFIX);
+		}
+	    } else
+		weffects(pseudo);
+	    obfree(pseudo, (struct obj *)0);
+	    objects[sp].oc_name_known = wasknown;
 	    break;
 	  }
 	case ENLIGHTENING:

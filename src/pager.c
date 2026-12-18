@@ -273,7 +273,9 @@ lookat(x, y, buf, monbuf)
 	    Strcat(buf, " in molten lava");	/* [can this ever happen?] */
     } else if (glyph_is_trap(glyph)) {
 	int tnum = what_trap(glyph_to_trap(glyph));
-	Strcpy(buf, defsyms[trap_to_defsym(tnum)].explanation);
+
+	/* hallucinating, it may be a trap that never was */
+	Strcpy(buf, trap_look_name(tnum));
     } else if(!glyph_is_cmap(glyph)) {
 	Strcpy(buf,"unexplored area");
     } else switch(glyph_to_cmap(glyph)) {
@@ -799,7 +801,7 @@ doidtrap()
 		}
 		tt = what_trap(tt);
 		pline("That is %s%s%s.",
-		      an(defsyms[trap_to_defsym(tt)].explanation),
+		      an(trap_look_name(tt)),
 		      !trap->madeby_u ? "" : (tt == WEB) ? " woven" :
 			  /* trap doors & spiked pits can't be made by
 			     player, and should be considered at least

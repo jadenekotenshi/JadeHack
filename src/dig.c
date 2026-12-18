@@ -1182,7 +1182,13 @@ zap_dig()
 		if (is_animal(mtmp->data))
 		    You("pierce %s %s wall!",
 			s_suffix(mon_nam(mtmp)), mbodypart(mtmp, STOMACH));
-		mtmp->mhp = 1;		/* almost dead */
+		/* digging out costs it half its hit points, a good deal less if
+		   it is formless; either way you are out */
+		if (unsolid(mtmp->data) || amorphous(mtmp->data))
+		    mtmp->mhp -= mtmp->mhp / 4;
+		else
+		    mtmp->mhp -= (mtmp->mhp + 1) / 2;
+		if (mtmp->mhp < 1) mtmp->mhp = 1;
 		expels(mtmp, mtmp->data, !is_animal(mtmp->data));
 	    }
 	    return;
