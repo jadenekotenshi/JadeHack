@@ -4281,3 +4281,7 @@ Batches 445 to 448: overenchanting and lance tuning, fountain and Brand effects,
 ## Batch 450
 
 - **OPENSTEP icon link.** The `__ICON` segment (what gives JadeHack.app its icon and lets the Workspace Manager start it) was only linked where `/NextLibrary` exists, and a build on an OPENSTEP system without that directory linked without it, silently. `src/Makefile` now also turns it on for `/NextApps`, for a compiler that defines `__NeXT__`, and for `OPENSTEP=1` given to make; `build-app.sh` warns, using `otool -l`, when the program it wraps has no `__ICON` segment; the top Makefile's wrapper test also accepts `/NextApps`. Copy `sys/unix/Makefile.src` over `src/Makefile` (or pass `OPENSTEP=1`) and relink: `rm src/jadehack src/Sysunix` first, since a change on the make command line does not make the program out of date.
+
+## Release 1.20.1
+
+Batches 449 and 450: the -w window type option, and the OPENSTEP `__ICON` link now detected on more systems, with a warning from build-app.sh when it is missing.
