@@ -403,3 +403,7 @@ Overenchanting gear now abuses Wisdom, artifacts sometimes hold together, and tw
 Monsters that would become hallucinated are stunned instead, and stunned monsters stumble and lose turns. #attributes shows the time of day, the moon, how long the game has run and how long this session has. Mjollnir gives shock resistance and, with blue dragon scale mail, can be invoked for a lightning bolt. Poison and withering abuse Constitution, torment abuses Dexterity and Strength. Fighting roles on the brink of death get a surge of adrenaline and pay for it in exhaustion. The Aegis ward (the Aegis's invocation, or the new aegis spell) nullifies the next physical blow, vampiric grasp steals life with melee strikes, and the insight spell gives enlightenment.
 
 The -w command line option (-w tty, -w curses, -w appkit) chooses the window system when the game is started, over the default and over the options file.
+
+The adrenaline buff and the exhaustion after it now appear on the status line
+as `Adren` and `Exhaust`.  In the AppKit window, a prompt scrolls the message
+window up one line instead of covering the last message.

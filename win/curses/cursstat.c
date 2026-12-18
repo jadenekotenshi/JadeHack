@@ -94,6 +94,8 @@ static const struct statcolor default_colors[] = {
     {"Pois", CLR_BRIGHT_MAGENTA},
     {"Torm", CLR_RED},
     {"Wither", CLR_RED},
+    {"Adren", CLR_BRIGHT_GREEN},
+    {"Exhaust", CLR_ORANGE},
     {"Slime", CLR_BRIGHT_MAGENTA},
     {"Lev", CLR_BRIGHT_BLUE},
     {"Fly", CLR_BRIGHT_BLUE},
@@ -931,6 +933,8 @@ curses_add_statuses(WINDOW *win, boolean align_right,
     statprob("Pois",     u.upoison);
     statprob("Torm",     u.utorment);
     statprob("Wither",   wither_stacks());
+    statprob("Adren",    u.uadrenaline > 0);
+    statprob("Exhaust",  u.uadrenaline <= 0 && u.uexhaust > 0);
     statprob("Slime",    Slimed);
     statprob("Lev",      Levitation);
     statprob("Fly",      Flying);

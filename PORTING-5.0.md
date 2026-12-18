@@ -4285,3 +4285,17 @@ Batches 445 to 448: overenchanting and lance tuning, fountain and Brand effects,
 ## Release 1.20.1
 
 Batches 449 and 450: the -w window type option, and the OPENSTEP `__ICON` link now detected on more systems, with a warning from build-app.sh when it is missing.
+
+## Batch 451
+
+- The status line shows the adrenaline buff as `Adren` while it lasts and
+  `Exhaust` during the exhaustion that follows (`src/botl.c`, and the curses
+  status window in `win/curses/cursstat.c`, which colours them bright green and
+  orange).  The AppKit port draws the same text botl.c builds, so it gets them
+  too.
+- AppKit: a prompt (a yes/no question, "Call it:", "Really eat it?") no longer
+  paints over the last message line.  While a prompt is up the message lines
+  scroll up by one and the prompt takes the bottom line, as in the curses port,
+  so what the potion just did or what the tin smelled of stays readable
+  (`ak_paint_messages()` in `win/appkit/winappkit.c`).  Compile-checked only;
+  not run in an AppKit window.

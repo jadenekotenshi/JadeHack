@@ -573,6 +573,19 @@ bot2()
 	    Strcat(nb = eos(nb), u.utormentnumb ? " Numb" : " Torm");
 	    x += strlen(nb);
 	}
+	if(u.uadrenaline > 0) {
+#if defined(STATUS_COLORS) && defined(TEXTCOLOR)
+	    add_colored_text("Adren", x);
+#endif
+	    Strcat(nb = eos(nb), " Adren");
+	    x += strlen(nb);
+	} else if(u.uexhaust > 0) {
+#if defined(STATUS_COLORS) && defined(TEXTCOLOR)
+	    add_colored_text("Exhaust", x);
+#endif
+	    Strcat(nb = eos(nb), " Exhaust");
+	    x += strlen(nb);
+	}
 	if(Sick) {
 	    if (u.usick_type & SICK_VOMITABLE) {
 #if defined(STATUS_COLORS) && defined(TEXTCOLOR)

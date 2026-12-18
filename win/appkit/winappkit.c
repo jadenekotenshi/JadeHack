@@ -601,15 +601,18 @@ static void
 ak_paint_messages(void)
 {
     int i, first, line, y;
-    int nshow;
+    int nshow, avail;
 
     ui_fill_rect(0, msg_y0 - 2, Wl, msg_h + 4, 0x181820u);
-    nshow = nmsgs < msglines ? nmsgs : msglines;
+    /* a prompt takes the last line and scrolls the messages up one, as
+       the curses port does, so the line before it stays readable */
+    avail = pl_active ? msglines - 1 : msglines;
+    nshow = nmsgs < avail ? nmsgs : avail;
     first = nmsgs - nshow;
     for (i = 0, line = 0; i < nshow; i++, line++) {
 	int idx = first + i;
 	int isnew = (idx >= nmsgs - unseen);
-	y = msg_y0 + (msglines - nshow + i) * chh;
+	y = msg_y0 + (avail - nshow + i) * chh;
 	ui_text(MARGIN, y, msghist[idx], (int) strlen(msghist[idx]),
 		isnew ? HEAD_RGB : DIM_RGB, 0);
     }
