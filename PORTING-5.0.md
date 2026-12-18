@@ -4269,3 +4269,7 @@ Version marker raised to 1.19.0 (`VERSION_MINOR` 19, `PATCHLEVEL` 0). Since 1.18
 - **Vampiric grasp** (attack spell, level 4): your next 3, 5, 8 or 12 melee strikes (by skill) do 1d6 extra damage and heal you by as much. Drain-resistant and undead foes are immune (and do not use up a strike); a vampire is healed by 1d6 instead and you are hurt for the same.
 - **Insight** (divination spell, level 1) shows your attributes as an uncursed potion of enlightenment does.
 - New spellbooks: hunter green (insight), ultramarine (aegis), hyacinth (vampiric grasp) by default; 35 points of generation probability came from detect monsters, healing, sleep, force bolt, cure blindness, slow monster, light, cause fear, obtain food, confuse monster and haste self. New tiles 535 to 537 (the later tile comments are renumbered). The `u` structure grew: saves and bones from before do not load.
+
+## Release 1.20.0
+
+Batches 445 to 448: overenchanting and lance tuning, fountain and Brand effects, survival from full health, the max HP ceiling, anti-magic field damage, Bolt Boots, monster stun, #attributes time lines, Mjollnir upgrades, adrenaline, the Aegis ward, and the spells of vampiric grasp and insight. Saves and bones from 1.19.0 and earlier do not load.
