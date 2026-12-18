@@ -132,6 +132,7 @@ NEARDATA boolean crit_double = FALSE;	/* ... and counts its dice once more */
 NEARDATA boolean crit_maxdice = FALSE;	/* dmgval() takes maximum weapon dice */
 NEARDATA boolean roast_kill = FALSE;	/* a death by fire or lightning */
 NEARDATA boolean bolt_jump = FALSE;
+NEARDATA long sessionstart = 0L;
 NEARDATA int brand_nocorpse = 0;	/* the Brands now and then leave no corpse */
 NEARDATA boolean stoned = FALSE;	/* done to monsters hit by 'c' */
 NEARDATA boolean unweapon = FALSE;

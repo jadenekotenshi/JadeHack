@@ -980,6 +980,7 @@ moveloop()
     }
 #endif
 
+    sessionstart = wallclock_secs();
     flags.moonphase = phase_of_the_moon();
     /* the Lady keeps a perpetual full moon for those who follow her */
     if (u.ualignbase[A_CURRENT] == A_NEUTRAL &&
@@ -1128,6 +1129,9 @@ moveloop()
 				/* a topaz dragon's breath cuts even into fast heroes */
 				if (Slow && (Fast || Very_fast || Super_fast))
 					moveamt -= moveamt / 3;
+				/* spent after a surge of adrenaline */
+				if (u.uexhaust > 0)
+					moveamt -= moveamt / 4;
 			 }
 
 		    switch (wtcap) {
@@ -1156,6 +1160,9 @@ moveloop()
 			Your("image steadies.");
 		    }
 		    if (u.uregenwounds > 0) regen_wounds_tick();
+		    if (u.uaegis > 0 && --u.uaegis == 0)
+			pline_The("ward around you fades.");
+		    adrenaline_tick();
 		    if (u.upoison > 0) poison_tick();
 		    if (u.utorment > 0) torment_tick();
 		    wither_tick();

@@ -99,5 +99,7 @@ struct artifact {
 #define VIGOR_CURE	(LAST_PROP+23)
 #define FIRE_BLAST	(LAST_PROP+24)	/* Fire Brand with red dragon scale mail */
 #define ICE_BLAST	(LAST_PROP+25)	/* Frost Brand with white dragon scale mail */
+#define LIGHTNING_BLAST	(LAST_PROP+26)	/* Mjollnir with blue dragon scale mail */
+#define AEGIS_WARD	(LAST_PROP+27)	/* Aegis: the next physical blow is nullified */
 
 #endif /* ARTIFACT_H */

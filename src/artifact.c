@@ -2461,7 +2461,10 @@ arti_invoke(obj)
 			uarm->otyp == RED_DRAGON_SCALES))) ||
 	    (oart->inv_prop == ICE_BLAST &&
 	     !(uarm && (uarm->otyp == WHITE_DRAGON_SCALE_MAIL ||
-			uarm->otyp == WHITE_DRAGON_SCALES)))) {
+			uarm->otyp == WHITE_DRAGON_SCALES))) ||
+	    (oart->inv_prop == LIGHTNING_BLAST &&
+	     !(uarm && (uarm->otyp == BLUE_DRAGON_SCALE_MAIL ||
+			uarm->otyp == BLUE_DRAGON_SCALES)))) {
 	    pline("%s stirs, but nothing in your armor answers it.",
 		  The(xname(obj)));
 	    return 1;
@@ -2619,10 +2622,19 @@ arti_invoke(obj)
 	    }
 	    break;
 	  }
+	case AEGIS_WARD:
+	    /* as the spell at Expert skill */
+	    u.uaegis = d(4,6);
+	    pline("A shimmering ward settles over you.");
+	    break;
 	case FIRE_BLAST:
-	case ICE_BLAST: {
-	    /* a ray as the spell of flame or ice strike, cast at Basic skill */
-	    int sp = (oart->inv_prop == FIRE_BLAST) ? SPE_FLAME : SPE_ICE_STRIKE;
+	case ICE_BLAST:
+	case LIGHTNING_BLAST: {
+	    /* a ray as the spell of flame or ice strike cast at Basic skill,
+	       or as a wand of lightning */
+	    int sp = (oart->inv_prop == FIRE_BLAST) ? SPE_FLAME :
+		     (oart->inv_prop == LIGHTNING_BLAST) ? WAN_LIGHTNING :
+		     SPE_ICE_STRIKE;
 	    boolean wasknown = objects[sp].oc_name_known;
 	    struct obj *pseudo;
 	    int damage;

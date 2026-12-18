@@ -83,6 +83,8 @@ const char *name;	/* if null, then format `obj' */
 		if (is_acid && Acid_resistance) {
 			pline("It doesn't seem to hurt you.");
 			monstseesu(M_SEEN_ACID);
+		} else if (!is_acid && aegis_blocks()) {
+			/* nothing more: the ward took the blow */
 		} else {
 			if (is_acid) pline("It burns!");
 			/* plate armor and the like soak up a point per piece */

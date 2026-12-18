@@ -656,6 +656,14 @@ register struct monst *mtmp;
 	    } else if (!rn2(10)) mtmp->mstun = 0;
 	}
 
+	/* a stunned monster, like a stunned hero, loses its footing and
+	   sometimes misses a turn altogether */
+	if (mtmp->mstun && !rn2(4)) {
+	    if (canseemon(mtmp) && !rn2(3))
+		pline("%s reels.", Monnam(mtmp));
+	    return 0;
+	}
+
 	/* some monsters teleport */
 	if (mtmp->mflee && !rn2(40) && can_teleport(mdat) && !mtmp->iswiz &&
 	    !level.flags.noteleport) {

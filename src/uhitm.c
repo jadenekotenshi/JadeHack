@@ -297,6 +297,9 @@ boolean ranged;
 	else if (ACURR(A_DEX) < 8) tmp -= 1;
 	else if (ACURR(A_DEX) >= 14) tmp += (ACURR(A_DEX) - 14);
 	if (glove_look(uarmg, "fencing gloves")) tmp += 3;
+	/* adrenaline sharpens you; the exhaustion after it dulls you */
+	if (u.uadrenaline > 0) tmp += 4;
+	else if (u.uexhaust > 0) tmp -= 3;
 	if ((obj = uquiver) == 0) return tmp;
 	if (obj->oclass == WEAPON_CLASS || is_weptool(obj) ||
 	    obj->oclass == GEM_CLASS) {
@@ -1291,6 +1294,42 @@ int dieroll;
 	/* Red make Zog MAD!  Zog hit harder. */
 	if (uarm && (uarm->otyp == RED_DRAGON_SCALE_MAIL || uarm->otyp == RED_DRAGON_SCALES)) {
 		tmp += rnd(6);
+	}
+
+	/* adrenaline adds weight to a blow; exhaustion takes some away */
+	if (get_dmg_bonus && tmp > 0) {
+	    if (u.uadrenaline > 0) tmp += 3;
+	    else if (u.uexhaust > 0 && tmp > 2) tmp -= 2;
+	}
+
+	/* vampiric grasp: melee strikes drain 1d6 and heal you by as much;
+	   the drain-resistant and the undead are immune, and vampires drain
+	   you in turn */
+	if (!thrown && u.uvampgrasp > 0 && tmp > 0) {
+	    int drain = rnd(6);
+
+	    if (mdat->mlet == S_VAMPIRE) {
+		if (mon->mhp < mon->mhpmax) {
+		    mon->mhp += drain;
+		    if (mon->mhp > mon->mhpmax) mon->mhp = mon->mhpmax;
+		}
+		You("feel %s drain you in turn!", mon_nam(mon));
+		losehp(drain, "a vampire's hunger", KILLED_BY);
+		u.uvampgrasp--;
+	    } else if (!resists_drli(mon) && !is_undead(mdat)) {
+		tmp += drain;
+		if (Upolyd) {
+		    u.mh += drain;
+		    if (u.mh > u.mhmax) u.mh = u.mhmax;
+		} else {
+		    u.uhp += drain;
+		    if (u.uhp > u.uhpmax) u.uhp = u.uhpmax;
+		}
+		flags.botl = 1;
+		You("siphon life from %s.", mon_nam(mon));
+		u.uvampgrasp--;
+	    }
+	    if (u.uvampgrasp == 0) Your("hands lose their hunger.");
 	}
 
 	/* Yoichi no Yumi: ya fired from it do +d12 damage */
@@ -2309,7 +2348,12 @@ register struct attack *mattk;
 		if (haseyes(mdef->data) && mdef->mcansee) {
 		    pline("%s is affected by your flash of light!",
 			  Monnam(mdef));
-		    mdef->mconf = 1;
+		    /* monsters cannot hallucinate; they are stunned instead */
+		    if (mattk->adtyp == AD_HALU) {
+			mdef->mstun = 1;
+			mdef->mstuntime = rnd(10);
+		    } else
+			mdef->mconf = 1;
 		}
 		break;
 	    case AD_COLD:

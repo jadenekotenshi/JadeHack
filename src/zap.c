@@ -203,6 +203,31 @@ regen_wounds_turns()
 	}
 }
 
+/* how long the Aegis ward lasts if nothing strikes you, by clerical skill:
+   d6, 2d6, 3d6 and 4d6 */
+int
+aegis_turns()
+{
+	switch (P_SKILL(P_CLERIC_SPELL)) {
+	    case P_EXPERT:  return d(4,6);
+	    case P_SKILLED: return d(3,6);
+	    case P_BASIC:   return d(2,6);
+	    default:	    return d(1,6);
+	}
+}
+
+/* how many melee strikes vampiric grasp lasts, by attack skill */
+int
+vamp_strikes()
+{
+	switch (P_SKILL(P_ATTACK_SPELL)) {
+	    case P_EXPERT:  return 12;
+	    case P_SKILLED: return 8;
+	    case P_BASIC:   return 5;
+	    default:	    return 3;
+	}
+}
+
 /* how many turns each of bedevil's afflictions lasts */
 static int
 bedevil_sides()

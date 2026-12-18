@@ -247,6 +247,7 @@ E NEARDATA boolean crit_double;
 E NEARDATA boolean crit_maxdice;
 E NEARDATA boolean roast_kill;
 E NEARDATA boolean bolt_jump;	/* a jump in the Bolt Boots passes through creatures */
+E NEARDATA long sessionstart;	/* wall clock time this session began */
 E NEARDATA int brand_nocorpse;	/* 1: Fire Brand, 2: Frost Brand leaves no corpse */
 E NEARDATA boolean stoned;
 E NEARDATA boolean unweapon;

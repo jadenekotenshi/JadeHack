@@ -1026,9 +1026,10 @@ mdamagem(magr, mdef, mattk)
 		break;
 	    case AD_HALU:
 		if (!magr->mcan && haseyes(pd) && mdef->mcansee) {
-		    if (vis) pline("%s looks %sconfused.",
-				    Monnam(mdef), mdef->mconf ? "more " : "");
-		    mdef->mconf = 1;
+		    if (vis) pline("%s staggers%s.",
+				    Monnam(mdef), mdef->mstun ? " more" : "");
+		    mdef->mstun = 1;
+		    mdef->mstuntime = rnd(10);
 		    mdef->mstrategy &= ~STRAT_WAITFORU;
 		}
 		tmp = 0;

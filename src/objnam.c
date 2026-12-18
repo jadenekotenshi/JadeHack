@@ -1708,9 +1708,9 @@ const char *oldstr;
 	bp = str;
 
 	while (*bp == ' ') bp++;
-	/* "Claiomh Solais" and "Aegis" are not plurals */
+	/* "Claiomh Solais" and "Aegis" (capitalized) are not plurals */
 	if (!BSTRCMPI(bp, eos(bp)-6, "Solais") ||
-	    !BSTRCMPI(bp, eos(bp)-5, "Aegis") ||
+	    !BSTRCMP(bp, eos(bp)-5, "Aegis") ||
 	    !BSTRCMPI(bp, eos(bp)-7, "Perseus") ||
 	    !BSTRCMPI(bp, eos(bp)-7, "Proteus") ||
 	    !BSTRCMPI(bp, eos(bp)-7, "Orpheus") ||
@@ -1746,6 +1746,8 @@ const char *oldstr;
 	if (!BSTRCMPI(bp, eos(bp)-9, "of thorns")) return bp;
 	/* nor are "inflict wounds" and "regenerate wounds" plurals */
 	if (!BSTRCMPI(bp, eos(bp)-7, " wounds")) return bp;
+	/* nor is the spell of aegis (the shield is "Aegis", above) */
+	if (!BSTRCMPI(bp, eos(bp)-5, "aegis")) return bp;
 
 	/* remove -s or -es (boxes) or -ies (rubies) */
 	p = eos(bp);
@@ -2019,6 +2021,10 @@ boolean from_user;
 	   [now requires "wand of nothing" if that's what was really wanted] */
 	if (!strcmpi(bp, "nothing") || !strcmpi(bp, "nil") ||
 	    !strcmpi(bp, "none")) return no_wish;
+	/* the spell of aegis shares its name with the shield: the artifact is
+	   wished for by its capitalized name */
+	if (!strcmp(bp, "Aegis") || !strcmp(bp, "the Aegis"))
+	    Strcpy(bp, "dwarvish roundshield named Aegis");
 	/* save the [nearly] unmodified choice string */
 	Strcpy(fruitbuf, bp);
 

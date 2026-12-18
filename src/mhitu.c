@@ -1963,6 +1963,11 @@ dopois:
 	/* a cursed ring of shielding makes every hit worse */
 	if (dmg > 0 && ring_dr() < 0) dmg -= ring_dr();
 
+	/* the Aegis ward nullifies one physical blow; what else the blow
+	   does (poison, knockback and the like) still happens */
+	if (dmg > 0 && mattk->adtyp == AD_PHYS && aegis_blocks())
+	    dmg = 0;
+
 	if(dmg) {
 	    if (Half_physical_damage
 					/* Mitre of Holiness */

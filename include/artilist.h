@@ -71,8 +71,8 @@ A("Lifestealer",		GREATSWORD,
  *	if the wielder is a Valkyrie wearing Gauntlets of Power.
  */
 A("Mjollnir",			WAR_HAMMER,		/* Mjo:llnir */
-	(SPFX_RESTR|SPFX_ATTK),  0, 0,
-	ELEC(5,24),	SPDF_NONE,	NO_CARY,	0, A_NEUTRAL, PM_VALKYRIE, NON_PM, 4000L ),
+	(SPFX_RESTR|SPFX_ATTK|SPFX_DEFN),  0, 0,
+	ELEC(5,24),	SPDF_ELEC,	NO_CARY,	LIGHTNING_BLAST, A_NEUTRAL, PM_VALKYRIE, NON_PM, 4000L ),
 
 A("Cleaver",			BATTLE_AXE,
 	SPFX_RESTR, 0, 0,
@@ -408,11 +408,12 @@ A("Kusanagi",			BROADSWORD,
  *	gift of a lawful Healer (gcrownu()) or by wishing.  Reflection and
  *	stoning resistance (set_artifact_intrinsic()), shock resistance (defn),
  *	magic cancellation 3 (magic_negation()) and a chance to terrify what
- *	it bashes (shield_bash()).  Not self-willed.
+ *	it bashes (shield_bash()).  #invoke gives the ward status (AEGIS_WARD).
+ *	Not self-willed.
  */
 A("Aegis",			DWARVISH_ROUNDSHIELD,
 	(SPFX_NOGEN|SPFX_RESTR), 0, 0,
-	NO_ATTK,	SPDF_ELEC,	NO_CARY,	0, A_LAWFUL, NON_PM, NON_PM, 4000L ),
+	NO_ATTK,	SPDF_ELEC,	NO_CARY,	AEGIS_WARD, A_LAWFUL, NON_PM, NON_PM, 4000L ),
 
 /*
  *	Vilya: shock and disintegration resistance, warning (spfx) and magical

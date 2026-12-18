@@ -1142,6 +1142,7 @@ const char *cause;
 	    You_feel("poison coursing through your veins!");
 	u.upoison += turns;
 	if (u.upoison > MAX_POISON) u.upoison = MAX_POISON;
+	exercise(A_CON, FALSE);
 	if (cause) {
 	    (void) strncpy(u.upoisoncause, cause, sizeof u.upoisoncause - 1);
 	    u.upoisoncause[sizeof u.upoisoncause - 1] = '\0';
@@ -1157,6 +1158,53 @@ cure_poison()
 	u.upoison = 0;
 	You_feel("the poison leave your system.");
 	flags.botl = 1;
+}
+
+/* the Aegis ward: the first physical blow after it is raised is nullified */
+boolean
+aegis_blocks()
+{
+	if (u.uaegis <= 0) return FALSE;
+	u.uaegis = 0;
+	pline_The("ward around you absorbs the blow and fades!");
+	return TRUE;
+}
+
+/* hit points enough to feel it, and no other trouble to distract you */
+static boolean
+adrenaline_ready()
+{
+	if (Upolyd || u.uhp >= 20 || u.uhp * 10 >= u.uhpmax || u.uhp < 1)
+	    return FALSE;
+	return !(Sick || Stoned || Slimed || Strangled || Vomiting || Blind ||
+		 Stunned || Confusion || Hallucination || Glib || u.upoison ||
+		 u.utorment || wither_stacks());
+}
+
+/* once a turn: fighters on the brink get a surge of adrenaline that is
+   paid for in exhaustion afterward */
+void
+adrenaline_tick()
+{
+	if (u.uadrenaline > 0) {
+	    if (--u.uadrenaline == 0) {
+		u.uexhaust = rn1(21, 20);
+		You_feel("the adrenaline drain away, and you are utterly spent.");
+		flags.botl = 1;
+	    }
+	} else if (u.uexhaust > 0) {
+	    if (--u.uexhaust == 0) {
+		You_feel("your strength return.");
+		flags.botl = 1;
+	    }
+	} else if ((Role_if(PM_CAVEMAN) || Role_if(PM_BARBARIAN) ||
+		    Role_if(PM_MONK) || Role_if(PM_VALKYRIE) ||
+		    Role_if(PM_SAMURAI) || Role_if(PM_KNIGHT)) &&
+		   adrenaline_ready()) {
+	    u.uadrenaline = rn1(6, 8);
+	    pline("Adrenaline surges through you!");
+	    flags.botl = 1;
+	}
 }
 
 /* one turn of regenerate wounds: an extra hit point, whatever else heals you */
@@ -1230,6 +1278,8 @@ const char *cause;
 	    Your("muscles feel like they are on fire!");
 	u.utorment += turns;
 	if (u.utorment > MAX_TORMENT) u.utorment = MAX_TORMENT;
+	exercise(A_DEX, FALSE);
+	exercise(A_STR, FALSE);
 	if (cause) {
 	    (void) strncpy(u.utormentcause, cause, sizeof u.utormentcause - 1);
 	    u.utormentcause[sizeof u.utormentcause - 1] = '\0';
@@ -1326,6 +1376,7 @@ const char *cause;
 	    if (u.uwither[slot] >= turns) slot = -1;
 	}
 	if (slot >= 0) u.uwither[slot] = turns;
+	exercise(A_CON, FALSE);
 	if (!n)
 	    You_feel("yourself withering away!");
 	else if (slot >= 0)
@@ -1549,6 +1600,14 @@ boolean your_fault;
 	case POT_CONFUSION:
 	case POT_BOOZE:
 		if(!resist(mon, POTION_CLASS, 0, NOTELL))  mon->mconf = TRUE;
+		break;
+	case POT_HALLUCINATION:
+		/* monsters cannot hallucinate; they are stunned instead */
+		if (!resist(mon, POTION_CLASS, 0, NOTELL)) {
+		    mon->mstun = 1;
+		    mon->mstuntime = rnd(10);
+		    if (canseemon(mon)) pline("%s staggers.", Monnam(mon));
+		}
 		break;
 	case POT_INVISIBILITY:
 		angermon = FALSE;

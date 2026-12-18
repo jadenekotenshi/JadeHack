@@ -622,6 +622,37 @@ time_t date;
  * 177 ~= 8 reported phases * 22
  * + 11/22 for rounding
  */
+/* seconds since the epoch, for the playing-time lines of #attributes */
+long
+wallclock_secs()
+{
+	return (long) time((time_t *) 0);
+}
+
+/* "3 hours, 12 minutes" for a number of seconds */
+char *
+duration_str(secs, buf)
+long secs;
+char *buf;
+{
+	long h, m;
+
+	if (secs < 0) secs = 0;
+	h = secs / 3600L;
+	m = (secs % 3600L) / 60L;
+	if (h >= 24L)
+	    Sprintf(buf, "%ld day%s, %ld hour%s", h / 24L, (h / 24L) == 1L ? "" : "s",
+		    h % 24L, (h % 24L) == 1L ? "" : "s");
+	else if (h > 0L)
+	    Sprintf(buf, "%ld hour%s, %ld minute%s", h, h == 1L ? "" : "s",
+		    m, m == 1L ? "" : "s");
+	else if (m > 0L)
+	    Sprintf(buf, "%ld minute%s", m, m == 1L ? "" : "s");
+	else
+	    Sprintf(buf, "%ld second%s", secs, secs == 1L ? "" : "s");
+	return buf;
+}
+
 int
 phase_of_the_moon()		/* 0-7, with 0: new, 4: full */
 {

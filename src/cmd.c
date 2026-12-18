@@ -1015,6 +1015,26 @@ int final;	/* 0 => still in progress; 1 => over, survived; 2 => dead */
 	}
 #endif
 
+	/*** Time ***/
+	{
+	    static const char * const moon_names[8] = {
+		"new", "a waxing crescent", "at its first quarter",
+		"a waxing gibbous", "full", "a waning gibbous",
+		"at its last quarter", "a waning crescent"
+	    };
+	    char tbuf[BUFSZ];
+	    long now = wallclock_secs();
+
+	    enl_msg("It ", "is ", "was ",
+		    midnight() ? "midnight" : night() ? "night" : "daytime");
+	    enl_msg("The moon ", "is ", "was ", moon_names[flags.moonphase & 7]);
+	    enl_msg("You ", "have been playing for ", "played for ",
+		    duration_str(now - (long) u.ubirthday, tbuf));
+	    if (sessionstart)
+		enl_msg("This session ", "has lasted ", "lasted ",
+			duration_str(now - sessionstart, tbuf));
+	}
+
 	/* note: piousness 20 matches MIN_QUEST_ALIGN (quest.h) */
 	if (u.ualign.record >= 20)	you_are("piously aligned");
 	else if (u.ualign.record > 13)	you_are("devoutly aligned");
@@ -1055,6 +1075,10 @@ int final;	/* 0 => still in progress; 1 => over, survived; 2 => dead */
 	if (Stone_resistance) you_are("petrification resistant");
 	if (Confusion_resistance) you_are("confusion resistant");
 	if (Stun_resistance) you_are("stun resistant");
+	if (u.uaegis > 0) you_are("warded against the next physical blow");
+	if (u.uvampgrasp > 0) you_have("a vampiric grasp");
+	if (u.uadrenaline > 0) you_are("pumped with adrenaline");
+	else if (u.uexhaust > 0) you_are("exhausted");
 	if (Invulnerable) you_are("invulnerable");
 	if (u.uedibility) you_can("recognize detrimental food");
 	if (Role_if(PM_BARD)) {

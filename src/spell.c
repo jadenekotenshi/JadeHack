@@ -1286,6 +1286,22 @@ boolean atme;
 	case SPE_PROTECTION:
 		cast_protection();
 		break;
+	case SPE_INSIGHT:
+		/* as an uncursed potion of enlightenment */
+		You_feel("self-knowledgeable...");
+		display_nhwindow(WIN_MESSAGE, FALSE);
+		enlightenment(0);
+		pline_The("feeling subsides.");
+		exercise(A_WIS, TRUE);
+		break;
+	case SPE_AEGIS:
+		u.uaegis = aegis_turns();
+		pline("A shimmering ward settles over you.");
+		break;
+	case SPE_VAMPIRIC_GRASP:
+		u.uvampgrasp = vamp_strikes();
+		Your("hands darken and grow hungry.");
+		break;
 	case SPE_REGENERATE_WOUNDS:
 		/* one more hit point a turn, on top of everything else that
 		   heals you, for a while; casting it again renews the time
