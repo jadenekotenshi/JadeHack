@@ -255,8 +255,20 @@ WINAPPKITLIB = -framework AppKit -framework Foundation
 # .app folder, and silently refuses to start a bundle whose program has none.
 # JadeHack.iconheader says which icon belongs to the program (the format of
 # /NextApps/Edit.app's own), JadeHack.tiff is the icon (see gen_icon.py there).
+# This is on where a /NextLibrary or /NextApps exists, where the compiler
+# defines __NeXT__, or whenever OPENSTEP=1 is given to make.
 ICONFLAGS =
-ifneq ($(wildcard /NextLibrary),)
+ifeq ($(OPENSTEP),)
+ifneq ($(wildcard /NextLibrary /NextApps),)
+OPENSTEP = 1
+endif
+endif
+ifeq ($(OPENSTEP),)
+ifneq ($(shell printf '\043ifdef __NeXT__\nnextstep\n\043endif\n' | $(CC) -E -x c - 2>/dev/null | grep nextstep),)
+OPENSTEP = 1
+endif
+endif
+ifneq ($(OPENSTEP),)
 ICONFLAGS = -sectcreate __ICON __header ../win/appkit/openstep/JadeHack.iconheader -segprot __ICON r r -sectcreate __ICON app ../win/appkit/openstep/JadeHack.tiff
 endif
 ifdef APPKIT

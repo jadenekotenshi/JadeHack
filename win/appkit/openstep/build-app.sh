@@ -32,6 +32,16 @@ else
     echo "build-app.sh: $exe was built without the AppKit port (make APPKIT=1 in src/)" >&2
     exit 2
 fi
+# the Workspace Manager takes the icon from, and starts only a program with,
+# an __ICON segment; src/Makefile links it when it knows this is OPENSTEP
+if type otool > /dev/null 2>&1; then
+    if otool -l "$exe" 2>/dev/null | grep __ICON > /dev/null 2>&1; then
+	:
+    else
+	echo "build-app.sh: warning: $exe has no __ICON segment, so the Workspace will show no icon" >&2
+	echo "build-app.sh: and will not start it; relink it with: make -C src APPKIT=1 OPENSTEP=1" >&2
+    fi
+fi
 version=`sed -n 's/.*HACKDIR "\/jadehack-\([0-9.]*\)\/var".*/\1/p' "$tree/include/config.h" | head -1`
 test -n "$version" || version=1.0
 

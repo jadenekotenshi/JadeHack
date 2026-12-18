@@ -163,11 +163,11 @@ window there, as on any GNUstep application.
 The Workspace Manager takes an application's icon from a read-only `__ICON`
 segment linked into the program, not from a file in the `.app` folder, and
 refuses to start a bundle whose program has none.  `sys/unix/Makefile.src`
-adds it (`ICONFLAGS`, where `/NextLibrary` exists) from
+adds it (`ICONFLAGS`, where `/NextLibrary` or `/NextApps` exists, the compiler defines `__NeXT__`, or `OPENSTEP=1` is given to make) from
 `win/appkit/openstep/JadeHack.iconheader` and `JadeHack.tiff`, the icon in
 NeXT's own two-image layout; `gen_icon.py` there makes it from
 `JadeHack-src.tiff`.  If the link with the segment fails, it is retried
-without.  `JADEHACK_AKTRACE=2` lists the events the game is sent on stderr
+without.  `build-app.sh` warns when the program it wraps has no `__ICON` segment (checked with `otool -l`): relink with `rm src/jadehack src/Sysunix; make -C src APPKIT=1 OPENSTEP=1`.  `JADEHACK_AKTRACE=2` lists the events the game is sent on stderr
 (`=1` gives the start-up sizes).
 
 The same two files build with `make APPKIT=1` (GNU make) and link
@@ -184,7 +184,7 @@ yet: it has no Foundation, so it needs its own UI file behind
 
 ### JadeHack.app on OPENSTEP
 
-On NeXTSTEP/OPENSTEP (where `/NextLibrary` exists) a game built with
+On NeXTSTEP/OPENSTEP (where `/NextLibrary` or `/NextApps` exists) a game built with
 `make APPKIT=1` also gets an application wrapper for the Workspace Manager.
 `make` in the top directory builds it as `JadeHack.app` (script:
 `win/appkit/openstep/build-app.sh`), and `make install` installs it in

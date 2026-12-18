@@ -110,7 +110,7 @@ all:	$(GAME) recover Guidebook $(VARDAT) dungeon spec_levs check-dlb app
 	@echo "Done."
 
 # true (non-empty $$want) when the wrapper is wanted
-APPWANTED = want= ; case "$(APPBUNDLE)" in yes) want=yes ;; auto) if test -d /NextLibrary; then want=yes; fi ;; esac ;
+APPWANTED = want= ; case "$(APPBUNDLE)" in yes) want=yes ;; auto) if test -d /NextLibrary -o -d /NextApps; then want=yes; fi ;; esac ;
 
 app:	$(GAME)
 	@$(APPWANTED) \
