@@ -2164,12 +2164,27 @@ Show your accumulated experience points on bottom line (default off).
 Display yourself as the glyph for your race, rather than the glyph
 for your role (default off).  Note that this setting affects only
 the appearance of the display, not the way the game treats you.
+.lp showdmg
+Show how much damage hits do, after the message for each: \fI[-5 HP]\fP
+when something hurts you (a monster's blow, a missile, a ray).  Once you are
+experienced enough you also see \fI[7 dmg]\fP for each hit of yours that
+lands in melee or with a thrown or fired weapon.  The level at which that
+starts depends on how much of a fighter your role is: 8 for a Healer;
+10 for a Barbarian, Caveman or Monk; 12 for a Valkyrie, Samurai or Knight;
+14 for a Ranger, Rogue, Pirate or Ninja; 18 for anyone else (default off).
+.lp showdmgbonus
+Show your melee damage bonus on the bottom line, as Dmg:\fI+n\fP, after
+your chance to hit: strength, rings of increase damage, your skill (or
+martial arts), and the enchantment of the weapon you wield (default off).
 .lp showthac0
-Show your THAC0 on the bottom line, after your armor class, as the roll
-needed on a twenty-sided die (counting from the top) to hit armor class 0
-in melee, then with the object in your quiver (default on).  It leaves
-out what depends on the circumstances: the target, the distance, and how
-burdened you are.
+Show your chance to hit on the bottom line, after your armor class, for
+melee and then for the object in your quiver.  Set it to \fIthac0\fP
+(the default) to see your THAC0, the roll needed on a twenty-sided die
+(counting from the top) to hit armor class 0, or to \fItohit\fP to see your
+total to-hit bonus instead, as Hit:\fI+n\fP (the bonus is 20 minus the
+THAC0, so a THAC0 of 15 is +5), or to \fIoff\fP (or write \fI!showthac0\fP)
+to show neither.  It leaves out what depends on the circumstances: the
+target, the distance, and how burdened you are.
 .lp showweight
 Show the weight you are carrying and the most you can carry without being
 burdened on the bottom line, as Wt:\fIcarried\fP/\fIcapacity\fP, after your

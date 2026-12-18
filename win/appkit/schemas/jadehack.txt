@@ -30,7 +30,9 @@ bool	time	0	Show the turn counter
 bool	showexp	0	Show experience points	
 bool	showscore	0	Show the score	
 bool	showrace	0	Show your race instead of your role in the status line	
-bool	showthac0	1	Show your THAC0 (melee/ranged) after AC	
+enum	showthac0	thac0	Show your chance to hit after AC	thac0=THAC0 (melee/ranged)|tohit=Total to-hit bonus|off=Neither
+bool	showdmgbonus	0	Show your damage bonus after AC	
+bool	showdmg	0	Show the damage you take (and, once experienced, the damage you deal)	
 bool	showweight	0	Show the weight you carry and what you can carry	
 bool	showrealtime	0	Show the real time played	
 bool	show_dgn_name	1	Show the dungeon name in the status line	

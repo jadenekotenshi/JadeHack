@@ -468,7 +468,16 @@ bot2()
 		char tbuf[24];
 
 		thac0_text(tbuf);
-		Sprintf(nb = eos(nb), " THAC0:%s", tbuf);
+		Sprintf(nb = eos(nb), " %s:%s", thac0_label(), tbuf);
+		curs(WIN_STATUS, x, 1);
+		putstr(WIN_STATUS, 0, nb);
+		x += strlen(nb);
+	}
+	if (iflags.showdmgbonus) {
+		char dbuf[24];
+
+		dmgbonus_text(dbuf);
+		Sprintf(nb = eos(nb), " Dmg:%s", dbuf);
 		curs(WIN_STATUS, x, 1);
 		putstr(WIN_STATUS, 0, nb);
 		x += strlen(nb);

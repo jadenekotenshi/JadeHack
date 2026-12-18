@@ -340,17 +340,84 @@ boolean ranged;
 }
 
 /* "melee/ranged" THAC0: the roll needed on a d20, counted from the top,
-   to hit armor class 0 (lower is better) */
+   to hit armor class 0 (lower is better).  With the showthac0=tohit option
+   it is instead your total to-hit bonus, 20 minus the THAC0 (higher is
+   better), so a THAC0 of 15 is +5. */
 void
 thac0_text(buf)
 char *buf;
 {
 	int melee = 22 - base_to_hit(FALSE);
 
-	if (uquiver)
+	if (iflags.thac0tohit) {
+	    if (uquiver)
+		Sprintf(buf, "%+d/%+d", 20 - melee, 20 - (21 - base_to_hit(TRUE)));
+	    else
+		Sprintf(buf, "%+d/-", 20 - melee);
+	} else if (uquiver)
 	    Sprintf(buf, "%d/%d", melee, 21 - base_to_hit(TRUE));
 	else
 	    Sprintf(buf, "%d/-", melee);
+}
+
+/* the word that goes in front of it on the status line */
+const char *
+thac0_label()
+{
+	return iflags.thac0tohit ? "Hit" : "THAC0";
+}
+
+/* your total melee damage bonus: strength, rings and gauntlets of power,
+   skill (or martial arts) and the enchantment of what you wield */
+int
+dmgbonus_value()
+{
+	int bonus = dbon() + u.udaminc + weapon_dam_bonus(uwep);
+
+	if (uwep && (uwep->oclass == WEAPON_CLASS || is_weptool(uwep)))
+	    bonus += uwep->spe;
+	return bonus;
+}
+
+void
+dmgbonus_text(buf)
+char *buf;
+{
+	Sprintf(buf, "%+d", dmgbonus_value());
+}
+
+/* the level at which showdmg also tells you how hard you hit: the roles
+   that fight for a living learn to judge a blow sooner */
+int
+showdmg_level()
+{
+	if (Role_if(PM_HEALER)) return 8;
+	if (Role_if(PM_BARBARIAN) || Role_if(PM_CAVEMAN) || Role_if(PM_MONK))
+	    return 10;
+	if (Role_if(PM_VALKYRIE) || Role_if(PM_SAMURAI) || Role_if(PM_KNIGHT))
+	    return 12;
+	if (Role_if(PM_RANGER) || Role_if(PM_ROGUE) || Role_if(PM_PIRATE) ||
+	    Role_if(PM_NINJA))
+	    return 14;
+	return 18;
+}
+
+/* showdmg: after you hit something, "[N dmg]" once you are experienced enough */
+void
+show_dmg_dealt(n)
+int n;
+{
+	if (iflags.showdmg && n > 0 && u.ulevel >= showdmg_level())
+	    pline("[%d dmg]", n);
+}
+
+/* showdmg: when something hurts you, "[-N HP]" */
+void
+show_dmg_taken(n)
+int n;
+{
+	if (iflags.showdmg && n > 0)
+	    pline("[-%d HP]", n);
 }
 
 schar
@@ -1554,6 +1621,8 @@ int dieroll;
 		else You("%s %s%s", Role_if(PM_BARBARIAN) ? "smite" : "hit",
 			 mon_nam(mon), canseemon(mon) ? exclam(tmp) : ".");
 	}
+
+	if (!destroyed || canspotmon(mon)) show_dmg_dealt(tmp);
 
 	if (silvermsg) {
 		const char *fmt;

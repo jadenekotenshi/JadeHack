@@ -74,6 +74,11 @@ struct monst *mon;
 	    cnt = 1;
 	    if (canseemon(mon))
 		pline("%s chants, and something answers!", Monnam(mon));
+	} else if (ptr == &mons[PM_LEMURE]) {
+	    /* lemures gate in more lemures, one or two at a time */
+	    dtype = PM_LEMURE;
+	    cnt = rnd(2);
+	    if (mvitals[dtype].mvflags & G_GONE) return;
 	} else if (ptr == &mons[PM_MIRALT]) {
 	    /* Miralt gates in his own kind */
 	    static const int kin[] = { PM_LESSER_MEROZALGHU,
@@ -129,7 +134,8 @@ struct monst *mon;
 		/* alignment should match the summoner */
 		EPRI(mtmp)->shralign = atyp;
 	    }
-	    if (mon && mtmp && is_demon(mon->data) && canspotmon(mtmp))
+	    if (mon && mtmp && (is_demon(mon->data) || ptr == &mons[PM_LEMURE]) &&
+		canspotmon(mtmp))
 		pline("%s gates in %s!", Monnam(mon), a_monnam(mtmp));
 	    cnt--;
 	}

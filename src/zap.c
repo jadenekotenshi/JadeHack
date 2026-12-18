@@ -4301,6 +4301,7 @@ xchar sx, sy;
 	if (Half_spell_damage && dam &&
 	   type < 0 && (type > -20 || type < -29)) /* !Breath */
 	    dam = (dam + 1) / 2;
+	show_dmg_taken(dam);
 	losehp(dam, fltxt, KILLED_BY_AN);
 	return;
 }

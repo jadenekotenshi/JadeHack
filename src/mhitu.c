@@ -586,6 +586,10 @@ mattacku(mtmp)
 	    !rn2(6))
 	    msummon(mtmp);
 
+/*	Lemures are not demons, but they gate in more of themselves */
+	if (mdat == &mons[PM_LEMURE] && !range2 && !mtmp->mcan && !rn2(10))
+	    msummon(mtmp);
+
 /*	Special lycanthrope handling code */
 	if(!mtmp->cham && is_were(mdat) && !range2) {
 
@@ -1116,6 +1120,8 @@ static const struct wither_attack {
 	{ PM_VECNA, 0, 50 },
 	{ PM_KOSHCHEI_THE_DEATHLESS, 0, 50 },
 	{ PM_GHOUL, 1, 20 },
+	{ PM_LEMURE, 0, 20 },
+	{ PM_LEMURE, 1, 20 },
 	{ PM_REVENANT, 0, 25 },
 	{ PM_REVENANT, 1, 25 },
 	{ PM_WENDIGO, 0, 100 },
@@ -2630,6 +2636,7 @@ register struct monst *mtmp;
 register int n;
 {
 	flags.botl = 1;
+	show_dmg_taken(n);
 	if (Upolyd) {
 		u.mh -= n;
 		if (u.mh < 1) rehumanize();

@@ -94,6 +94,7 @@ const char *name;	/* if null, then format `obj' */
 			}
 			if (dam > 0 && ring_dr() < 0) dam -= ring_dr();
 			if (Half_physical_damage) dam = (dam+1) / 2;
+			show_dmg_taken(dam);
 			losehp(dam, knm, kprefix);
 			exercise(A_STR, FALSE);
 		}
@@ -974,6 +975,7 @@ int dx, dy;
 	    break;
 	}
 	if (dam < 1) dam = 1;
+	show_dmg_taken(dam);
 	losehp(dam, fltxt, KILLED_BY_AN);
 
 	/* the wind also throws you back */

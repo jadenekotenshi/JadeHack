@@ -591,7 +591,13 @@ draw_horizontal(int x, int y, int hp, int hpmax)
         char thac[24];
 
         thac0_text(thac);
-        wprintw(win, " THAC0:%s", thac);
+        wprintw(win, " %s:%s", thac0_label(), thac);
+    }
+    if (iflags.showdmgbonus) {
+        char dbuf[24];
+
+        dmgbonus_text(dbuf);
+        wprintw(win, " Dmg:%s", dbuf);
     }
 
     if (Upolyd)
@@ -652,7 +658,13 @@ draw_horizontal_new(int x, int y, int hp, int hpmax)
         char thac[24];
 
         thac0_text(thac);
-        wprintw(win, " THAC0:%s", thac);
+        wprintw(win, " %s:%s", thac0_label(), thac);
+    }
+    if (iflags.showdmgbonus) {
+        char dbuf[24];
+
+        dmgbonus_text(dbuf);
+        wprintw(win, " Dmg:%s", dbuf);
     }
     if (Upolyd)
         print_statdiff(" HD:", &prevlevel, mons[u.umonnum].mlevel, STAT_OTHER);
@@ -861,7 +873,15 @@ draw_vertical(int x, int y, int hp, int hpmax)
         char thac[24];
 
         thac0_text(thac);
-        wprintw(win, "THAC0:         %s", thac);
+        wprintw(win, "%-15s%s", iflags.thac0tohit ? "To-hit bonus:" : "THAC0:", thac);
+        wmove(win, y++, x);
+    }
+
+    if (iflags.showdmgbonus) {
+        char dbuf[24];
+
+        dmgbonus_text(dbuf);
+        wprintw(win, "Damage bonus:  %s", dbuf);
         wmove(win, y++, x);
     }
 

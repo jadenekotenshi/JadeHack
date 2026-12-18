@@ -1477,6 +1477,15 @@ moveloop()
 		flags.botl = 1;
 	    }
 	}
+	if (iflags.showdmgbonus) {
+	    static int lastdmgb = 9999;
+	    int dmgb = dmgbonus_value();
+
+	    if (dmgb != lastdmgb) {
+		lastdmgb = dmgb;
+		flags.botl = 1;
+	    }
+	}
 	/* so does the weight of what you carry, against what you can carry */
 	if (iflags.showweight) {
 	    static long lastwt = -1L, lastcap = -1L;

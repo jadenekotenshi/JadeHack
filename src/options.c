@@ -212,7 +212,8 @@ static struct Bool_Opt
 #endif
 	{"show_obj_sym", &iflags.showobjsym, TRUE, SET_IN_GAME},
 	{"showrace", &iflags.showrace, FALSE, SET_IN_GAME},
-	{"showthac0", &iflags.showthac0, TRUE, SET_IN_GAME},
+	{"showdmg", &iflags.showdmg, FALSE, SET_IN_GAME},
+	{"showdmgbonus", &iflags.showdmgbonus, FALSE, SET_IN_GAME},
 	{"showweight", &iflags.showweight, FALSE, SET_IN_GAME},
 #ifdef REALTIME_ON_BOTL
   {"showrealtime", &iflags.showrealtime, FALSE, SET_IN_GAME},
@@ -366,6 +367,7 @@ static struct Comp_Opt
 #endif
         { "petattr",  "attributes for highlighting pets", 12, SET_IN_FILE },
 	{ "pettype",  "your preferred initial pet type", 4, DISP_IN_GAME },
+	{ "showthac0", "what the status line shows for your chance to hit (thac0, tohit or off)", 6, SET_IN_GAME },
 	{ "pickup_burden",  "maximum burden picked up before prompt",
 						20, SET_IN_GAME },
 	{ "pickup_types", "types of objects to pick up automatically",
@@ -582,6 +584,8 @@ initoptions()
 		if (boolopt[i].addr)
 			*(boolopt[i].addr) = boolopt[i].initvalue;
 	}
+	iflags.showthac0 = TRUE;	/* a compound option now: see showthac0 below */
+	iflags.thac0tohit = FALSE;
 	flags.end_own = FALSE;
 	flags.end_top = 3;
 	flags.end_around = 2;
@@ -1436,6 +1440,32 @@ boolean tinitial, tfrom_file;
 			    break;
 		    }
 		} else if (negated) preferred_pet = 'n';
+		return;
+	}
+
+	/* what the status line shows for your chance to hit: your THAC0, your
+	   total to-hit bonus, or nothing.  Plain "showthac0" and "!showthac0"
+	   (from older option files) turn it on and off. */
+	fullname = "showthac0";
+	if (match_optname(opts, fullname, 9, TRUE)) {
+		if ((op = string_for_env_opt(fullname, opts, TRUE)) != 0) {
+		    if (negated) bad_negation(fullname, TRUE);
+		    else if (!strncmpi(op, "thac", 4)) {
+			iflags.showthac0 = TRUE; iflags.thac0tohit = FALSE;
+		    } else if (!strncmpi(op, "to", 2) || !strncmpi(op, "hit", 3)) {
+			iflags.showthac0 = TRUE; iflags.thac0tohit = TRUE;
+		    } else if (!strncmpi(op, "off", 3) || !strncmpi(op, "no", 2)
+			    || !strncmpi(op, "none", 4) || !strcmpi(op, "false")
+			    || !strcmpi(op, "0")) {
+			iflags.showthac0 = FALSE;
+		    } else if (!strncmpi(op, "on", 2) || !strcmpi(op, "true")
+			    || !strcmpi(op, "1")) {
+			iflags.showthac0 = TRUE;
+		    } else
+			pline("Unrecognized showthac0 value '%s' (use thac0, tohit or off).", op);
+		} else
+		    iflags.showthac0 = !negated;
+		if (!initial) flags.botl = flags.botlx = 1;
 		return;
 	}
 
@@ -2796,7 +2826,7 @@ goodfruit:
 			if (initial) return;
 
 			if ((boolopt[i].addr) == &flags.time
-			 || (boolopt[i].addr) == &iflags.showthac0
+			 || (boolopt[i].addr) == &iflags.showdmgbonus
 			 || (boolopt[i].addr) == &iflags.showweight
 #ifdef EXP_ON_BOTL
 			 || (boolopt[i].addr) == &flags.showexp
@@ -3187,6 +3217,28 @@ boolean setinitial,setfromfile;
         }
 	destroy_nhwindow(tmpwin);
         retval = TRUE;
+    } else if (!strcmp("showthac0", optname)) {
+	static const char *const thac0_names[] = { "thac0", "tohit", "off" };
+	menu_item *t_pick = (menu_item *)0;
+	tmpwin = create_nhwindow(NHW_MENU);
+	start_menu(tmpwin);
+	for (i = 0; i < 3; i++) {
+		any.a_int = i + 1;
+		add_menu(tmpwin, NO_GLYPH, &any, "tof"[i], 0, ATR_NONE,
+			 i == 0 ? "thac0 (the roll needed to hit armor class 0)" :
+			 i == 1 ? "tohit (your total to-hit bonus)" :
+				  "off (show neither)", MENU_UNSELECTED);
+	}
+	end_menu(tmpwin, "Select what the status line shows for your chance to hit:");
+	if (select_menu(tmpwin, PICK_ONE, &t_pick) > 0) {
+		i = t_pick->item.a_int - 1;
+		iflags.showthac0 = (i != 2);
+		if (i < 2) iflags.thac0tohit = (i == 1);
+		free((genericptr_t)t_pick);
+		flags.botl = flags.botlx = 1;
+	}
+	destroy_nhwindow(tmpwin);
+	retval = TRUE;
     } else if (!strcmp("boom_flightpath", optname)) {
 	iflags.boom_flight_path = boom_flightpath_menu();
 	retval = TRUE;
@@ -3703,6 +3755,9 @@ char *buf;
 	else if (!strcmp(optname, "palette")) 
 		Sprintf(buf, "%s", get_color_string());
 #endif
+	else if (!strcmp(optname, "showthac0"))
+		Sprintf(buf, "%s", !iflags.showthac0 ? "off" :
+				iflags.thac0tohit ? "tohit" : "thac0");
 	else if (!strcmp(optname, "pettype")) 
 		Sprintf(buf, "%s", (preferred_pet == 'c') ? "cat" :
 				(preferred_pet == 'd') ? "dog" :

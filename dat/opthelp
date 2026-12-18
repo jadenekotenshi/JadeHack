@@ -38,7 +38,8 @@ reroll         allow rerolling of starting inventory              [FALSE]
 rest_on_space  count the space bar as a rest character            [FALSE]
 safe_pet       prevent you from (knowingly) attacking your pet(s) [TRUE]
 showrace       show yourself by your race rather than by role     [FALSE]
-showthac0      show your THAC0 (melee/ranged) in the status line [TRUE]
+showdmg        show damage taken (and, when experienced, dealt)     [FALSE]
+showdmgbonus   show your melee damage bonus in the status line      [FALSE]
 showweight     show weight carried and capacity in the status line [FALSE]
 silent         don't use your terminal's bell sound               [TRUE]
 sortpack       group similar kinds of objects in inventory        [TRUE]
@@ -131,6 +132,10 @@ runmode       controls how often the map window is updated when performing
 scores        the parts of the score list you wish to see when the game ends
               You choose a combination of top scores, scores around the top
               scores, and all of your own scores.  [!own/3 top/2 around]
+showthac0     what the status line shows for your chance to hit:
+              thac0 -- your THAC0 (the roll needed to hit armor class 0);
+              tohit -- your total to-hit bonus (20 minus the THAC0);
+              off   -- neither (the same as !showthac0)  [thac0]
 sortloot      controls the sortloot patch [none]:
               full -- All pickup lists of items are sorted by item description
               loot -- When inventory letters are shown, has no effect.
