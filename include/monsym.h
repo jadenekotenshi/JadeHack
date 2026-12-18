@@ -75,6 +75,7 @@
 
 #define S_WERE		100	/* don't include this in MAXMCLASSES, it's a hack for warning */
 #define S_UNDEAD	101	/* etc */
+#define S_IMPDEMON	103	/* warning: demons and imps (Demonbane) */
 #define S_ORCDEMON	102	/* warning: orcs, imps and demons (Glamdring) */
 
 #if 0	/* moved to decl.h so that makedefs.c won't see them */

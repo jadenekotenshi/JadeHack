@@ -1637,6 +1637,18 @@ register int	mmflags;
 	    if(is_armed(ptr))
 		m_initweap(mtmp);	/* equip with weapons / armor */
 	    m_initinv(mtmp);  /* add on a few special items incl. more armor */
+	    /* demons and imps never start out carrying silver */
+	    if (is_unholy(ptr) && !is_undead(ptr)) {
+		struct obj *so, *so2;
+
+		for (so = mtmp->minvent; so; so = so2) {
+		    so2 = so->nobj;
+		    if (objects[so->otyp].oc_material == SILVER) {
+			obj_extract_self(so);
+			obfree(so, (struct obj *)0);
+		    }
+		}
+	    }
 	    m_dowear(mtmp, TRUE);
 	} else {
 	    /* no initial inventory is allowed */

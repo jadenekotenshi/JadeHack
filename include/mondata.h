@@ -132,6 +132,9 @@
 				 (ptr)->mlet == S_IMP || \
 				 (ptr)->mlet == S_VAMPIRE || \
 				 (ptr)->mlet == S_ZRUTY)
+/* demons and imps (& and i) and the undead: pets of these kinds shun blessed items */
+#define is_unholy(ptr)		(is_undead(ptr) || is_demon(ptr) || \
+				 (ptr)->mlet == S_DEMON || (ptr)->mlet == S_IMP)
 #define is_mercenary(ptr)	(((ptr)->mflags2 & M2_MERC) != 0L)
 #define is_male(ptr)		(((ptr)->mflags2 & M2_MALE) != 0L)
 #define is_female(ptr)		(((ptr)->mflags2 & M2_FEMALE) != 0L)

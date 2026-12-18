@@ -208,6 +208,9 @@ struct obj {
 #define wearing_shield()	(uarms && !is_bracers(uarms))
 #define is_parry_wep(o)	((o) && ((o)->otyp == MAIN_GAUCHE || \
 			 (o)->otyp == SWORDBREAKER))
+/* the weapon you wield counts as blessed while you wear the Mitre of Holiness */
+#define mitre_blesses(o)	((o) == uwep && uarmh && \
+				 uarmh->oartifact == ART_MITRE_OF_HOLINESS)
 /* Object properties (after EvilHack): magical properties that can show up
    on ordinary weapons and armor.  Weapons gain elemental damage; armor
    grants the matching resistance while worn. */

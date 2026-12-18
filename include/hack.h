@@ -109,6 +109,8 @@ NEARDATA extern coord bhitpos;	/* place where throw or zap hits or stops */
 		   		 ((flags.warntype == (unsigned long)(mon)->data->mlet) || \
 						(flags.warntype == S_WERE && (mon)->data->mflags2 & M2_WERE) || \
 					   (flags.warntype == S_UNDEAD && (mon)->data->mflags2 & M2_UNDEAD) || \
+					   (flags.warntype == S_IMPDEMON && \
+					    ((mon)->data->mlet == S_IMP || (mon)->data->mlet == S_DEMON)) || \
 					   (flags.warntype == S_ORCDEMON && \
 					    ((mon)->data->mlet == S_ORC || (mon)->data->mlet == S_IMP || \
 					     (mon)->data->mlet == S_DEMON || ((mon)->data->mflags2 & M2_ORC)))))

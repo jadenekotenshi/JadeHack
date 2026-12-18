@@ -972,7 +972,9 @@ long wp_mask;
 		 * screwing around adding more M2 flags */
 		if (spfx & (SPFX_DCLAS | SPFX_DFLAG2 | SPFX_DCHAOS)) {
 			if (on) {
-				if (spfx & (SPFX_DCLAS | SPFX_DCHAOS))
+				if (otmp->oartifact == ART_DEMONBANE)
+					flags.warntype = S_IMPDEMON;	/* & and i */
+				else if (spfx & (SPFX_DCLAS | SPFX_DCHAOS))
 					flags.warntype = oart->mtype;
 				else
 					flags.warntype |= spec_m2(otmp);

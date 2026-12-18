@@ -159,7 +159,8 @@ struct monst *mon;
 /*	Put weapon vs. monster type "to hit" bonuses in below:	*/
 
 	/* Blessed weapons used against undead or demons */
-	if (Is_weapon && ((otmp->blessed && !ammo_clash(otmp)) || heartseeker_shot(otmp)) &&
+	if (Is_weapon && ((otmp->blessed && !ammo_clash(otmp)) || heartseeker_shot(otmp) ||
+			  mitre_blesses(otmp)) &&
 	   (is_demon(ptr) || is_undead(ptr))) tmp += 2;
 
 	if (is_spear(otmp) &&
@@ -407,8 +408,11 @@ struct monst *mon;
 		otmp->oclass == BALL_CLASS || otmp->oclass == CHAIN_CLASS) {
 	    int bonus = 0;
 
-	    if (((otmp->blessed && !ammo_clash(otmp)) || heartseeker_shot(otmp)) && hates_blessed(ptr))
-		bonus += rnd(4);
+	    if (((otmp->blessed && !ammo_clash(otmp)) || heartseeker_shot(otmp) ||
+		 mitre_blesses(otmp)) && hates_blessed(ptr))
+		/* the Mitre of Holiness sanctifies the weapon you wield: it
+		   counts as blessed, and a blessed one hits harder still */
+		bonus += rnd(mitre_blesses(otmp) && otmp->blessed ? 8 : 4);
 	    /* a blessed Lancea Longini is extra hard on demons and imps */
 	    if (otmp->oartifact == ART_LANCEA_LONGINI && otmp->blessed &&
 		    (ptr->mlet == S_DEMON || ptr->mlet == S_IMP))

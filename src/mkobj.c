@@ -142,6 +142,14 @@ boolean artif;
 	if(objects[i].oc_class != oclass || !OBJ_NAME(objects[i]))
 		panic("probtype error, oclass=%d i=%d", (int) oclass, i);
 
+	/* nothing silver turns up lying about in Gehennom: choose again within
+	   the class, and if that is silver too, let it be */
+	if (Inhell && objects[i].oc_material == SILVER) {
+	    prob = rnd(1000);
+	    i = bases[(int)oclass];
+	    while((prob -= objects[i].oc_prob) > 0) i++;
+	}
+
 	return(mksobj(i, TRUE, artif));
 }
 

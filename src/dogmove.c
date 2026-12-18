@@ -51,7 +51,7 @@ static NEARDATA const char nofetch[] = { BALL_CLASS, CHAIN_CLASS, ROCK_CLASS, 0 
 
 #endif /* OVL0 */
 
-STATIC_OVL boolean FDECL(cursed_object_at, (int, int));
+STATIC_OVL boolean FDECL(cursed_object_at, (struct monst *, int, int));
 
 STATIC_VAR xchar gtyp, gx, gy;	/* type and position of dog's current goal */
 
@@ -59,13 +59,16 @@ STATIC_PTR void FDECL(wantdoor, (int, int, genericptr_t));
 
 #ifdef OVLB
 STATIC_OVL boolean
-cursed_object_at(x, y)
+cursed_object_at(mtmp, x, y)
+struct monst *mtmp;
 int x, y;
 {
 	struct obj *otmp;
 
+	/* demons, imps and the undead shun blessed things as pets do cursed ones */
 	for(otmp = level.objects[x][y]; otmp; otmp = otmp->nexthere)
-		if (otmp->cursed) return TRUE;
+		if (otmp->cursed || (otmp->blessed && is_unholy(mtmp->data)))
+		    return TRUE;
 	return FALSE;
 }
 
@@ -425,7 +428,7 @@ int after, udist, whappr;
 		    if (otyp > gtyp || otyp == UNDEF)
 			continue;
 		    /* avoid cursed items unless starving */
-		    if (cursed_object_at(nx, ny) &&
+		    if (cursed_object_at(mtmp, nx, ny) &&
 			    !(edog->mhpmax_penalty && otyp < MANFOOD))
 			continue;
 		    /* skip completely unreacheable goals */
@@ -737,7 +740,7 @@ register int after;	/* this is extra fast monster movement */
 	for (i = 0; i < cnt; i++) {
 		nx = poss[i].x; ny = poss[i].y;
 		if (MON_AT(nx,ny) && !(info[i] & ALLOW_M)) continue;
-		if (cursed_object_at(nx, ny)) continue;
+		if (cursed_object_at(mtmp, nx, ny)) continue;
 		uncursedcnt++;
 	}
 
@@ -819,7 +822,8 @@ register int after;	/* this is extra fast monster movement */
 		/* (minion isn't interested; `cursemsg' stays FALSE) */
 		if (has_edog)
 		for (obj = level.objects[nx][ny]; obj; obj = obj->nexthere) {
-		    if (obj->cursed) cursemsg[i] = TRUE;
+		    if (obj->cursed || (obj->blessed && is_unholy(mtmp->data)))
+			cursemsg[i] = TRUE;
 		    else if ((otyp = dogfood(mtmp, obj)) < MANFOOD &&
 			     (otyp < ACCFOOD || edog->hungrytime <= monstermoves)) {
 			/* Note: our dog likes the food so much that he

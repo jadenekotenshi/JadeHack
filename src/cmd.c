@@ -1125,6 +1125,7 @@ int final;	/* 0 => still in progress; 1 => over, survived; 2 => dead */
 	if (Warning) you_are("warned");
 	if (Warn_of_mon && flags.warntype) {
 		Sprintf(buf, "aware of the presence of %s",
+			(flags.warntype == S_IMPDEMON) ? "demons and imps" :
 			(flags.warntype == S_ORCDEMON) ? "orcs and demons" :
 			(flags.warntype & M2_ORC) ? "orcs" :
 			(flags.warntype & M2_DEMON) ? "demons" :
@@ -1502,6 +1503,7 @@ int final;
 	if (Warning) dump(youwere, "warned");
 	if (Warn_of_mon && flags.warntype) {
 		Sprintf(buf, "aware of the presence of %s",
+			(flags.warntype == S_IMPDEMON) ? "demons and imps" :
 			(flags.warntype == S_ORCDEMON) ? "orcs and demons" :
 			(flags.warntype & M2_ORC) ? "orcs" :
 			(flags.warntype & M2_DEMON) ? "demons" :

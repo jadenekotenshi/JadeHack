@@ -4223,3 +4223,10 @@ Why: in a count of 3000 generated second levels, 20% needed a secret door or cor
 ## Release 1.19.0
 
 Version marker raised to 1.19.0 (`VERSION_MINOR` 19, `PATCHLEVEL` 0). Since 1.18.1: an unidentified dao is a "long saber"; weapons can carry the withering and torment properties and Yeenoghu wields a +5 flail of torment; the lords who attend lawful princes in their lairs are lawful; the way down is never hidden on the first four levels and the Mines stairs are always placed; Luck times out at an unpredictable turn; rings cost nutrition at random; spellbooks crumble by how often they were read; rings made at +4 or better may start flawed; weapon skills need more hits from Basic and Skilled. Saves and bones from 1.18.1 do not load, because the version marker changed.
+
+## Batch 444
+
+- **Mitre of Holiness.** While you wear it, the weapon you wield counts as blessed against undead and demons: the +2 to hit applies and the blessed damage bonus is rolled. A weapon that is already blessed gets d8 instead of d4 (mean damage with a long sword against an imp: 4.5 plain, 7.0 blessed or mitre, 9.0 both; against a newt always 4.5). New macro `mitre_blesses()` in `include/obj.h`.
+- **No silver for demons.** Demons and imps (`&` and `i`) have any silver removed from their starting inventory (3420 made, none carried silver). Random objects made in Gehennom that come out silver are rolled once more within their class and kept if silver again (6.9% of random weapons silver in the Dungeons, 0.5% in Gehennom).
+- **Demonbane warns of `&` and `i`.** It used to warn of major demons only. New warning type `S_IMPDEMON`; it covers demons and imps (manes and tengu are imps) and shows up as "aware of the presence of demons and imps" in enlightenment.
+- **Pets shun blessed items.** A demon, imp or undead pet treats a square with a blessed object the way any pet treats a cursed one: it moves "only reluctantly" and takes other squares when it can (a kitten stepped on blessed squares 600 of 600 times, an imp or zombie 3% of the time). New macro `is_unholy()` in `include/mondata.h`.
