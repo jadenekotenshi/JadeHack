@@ -744,6 +744,10 @@ boolean artif;
 		    } else {
 			otmp->spe = rn2(4) ? rne(3) : -rne(3);
 		    }
+		    /* a ring that starts out at +4 or better may already be
+		       flawed: its enchantment in ten (see read.c) */
+		    if (otmp->spe >= 4 && rn2(10) < otmp->spe)
+			otmp->otrapped = 1;
 		} else if (otmp->otyp == RIN_TELEPORTATION ||
 			   otmp->otyp == RIN_POLYMORPH ||
 			   otmp->otyp == RIN_AGGRAVATE_MONSTER ||

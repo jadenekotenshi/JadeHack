@@ -978,7 +978,7 @@ int divisor;
 	for (i = 0; i < P_NUM_SKILLS; i++) {
 	    if (P_RESTRICTED(i) || P_SKILL(i) < P_UNSKILLED) continue;
 	    floor = (P_SKILL(i) > P_UNSKILLED) ?
-			practice_needed_to_advance(P_SKILL(i) - 1) : 0;
+			skill_practice_needed(i, P_SKILL(i) - 1) : 0;
 	    if (P_ADVANCE(i) <= floor) continue;
 	    lose = (P_ADVANCE(i) - floor) / divisor;
 	    if (lose < 1) lose = 1;
@@ -1026,7 +1026,7 @@ boolean speedy;
 	    (wizard && speedy) ||
 #endif
 	    (P_ADVANCE(skill) >=
-		(unsigned) practice_needed_to_advance(P_SKILL(skill))
+		(unsigned) skill_practice_needed(skill, P_SKILL(skill))
 	    && u.skills_advanced < P_SKILL_LIMIT
 	    && u.weapon_slots >= slots_required(skill)));
 }
@@ -1039,7 +1039,7 @@ int skill;
     return !P_RESTRICTED(skill)
 	    && P_SKILL(skill) < P_MAX_SKILL(skill) && (
 	    (P_ADVANCE(skill) >=
-		(unsigned) practice_needed_to_advance(P_SKILL(skill))
+		(unsigned) skill_practice_needed(skill, P_SKILL(skill))
 	    && u.skills_advanced < P_SKILL_LIMIT));
 }
 
@@ -1052,7 +1052,7 @@ int skill;
     return !P_RESTRICTED(skill)
 	    && P_SKILL(skill) >= P_MAX_SKILL(skill) && (
 	    (P_ADVANCE(skill) >=
-		(unsigned) practice_needed_to_advance(P_SKILL(skill))));
+		(unsigned) skill_practice_needed(skill, P_SKILL(skill))));
 }
 
 STATIC_OVL void
@@ -1238,12 +1238,12 @@ int enhance_skill(boolean want_dump)
 			Sprintf(buf, " %s%-*s %-12s %5d(%4d)",
 			    prefix, longest, P_NAME(i), sklnambuf,
 			    P_ADVANCE(i),
-			    practice_needed_to_advance(P_SKILL(i)));
+			    skill_practice_needed(i, P_SKILL(i)));
 		    else
 			Sprintf(buf, " %s%s\t%s\t%5d(%4d)",
 			    prefix, P_NAME(i), sklnambuf,
 			    P_ADVANCE(i),
-			    practice_needed_to_advance(P_SKILL(i)));
+			    skill_practice_needed(i, P_SKILL(i)));
 		 } else
 #endif
 		{
@@ -1729,7 +1729,7 @@ const struct def_skill *class_skill;
 		    impossible("skill_init: curr > max: %s", P_NAME(skill));
 		    P_MAX_SKILL(skill) = P_SKILL(skill);
 		}
-		P_ADVANCE(skill) = practice_needed_to_advance(P_SKILL(skill)-1);
+		P_ADVANCE(skill) = skill_practice_needed(skill, P_SKILL(skill)-1);
 	    }
 	}
 

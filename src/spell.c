@@ -516,10 +516,15 @@ register struct obj *spellbook;
 
 		if (too_hard) {
 		    boolean gone = cursed_book(spellbook);
+		    /* a book that has never been read never crumbles, and one
+		       read n times does so n times in six when you fail; the
+		       failure counts as a reading */
+		    int reads = spellbook->spestudied;
 
+		    spellbook->spestudied++;
 		    nomul(delay, "reading a book");			/* study time */
 		    delay = 0;
-		    if(gone || !rn2(3)) {
+		    if(gone || rn2(6) < reads) {
 			if (!gone) pline_The("spellbook crumbles to dust!");
 			if (!objects[spellbook->otyp].oc_name_known &&
 				!objects[spellbook->otyp].oc_uname)

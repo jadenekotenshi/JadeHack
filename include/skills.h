@@ -93,6 +93,14 @@
 #define P_GRAND_MASTER	6	/* Unarmed combat/martial arts only */
 
 #define practice_needed_to_advance(level) ((level)*(level)*20)
+/* weapon skills cost twice as much to advance from Basic and from Skilled
+   (see weapon.c) */
+#define skill_practice_needed(skill, level) \
+	(((skill) >= P_FIRST_WEAPON && (skill) <= P_LAST_WEAPON || \
+	  (skill) == P_TWO_WEAPON_COMBAT) && \
+	 ((level) == P_BASIC || (level) == P_SKILLED) ? \
+	    2 * practice_needed_to_advance(level) : \
+	    practice_needed_to_advance(level))
 
 /* The hero's skill in various weapons. */
 struct skills {

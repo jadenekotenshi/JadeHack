@@ -2506,6 +2506,16 @@ gethungry()	/* as time goes by - called by moveloop() and domove() */
 		&& !Slow_digestion)
 	    u.uhunger--;		/* ordinary food consumption */
 
+	/* each ring worn has a one in twenty chance of costing a point of
+	   nutrition on any turn (+0 charged rings do nothing, so they cost
+	   nothing); slow digestion still uses ring hunger */
+	if (uleft && (uleft->spe || !objects[uleft->otyp].oc_charged) &&
+	    !rn2(20))
+	    u.uhunger--;
+	if (uright && (uright->spe || !objects[uright->otyp].oc_charged) &&
+	    !rn2(20))
+	    u.uhunger--;
+
 	if (moves % 2) {	/* odd turns */
 	    /* Regeneration uses up food, unless due to an artifact */
 	    /* (a ring of regeneration is powered by Pw instead: see allmain.c) */
@@ -2525,18 +2535,8 @@ gethungry()	/* as time goes by - called by moveloop() and domove() */
 	    if (Hunger) u.uhunger--;
 	    /* Conflict uses up food too */
 	    if (HConflict || (EConflict & (~W_ARTI))) u.uhunger--;
-	    /* +0 charged rings don't do anything, so don't affect hunger */
-	    /* Slow digestion still uses ring hunger */
 	    switch ((int)(moves % 20)) {	/* note: use even cases only */
-	     case  4: if (uleft &&
-			  (uleft->spe || !objects[uleft->otyp].oc_charged))
-			    u.uhunger--;
-		    break;
 	     case  8: if (uamul) u.uhunger--;
-		    break;
-	     case 12: if (uright &&
-			  (uright->spe || !objects[uright->otyp].oc_charged))
-			    u.uhunger--;
 		    break;
 	     case 16: if (u.uhave.amulet) u.uhunger--;
 		    break;

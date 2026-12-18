@@ -176,6 +176,38 @@ burn_away_slime()
 #endif /* OVLB */
 #ifdef OVL0
 
+/* When Luck times out is fuzzed so that it cannot be predicted: it happens
+   once in every 300-turn window (every other window, chosen by the game's
+   birthday, when neither the Amulet nor an angry god is speeding it up),
+   on a turn within the window picked by a hash of the birthday and the
+   window number. */
+STATIC_OVL unsigned long
+luck_hash(window)
+unsigned long window;
+{
+	unsigned long x = ((unsigned long) u.ubirthday) & 0xFFFFFFFFUL;
+
+	x ^= (window * 0x9E3779B1UL) & 0xFFFFFFFFUL;
+	x ^= x >> 16;
+	x = (x * 0x85EBCA6BUL) & 0xFFFFFFFFUL;
+	x ^= x >> 13;
+	x = (x * 0xC2B2AE35UL) & 0xFFFFFFFFUL;
+	x ^= x >> 16;
+	return x;
+}
+
+STATIC_OVL boolean
+luck_times_out_now()
+{
+	unsigned long window = (unsigned long) (moves / 300L);
+
+	if (!(u.uhave.amulet || u.ugangr) &&
+	    (window & 1UL) != (luck_hash(0xFFFFFFFFUL) & 1UL))
+	    return FALSE;
+	return (boolean) ((unsigned long) (moves % 300L) ==
+			  luck_hash(window) % 300UL);
+}
+
 void
 nh_timeout()
 {
@@ -187,8 +219,7 @@ nh_timeout()
 	if (flags.friday13) baseluck -= 1;
 	if (Lucky) { baseluck += 5; }
 
-	if (u.uluck != baseluck &&
-		moves % (u.uhave.amulet || u.ugangr ? 300 : 600) == 0) {
+	if (u.uluck != baseluck && luck_times_out_now()) {
 	/* Cursed luckstones stop bad luck from timing out; blessed luckstones
 	 * stop good luck from timing out; normal luckstones stop both;
 	 * neither is stopped if you don't have a luckstone.
