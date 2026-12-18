@@ -4273,3 +4273,7 @@ Version marker raised to 1.19.0 (`VERSION_MINOR` 19, `PATCHLEVEL` 0). Since 1.18
 ## Release 1.20.0
 
 Batches 445 to 448: overenchanting and lance tuning, fountain and Brand effects, survival from full health, the max HP ceiling, anti-magic field damage, Bolt Boots, monster stun, #attributes time lines, Mjollnir upgrades, adrenaline, the Aegis ward, and the spells of vampiric grasp and insight. Saves and bones from 1.19.0 and earlier do not load.
+
+## Batch 449
+
+- **-w windowtype.** `jadehack -w tty` (or `-wtty`) picks the window system for the game, over the default, the app wrapper's choice on macOS and a windowtype in the options file or JADEHACKOPTIONS. It is looked for in main() before anything else, so it is in force from the start; naming a type the program was not built with lists the choices (so does a bare `-w`). Documented in nethack.6 and the Guidebook.

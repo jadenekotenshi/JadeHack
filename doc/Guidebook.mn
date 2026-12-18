@@ -2248,6 +2248,7 @@ Provide more commentary during the game (default on).
 .lp windowtype
 Select which windowing system to use, such as ``tty'' or ``X11''
 (default depends on version).
+The \fB\-w\fP command line option (``-w tty'') overrides it.
 Cannot be set with the `O' command.
 .hn 2
 Window Port Customization options

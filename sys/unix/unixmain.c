@@ -37,6 +37,7 @@ static void FDECL(chdirx, (const char *,BOOLEAN_P));
 #endif /* CHDIR */
 static boolean NDECL(whoami);
 static void FDECL(process_options, (int, char **));
+static const char *cmdline_wintype = (const char *)0;	/* -w */
 
 #ifdef _M_UNIX
 extern void NDECL(check_sco_console);
@@ -99,6 +100,24 @@ char *argv[];
 	hackpid = getpid();
 	(void) umask(0777 & ~FCMASK);
 
+	/* -w windowtype (or -wwindowtype) picks the window system on the
+	   spot, over the default and over a windowtype in the options file;
+	   it has to be known before the window system is set up */
+	{
+	    int wi;
+
+	    for (wi = 1; wi < argc; wi++) {
+		if (argv[wi][0] == '-' && argv[wi][1] == 'w') {
+		    if (argv[wi][2])
+			cmdline_wintype = &argv[wi][2];
+		    else if (wi + 1 < argc)
+			cmdline_wintype = argv[wi + 1];
+		    else
+			cmdline_wintype = "?";	/* lists the choices */
+		}
+	    }
+	}
+
 #ifdef AK_OSTEP_WRAPPER
 	/* OPENSTEP: JadeHack.app/JadeHack is a copy of this program.  Started
 	   by the Workspace Manager (the path it was started by has ".app/" in
@@ -107,7 +126,7 @@ char *argv[];
 	   arguments the Workspace adds (-NXAutoLaunch and the like) are of no
 	   use to the game.  Nothing is changed when it is started otherwise. */
 	app_wrapper = (argv[0] && strstr(argv[0], ".app/") != 0);
-	if (app_wrapper) argc = 1;
+	if (app_wrapper) { argc = 1; cmdline_wintype = (const char *)0; }
 	choose_windows(app_wrapper ? "appkit" : DEFAULT_WINDOW_SYS);
 #elif defined(APPKIT_GRAPHICS)
 	{
@@ -129,6 +148,7 @@ char *argv[];
 #else
 	choose_windows(DEFAULT_WINDOW_SYS);
 #endif
+	if (cmdline_wintype) choose_windows(cmdline_wintype);
 
 #ifdef CHDIR			/* otherwise no chdir() */
 	/*
@@ -193,6 +213,8 @@ char *argv[];
 	/* a windowtype in the options file must not win over the app */
 	if (app_wrapper) choose_windows("appkit");
 #endif
+	/* nor over -w */
+	if (cmdline_wintype) choose_windows(cmdline_wintype);
 	init_nhwindows(&argc,argv);
 	exact_username = whoami();
 #ifdef _M_UNIX
@@ -404,6 +426,12 @@ char *argv[];
 		case 'd':
 			if (!strncmpi(argv[0]+1, "DEC", 3))
 				switch_graphics(DEC_GRAPHICS);
+			break;
+		case 'w': /* window system, already chosen in main() */
+			if (!argv[0][2] && argc > 1) {
+				argc--;
+				argv++;
+			}
 			break;
 		case 'p': /* profession (role) */
 			if (argv[0][2]) {
