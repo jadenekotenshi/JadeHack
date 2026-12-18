@@ -1319,7 +1319,8 @@ end_burn(obj, timer_attached)
 	}
 
 	if (obj->otyp == MAGIC_LAMP || artifact_light(obj) ||
-			(obj->otyp == CANDELABRUM_OF_INVOCATION && !u.uevent.invoked))
+			(obj->otyp == CANDELABRUM_OF_INVOCATION && !u.uevent.invoked) ||
+			obj->otyp == FUR_BRAZIER)	/* braziers burn without a timer */
 	    timer_attached = FALSE;
 
 	if (!timer_attached) {

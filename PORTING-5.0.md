@@ -4299,3 +4299,9 @@ Batches 449 and 450: the -w window type option, and the OPENSTEP `__ICON` link n
   so what the potion just did or what the tin smelled of stays readable
   (`ak_paint_messages()` in `win/appkit/winappkit.c`).  Compile-checked only;
   not run in an AppKit window.
+
+## Batch 452
+
+**Uncursed enchant armor** (`read.c`). The choice of which worn piece to enchant (Batch 428) is no longer only for blessed scrolls: a blessed or uncursed, unconfused scroll prints "This is an enchant armor scroll.", identifies itself and calls `pick_worn_armor()`; a cursed one still picks a random piece with `some_armor()`, and a confused read is unchanged (random piece). Checked in wizard mode with a helm and a cloak worn: the uncursed scroll asked "What do you want to enchant?" and the chosen hard hat glowed silver; the cursed scroll glowed black on a random piece (the cloak, which went to -1).
+
+**Brazier `end_burn`** (`timeout.c`). A stress-test run printed "impossible end_burn: obj brazier not timed!": a brazier is lit with no burn timer (`begin_burn()` sets `do_timer = FALSE` for it), but a caller that treats every lit object as timed (`bury_an_obj()` in dig.c, among others) passes `timer_attached` TRUE, and `stop_timer()` then fails. `end_burn()` now treats `FUR_BRAZIER` like a magic lamp or an artifact light: no timer is looked for, the light source is deleted and `lamplit` cleared. It happened in one of four corpse-test runs, so it is rare; not reproduced on demand.

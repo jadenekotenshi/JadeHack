@@ -1097,9 +1097,10 @@ register struct obj	*sobj;
 		boolean same_color;
 
 		otmp = (struct obj *) 0;
-		if (sobj->blessed && !confused) {
-		    /* a blessed scroll says what it is, and lets you choose
-		       which of the pieces you wear to enchant */
+		if (!sobj->cursed && !confused) {
+		    /* a blessed or uncursed scroll says what it is, and lets
+		       you choose which of the pieces you wear to enchant; a
+		       cursed one picks a random piece to harm */
 		    pline("This is an enchant armor scroll.");
 		    known = TRUE;
 		    otmp = pick_worn_armor();

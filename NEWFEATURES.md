@@ -407,3 +407,5 @@ The -w command line option (-w tty, -w curses, -w appkit) chooses the window sys
 The adrenaline buff and the exhaustion after it now appear on the status line
 as `Adren` and `Exhaust`.  In the AppKit window, a prompt scrolls the message
 window up one line instead of covering the last message.
+
+Uncursed scrolls of enchant armor now also say what they are and let you choose which worn piece to enchant; only cursed ones (and confused readings) pick a piece at random.
