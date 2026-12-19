@@ -4399,3 +4399,7 @@ Batch 464: the AppKit window supports `popup_dialog` (questions asked in a box o
 ## Batch 465
 
 **Curses status: conditions after a wrapped second line** (`win/curses/cursstat.c`).  With three status lines the conditions have the last one to themselves, and `draw_horizontal()` moved to its start (`wmove(win, y + 1, x)`) before writing them.  When the second line was longer than the window (a deep level, much gold, and `showthac0`, `showdmgbonus`, `showweight` and `time` on), curses had already wrapped its tail onto that same row, and the conditions were written over it: the first characters of the tail, such as the colon and first digit of the weight after "Wt", were lost, as many as the condition text was long.  Now the cursor is read after the second line; if it is already on the conditions' row, they continue from there, after the wrapped part, and only otherwise move to the start of the row.  Checked in a 30-row terminal with `windowtype:curses,classic_status` (before: ` Conf T:2` where the weight's tail was; after: `/750 T:2 Conf`, and `5 T:2 Conf`, with the line unchanged when it does not wrap).  The tty port clips rather than wraps, and the new-style (non-classic) curses status draws its conditions elsewhere, so neither is affected.
+
+## Release 1.22.6
+
+Batch 465: in the curses window, when the second status line is too long and wraps, the conditions on the third line follow the wrapped part instead of overwriting it.  No game data or saved structures changed.
