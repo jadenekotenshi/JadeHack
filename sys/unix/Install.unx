@@ -209,6 +209,8 @@ Notes:
     close to BSD UNIX for traditional system calls, so this is also a
     likely thing to try for any other programs you want to compile).
 
+    sys/unix/README.openstep lists what a build on OPENSTEP needs besides that.
+
     If you get errors when starting nethack warning that "Setuid execution is 
     not allowed", you might want to re-install using the setgid option instead
     (see Note 7 above, and the setgid comment in the toplevel Makefile).

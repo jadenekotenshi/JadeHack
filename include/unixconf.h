@@ -67,6 +67,21 @@
 			 * Linux, Solaris 2.x
 			 */
 
+/* NeXTSTEP / OPENSTEP is configured as a BSD system with termcap and no POSIX
+ * job control or types (Mach is close enough to BSD for these purposes).
+ * The defaults above are for Linux, so take them back.  NeXT is defined by
+ * config.h (the system compiler defines __NeXT__, gcc 4.2 needs -DNeXT).
+ */
+#ifdef NeXT
+# define BSD 1
+# undef SYSV
+# undef SVR4
+# undef LINUX
+# undef TERMINFO
+# undef POSIX_JOB_CONTROL
+# undef POSIX_TYPES
+#endif
+
 /* #define OPENWINBUG */	/* avoid a problem using OpenWindows 3.0 for
 				   X11 on SunOS 4.1.x, x>= 2.  Do not define
 				   for other X11 implementations. */

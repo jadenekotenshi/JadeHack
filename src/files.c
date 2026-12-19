@@ -668,7 +668,7 @@ touch_whereis()
 	FILE* fp;
 	char whereis_file[255];
 	char whereis_work[255];
-        mode_t whereis_mode = S_IRUSR | S_IWUSR | S_IRGRP | S_IROTH;
+        int whereis_mode = S_IRUSR | S_IWUSR | S_IRGRP | S_IROTH;
 
 
 #ifdef WIN32
@@ -699,7 +699,7 @@ delete_whereis()
 	FILE* fp;
 	char whereis_file[255];
 	char whereis_work[255];
-        mode_t whereis_mode = S_IRUSR | S_IWUSR | S_IRGRP | S_IROTH;
+        int whereis_mode = S_IRUSR | S_IWUSR | S_IRGRP | S_IROTH;
 #if defined (WIN32)
 	Sprintf(whereis_file,"%s-%s.whereis",get_username(0),plname);
 #else
