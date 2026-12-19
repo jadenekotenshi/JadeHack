@@ -407,8 +407,10 @@ void
 show_dmg_dealt(n)
 int n;
 {
-	if (iflags.showdmg && n > 0 && u.ulevel >= showdmg_level())
+	if (iflags.showdmg && n > 0 && u.ulevel >= showdmg_level()) {
+	    iflags.last_dmg_dealt = n;
 	    pline("[%d dmg]", n);
+	}
 }
 
 /* showdmg: when something hurts you, "[-N HP]" */
@@ -416,8 +418,10 @@ void
 show_dmg_taken(n)
 int n;
 {
-	if (iflags.showdmg && n > 0)
+	if (iflags.showdmg && n > 0) {
+	    iflags.last_dmg_taken = n;
 	    pline("[-%d HP]", n);
+	}
 }
 
 schar

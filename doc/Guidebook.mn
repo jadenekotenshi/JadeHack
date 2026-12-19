@@ -2229,6 +2229,14 @@ moving objects, use a timer rather than sending extra characters to the
 screen.  (Applies to ``tty'' interface only; ``X11'' interface always
 uses a timer based delay.  The default is on if configured into the
 program.)
+.lp statusicons
+In the AppKit window, show the status as the Qt interface does: icons for the
+attributes (flashing green or red for a few turns when one changes), alignment,
+hunger, burdening and the conditions, and labelled fields for hit points, power,
+armor class, level and so on, including the ones the showthac0, showdmgbonus,
+showweight and showdmg options add, instead of the text status lines (default
+on; with it off the text lines, with statuscolors, are used).
+Other interfaces ignore it.
 .lp toolbar
 In the AppKit window, show a row of buttons above the messages (Again, Get,
 Kick, Throw, Fire, Drop, Eat, Rest and Cast A, B and C, as in the Qt

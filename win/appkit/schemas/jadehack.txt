@@ -21,6 +21,7 @@ bool	use_inverse	1	Show detected monsters in inverse
 bool	sparkle	1	Show sparkling effects when monsters resist	
 bool	standout	0	Use standout text for --More--	
 bool	tiled_map	1	Draw the map with tiles (from the next game)	
+bool	statusicons	1	Show the status as icons and labelled fields (instead of the text lines)	
 bool	toolbar	1	Show the toolbar of command buttons above the messages	
 bool	perm_invent	0	Keep the inventory visible beside the map	
 bool	splash_screen	1	Show the splash screen at the start	

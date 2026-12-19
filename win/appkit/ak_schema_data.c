@@ -28,6 +28,7 @@ static const char *const SCHEMA_jadehack[] = {
     "bool\tsparkle\t1\tShow sparkling effects when monsters resist\t",
     "bool\tstandout\t0\tUse standout text for --More--\t",
     "bool\ttiled_map\t1\tDraw the map with tiles (from the next game)\t",
+    "bool\tstatusicons\t1\tShow the status as icons and labelled fields (instead of the text lines)\t",
     "bool\ttoolbar\t1\tShow the toolbar of command buttons above the messages\t",
     "bool\tperm_invent\t0\tKeep the inventory visible beside the map\t",
     "bool\tsplash_screen\t1\tShow the splash screen at the start\t",

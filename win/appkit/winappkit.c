@@ -144,6 +144,7 @@ struct window_procs appkit_procs = {
 };
 
 #include "ak_toolbar.h"
+#include "ak_staticons.h"
 
 /* the toolbar: a row of buttons above the messages, from the Qt interface.
    Each types a command's keys (as the menus do) when the game is waiting for
@@ -264,6 +265,15 @@ static unsigned char statcol[3][BUFSZ];
 static unsigned char statatr[3][BUFSZ];
 static int stat_color = NO_COLOR;
 static int stat_attr = 0;
+
+/* the status area made of icons and labelled fields (as the Qt interface has),
+   instead of the text lines */
+static int st_on = 0;		/* it is showing */
+static int st_prev[6] = { -1, -1, -1, -1, -1, -1 };
+static long st_chg_turn[6];	/* the turn an attribute last changed */
+static int st_chg_dir[6];	/* 1 up, -1 down */
+static int st_sx, st_sy, st_sw, st_sdraw, st_rowh;
+static int ak_stat_build(int width, int draw);
 
 /* the toolbar's geometry (see ak_tb_geometry) */
 static int tb_on = 0;		/* the row is showing */
@@ -587,7 +597,8 @@ ak_layout(void)
 	    flags.botl = flags.botlx = 1;
 	}
     }
-    stat_h = status_lines * chh;
+    st_on = (iflags.statusicons && game_started) ? 1 : 0;
+    stat_h = st_on ? ak_stat_build(Wl - 2 * MARGIN, 0) : status_lines * chh;
     stat_y0 = H - MARGIN - stat_h;
     /* a tall window gives the extra height to the message lines (up to 4 more) */
     msglines = MSGMIN;
@@ -825,6 +836,281 @@ ak_scroll_cb(int bar, int part, int value)
     else ak_sb_scroll(target - cur, 0);
 }
 
+
+/* ---- the icon status area ---- */
+
+enum { SI_STR, SI_DEX, SI_CON, SI_INT, SI_WIS, SI_CHA, SI_CHAOTIC, SI_NEUTRAL,
+       SI_LAWFUL, SI_SATIATED, SI_HUNGRY, SI_CONFUSED, SI_SICK_FP, SI_SICK_IL,
+       SI_BLIND, SI_STUNNED, SI_HALLU, SI_ENC1 /* ..SI_ENC1 + 4 */ };
+#define SI_PX 20
+#define ST_GAP 10
+#define ST_FLASH 3	/* turns an attribute that changed stays green or red */
+
+extern const char *hu_stat[];
+#define SATIATED 0	/* the hunger states, from eat.c */
+#define HUNGRY 2
+extern const char *const enc_stat[];
+
+/* note which attributes have changed, for the green and red flashes */
+static void
+ak_stat_sample(void)
+{
+    int i, v;
+
+    if (!game_started) return;
+    for (i = 0; i < 6; i++) {
+	v = ACURR(i);
+	if (st_prev[i] >= 0 && v != st_prev[i]) {
+	    st_chg_turn[i] = moves;
+	    st_chg_dir[i] = v > st_prev[i] ? 1 : -1;
+	}
+	st_prev[i] = v;
+    }
+}
+
+static void
+ak_si_draw(which, x, y)
+int which, x, y;
+{
+    const struct si_icon *ic = &si_icons[which];
+    int r, c, run;
+
+    /* a light plate: some of the pictures are dark */
+    ui_fill_rect(x - 1, y - 1, SI_PX + 2, SI_PX + 2, 0xc4c4ccu);
+
+    for (r = 0; r < SI_PX; r++) {
+	const char *row = ic->pic[r];
+
+	for (c = 0; c < SI_PX; c += run) {
+	    run = 1;
+	    if (row[c] == ' ') continue;
+	    while (c + run < SI_PX && row[c + run] == row[c]) run++;
+	    ui_fill_rect(x + c, y + r, run, 1, ic->pal[row[c] - '0']);
+	}
+    }
+}
+
+/* one field: an optional picture and a text, at least minc characters wide;
+   starts a new row if it does not fit on this one */
+static void
+st_cell(icon, text, fg, bold, minc)
+int icon;
+const char *text;
+unsigned fg;
+int bold, minc;
+{
+    int n = (int) strlen(text), w;
+
+    if (n < minc) n = minc;
+    w = (icon >= 0 ? SI_PX + 4 : 0) + n * cw + ST_GAP;
+    if (st_sx > 0 && st_sx + w > st_sw) {
+	st_sx = 0;
+	st_sy += st_rowh;
+    }
+    if (st_sdraw && st_sy + st_rowh <= stat_h) {
+	int x = MARGIN + st_sx, y = stat_y0 + st_sy;
+
+	if (icon >= 0) {
+	    ak_si_draw(icon, x, y + (st_rowh - SI_PX) / 2);
+	    x += SI_PX + 4;
+	}
+	if (text[0])
+	    ui_text(x, y + (st_rowh - chh) / 2, text, (int) strlen(text), fg, bold);
+    }
+    st_sx += w;
+}
+
+static void
+st_group(void)
+{
+    if (st_sx > 0) {
+	st_sx = 0;
+	st_sy += st_rowh;
+    }
+}
+
+static void
+st_attr(i)
+int i;
+{
+    static const char *const nm[6] = { "STR", "DEX", "CON", "INT", "WIS", "CHA" };
+    char buf[24];
+    unsigned fg = TEXT_RGB;
+    int v = ACURR(i);
+
+    if (i == A_STR && v > 18) {
+	if (v > STR18(100)) Sprintf(buf, "%s:%d", nm[i], v - 100);
+	else if (v < STR18(100)) Sprintf(buf, "%s:18/%02d", nm[i], v - 18);
+	else Sprintf(buf, "%s:18/**", nm[i]);
+    } else
+	Sprintf(buf, "%s:%d", nm[i], v);
+    if (st_chg_turn[i] > 0 && moves < st_chg_turn[i] + ST_FLASH)
+	fg = st_chg_dir[i] > 0 ? 0x60ff60u : 0xff6060u;
+    st_cell(SI_STR + i, buf, fg, 0, 10);
+}
+
+/* the whole area: width is what it may use; with draw set it is painted
+   (at stat_y0, within stat_h), else only its height is returned */
+static int
+ak_stat_build(width, draw)
+int width, draw;
+{
+    char buf[BUFSZ], tb[32], name[BUFSZ];
+    int hp = Upolyd ? u.mh : u.uhp, hpmax = Upolyd ? u.mhmax : u.uhpmax;
+    unsigned fg;
+    long money;
+
+    st_sx = st_sy = 0;
+    st_sw = width;
+    st_sdraw = draw;
+    st_rowh = (chh + 4 > SI_PX + 2) ? chh + 4 : SI_PX + 2;
+    if (hp < 0) hp = 0;
+
+    /* name and place */
+    strncpy(name, plname, 10);
+    name[10] = 0;
+    if (name[0] >= 'a' && name[0] <= 'z') name[0] += 'A' - 'a';
+    if (Upolyd) Sprintf(buf, "%s the %s", name, mons[u.umonnum].mname);
+    else Sprintf(buf, "%s the %s", name,
+		 rank_of(u.ulevel, Role_switch, flags.female));
+    st_cell(-1, buf, HEAD_RGB, 1, 26);
+    (void) describe_level(buf);
+    {
+	int n = (int) strlen(buf);
+
+	while (n > 0 && buf[n - 1] == ' ') buf[--n] = 0;
+    }
+    st_cell(-1, buf, HEAD_RGB, 1, 12);
+    st_group();
+
+    /* attributes */
+    {
+	int i;
+
+	for (i = 0; i < 6; i++) st_attr(i);
+    }
+    st_group();
+
+    /* the numbers */
+#ifndef GOLDOBJ
+    money = u.ugold;
+#else
+    money = money_cnt(invent);
+#endif
+    Sprintf(buf, "Au:%ld", money);
+    st_cell(-1, buf, 0xffd860u, 0, 11);
+    fg = TEXT_RGB;
+    if (hp * 7 <= hpmax || hp < 6) fg = colors[CLR_RED];
+    else if (hp * 3 <= hpmax) fg = colors[CLR_YELLOW];
+    Sprintf(buf, "HP:%d(%d)", hp, hpmax);
+    st_cell(-1, buf, fg, 0, 13);
+    fg = TEXT_RGB;
+    if (u.uen * 3 <= u.uenmax && u.uenmax > 0) fg = colors[CLR_YELLOW];
+    Sprintf(buf, "Pw:%d(%d)", u.uen, u.uenmax);
+    st_cell(-1, buf, fg, 0, 13);
+    Sprintf(buf, "AC:%d", u.uac);
+    st_cell(-1, buf, TEXT_RGB, 0, 6);
+    if (iflags.showthac0) {
+	thac0_text(tb);
+	Sprintf(buf, "%s:%s", thac0_label(), tb);
+	st_cell(-1, buf, TEXT_RGB, 0, 11);
+    }
+    if (iflags.showdmgbonus) {
+	dmgbonus_text(tb);
+	Sprintf(buf, "Dmg:%s", tb);
+	st_cell(-1, buf, TEXT_RGB, 0, 8);
+    }
+    if (Upolyd) Sprintf(buf, "HD:%d", mons[u.umonnum].mlevel);
+    else Sprintf(buf, "Lvl:%u", u.ulevel);
+    st_cell(-1, buf, TEXT_RGB, 0, 7);
+#ifdef EXP_ON_BOTL
+    if (!Upolyd && flags.showexp) {
+	Sprintf(buf, "Exp:%ld", u.uexp);
+	st_cell(-1, buf, TEXT_RGB, 0, 10);
+    }
+#endif
+    if (iflags.showweight) {
+	int wcap = weight_cap();
+	long wcur = (long) (inv_weight() + wcap);
+
+	Sprintf(buf, "Wt:%ld/%ld", wcur, (long) wcap);
+	st_cell(-1, buf, wcur > wcap ? colors[CLR_YELLOW] : TEXT_RGB, 0, 12);
+    }
+    if (iflags.showdmg) {
+	Sprintf(buf, "Took:%d", iflags.last_dmg_taken);
+	st_cell(-1, buf, iflags.last_dmg_taken ? 0xff8080u : DIM_RGB, 0, 9);
+	if (u.ulevel >= showdmg_level()) {
+	    Sprintf(buf, "Dealt:%d", iflags.last_dmg_dealt);
+	    st_cell(-1, buf, iflags.last_dmg_dealt ? 0x80ff80u : DIM_RGB, 0, 10);
+	}
+    }
+    if (flags.time) {
+	Sprintf(buf, "T:%ld", moves);
+	st_cell(-1, buf, TEXT_RGB, 0, 8);
+    }
+#ifdef SCORE_ON_BOTL
+    if (flags.showscore) {
+	Sprintf(buf, "S:%ld", botl_score());
+	st_cell(-1, buf, TEXT_RGB, 0, 10);
+    }
+#endif
+    st_group();
+
+    if (!draw) {
+	/* alignment, hunger, burden and conditions: two rows are kept for
+	   them, so the map does not move as they come and go */
+	return st_sy + 2 * st_rowh;
+    }
+
+    /* alignment, hunger, burden and the conditions */
+    st_cell(u.ualign.type == A_CHAOTIC ? SI_CHAOTIC
+	    : u.ualign.type == A_NEUTRAL ? SI_NEUTRAL : SI_LAWFUL,
+	    u.ualign.type == A_CHAOTIC ? "Chaotic"
+	    : u.ualign.type == A_NEUTRAL ? "Neutral" : "Lawful", TEXT_RGB, 0, 7);
+    if (strcmp(hu_stat[u.uhs], "        ")) {
+	char *e;
+
+	strcpy(buf, hu_stat[u.uhs]);
+	for (e = buf + strlen(buf); e > buf && e[-1] == ' '; ) *--e = 0;
+	st_cell(u.uhs == SATIATED ? SI_SATIATED : SI_HUNGRY, buf,
+		u.uhs > HUNGRY ? colors[CLR_RED] : colors[CLR_YELLOW], 0, 0);
+    }
+    {
+	int cap = near_capacity();
+
+	if (cap > UNENCUMBERED)
+	    st_cell(SI_ENC1 + cap - 1, enc_stat[cap], colors[CLR_YELLOW], 0, 0);
+    }
+    if (Confusion) st_cell(SI_CONFUSED, "Conf", colors[CLR_YELLOW], 0, 0);
+    if (Sick) {
+	if (u.usick_type & SICK_VOMITABLE)
+	    st_cell(SI_SICK_FP, "FoodPois", colors[CLR_RED], 0, 0);
+	if (u.usick_type & SICK_NONVOMITABLE)
+	    st_cell(SI_SICK_IL, "Ill", colors[CLR_RED], 0, 0);
+    }
+    if (Blind) st_cell(SI_BLIND, "Blind", colors[CLR_YELLOW], 0, 0);
+    if (Stunned) st_cell(SI_STUNNED, "Stun", colors[CLR_YELLOW], 0, 0);
+    if (Hallucination) st_cell(SI_HALLU, "Hallu", colors[CLR_YELLOW], 0, 0);
+    /* the conditions that have no picture in the Qt interface */
+    if (u.upoison) st_cell(-1, "Pois", colors[CLR_RED], 0, 0);
+    if (wither_stacks()) {
+	Sprintf(buf, wither_stacks() > 1 ? "Wither%d" : "Wither", wither_stacks());
+	st_cell(-1, buf, colors[CLR_RED], 0, 0);
+    }
+    if (u.utorment)
+	st_cell(-1, u.utormentnumb ? "Numb" : "Torm", colors[CLR_RED], 0, 0);
+    if (u.uadrenaline > 0) st_cell(-1, "Adren", colors[CLR_BRIGHT_GREEN], 0, 0);
+    else if (u.uexhaust > 0) st_cell(-1, "Exhaust", colors[CLR_YELLOW], 0, 0);
+    if (Slow) st_cell(-1, "Slow", colors[CLR_YELLOW], 0, 0);
+    if (Levitation) st_cell(-1, "Lev", colors[CLR_CYAN], 0, 0);
+    if (Flying) st_cell(-1, "Fly", colors[CLR_CYAN], 0, 0);
+    if (u.usteed) st_cell(-1, "Ride", colors[CLR_CYAN], 0, 0);
+    if (Slimed) st_cell(-1, "Slime", colors[CLR_RED], 0, 0);
+    if (Stoned) st_cell(-1, "Stone", colors[CLR_RED], 0, 0);
+    if (Strangled) st_cell(-1, "Strngl", colors[CLR_RED], 0, 0);
+    return st_sy + st_rowh;
+}
+
 static void
 ak_paint_status(void)
 {
@@ -833,6 +1119,10 @@ ak_paint_status(void)
     char run[BUFSZ];
 
     ui_fill_rect(0, stat_y0 - 2, Wl, stat_h + 4, STATBG);
+    if (st_on) {
+	(void) ak_stat_build(Wl - 2 * MARGIN, 1);
+	return;
+    }
     for (i = 0; i < status_lines; i++) {
 	n = (int) strlen(statline[i]);
 	y = stat_y0 + i * chh;
@@ -1484,7 +1774,8 @@ ak_inv_sync(void)
 	if (!iflags.perm_inv_set && moves <= 1) flags.perm_invent = TRUE;
 	inv_dirty = 1;
     }
-    if ((iflags.toolbar ? 1 : 0) != (tb_on ? 1 : 0)) {
+    if ((iflags.toolbar ? 1 : 0) != (tb_on ? 1 : 0)
+	|| ((iflags.statusicons && game_started) ? 1 : 0) != st_on) {
 	/* the toolbar option was changed: the map moves up or down */
 	ak_layout();
 	ak_scroll_to(curs_x, curs_y);
@@ -1760,7 +2051,9 @@ char **argv;
     /* default window: the whole map plus the text around it */
     dw = (use_tiles ? ts : cw) * (COLNO - 1) + 2 * MARGIN
 	 + 44 * cw + 2 * MARGIN;		/* and the inventory pane */
-    dh = (use_tiles ? ts : chh) * ROWNO + (MSGMIN + 4) * chh + 3 * chh
+    dh = (use_tiles ? ts : chh) * ROWNO + (MSGMIN + 4) * chh
+	 + (iflags.statusicons ? 6 * (chh + 4 > SI_PX + 2 ? chh + 4 : SI_PX + 2)
+			       : 3 * chh)
 	 + 4 * MARGIN + ak_tb_space(dw);
 #if defined(__NeXT__) || defined(NeXT) || defined(OPENSTEP)
     /* the Workspace's dock runs down the right-hand edge of the screen, and
@@ -2310,6 +2603,7 @@ boolean blocking;
 	ak_flush();
 	break;
     case NHW_STATUS:
+	ak_stat_sample();
 	ak_repaint_rect(0, stat_y0 - 2, Wl, stat_h + 4);
 	break;
     case NHW_MENU:

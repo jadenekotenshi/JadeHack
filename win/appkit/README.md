@@ -188,6 +188,29 @@ are `ak_tb_geometry()`, `ak_paint_toolbar()` and `ak_tb_hit()` in `winappkit.c`.
 Checked only by compiling and by drawing the row into an image with the painting
 code lifted out; not run in a window.
 
+## Status area (from the Qt interface)
+
+The status is drawn as the Qt interface draws it instead of as text lines: the
+name and rank, the dungeon level, the six attributes each with its Qt icon (the
+label turns green or red for three turns after the attribute changes), then
+labelled fields for gold, HP (yellow when low, red when nearly dead), Pw, AC,
+level, experience (with `showexp`), time (`time`) and score (`showscore`), and
+the ones the newer options add: THAC0 or to-hit (`showthac0`), the damage bonus
+(`showdmgbonus`), the carried and carrying weight (`showweight`) and the last
+damage you took and gave (`showdmg`, the second once your level allows it).  A last
+row has the icons for alignment, hunger, burden and the conditions Confused,
+Food poisoned, Ill, Blind, Stunned and Hallucinating; the other conditions
+(Pois, Wither, Torm, Adren, Slow, Lev, Fly, Ride, Slime, Stone, Strngl, ...)
+are coloured words beside them.  The 40 by 40 Qt icons are halved to 20 by 20 by
+`tools/gen_staticons.py` into `ak_staticons.h` and drawn on a light plate.  The
+fields wrap to the width of the window; the area keeps two rows for the last
+line so the map does not move as conditions come and go.  `statusicons` (on by
+default) switches it off for the old text lines, which keep `statuscolors` and
+`hitpointbar`.  The data are read from the game at paint time (the text lines
+are still built, and ignored); `ak_stat_sample()` notes attribute changes each
+time botl.c updates the status.  Checked only by compiling and by drawing the
+icons into an image; not run in a window.
+
 ## OPENSTEP 4.2
 
 The Workspace Manager takes an application's icon from a read-only `__ICON`
