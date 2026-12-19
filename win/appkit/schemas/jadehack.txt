@@ -43,6 +43,7 @@ bool	statuscolors	1	Colour the status line by condition
 group	Messages and menus			
 enum	menustyle	full	Menu style	traditional=Traditional|combination=Combination|full=Full menus|partial=Partial
 enum	menu_headings	inverse	Menu headings	bold=Bold|inverse=Inverse|underline=Underlined
+bool	popup_dialog	0	Ask questions in a box over the map instead of on the message line	
 bool	menu_glyphs	1	Show object symbols in menus	
 bool	menucolors	0	Colour menu lines that match MENUCOLOR patterns	
 bool	verbose	1	More detailed messages	

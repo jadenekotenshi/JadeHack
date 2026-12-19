@@ -50,6 +50,7 @@ static const char *const SCHEMA_jadehack[] = {
     "group\tMessages and menus\t\t\t",
     "enum\tmenustyle\tfull\tMenu style\ttraditional=Traditional|combination=Combination|full=Full menus|partial=Partial",
     "enum\tmenu_headings\tinverse\tMenu headings\tbold=Bold|inverse=Inverse|underline=Underlined",
+    "bool\tpopup_dialog\t0\tAsk questions in a box over the map instead of on the message line\t",
     "bool\tmenu_glyphs\t1\tShow object symbols in menus\t",
     "bool\tmenucolors\t0\tColour menu lines that match MENUCOLOR patterns\t",
     "bool\tverbose\t1\tMore detailed messages\t",

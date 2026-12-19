@@ -87,7 +87,7 @@ static void ak_donull(void) { }
 struct window_procs appkit_procs = {
     "appkit",
     WC_COLOR | WC_HILITE_PET | WC_ASCII_MAP | WC_TILED_MAP | WC_MOUSE_SUPPORT
-	| WC_PERM_INVENT,
+	| WC_PERM_INVENT | WC_POPUP_DIALOG,
     0L,
     ak_init_nhwindows,
     ak_player_selection,
@@ -313,6 +313,7 @@ static int pl_active = 0;
 static char pl_text[BUFSZ + 40];
 static char pl_input[BUFSZ];
 static int pl_has_input = 0;
+static int popup_shown = 0;	/* the prompt was drawn as a popup box */
 
 /* overlay (menu/text) */
 static int ov_kind = OV_NONE;
@@ -760,10 +761,19 @@ ak_paint_map(void)
 
 #define MSB_W 12	/* the scroll bar's width */
 
+/* with popup_dialog a question is asked in a box over the map, not on the
+   last message line (before the game has a map it stays on the line) */
+static int
+ak_popup_on(void)
+{
+    return pl_active && iflags.wc_popup_dialog && game_started
+	   && ov_kind == OV_NONE;
+}
+
 static int
 ak_msg_avail(void)
 {
-    return pl_active ? msglines - 1 : msglines;
+    return (pl_active && !ak_popup_on()) ? msglines - 1 : msglines;
 }
 
 /* how many lines the window can go back from the newest */
@@ -849,7 +859,7 @@ ak_paint_messages(void)
     ui_fill_rect(0, msg_y0 - 2, Wl, msg_h + 4, 0x181820u);
     /* a prompt takes the last line and scrolls the messages up one, as
        the curses port does, so the line before it stays readable */
-    avail = pl_active ? msglines - 1 : msglines;
+    avail = (pl_active && !ak_popup_on()) ? msglines - 1 : msglines;
     if (msg_back > ak_msg_maxback()) msg_back = ak_msg_maxback();
     end = nmsgs - msg_back;
     nshow = end < avail ? end : avail;
@@ -862,7 +872,7 @@ ak_paint_messages(void)
 		isnew ? HEAD_RGB : DIM_RGB, 0);
     }
     ak_paint_msgbar(first, avail);
-    if (pl_active) {
+    if (pl_active && !ak_popup_on()) {
 	char buf[BUFSZ + 60];
 	int n;
 	ui_fill_rect(0, msg_y0 + (msglines - 1) * chh, Wl, chh, 0x303860u);
@@ -1702,6 +1712,58 @@ core_paint_splash(int w, int h)
     ak_paint_splash(w, h, 0);
 }
 
+/* the question box of popup_dialog: the prompt and what has been typed, wrapped
+   at spaces, in a box a third of the way down the map */
+#define POP_LINES 40
+
+static void
+ak_paint_popup(void)
+{
+    char buf[BUFSZ + 80];
+    int start[POP_LINES], len[POP_LINES];
+    int maxc, nl = 0, i, n, cut, w = 0, bw, bh, bx, by, total;
+    char *p;
+
+    if (!ak_popup_on()) return;
+    popup_shown = 1;
+    if (pl_has_input) sprintf(buf, "%s%s_", pl_text, pl_input);
+    else sprintf(buf, "%s_", pl_text);
+    maxc = (Wl - 4 * MARGIN - 16) / cw;
+    if (maxc > 64) maxc = 64;
+    if (maxc < 16) maxc = 16;
+    total = (int) strlen(buf);
+    for (p = buf; *p && nl < POP_LINES; ) {
+	n = (int) strlen(p);
+	cut = n;
+	if (n > maxc) {
+	    cut = maxc;
+	    while (cut > 0 && p[cut] != ' ') cut--;
+	    if (cut == 0) cut = maxc;
+	}
+	start[nl] = (int) (p - buf);
+	len[nl] = cut;
+	if (cut > w) w = cut;
+	nl++;
+	p += cut;
+	while (*p == ' ') p++;
+    }
+    if (w < 24) w = 24;
+    if (w > maxc) w = maxc;
+    bw = (w + 2) * cw;
+    bh = nl * chh + 16;
+    bx = (Wl - bw) / 2;
+    if (bx < 0) bx = 0;
+    by = map_y0 + (map_h - bh) / 3;
+    if (by < map_y0) by = map_y0;
+    ui_fill_rect(bx, by, bw, bh, 0x303860u);
+    ui_frame_rect(bx, by, bw, bh, EDGE_RGB);
+    ui_frame_rect(bx + 2, by + 2, bw - 4, bh - 4, EDGE_RGB);
+    for (i = 0; i < nl; i++)
+	ui_text(bx + cw, by + 8 + i * chh, buf + start[i],
+		len[i] > w ? w : len[i], HEAD_RGB, 1);
+    (void) total;
+}
+
 void
 core_paint(int w, int h)
 {
@@ -1729,6 +1791,7 @@ core_paint(int w, int h)
     ak_paint_status();
     if (inv_w > 0) ak_paint_inv();
     if (ov_kind == OV_MENU) ak_paint_overlay();
+    ak_paint_popup();
 }
 
 void
@@ -2116,6 +2179,11 @@ static void
 ak_repaint_msgs(void)
 {
     ak_repaint_rect(0, msg_y0 - 2, Wl, msg_h + 4);
+    if (popup_shown || ak_popup_on()) {
+	/* the box is over the map: draw it, or take it away */
+	popup_shown = 0;
+	ak_repaint_rect(0, map_y0, Wl, map_h);
+    }
 }
 
 static void
@@ -2469,7 +2537,8 @@ char **argv;
     }
 #endif
     set_wc_option_mod_status(WC_TILED_MAP | WC_ASCII_MAP | WC_HILITE_PET
-			     | WC_TILE_WIDTH | WC_SPLASH_SCREEN, SET_IN_GAME);
+			     | WC_TILE_WIDTH | WC_SPLASH_SCREEN | WC_POPUP_DIALOG,
+			     SET_IN_GAME);
     iflags.window_inited = 1;
     ak_splash();
 }

@@ -253,6 +253,18 @@ is not opened for a new game (`perm_invent` on turns it on); on other machines
 they are as before.  Checked only by compiling (the OPENSTEP drawing calls cannot be
 compiled on macOS); the speed-up is not measured.
 
+## Questions in a box (`popup_dialog`)
+
+With the `popup_dialog` option on, the questions the game asks (yes/no and
+choice prompts, counts, text lines such as "Call it:", the `#` extended command
+prompt) are drawn in a box over the map, a third of the way down, instead of on
+the last message line; the message lines then keep all their room.  The prompt
+is wrapped at spaces to at most 64 characters, with what you have typed and a
+cursor at the end.  It is only used once the game has a map (the name prompt
+and the character selection still use the message line).  The answer is added
+to the message history as before.  Off by default.  Checked only by compiling;
+not run in a window.
+
 ## OPENSTEP 4.2
 
 The Workspace Manager takes an application's icon from a read-only `__ICON`
