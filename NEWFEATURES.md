@@ -1,4 +1,4 @@
-# JadeHack 1.20.3: what is new
+# JadeHack 1.21.0: what is new
 
 JadeHack is SporkHack (itself a NetHack 3.4.3 variant) with a large amount of
 material ported from NetHack 5.0 and other variants (SLASH'EM, SlashTHEM,
