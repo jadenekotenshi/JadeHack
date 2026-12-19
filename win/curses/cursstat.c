@@ -621,8 +621,15 @@ draw_horizontal(int x, int y, int hp, int hpmax)
         print_statdiff(" T:", &prevtime, moves, STAT_TIME);
 
     if (curses_status_height() >= 3) {
-        /* the conditions have a line of their own */
-        wmove(win, y + 1, x);
+        /* the conditions have a line of their own.  If the vitals were
+           too long for the width the rest of them wrapped onto that line:
+           the conditions follow it there and must not be written over it */
+        int cy, cx;
+
+        getyx(win, cy, cx);
+        (void) cx;
+        if (cy <= y)
+            wmove(win, y + 1, x);
         curses_add_statuses(win, FALSE, FALSE, NULL, NULL);
     } else
         curses_add_statuses(win, FALSE, FALSE, NULL, NULL);

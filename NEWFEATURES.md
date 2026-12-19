@@ -427,3 +427,5 @@ On OPENSTEP, JadeHack.app now plays in the same directory as the installed `jade
 **AppKit speed on a 68k** (Batch 462). Fewer drawing calls (colour and font set only when they change, the toolbar's and status icons drawn as cached images, direct PostScript rectangles on OPENSTEP) and a faster tile load at start-up. On a 68k the toolbar, icon status area, equipment picture and the inventory pane are off until asked for.
 
 **AppKit `popup_dialog`** (Batch 464). With the `popup_dialog` option on, the AppKit window asks questions in a box over the map instead of on the message line.
+
+**Curses status wrap fix** (Batch 465). When the second status line is too long for the window and wraps, the conditions on the third line now follow the wrapped part instead of overwriting its first characters.
