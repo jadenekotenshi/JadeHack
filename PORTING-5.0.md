@@ -4383,3 +4383,7 @@ Batch 462: AppKit speed on a 68k NeXT (colour and font set only when they change
 ## Batch 463
 
 **Poison blast is a matter spell** (`src/objects.c`).  The spellbook of poison blast changes from the attack school to the matter school, still level 5, a ray, with the same effects: everything that picks the school up (the skill it is cast with, the fail rate, advancing the skill, the spell menu's category) reads `oc_skill`, and nothing else named the school for this spell.  Roles with no matter skill (or a low cap) now cast it badly or not at all, and the attack spells' energy discount for Skilled and Expert attack no longer applies to it.  Checked: the spell is in the object table as `P_MATTER_SPELL`; a Wizard's `+` menu lists knock under "matter", but a full read of the book was interrupted by rats in the test, so the category shown for poison blast itself was not seen.  Stress tests: use, items, corpse.
+
+## Release 1.22.4
+
+Batch 463: poison blast is a level 5 spell of the matter school, not the attack school.  Spell and skill data are otherwise unchanged; saves from earlier 1.20.x to 1.22.x releases should load (a character's matter skill now governs poison blast, and attack skill no longer does).
