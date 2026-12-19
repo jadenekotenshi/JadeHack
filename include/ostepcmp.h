@@ -10,7 +10,8 @@
  *     later code relies on (and bison's skeleton, which declares its own
  *     malloc() and free() otherwise) are seen;
  *   - fixed-width integer types, for rnd.c (there is no <stdint.h>);
- *   - the S_Ixxx permission bits (<sys/stat.h> only has S_IREAD and friends);
+ *   - the S_Ixxx permission bits (<sys/stat.h> only has S_IREAD and friends) and
+ *     the S_ISDIR() and S_ISREG() tests;
  *   - snprintf(), vsnprintf() and strdup().  Integers, strings and characters
  *     are formatted here; floating point conversions are handed to the system
  *     sprintf() with a bounded spec.
@@ -42,6 +43,14 @@ typedef unsigned int uint32_t;
 typedef unsigned long long uint64_t;
 typedef long intptr_t;
 typedef unsigned long uintptr_t;
+
+/* the file type tests (<sys/stat.h> only has S_IFMT and S_IFDIR and the like) */
+#ifndef S_ISDIR
+# define S_ISDIR(m) (((m) & S_IFMT) == S_IFDIR)
+#endif
+#ifndef S_ISREG
+# define S_ISREG(m) (((m) & S_IFMT) == S_IFREG)
+#endif
 
 #ifndef S_IRUSR
 # define S_IRUSR 0000400
