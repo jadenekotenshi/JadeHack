@@ -126,6 +126,26 @@ static NSColor *rgbcolor(unsigned rgb)
 				     alpha:1.0];
 }
 
+/* The colour and font last set while painting, so that a run of draws in one
+   does not set them again (each set is a message, an object made and a call
+   to the window server, which is felt on a 68k).  Forgotten at the start of
+   every paint. */
+static unsigned cur_rgb = 0;
+static int cur_rgb_ok = 0, cur_font_ok = 0;
+
+static void set_rgb(unsigned rgb)
+{
+    if (cur_rgb_ok && cur_rgb == rgb) return;
+    cur_rgb = rgb;
+    cur_rgb_ok = 1;
+#ifdef OPENSTEP
+    PSsetrgbcolor(((rgb >> 16) & 255) / 255.0, ((rgb >> 8) & 255) / 255.0,
+		  (rgb & 255) / 255.0);
+#else
+    [rgbcolor(rgb) set];
+#endif
+}
+
 /* The game learns of a new size here.  AppKit calls -setFrameSize: on the
    view for a resize, GNUstep's window sends -windowDidResize: to its delegate
    and may not call -setFrameSize:, so both come here; a size already known is
@@ -170,6 +190,7 @@ static void ak_view_resized(int w, int h)
     dy0 = curH - (int)(r.origin.y + r.size.height) - 1;
     dy1 = curH - (int)r.origin.y + 2;
     painting = 1;
+    cur_rgb_ok = cur_font_ok = 0;
 #ifndef OPENSTEP
     [[NSGraphicsContext currentContext] setImageInterpolation:NSImageInterpolationNone];
 #endif
@@ -200,6 +221,7 @@ static void ak_view_resized(int w, int h)
     dy0 = curH - (int)(r.origin.y + r.size.height) - 1;
     dy1 = curH - (int)r.origin.y + 2;
     painting = 1;
+    cur_rgb_ok = cur_font_ok = 0;
 #ifndef OPENSTEP
     [[NSGraphicsContext currentContext] setImageInterpolation:NSImageInterpolationNone];
 #endif
@@ -921,18 +943,29 @@ void ui_fill_rect(int x, int y, int w, int h, unsigned rgb)
     if (x1 > dx1) x1 = dx1;
     if (y1 > dy1) y1 = dy1;
     w = x1 - x; h = y1 - y;
-    [rgbcolor(rgb) set];
+    set_rgb(rgb);
+#ifdef OPENSTEP
+    PSrectfill(x, curH - y - h, w, h);
+#else
     NSRectFill(NSMakeRect(x, curH - y - h, w, h));
+#endif
 }
 
 void ui_frame_rect(int x, int y, int w, int h, unsigned rgb)
 {
     if (!HIT(x, y, w, h)) return;
-    [rgbcolor(rgb) set];
+    set_rgb(rgb);
+#ifdef OPENSTEP
+    PSrectfill(x, curH - y - 1, w, 1);
+    PSrectfill(x, curH - y - h, w, 1);
+    PSrectfill(x, curH - y - h, 1, h);
+    PSrectfill(x + w - 1, curH - y - h, 1, h);
+#else
     NSRectFill(NSMakeRect(x, curH - y - 1, w, 1));
     NSRectFill(NSMakeRect(x, curH - y - h, w, 1));
     NSRectFill(NSMakeRect(x, curH - y - h, 1, h));
     NSRectFill(NSMakeRect(x + w - 1, curH - y - h, 1, h));
+#endif
 }
 
 void ui_text(int x, int y, const char *s, int n, unsigned rgb, int bold)
@@ -946,8 +979,11 @@ void ui_text(int x, int y, const char *s, int n, unsigned rgb, int bold)
     buf[n] = 0;
     make_fonts();
 #ifdef OPENSTEP
-    [font_norm set];
-    [rgbcolor(rgb) set];
+    if (!cur_font_ok) {
+	[font_norm set];
+	cur_font_ok = 1;
+    }
+    set_rgb(rgb);
     PSmoveto(x, curH - y - cellh + ascent);
     if (cellx < -0.01 || cellx > 0.01) PSashow(cellx, 0.0, buf);
     else PSshow(buf);
@@ -1030,6 +1066,7 @@ static void make_atlas(int size)
     atlas = img;
     atlas_size = size;
     atlas_rows = rows;
+    cur_rgb_ok = cur_font_ok = 0;	/* lockFocus may have changed them */
 }
 
 void ui_tile(int index, int x, int y, int size)
@@ -1071,6 +1108,110 @@ void ui_tile(int index, int x, int y, int size)
     [(NSBitmapImageRep *)rep drawInRect:NSMakeRect(x, curH - y - size, size, size)];
 }
 #endif
+
+/* ---- small pictures ---- */
+
+/* The toolbar's and the status area's pictures are made of a few hundred
+   pixels each; drawn as rectangles that is a call to the window server per
+   run of pixels, hundreds per picture.  They are made opaque (the game bakes
+   the colour behind them in), kept as images, and drawn with one call.  A
+   strip is n cells of w by h pixels, RGB, cell after cell; the bytes must stay
+   where they are.  Strip 0 and 1 are the game's. */
+#define NSTRIPS 2
+static struct icon_strip {
+    int n, w, h;
+    const unsigned char *bytes;
+    id image;		/* OPENSTEP: all the cells side by side, off screen */
+    id *reps;		/* elsewhere: a bitmap per cell, made when first used */
+} strips[NSTRIPS];
+
+int ui_icons_load(int strip, const unsigned char *rgb, int n, int w, int h)
+{
+    struct icon_strip *st;
+
+    if (strip < 0 || strip >= NSTRIPS || n < 1 || w < 1 || h < 1) return 0;
+    st = &strips[strip];
+    st->n = n; st->w = w; st->h = h; st->bytes = rgb;
+#ifdef OPENSTEP
+    {
+	int aw = n * w, i, y;
+	unsigned char *buf, *planes[1];
+	id rep, img;
+
+	buf = (unsigned char *)malloc((size_t)aw * h * 3);
+	if (!buf) return 0;
+	for (i = 0; i < n; i++)
+	    for (y = 0; y < h; y++)
+		memcpy(buf + ((size_t)y * aw + (size_t)i * w) * 3,
+		       rgb + ((size_t)i * h + y) * w * 3, (size_t)w * 3);
+	planes[0] = buf;
+	rep = [[NSBitmapImageRep alloc]
+	    initWithBitmapDataPlanes:planes
+			  pixelsWide:aw
+			  pixelsHigh:h
+		       bitsPerSample:8
+		     samplesPerPixel:3
+			    hasAlpha:NO
+			    isPlanar:NO
+		      colorSpaceName:NSDeviceRGBColorSpace
+			 bytesPerRow:aw * 3
+			bitsPerPixel:24];
+	img = [[NSImage alloc] initWithSize:NSMakeSize(aw, h)];
+	[img lockFocus];
+	[rep drawInRect:NSMakeRect(0, 0, aw, h)];
+	[img unlockFocus];
+	[rep release];
+	free(buf);
+	st->image = img;
+	cur_rgb_ok = cur_font_ok = 0;
+    }
+    return st->image != nil;
+#else
+    st->reps = (id *)calloc((size_t)n, sizeof(id));
+    return st->reps != NULL;
+#endif
+}
+
+void ui_icon_draw(int strip, int index, int x, int y)
+{
+    struct icon_strip *st;
+
+    if (strip < 0 || strip >= NSTRIPS) return;
+    st = &strips[strip];
+    if (index < 0 || index >= st->n) return;
+    if (!HIT(x, y, st->w, st->h)) return;
+#ifdef OPENSTEP
+    if (!st->image) return;
+    [st->image compositeToPoint:NSMakePoint(x, curH - y - st->h)
+		       fromRect:NSMakeRect(index * st->w, 0, st->w, st->h)
+		      operation:NSCompositeCopy];
+#else
+    {
+	id rep;
+
+	if (!st->reps) return;
+	rep = st->reps[index];
+	if (!rep) {
+	    unsigned char *planes[1];
+
+	    planes[0] = (unsigned char *)(st->bytes + (size_t)index * st->w * st->h * 3);
+	    rep = [[NSBitmapImageRep alloc]
+		initWithBitmapDataPlanes:planes
+			      pixelsWide:st->w
+			      pixelsHigh:st->h
+			   bitsPerSample:8
+			 samplesPerPixel:3
+				hasAlpha:NO
+				isPlanar:NO
+			  colorSpaceName:NSDeviceRGBColorSpace
+			     bytesPerRow:st->w * 3
+			    bitsPerPixel:24];
+	    st->reps[index] = rep;
+	}
+	[(NSBitmapImageRep *)rep drawInRect:NSMakeRect(x, curH - y - st->h, st->w, st->h)];
+    }
+#endif
+}
 
 /* ---- running from a Finder .app: where the game keeps its files ---- */
 

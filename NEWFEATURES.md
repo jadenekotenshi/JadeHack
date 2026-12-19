@@ -423,3 +423,5 @@ On OPENSTEP, JadeHack.app now plays in the same directory as the installed `jade
 **AppKit worn-equipment picture** (Batch 458). The AppKit inventory pane starts with the Qt interface's picture of what you wear and wield, each item at its place on a body. The `invusage` option turns it off.
 
 **AppKit message scrolling** (Batch 459). The AppKit message lines keep the last 200 messages and can be scrolled back: a scroll bar at the right end (arrows and track clicks) and, on macOS and GNUstep, the scroll wheel. A new message brings the window back to the newest.
+
+**AppKit speed on a 68k** (Batch 462). Fewer drawing calls (colour and font set only when they change, the toolbar's and status icons drawn as cached images, direct PostScript rectangles on OPENSTEP) and a faster tile load at start-up. On a 68k the toolbar, icon status area, equipment picture and the inventory pane are off until asked for.

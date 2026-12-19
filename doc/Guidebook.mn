@@ -1931,6 +1931,7 @@ inventory pane, as the Qt interface does: helmet, amulet, blindfold, shield,
 weapon, secondary weapon, cloak, gloves, body armor, rings, shirt and boots, each
 at its place on a body, with an empty floor tile where something could be worn
 (default on; needs the inventory pane, that is perm_invent, and room for it).
+On a 68k (NeXT) build the default is off, which is too slow to draw it.
 Other interfaces ignore it.
 .lp invweight
 Show the weight of each item (the whole stack) in braces after its name in
@@ -2243,12 +2244,14 @@ hunger, burdening and the conditions, and labelled fields for hit points, power,
 armor class, level and so on, including the ones the showthac0, showdmgbonus,
 showweight and showdmg options add, instead of the text status lines (default
 on; with it off the text lines, with statuscolors, are used).
+On a 68k (NeXT) build the default is off, which is too slow to draw it.
 Other interfaces ignore it.
 .lp toolbar
 In the AppKit window, show a row of buttons above the messages (Again, Get,
 Kick, Throw, Fire, Drop, Eat, Rest and Cast A, B and C, as in the Qt
 interface), each of which types its command when clicked while the game is
 waiting for one (default on).  The View menu has an item that toggles it.
+On a 68k (NeXT) build the default is off, which is too slow to draw it.
 Other interfaces ignore it.
 .lp tombstone
 Draw a tombstone graphic upon your death (default on).

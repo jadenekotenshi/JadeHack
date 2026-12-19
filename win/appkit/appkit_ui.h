@@ -76,6 +76,12 @@ void ui_frame_rect(int x, int y, int w, int h, unsigned rgb);
 void ui_text(int x, int y, const char *s, int n, unsigned rgb, int bold);
 void ui_tile(int index, int x, int y, int size);
 
+/* Small opaque pictures, as strips of n cells of w by h pixels (RGB, cell
+   after cell; the bytes stay with the caller).  Strips 0 and 1.  Returns 1 if
+   the strip can be drawn; draw cell index with its top left at x,y. */
+int  ui_icons_load(int strip, const unsigned char *rgb, int n, int w, int h);
+void ui_icon_draw(int strip, int index, int x, int y);
+
 /* Queue a key as if it had been typed in the game window (the other windows
    use this to send commands). */
 void ui_post_key(int key);

@@ -236,6 +236,23 @@ is no wheel on OPENSTEP).  The bar has no dragging.  A new message brings the
 window back to the newest.  While scrolled back the lines are all drawn in the
 dimmer colour.  Checked only by compiling; not run in a window.
 
+## Speed on slow machines (68k)
+
+Drawing is what costs on a 68k NeXT, so: the colour and the font are set only
+when they change, not for every rectangle and string (each was a message, an
+object made and a call to the window server); on OPENSTEP rectangles and colours
+are drawn with `PSrectfill` and `PSsetrgbcolor` directly, without `NSColor`
+objects or `NSRectFill`; the toolbar's and status area's pictures are kept as
+opaque images with their background colour baked in (`ak_bake_icons()`,
+`ui_icons_load()`, `ui_icon_draw()`; one `compositeToPoint` each instead of a
+rectangle per run of pixels, some hundreds a picture); the tile file is turned
+into RGB with pointers and a palette table, without multiplying in the pixel
+loop, which is most of the start-up.  On a 68k (`__m68k__`) the `toolbar`,
+`statusicons` and `invusage` options are off by default and the inventory pane
+is not opened for a new game (`perm_invent` on turns it on); on other machines
+they are as before.  Checked only by compiling (the OPENSTEP drawing calls cannot be
+compiled on macOS); the speed-up is not measured.
+
 ## OPENSTEP 4.2
 
 The Workspace Manager takes an application's icon from a read-only `__ICON`

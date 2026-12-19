@@ -37,6 +37,14 @@ extern int curses_read_attrs(char *attrs);
  *  option (e.g. time and timed_delay) the shorter one must come first.
  */
 
+/* the AppKit window's toolbar, icon status area and equipment picture are
+   off by default on a 68k, which cannot draw them fast enough */
+#ifdef __m68k__
+# define AK_FANCY FALSE
+#else
+# define AK_FANCY TRUE
+#endif
+
 static struct Bool_Opt
 {
 	const char *name;
@@ -132,7 +140,7 @@ static struct Bool_Opt
 #else
 	{"ignintr", (boolean *)0, FALSE, SET_IN_FILE},
 #endif
-	{"invusage", &iflags.invusage, TRUE, SET_IN_GAME},	/* AppKit: worn equipment picture */
+	{"invusage", &iflags.invusage, AK_FANCY, SET_IN_GAME},	/* AppKit: worn equipment picture */
 	{"invweight", &iflags.invweight, FALSE, SET_IN_GAME},
 	{"large_font", &iflags.obsolete, FALSE, SET_IN_FILE},	/* OBSOLETE */
 	{"legacy", &flags.legacy, TRUE, DISP_IN_GAME},
@@ -230,7 +238,7 @@ static struct Bool_Opt
 	{"sound", &flags.soundok, TRUE, SET_IN_GAME},
 	{"sparkle", &flags.sparkle, TRUE, SET_IN_GAME},
 	{"standout", &flags.standout, FALSE, SET_IN_GAME},
-	{"statusicons", &iflags.statusicons, TRUE, SET_IN_GAME},	/* AppKit: Qt-style status area */
+	{"statusicons", &iflags.statusicons, AK_FANCY, SET_IN_GAME},	/* AppKit: Qt-style status area */
 	{"swimconfirm", &flags.swimconfirm, TRUE, SET_IN_GAME},
 	{"splash_screen",     &iflags.wc_splash_screen, TRUE, DISP_IN_GAME},	/*WC*/
 	{"tiled_map",     &iflags.wc_tiled_map, PREFER_TILED, DISP_IN_GAME},	/*WC*/
@@ -241,7 +249,7 @@ static struct Bool_Opt
 	{"timed_delay", (boolean *)0, FALSE, SET_IN_GAME},
 #endif
 	{"tombstone",&flags.tombstone, TRUE, SET_IN_GAME},
-	{"toolbar", &iflags.toolbar, TRUE, SET_IN_GAME},	/* AppKit: the command buttons */
+	{"toolbar", &iflags.toolbar, AK_FANCY, SET_IN_GAME},	/* AppKit: the command buttons */
 #if 0
 	{"toptenwin",&flags.toptenwin, FALSE, SET_IN_GAME},  /* TODO: fix HUP bug */
 #endif

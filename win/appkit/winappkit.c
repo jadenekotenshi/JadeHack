@@ -269,6 +269,7 @@ static int stat_attr = 0;
 
 /* the status area made of icons and labelled fields (as the Qt interface has),
    instead of the text lines */
+static int tb_icons_ok = 0, si_icons_ok = 0;	/* the pictures are kept as images (ui_icons_load) */
 static int st_on = 0;		/* it is showing */
 static int st_prev[6] = { -1, -1, -1, -1, -1, -1 };
 static long st_chg_turn[6];	/* the turn an attribute last changed */
@@ -449,21 +450,39 @@ ak_load_tiles(void)
     ntiles_loaded = (int) header.ntiles;
     tilergb = (unsigned char *)
 	alloc((unsigned) (ntiles_loaded * tile_w * tile_h * 3));
-    for (i = 0; i < header.ntiles; i++) {
-	row = (int) (i / header.per_row);
-	col = (int) (i % header.per_row);
-	for (y = 0; y < tile_h; y++)
-	    for (x = 0; x < tile_w; x++) {
-		unsigned char pix = tb[((long) row * tile_h + y)
-				       * (long) (tile_w * header.per_row)
-				       + col * tile_w + x];
+    {
+	/* the palette as it is used: an index past the colours is colour 0.
+	   Pointers and no multiplying in the pixel loop, which is where a 68k
+	   spends the seconds of start-up. */
+	unsigned char pal[256][3];
+	int pi;
+
+	for (pi = 0; pi < 256; pi++) {
+	    int ci = (pi >= (int) header.ncolors) ? 0 : pi;
+
+	    pal[pi][0] = cmap[3 * ci];
+	    pal[pi][1] = cmap[3 * ci + 1];
+	    pal[pi][2] = cmap[3 * ci + 2];
+	}
+	for (i = 0; i < header.ntiles; i++) {
+	    row = (int) (i / header.per_row);
+	    col = (int) (i % header.per_row);
+	    for (y = 0; y < tile_h; y++) {
+		const unsigned char *src = tb
+		    + ((long) row * tile_h + y) * (long) (tile_w * header.per_row)
+		    + col * tile_w;
 		unsigned char *d = tilergb
-		    + ((long) i * tile_w * tile_h + y * tile_w + x) * 3;
-		if (pix >= header.ncolors) pix = 0;
-		d[0] = cmap[3 * pix];
-		d[1] = cmap[3 * pix + 1];
-		d[2] = cmap[3 * pix + 2];
+		    + ((long) i * tile_w * tile_h + y * tile_w) * 3;
+
+		for (x = 0; x < tile_w; x++) {
+		    const unsigned char *c = pal[*src++];
+
+		    *d++ = c[0];
+		    *d++ = c[1];
+		    *d++ = c[2];
+		}
 	    }
+	}
     }
     result = 1;
 done:
@@ -517,7 +536,8 @@ ak_paint_toolbar(void)
 
 	ui_fill_rect(bx, by, tb_bw, tb_bh, TB_FACE);
 	ui_frame_rect(bx, by, tb_bw, tb_bh, TB_EDGE);
-	for (r = 0; r < 13; r++) {
+	if (tb_icons_ok) ui_icon_draw(1, i, px, py);
+	else for (r = 0; r < 13; r++) {
 	    const char *row = b->pic[r];
 	    for (c = 0; c < 12; c = c + (run > 0 ? run : 1)) {
 		unsigned rgb;
@@ -947,6 +967,81 @@ extern const char *hu_stat[];
 #define HUNGRY 2
 extern const char *const enc_stat[];
 
+/* The toolbar's and status area's pictures as opaque images with the colour
+   behind them baked in, so each is drawn with one call instead of one per run
+   of pixels (see ui_icons_load()).  Strip 0: the status pictures, SI_CELL
+   points square; strip 1: the toolbar's, at twice the size on the button face. */
+#define SI_CELL (SI_PX + 2)
+#define TB_CW   24
+#define TB_CH   26
+
+static unsigned
+tb_pic_rgb(c)
+int c;
+{
+    switch (c) {
+    case 'o': return 0xff6d00u;
+    case 'p': return 0xffb696u;
+    case 'r': return 0xb64500u;
+    default: return 0x000000u;	/* 'k' */
+    }
+}
+
+static void
+ak_bake_icons(void)
+{
+    static unsigned char *si_rgb = 0, *tb_rgb = 0;
+    int i, r, c, k, n = (int) (sizeof si_icons / sizeof si_icons[0]);
+    unsigned char *p, *q;
+    unsigned rgb;
+
+    si_rgb = (unsigned char *) alloc((unsigned) (n * SI_CELL * SI_CELL * 3));
+    for (i = 0; i < n; i++) {
+	p = si_rgb + (long) i * SI_CELL * SI_CELL * 3;
+	for (k = 0; k < SI_CELL * SI_CELL; k++) {
+	    p[3 * k] = 0xc4; p[3 * k + 1] = 0xc4; p[3 * k + 2] = 0xcc;
+	}
+	for (r = 0; r < SI_PX; r++)
+	    for (c = 0; c < SI_PX; c++) {
+		int ch = si_icons[i].pic[r][c];
+
+		if (ch == ' ') continue;
+		rgb = si_icons[i].pal[ch - '0'];
+		q = p + ((long) (r + 1) * SI_CELL + c + 1) * 3;
+		q[0] = (unsigned char) (rgb >> 16);
+		q[1] = (unsigned char) (rgb >> 8);
+		q[2] = (unsigned char) rgb;
+	    }
+    }
+    si_icons_ok = ui_icons_load(0, si_rgb, n, SI_CELL, SI_CELL);
+
+    tb_rgb = (unsigned char *) alloc((unsigned) (NTB * TB_CW * TB_CH * 3));
+    for (i = 0; i < NTB; i++) {
+	p = tb_rgb + (long) i * TB_CW * TB_CH * 3;
+	for (k = 0; k < TB_CW * TB_CH; k++) {
+	    p[3 * k] = (unsigned char) (TB_FACE >> 16);
+	    p[3 * k + 1] = (unsigned char) (TB_FACE >> 8);
+	    p[3 * k + 2] = (unsigned char) TB_FACE;
+	}
+	for (r = 0; r < 13; r++)
+	    for (c = 0; c < 12; c++) {
+		int ch = tb_buttons[i].pic[r][c];
+		int dy, dx;
+
+		if (ch == ' ') continue;
+		rgb = tb_pic_rgb(ch);
+		for (dy = 0; dy < 2; dy++)
+		    for (dx = 0; dx < 2; dx++) {
+			q = p + ((long) (2 * r + dy) * TB_CW + 2 * c + dx) * 3;
+			q[0] = (unsigned char) (rgb >> 16);
+			q[1] = (unsigned char) (rgb >> 8);
+			q[2] = (unsigned char) rgb;
+		    }
+	    }
+    }
+    tb_icons_ok = ui_icons_load(1, tb_rgb, NTB, TB_CW, TB_CH);
+}
+
 /* the status area reads the hero (u.*), which does not exist until the game
    is started or restored; the map window is made before that */
 static int
@@ -979,6 +1074,10 @@ int which, x, y;
     const struct si_icon *ic = &si_icons[which];
     int r, c, run;
 
+    if (si_icons_ok) {
+	ui_icon_draw(0, which, x - 1, y - 1);
+	return;
+    }
     /* a light plate: some of the pictures are dark */
     ui_fill_rect(x - 1, y - 1, SI_PX + 2, SI_PX + 2, 0xc4c4ccu);
 
@@ -1989,7 +2088,9 @@ ak_inv_sync(void)
     if (!inv_decided) {
 	inv_decided = 1;
 	/* a new game shows the pane unless the options file said otherwise */
+#ifndef __m68k__	/* the pane costs a 68k too much to draw: ask for it */
 	if (!iflags.perm_inv_set && moves <= 1) flags.perm_invent = TRUE;
+#endif
 	inv_dirty = 1;
     }
     if ((iflags.toolbar ? 1 : 0) != (tb_on ? 1 : 0)
@@ -2344,6 +2445,8 @@ char **argv;
 		sw, sh, dw, dh, tile_w, tile_h, ts, cell_w, cell_h, cw, chh);
     if (tiles_loaded)
 	(void) ui_load_tiles(tilergb, ntiles_loaded, tile_w, tile_h);
+    ak_bake_icons();
+    ak_stage("ak_init_nhwindows: icons made");
     ui_set_title("JadeHack");
     ak_stage("ak_init_nhwindows: first layout");
     ak_layout();
