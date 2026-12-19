@@ -1925,6 +1925,13 @@ characters for such terminals, so you should specify it when appropriate
 even if you override the selections with your own graphics strings.
 .lp ignintr
 Ignore interrupt signals, including breaks (default off).
+.lp invusage
+In the AppKit window, draw a picture of what you wear and wield at the top of the
+inventory pane, as the Qt interface does: helmet, amulet, blindfold, shield,
+weapon, secondary weapon, cloak, gloves, body armor, rings, shirt and boots, each
+at its place on a body, with an empty floor tile where something could be worn
+(default on; needs the inventory pane, that is perm_invent, and room for it).
+Other interfaces ignore it.
 .lp invweight
 Show the weight of each item (the whole stack) in braces after its name in
 inventory lists, including the permanent inventory window (default off).

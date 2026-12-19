@@ -1148,6 +1148,101 @@ ak_paint_status(void)
 }
 
 /* the permanent inventory pane on the right */
+/* What you wear and wield, as a picture of the body (the Qt interface's
+   inventory usage window): three columns and six rows of cells, each the
+   item in that place, an empty floor tile where there could be one and
+   nothing in the corners.
+
+       0 1 2
+     0 s h b      s second weapon, h helmet, b blindfold
+     1 S " w      S shield, " amulet, w weapon
+     2 g C g      g gloves, C cloak
+     3 = A =      = rings, A body armor
+     4   u        u shirt (boots when there is none)
+     5   f        f boots                                          */
+#define DOLL_COLS 3
+#define DOLL_ROWS 6
+
+static void
+ak_doll_cell(obj, canbe, px, py, dw, dh)
+struct obj *obj;
+int canbe, px, py, dw, dh;
+{
+    int glyph, idx, ch, color;
+    unsigned special;
+    char s[2];
+
+    if (obj) glyph = obj_to_glyph(obj);
+    else if (canbe) glyph = cmap_to_glyph(S_room);
+    else return;
+    if (use_tiles) {
+	idx = glyph2tile[glyph];
+	if (idx < 0 || idx >= ntiles_loaded) idx = 0;
+	ui_tile(idx, px, py, dw);
+    } else {
+	mapglyph(glyph, &ch, &color, &special, 0, 0);
+	if (color < 0 || color > 15) color = CLR_GRAY;
+	if (ch != ' ') {
+	    s[0] = (char) ch; s[1] = 0;
+	    ui_text(px + (dw - cw) / 2, py + (dh - chh) / 2, s, 1, colors[color], 0);
+	}
+    }
+}
+
+/* the size of one cell of the picture that fits the pane and leaves room
+   for the list under it, or 0 for no picture */
+static int
+ak_doll_size(int *dwp, int *dhp)
+{
+    int dw, dh;
+
+    if (!iflags.invusage || inv_w <= 0) return 0;
+    if (use_tiles) {
+	dw = dh = ts > 32 ? 32 : ts;
+	if (dw * DOLL_COLS > inv_w - 2 * MARGIN) dw = dh = (inv_w - 2 * MARGIN) / DOLL_COLS;
+    } else {
+	dw = 2 * cw;
+	dh = chh;
+    }
+    if (dw < 8) return 0;
+    /* the header, the picture and at least four lines of the list */
+    if (MARGIN + chh + 2 + dh * DOLL_ROWS + 4 + 4 * chh > H) return 0;
+    *dwp = dw;
+    *dhp = dh;
+    return dh * DOLL_ROWS + 4;
+}
+
+static void
+ak_paint_doll(x0, y0, dw, dh)
+int x0, y0, dw, dh;
+{
+#define DC(o, canbe, c, r) ak_doll_cell(o, canbe, x0 + (c) * dw, y0 + (r) * dh, dw, dh)
+    DC((struct obj *) 0, 0, 0, 4);
+    DC((struct obj *) 0, 0, 0, 5);
+    DC((struct obj *) 0, 0, 2, 4);
+    DC((struct obj *) 0, 0, 2, 5);
+    DC(uarm, 1, 1, 3);
+    DC(uarmc, 1, 1, 2);
+    DC(uarmh, 1, 1, 0);
+    DC(uarms, 1, 0, 1);
+    DC(uarmg, 1, 0, 2);
+    DC(uarmg, 1, 2, 2);
+#ifdef TOURIST
+    DC(uarmf, 1, 1, 5);
+    DC(uarmu, 1, 1, 4);
+#else
+    DC((struct obj *) 0, 0, 1, 5);
+    DC(uarmf, 1, 1, 4);
+#endif
+    DC(uleft, 1, 0, 3);
+    DC(uright, 1, 2, 3);
+    DC(uwep, 1, 2, 1);
+    DC(uswapwep, 1, 0, 0);
+    DC(uamul, 1, 1, 1);
+    DC(ublindf, 1, 2, 0);
+#undef DC
+}
+
 static void
 ak_paint_inv(void)
 {
@@ -1158,6 +1253,14 @@ ak_paint_inv(void)
     ui_fill_rect(Wl, 0, 1, H, EDGE_RGB);
     ui_text(Wl + MARGIN, MARGIN, "Inventory", 9, HEAD_RGB, 1);
     y = MARGIN + chh + 2;
+    {
+	int dw, dh, used = ak_doll_size(&dw, &dh);
+
+	if (used > 0) {
+	    ak_paint_doll(Wl + MARGIN, y, dw, dh);
+	    y += used;
+	}
+    }
     rows = (H - MARGIN - y) / chh;
     maxc = (inv_w - 2 * MARGIN) / cw;
     if (maxc > BUFSZ - 1) maxc = BUFSZ - 1;

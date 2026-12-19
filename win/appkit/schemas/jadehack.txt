@@ -71,6 +71,7 @@ enum	sortloot	none	Sort lists of objects on the floor and in containers	none=Do 
 text	packorder		Order of object kinds in the inventory	
 text	slotlocks		Inventory letters that new items avoid until nothing else is free (e.g. aGHsdy)	
 bool	showbuc	0	Show the known blessed or cursed state of objects	
+bool	invusage	1	Show a picture of what you wear and wield above the inventory pane	
 bool	invweight	0	Show the weight of each item in inventory lists	
 group	Pets and names			
 enum	pettype		Starting pet	=Random|cat|dog|none

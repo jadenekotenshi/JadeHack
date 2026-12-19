@@ -19,6 +19,8 @@ fixinv         try to retain the same letter for the same object  [TRUE]
 help           print all available info when using the / command  [TRUE]
 IBMgraphics    use IBM extended characters for the dungeon        [FALSE]
 ignintr        ignore interrupt signal, including breaks          [FALSE]
+invusage       AppKit window: picture of worn equipment in the    [TRUE]
+               inventory pane
 invweight      show the weight of each item in inventory lists    [FALSE]
 legacy         print introductory message                         [TRUE]
 lit_corridor   show a dark corridor as lit if in sight            [FALSE]

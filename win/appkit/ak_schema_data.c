@@ -78,6 +78,7 @@ static const char *const SCHEMA_jadehack[] = {
     "text\tpackorder\t\tOrder of object kinds in the inventory\t",
     "text\tslotlocks\t\tInventory letters that new items avoid until nothing else is free (e.g. aGHsdy)\t",
     "bool\tshowbuc\t0\tShow the known blessed or cursed state of objects\t",
+    "bool\tinvusage\t1\tShow a picture of what you wear and wield above the inventory pane\t",
     "bool\tinvweight\t0\tShow the weight of each item in inventory lists\t",
     "group\tPets and names\t\t\t",
     "enum\tpettype\t\tStarting pet\t=Random|cat|dog|none",

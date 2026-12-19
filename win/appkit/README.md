@@ -211,6 +211,19 @@ are still built, and ignored); `ak_stat_sample()` notes attribute changes each
 time botl.c updates the status.  Checked only by compiling and by drawing the
 icons into an image; not run in a window.
 
+## Worn equipment picture (from the Qt interface)
+
+At the top of the inventory pane (under its heading) is the Qt interface's
+"inventory usage" picture: three columns by six rows of tiles showing what you
+wear and wield where it goes on a body (helmet, amulet and blindfold along the
+top; secondary weapon, shield, gloves, ring, with the weapon, cloak, gloves and
+ring on the other side; body armor; shirt; boots), each an empty floor tile
+where nothing is worn there.  With tiles the cells are at most 32 points (less
+if the pane is narrow); without, they are glyphs of two characters' width.  It
+is skipped when the pane has no room for it and four lines of the list.  The
+`invusage` option (on by default) turns it off.  It is part of the inventory
+pane, so it needs `perm_invent`.  Checked only by compiling; not run in a window.
+
 ## OPENSTEP 4.2
 
 The Workspace Manager takes an application's icon from a read-only `__ICON`

@@ -419,3 +419,5 @@ On OPENSTEP, JadeHack.app now plays in the same directory as the installed `jade
 **AppKit toolbar** (Batch 456). The AppKit window has the Qt interface's row of command buttons above the messages: Again, Get, Kick, Throw, Fire, Drop, Eat, Rest and Cast A, B and C. Click one when the game is waiting for a command and it types the command. The `toolbar` option (View menu: Show or hide the toolbar) turns it off.
 
 **AppKit status icons** (Batch 457). The AppKit window shows the status as the Qt interface does: icons for the attributes (green or red for a few turns when one changes), alignment, hunger, burden and the common conditions, and labelled fields for HP, Pw, AC, level, time, score, and the fields for `showthac0`, `showdmgbonus`, `showweight` and `showdmg`. `!statusicons` brings back the text lines.
+
+**AppKit worn-equipment picture** (Batch 458). The AppKit inventory pane starts with the Qt interface's picture of what you wear and wield, each item at its place on a body. The `invusage` option turns it off.
