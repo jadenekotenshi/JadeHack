@@ -143,6 +143,34 @@ struct window_procs appkit_procs = {
     ak_preference_update,
 };
 
+#include "ak_toolbar.h"
+
+/* the toolbar: a row of buttons above the messages, from the Qt interface.
+   Each types a command's keys (as the menus do) when the game is waiting for
+   a command. */
+static const struct tb_button {
+    const char *label;
+    const char *keys;
+    const char *const *pic;
+} tb_buttons[] = {
+    { "Again", "\001", tb_pic_again },
+    { "Get", ",", tb_pic_get },
+    { "Kick", "\004", tb_pic_kick },
+    { "Throw", "t", tb_pic_throw },
+    { "Fire", "f", tb_pic_fire },
+    { "Drop", "D", tb_pic_drop },
+    { "Eat", "e", tb_pic_eat },
+    { "Rest", ".", tb_pic_rest },
+    { "Cast A", "Za", tb_pic_cast_a },
+    { "Cast B", "Zb", tb_pic_cast_b },
+    { "Cast C", "Zc", tb_pic_cast_c }
+};
+#define NTB     ((int) (sizeof tb_buttons / sizeof tb_buttons[0]))
+#define TB_GAP  3
+#define TB_FACE 0xd8d8d8u
+#define TB_EDGE 0x707078u
+#define TB_TEXT 0x101018u
+
 /* ------------------------------------------------------------------ */
 /* state */
 
@@ -236,6 +264,13 @@ static unsigned char statcol[3][BUFSZ];
 static unsigned char statatr[3][BUFSZ];
 static int stat_color = NO_COLOR;
 static int stat_attr = 0;
+
+/* the toolbar's geometry (see ak_tb_geometry) */
+static int tb_on = 0;		/* the row is showing */
+static int tb_s = 2;		/* pixel size of the pictures */
+static int tb_bw = 0, tb_bh = 0;	/* a button */
+static int tb_labels = 1;	/* names under the pictures (not when narrow) */
+static int tb_x0 = 0, tb_y0 = 0;	/* top left of the first button */
 
 /* permanent inventory pane, filled by capturing display_inventory() */
 #define INVMAX 120
@@ -426,6 +461,86 @@ done:
 /* ------------------------------------------------------------------ */
 /* layout and painting */
 
+/* the size of a button, for a row at most avail pixels wide */
+static void
+ak_tb_geometry(int avail)
+{
+    int namew = 6 * cw;		/* "Cast A" */
+
+    tb_s = 2;
+    tb_labels = 1;
+    tb_bw = (12 * tb_s > namew ? 12 * tb_s : namew) + 8;
+    if (NTB * tb_bw + (NTB - 1) * TB_GAP > avail) {
+	tb_labels = 0;		/* pictures only */
+	tb_bw = 12 * tb_s + 8;
+    }
+    tb_bh = 13 * tb_s + 6 + (tb_labels ? chh : 0);
+}
+
+/* the room the row takes at the top of the window, with the space under it */
+static int
+ak_tb_space(int avail)
+{
+    if (!iflags.toolbar) return 0;
+    ak_tb_geometry(avail);
+    return tb_bh + MARGIN;
+}
+
+static void
+ak_paint_toolbar(void)
+{
+    int i, x, y, r, c, run;
+    char buf[16];
+
+    if (!tb_on) return;
+    for (i = 0; i < NTB; i++) {
+	const struct tb_button *b = &tb_buttons[i];
+	int bx = tb_x0 + i * (tb_bw + TB_GAP), by = tb_y0;
+	int px = bx + (tb_bw - 12 * tb_s) / 2, py = by + 3;
+
+	ui_fill_rect(bx, by, tb_bw, tb_bh, TB_FACE);
+	ui_frame_rect(bx, by, tb_bw, tb_bh, TB_EDGE);
+	for (r = 0; r < 13; r++) {
+	    const char *row = b->pic[r];
+	    for (c = 0; c < 12; c = c + (run > 0 ? run : 1)) {
+		unsigned rgb;
+
+		run = 0;
+		switch (row[c]) {
+		case 'k': rgb = 0x000000u; break;
+		case 'o': rgb = 0xff6d00u; break;
+		case 'p': rgb = 0xffb696u; break;
+		case 'r': rgb = 0xb64500u; break;
+		default: rgb = 0; break;
+		}
+		if (!rgb && row[c] != 'k') continue;
+		while (c + run < 12 && row[c + run] == row[c]) run++;
+		ui_fill_rect(px + c * tb_s, py + r * tb_s, run * tb_s, tb_s, rgb);
+	    }
+	}
+	if (tb_labels) {
+	    int n = (int) strlen(b->label);
+
+	    strcpy(buf, b->label);
+	    x = bx + (tb_bw - n * cw) / 2;
+	    y = by + 3 + 13 * tb_s + 1;
+	    ui_text(x, y, buf, n, TB_TEXT, 0);
+	}
+    }
+}
+
+/* the button at this point of the window, or -1 */
+static int
+ak_tb_hit(int x, int y)
+{
+    int i;
+
+    if (!tb_on || y < tb_y0 || y >= tb_y0 + tb_bh || x < tb_x0) return -1;
+    i = (x - tb_x0) / (tb_bw + TB_GAP);
+    if (i >= NTB || (x - tb_x0) % (tb_bw + TB_GAP) >= tb_bw) return -1;
+    return i;
+}
+
 static void
 ak_choose_scale(void)
 {
@@ -439,7 +554,7 @@ ak_choose_scale(void)
 static void
 ak_layout(void)
 {
-    int rows, cols, spare;
+    int rows, cols, spare, tbspace;
 
     inv_w = 0;
     if (inv_on) {
@@ -448,6 +563,10 @@ ak_layout(void)
 	if (W - inv_w < 480) inv_w = 0;
     }
     Wl = W - inv_w;
+    tbspace = ak_tb_space(Wl - 2 * MARGIN);
+    tb_on = tbspace > 0;
+    tb_x0 = MARGIN;
+    tb_y0 = MARGIN;
     if (use_tiles) { cell_w = cell_h = ts; }
     else { cell_w = cw; cell_h = chh; }
     /* three status lines (the conditions get one to themselves) when the
@@ -456,7 +575,7 @@ ak_layout(void)
     {
 	int lines = 2, old = status_lines;
 
-	if (H - MARGIN - 3 * chh - 3 * MARGIN - MSGMIN * chh - ROWNO * cell_h >= 0)
+	if (H - MARGIN - 3 * chh - 3 * MARGIN - tbspace - MSGMIN * chh - ROWNO * cell_h >= 0)
 	    lines = 3;
 	status_lines = lines;
 	if (lines != old) {
@@ -472,9 +591,9 @@ ak_layout(void)
     stat_y0 = H - MARGIN - stat_h;
     /* a tall window gives the extra height to the message lines (up to 4 more) */
     msglines = MSGMIN;
-    spare = stat_y0 - 3 * MARGIN - MSGMIN * chh - ROWNO * cell_h;
+    spare = stat_y0 - 3 * MARGIN - tbspace - MSGMIN * chh - ROWNO * cell_h;
     if (spare > 0) msglines += (spare / chh > 4) ? 4 : spare / chh;
-    msg_y0 = MARGIN;
+    msg_y0 = MARGIN + tbspace;
     msg_h = msglines * chh;
     map_y0 = msg_y0 + msg_h + MARGIN;
     map_h = stat_y0 - MARGIN - map_y0;
@@ -997,6 +1116,7 @@ core_paint(int w, int h)
 	return;
     }
     ui_fill_rect(0, 0, W, H, BG_RGB);
+    ak_paint_toolbar();
     ak_paint_messages();
     if (game_started) {
 	ak_paint_map();
@@ -1055,6 +1175,12 @@ ak_type_string(s)
 const char *s;
 {
     while (*s) ui_post_key((unsigned char) *s++);
+}
+
+int
+ak_toolbar_shown()
+{
+    return iflags.toolbar ? 1 : 0;
 }
 
 int
@@ -1358,6 +1484,12 @@ ak_inv_sync(void)
 	if (!iflags.perm_inv_set && moves <= 1) flags.perm_invent = TRUE;
 	inv_dirty = 1;
     }
+    if ((iflags.toolbar ? 1 : 0) != (tb_on ? 1 : 0)) {
+	/* the toolbar option was changed: the map moves up or down */
+	ak_layout();
+	ak_scroll_to(curs_x, curs_y);
+	ak_repaint();
+    }
     want = flags.perm_invent ? 1 : 0;
     if (want != inv_on) {
 	inv_on = want;
@@ -1496,6 +1628,14 @@ ak_wait(int *key, int *mx, int *my, int *button, int *shift, int timeout)
 	}
 	if (ev.type == UIEV_CLICK) {
 	    *button = ev.button;
+	    if (ov_kind == OV_NONE && ev.button != 2
+		&& ak_tb_hit(ev.x, ev.y) >= 0) {
+		/* a toolbar button: it types its command, but only when the
+		   game is waiting for one (not in a prompt or at --More--) */
+		if (in_cmd_wait && !pl_active)
+		    ak_type_string(tb_buttons[ak_tb_hit(ev.x, ev.y)].keys);
+		continue;
+	    }
 	    if (ov_kind == OV_NONE
 		&& ev.x >= map_x0 && ev.x < map_x0 + map_cols * cell_w
 		&& ev.y >= map_y0 && ev.y < map_y0 + map_rows * cell_h) {
@@ -1621,7 +1761,7 @@ char **argv;
     dw = (use_tiles ? ts : cw) * (COLNO - 1) + 2 * MARGIN
 	 + 44 * cw + 2 * MARGIN;		/* and the inventory pane */
     dh = (use_tiles ? ts : chh) * ROWNO + (MSGMIN + 4) * chh + 3 * chh
-	 + 4 * MARGIN;
+	 + 4 * MARGIN + ak_tb_space(dw);
 #if defined(__NeXT__) || defined(NeXT) || defined(OPENSTEP)
     /* the Workspace's dock runs down the right-hand edge of the screen, and
        the window starts a little way in from the left */

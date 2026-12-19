@@ -41,6 +41,7 @@ int  ak_at_command(void);			/* the game is waiting for a command */
 void ak_type_string(const char *s);		/* as if typed in the game window */
 int  ak_option_status(const char *name);	/* 0 none, 1 changeable now, 2 file only */
 int  ak_option_live(const char *name, char *buf, int size);	/* 1 if it fills buf */
+int  ak_toolbar_shown(void);			/* the toolbar option is on */
 void ak_option_apply(const char *opt);		/* "name", "!name" or "name:value" */
 const char *ak_options_file(void);		/* the options file the game reads */
 const char *ak_data_dir(void);			/* the game's data directory */

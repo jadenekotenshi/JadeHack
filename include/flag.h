@@ -306,6 +306,7 @@ struct instance_flags {
 	boolean  lootabc;	/* use "a/b/c" rather than "o/i/b" when looting */
 	boolean  showthac0;	/* show your THAC0 in the status line */
 	boolean  thac0tohit;	/* ... as your total to-hit bonus rather than THAC0 */
+	boolean  toolbar;	/* the AppKit window's row of command buttons */
 	boolean  showdmgbonus;	/* show your damage bonus in the status line */
 	boolean  showdmg;	/* show how much damage each hit does to you (and, at a high enough level, to them) */
 	boolean  showweight;	/* show inventory weight/capacity on the status line */

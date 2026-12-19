@@ -415,3 +415,5 @@ Uncursed scrolls of enchant armor now also say what they are and let you choose 
 On OPENSTEP, JadeHack.app now plays in the same directory as the installed `jadehack` command (through a `Resources/playground` link in the bundle), so the two share saves, bones, scores and the help files.
 
 **AppKit menus** (Batch 455). The AppKit window now has the Qt interface's menus: Gear, Action, Magic and Info, plus extra items under Game and Help. Each item types the command's keys into the game, and shows the key in its name, so the menus also teach the keys. Where your toolkit tears menus off (OPENSTEP, GNUstep), you can keep the ones you use in front of you.
+
+**AppKit toolbar** (Batch 456). The AppKit window has the Qt interface's row of command buttons above the messages: Again, Get, Kick, Throw, Fire, Drop, Eat, Rest and Cast A, B and C. Click one when the game is waiting for a command and it types the command. The `toolbar` option (View menu: Show or hide the toolbar) turns it off.

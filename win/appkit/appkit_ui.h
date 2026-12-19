@@ -119,6 +119,8 @@ void panel_endings(void);
 void panel_about(void);
 
 /* Implemented by winappkit.c */
+int ak_toolbar_shown(void);			/* the toolbar option is on */
+void ak_option_apply(const char *opt);	/* "name", "!name" or "name:value" */
 void core_paint(int w, int h);
 void core_paint_splash(int w, int h);	/* the title picture, for the About window */
 void core_resized(int w, int h);

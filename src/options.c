@@ -239,6 +239,7 @@ static struct Bool_Opt
 	{"timed_delay", (boolean *)0, FALSE, SET_IN_GAME},
 #endif
 	{"tombstone",&flags.tombstone, TRUE, SET_IN_GAME},
+	{"toolbar", &iflags.toolbar, TRUE, SET_IN_GAME},	/* AppKit: the command buttons */
 #if 0
 	{"toptenwin",&flags.toptenwin, FALSE, SET_IN_GAME},  /* TODO: fix HUP bug */
 #endif

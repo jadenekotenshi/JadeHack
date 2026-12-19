@@ -225,6 +225,7 @@ void panel_about(void)
 - (void)scoresAction:(id)sender;
 - (void)endingsAction:(id)sender;
 - (void)macroAction:(id)sender;
+- (void)toolbarAction:(id)sender;
 - (void)aboutAction:(id)sender;
 - (void)scrollAction:(id)sender;
 @end
@@ -250,6 +251,7 @@ static void menu_macro(int tag);
 - (void)scoresAction:(id)sender { panel_scores(); }
 - (void)endingsAction:(id)sender { panel_endings(); }
 - (void)macroAction:(id)sender { menu_macro([sender tag]); }
+- (void)toolbarAction:(id)sender { ak_option_apply(ak_toolbar_shown() ? "!toolbar" : "toolbar"); }
 - (void)aboutAction:(id)sender { panel_about(); }
 - (void)scrollAction:(id)sender
 {
@@ -411,6 +413,8 @@ static void view_menu(NSMenu *main)
     add_item(sub, @"Tiles 1x", @selector(scaleAction:), @"1", 1);
     add_item(sub, @"Tiles 2x", @selector(scaleAction:), @"2", 2);
     add_item(sub, @"Tiles 3x", @selector(scaleAction:), @"3", 3);
+    add_separator(sub);
+    add_item(sub, @"Show or hide the toolbar", @selector(toolbarAction:), @"", 0);
     [main setSubmenu:sub forItem:top];
 #ifndef OPENSTEP
     [sub release];	/* OPENSTEP: keep it, the menu lives as long as the app */

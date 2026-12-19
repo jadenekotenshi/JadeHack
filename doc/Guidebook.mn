@@ -2229,6 +2229,12 @@ moving objects, use a timer rather than sending extra characters to the
 screen.  (Applies to ``tty'' interface only; ``X11'' interface always
 uses a timer based delay.  The default is on if configured into the
 program.)
+.lp toolbar
+In the AppKit window, show a row of buttons above the messages (Again, Get,
+Kick, Throw, Fire, Drop, Eat, Rest and Cast A, B and C, as in the Qt
+interface), each of which types its command when clicked while the game is
+waiting for one (default on).  The View menu has an item that toggles it.
+Other interfaces ignore it.
 .lp tombstone
 Draw a tombstone graphic upon your death (default on).
 .lp toptenwin

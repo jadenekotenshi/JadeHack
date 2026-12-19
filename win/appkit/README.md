@@ -174,6 +174,20 @@ off where the toolkit allows (OPENSTEP, GNUstep); OPENSTEP's menus have no
 separator lines.  Not run on any of the three: the file compiles for macOS with
 and without `-DAK_GNUSTEP`, and `lint_openstep.sh` is clean.
 
+## Toolbar (from the Qt interface)
+
+Above the messages is a row of buttons, as in the Qt interface: Again, Get, Kick,
+Throw, Fire, Drop, Eat, Rest and Cast A, B and C, with the Qt icons (12 by 13
+pixels, drawn at twice the size, converted by `tools/gen_toolbar.py` into
+`ak_toolbar.h`) and their names under them; in a window too narrow for the names
+only the pictures are drawn.  A click types the button's keys, as the menus do,
+and only when the game is waiting for a command (the same rule as the Controls
+window).  The `toolbar` option (on by default; View > Show or hide the toolbar)
+turns the row off and gives its room back to the map.  The geometry and painting
+are `ak_tb_geometry()`, `ak_paint_toolbar()` and `ak_tb_hit()` in `winappkit.c`.
+Checked only by compiling and by drawing the row into an image with the painting
+code lifted out; not run in a window.
+
 ## OPENSTEP 4.2
 
 The Workspace Manager takes an application's icon from a read-only `__ICON`
