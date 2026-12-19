@@ -158,6 +158,22 @@ the map, the arrow keys and the Alt key as meta, `make install` and `openapp`,
 and anything on a GNUstep older than 0.32.  The main menu is its own small
 window there, as on any GNUstep application.
 
+## Menus (from the Qt interface)
+
+The menu bar is Game, Gear, Action, Magic, Info, View and Help.  Gear, Action,
+Magic and Info, and the lower parts of Game and Help, are the Qt interface's
+menus: each item types the keys of a command into the game as if they had been
+typed in the window, so the command works exactly as it does from the keyboard
+(an item such as Apply or Quaff types the letter and then `?`, which lists what
+you can use).  The key is shown in the item's name in brackets, `^` for
+Control and `M-` for Alt/Option, so the menus teach the keys.  The table is
+`macro_items[]` in `appkit_ui.m`.  Left out of the Qt set: Save and Quit (the
+JadeHack menu has Save and Quit) and Explore mode (this game has no such
+command); added: Attributes and Dungeon overview in Info.  The menus can be torn
+off where the toolkit allows (OPENSTEP, GNUstep); OPENSTEP's menus have no
+separator lines.  Not run on any of the three: the file compiles for macOS with
+and without `-DAK_GNUSTEP`, and `lint_openstep.sh` is clean.
+
 ## OPENSTEP 4.2
 
 The Workspace Manager takes an application's icon from a read-only `__ICON`
