@@ -276,6 +276,9 @@ static int st_chg_dir[6];	/* 1 up, -1 down */
 static int st_sx, st_sy, st_sw, st_sdraw, st_rowh;
 static int ak_stat_build(int width, int draw);
 static void ak_stage(const char *what);
+static void ak_stage1(int *flag, const char *what);
+static int ak_seen[24];	/* the flags of ak_stage1() calls */
+static int ak_stat_ready(void);
 
 /* the toolbar's geometry (see ak_tb_geometry) */
 static int tb_on = 0;		/* the row is showing */
@@ -505,6 +508,7 @@ ak_paint_toolbar(void)
     int i, x, y, r, c, run;
     char buf[16];
 
+    ak_stage1(&ak_seen[0], "first paint: toolbar");
     if (!tb_on) return;
     for (i = 0; i < NTB; i++) {
 	const struct tb_button *b = &tb_buttons[i];
@@ -600,7 +604,7 @@ ak_layout(void)
 	    flags.botl = flags.botlx = 1;
 	}
     }
-    st_on = (iflags.statusicons && game_started) ? 1 : 0;
+    st_on = (iflags.statusicons && ak_stat_ready()) ? 1 : 0;
     stat_h = st_on ? ak_stat_build(Wl - 2 * MARGIN, 0) : status_lines * chh;
     stat_y0 = H - MARGIN - stat_h;
     /* a tall window gives the extra height to the message lines (up to 4 more) */
@@ -696,6 +700,7 @@ ak_paint_map(void)
     unsigned special;
     char s[2];
 
+    ak_stage1(&ak_seen[1], "first paint: map");
     for (y = vy; y < vy + map_rows && y < ROWNO; y++) {
 	for (x = vx; x < vx + map_cols && x < COLNO; x++) {
 	    px = map_x0 + (x - vx) * cell_w;
@@ -820,6 +825,7 @@ ak_paint_messages(void)
     int i, first, line, y;
     int nshow, avail, end;
 
+    ak_stage1(&ak_seen[2], "first paint: messages");
     ui_fill_rect(0, msg_y0 - 2, Wl, msg_h + 4, 0x181820u);
     /* a prompt takes the last line and scrolls the messages up one, as
        the curses port does, so the line before it stays readable */
@@ -941,13 +947,21 @@ extern const char *hu_stat[];
 #define HUNGRY 2
 extern const char *const enc_stat[];
 
+/* the status area reads the hero (u.*), which does not exist until the game
+   is started or restored; the map window is made before that */
+static int
+ak_stat_ready(void)
+{
+    return game_started && u.uhpmax > 0;
+}
+
 /* note which attributes have changed, for the green and red flashes */
 static void
 ak_stat_sample(void)
 {
     int i, v;
 
-    if (!game_started) return;
+    if (!ak_stat_ready()) return;
     for (i = 0; i < 6; i++) {
 	v = ACURR(i);
 	if (st_prev[i] >= 0 && v != st_prev[i]) {
@@ -1050,6 +1064,7 @@ int width, draw;
     unsigned fg;
     long money;
 
+    ak_stage1(&ak_seen[draw ? 9 : 8], draw ? "first status paint build" : "first status size build");
     st_sx = st_sy = 0;
     st_sw = width;
     st_sdraw = draw;
@@ -1208,6 +1223,7 @@ ak_paint_status(void)
     unsigned fg, bg;
     char run[BUFSZ];
 
+    ak_stage1(&ak_seen[3], "first paint: status");
     ui_fill_rect(0, stat_y0 - 2, Wl, stat_h + 4, STATBG);
     if (st_on) {
 	(void) ak_stat_build(Wl - 2 * MARGIN, 1);
@@ -1339,6 +1355,7 @@ ak_paint_inv(void)
     int i, y, rows, maxc, shown;
     char buf[BUFSZ + 8];
 
+    ak_stage1(&ak_seen[4], "first paint: inventory pane");
     ui_fill_rect(Wl, 0, inv_w, H, 0x181820u);
     ui_fill_rect(Wl, 0, 1, H, EDGE_RGB);
     ui_text(Wl + MARGIN, MARGIN, "Inventory", 9, HEAD_RGB, 1);
@@ -1949,6 +1966,7 @@ ak_inv_add(char accel, int attr, const char *str)
 static void
 ak_inv_capture(void)
 {
+    ak_stage1(&ak_seen[5], "first inventory capture");
     ak_inv_clear();
     inv_cap = 1;
     (void) display_inventory((char *) 0, FALSE);
@@ -1967,6 +1985,7 @@ ak_inv_sync(void)
 
     if (!ui_up || !game_started || ov_kind != OV_NONE || pl_active || inv_cap)
 	return;
+    ak_stage1(&ak_seen[10], "first inventory sync");
     if (!inv_decided) {
 	inv_decided = 1;
 	/* a new game shows the pane unless the options file said otherwise */
@@ -1974,7 +1993,7 @@ ak_inv_sync(void)
 	inv_dirty = 1;
     }
     if ((iflags.toolbar ? 1 : 0) != (tb_on ? 1 : 0)
-	|| ((iflags.statusicons && game_started) ? 1 : 0) != st_on) {
+	|| ((iflags.statusicons && ak_stat_ready()) ? 1 : 0) != st_on) {
 	/* the toolbar option was changed: the map moves up or down */
 	ak_layout();
 	ak_scroll_to(curs_x, curs_y);
@@ -2223,6 +2242,17 @@ const char *what;
     }
 }
 
+/* the same, but only the first time (flag is a static of the caller's) */
+static void
+ak_stage1(flag, what)
+int *flag;
+const char *what;
+{
+    if (*flag) return;
+    *flag = 1;
+    ak_stage(what);
+}
+
 void
 ak_init_nhwindows(argcp, argv)
 int *argcp;
@@ -2399,6 +2429,7 @@ ak_player_selection()
 {
     int r;
 
+    ak_stage1(&ak_seen[6], "player selection");
     ak_grid_clear();
     ak_set_overlay(OV_GRID);
     r = player_selection_menu(AK_GRID, ak_toggle_color);
@@ -2420,6 +2451,7 @@ ak_askname()
     int n;
     char *pp;
 
+    ak_stage1(&ak_seen[7], "ask name");
     do {
 	if (++tries > 20) {
 	    ak_exit_nhwindows("Giving up after 20 tries.");
@@ -2537,7 +2569,9 @@ int type;
     if (type == NHW_MAP) {
 	int x, y;
 	game_started = 1;
+	ak_stage("map window made");
 	ak_layout();		/* the map's scroll bars may now be shown */
+	ak_stage("map window laid out");
 	for (y = 0; y < ROWNO; y++)
 	    for (x = 0; x < COLNO; x++) mapg[y][x] = cmap_to_glyph(S_stone);
     }
