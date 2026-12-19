@@ -4379,3 +4379,7 @@ Batches 460 and 461 and the OPENSTEP fixes: the AppKit port no longer crashes at
 ## Release 1.22.3
 
 Batch 462: AppKit speed on a 68k NeXT (colour and font set only when they change, direct PostScript colours and rectangles on OPENSTEP, the toolbar's and status area's pictures drawn as cached images, a faster tile load, and `toolbar`, `statusicons` and `invusage` off by default on `__m68k__` with no inventory pane for a new game).  The data and the saved structures are unchanged.  The speed-up is not measured, and the OPENSTEP-only drawing calls have not been compiled.
+
+## Batch 463
+
+**Poison blast is a matter spell** (`src/objects.c`).  The spellbook of poison blast changes from the attack school to the matter school, still level 5, a ray, with the same effects: everything that picks the school up (the skill it is cast with, the fail rate, advancing the skill, the spell menu's category) reads `oc_skill`, and nothing else named the school for this spell.  Roles with no matter skill (or a low cap) now cast it badly or not at all, and the attack spells' energy discount for Skilled and Expert attack no longer applies to it.  Checked: the spell is in the object table as `P_MATTER_SPELL`; a Wizard's `+` menu lists knock under "matter", but a full read of the book was interrupted by rats in the test, so the category shown for poison blast itself was not seen.  Stress tests: use, items, corpse.

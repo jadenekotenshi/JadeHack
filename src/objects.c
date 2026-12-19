@@ -1116,7 +1116,7 @@ SPELL("stone to flesh",	 "thick",       P_HEALING_SPELL,		  15,  1, 3, 1, IMMEDI
 SPELL("chain lightning",	 "chartreuse",	 P_ATTACK_SPELL,		  10,  4, 2, 1, NODIR,     CLR_GREEN),
 SPELL("tempest",		 "decrepit",    P_MATTER_SPELL,		  10,  3, 2, 1, NODIR,     CLR_BROWN),
 SPELL("repair armor",	 "paperback",   P_MATTER_SPELL,		  15,  6, 3, 1, IMMEDIATE, HI_PAPER),
-SPELL("poison blast",	 "sticky",      P_ATTACK_SPELL,		  10,  7, 5, 1, RAY,       CLR_GREEN),
+SPELL("poison blast",	 "sticky",      P_MATTER_SPELL,		  10,  7, 5, 1, RAY,       CLR_GREEN),
 SPELL("shocking grasp",	 "canvas",      P_ENCHANTMENT_SPELL,		  25,  2, 1, 1, NODIR,     CLR_BROWN),
 SPELL("lightning bolt",	 "hardcover",   P_ATTACK_SPELL,		  10,  5, 4, 1, RAY,       CLR_BROWN),
 SPELL("acid blast",		 "glossy",      P_ATTACK_SPELL,		  10,  6, 4, 1, RAY,       HI_PAPER),
