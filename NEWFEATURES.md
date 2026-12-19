@@ -411,3 +411,5 @@ window up one line instead of covering the last message.
 Uncursed scrolls of enchant armor now also say what they are and let you choose which worn piece to enchant; only cursed ones (and confused readings) pick a piece at random.
 
 **Tiles, imps and the status line** (Batch 453). Stinkbites are green now, stink lines and all. Manes and lemures traded attacks: manes have a single weak claw, while lemures claw twice and bite, their claws may leave you withering, and they gate in more lemures. `showthac0` takes a value: `showthac0=thac0` (the default), `showthac0=tohit` for your total to-hit bonus, or `showthac0=off`. New options: `showdmgbonus` shows your melee damage bonus on the status line, and `showdmg` shows how much each hit hurts you ("[-5 HP]") and, once you are experienced enough for your role (8 for Healers up to 18 for the rest), how much your own hits do ("[7 dmg]").
+
+On OPENSTEP, JadeHack.app now plays in the same directory as the installed `jadehack` command (through a `Resources/playground` link in the bundle), so the two share saves, bones, scores and the help files.

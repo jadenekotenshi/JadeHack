@@ -195,9 +195,14 @@ On NeXTSTEP/OPENSTEP (where `/NextLibrary` or `/NextApps` exists) a game built w
 
 The wrapper holds a copy of the game as `JadeHack.app/JadeHack`, an
 `Info.plist` (also as `Resources/Info-nextstep.plist`) and an icon.  Started
-from the Workspace it plays in the same playground as the shell script
-(`HACKDIR`, built into the program, so saves, bones and scores are shared with
-the terminal game) and always uses the appkit interface, whatever the options
+from the Workspace it plays in the same playground as the shell script (the
+installed `GAMEDIR`), so saves, bones, scores and the help files (`nhdat`) are
+shared with the terminal game.  The bundle finds it through a symlink,
+`JadeHack.app/Resources/playground`, which `build-app.sh` makes from its third
+argument (`make` passes `GAMEDIR`) and `make install-app` makes again in the
+installed copy; `JADEHACKDIR` in the environment still wins, and with no such
+link (or if it points nowhere) the program plays in the `HACKDIR` built into
+it, as before.  It always uses the appkit interface, whatever the options
 file says; the arguments the Workspace passes (`-NXAutoLaunch` and the like)
 are ignored.  Run any other way the program behaves as before.  The check is
 that the path the program was started by contains `.app/` (see `unixmain.c`).

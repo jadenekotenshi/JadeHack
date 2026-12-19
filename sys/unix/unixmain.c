@@ -65,6 +65,7 @@ char *argv[];
 	boolean exact_username;
 #ifdef AK_OSTEP_WRAPPER
 	boolean app_wrapper;
+	char app_playground[1024];
 #endif
 
 #if defined(__APPLE__)
@@ -126,7 +127,25 @@ char *argv[];
 	   arguments the Workspace adds (-NXAutoLaunch and the like) are of no
 	   use to the game.  Nothing is changed when it is started otherwise. */
 	app_wrapper = (argv[0] && strstr(argv[0], ".app/") != 0);
-	if (app_wrapper) { argc = 1; cmdline_wintype = (const char *)0; }
+	app_playground[0] = '\0';
+	if (app_wrapper) {
+	    /* the bundle's Resources/playground, a symlink to the GAMEDIR the
+	       installed shell script plays in (made by build-app.sh or `make
+	       install-app`), is the playground, so the app and the command
+	       line share their saves, record, bones and help files; with no
+	       such link it plays in HACKDIR, as before */
+	    char *slash = strrchr(argv[0], '/');
+	    struct stat st;
+
+	    if (slash && (slash - argv[0]) < 1000) {
+		(void) strncpy(app_playground, argv[0], (int)(slash - argv[0]));
+		app_playground[slash - argv[0]] = '\0';
+		(void) strcat(app_playground, "/Resources/playground");
+		if (stat(app_playground, &st) != 0 || !S_ISDIR(st.st_mode))
+		    app_playground[0] = '\0';
+	    }
+	    argc = 1; cmdline_wintype = (const char *)0;
+	}
 	choose_windows(app_wrapper ? "appkit" : DEFAULT_WINDOW_SYS);
 #elif defined(APPKIT_GRAPHICS)
 	{
@@ -159,6 +178,9 @@ char *argv[];
 	 *  -d command line option (must be the first option given)
 	 */
 	dir = nh_getenv("JADEHACKDIR");
+# ifdef AK_OSTEP_WRAPPER
+	if (!dir && app_playground[0]) dir = app_playground;
+# endif
 #endif
 	if(argc > 1) {
 #ifdef CHDIR

@@ -84,7 +84,8 @@ CHGRP = chgrp
 # installation, on NeXTSTEP/OPENSTEP (where /NextLibrary exists) when the game
 # was built with `make APPKIT=1` in src/.  APPBUNDLE=yes builds it anywhere
 # (and fails if the game has no AppKit port), APPBUNDLE=no never; APPDIR is
-# where it is installed.
+# where it is installed.  The bundle plays in GAMEDIR, through a symlink,
+# Resources/playground, so it shares the shell script's saves and help files.
 APPDIR = /usr/local/Apps
 APPBUNDLE = auto
 
@@ -115,7 +116,7 @@ APPWANTED = want= ; case "$(APPBUNDLE)" in yes) want=yes ;; auto) if test -d /Ne
 app:	$(GAME)
 	@$(APPWANTED) \
 	if test -n "$$want"; then \
-	    sh win/appkit/openstep/build-app.sh `pwd` `pwd` || \
+	    sh win/appkit/openstep/build-app.sh `pwd` `pwd` $(GAMEDIR) || \
 		{ if test "$(APPBUNDLE)" = yes; then exit 1; fi ; \
 		  echo "JadeHack.app was not built." ; } ; \
 	fi
@@ -130,6 +131,8 @@ install-app: app
 	    done ; \
 	    rm -rf "$(APPDIR)/JadeHack.app" ; \
 	    cp -R JadeHack.app "$(APPDIR)/JadeHack.app" || exit 1 ; \
+	    rm -rf "$(APPDIR)/JadeHack.app/Resources/playground" ; \
+	    ln -s "$(GAMEDIR)" "$(APPDIR)/JadeHack.app/Resources/playground" || exit 1 ; \
 	    chmod $(EXEPERM) "$(APPDIR)/JadeHack.app/JadeHack" ; \
 	fi
 

@@ -2,12 +2,17 @@
 # Build JadeHack.app, the Workspace Manager wrapper for the AppKit interface,
 # on NeXTSTEP/OPENSTEP.
 #
-#   win/appkit/openstep/build-app.sh [BUILD_TREE [OUTPUT_DIR]]
+#   win/appkit/openstep/build-app.sh [BUILD_TREE [OUTPUT_DIR [GAMEDIR]]]
 #
 # BUILD_TREE is a tree in which the game has been built with `make APPKIT=1`
 # in src/ (default: the tree this script is in); the wrapper is written to
-# OUTPUT_DIR/JadeHack.app (default: BUILD_TREE).  Only commands the OPENSTEP
-# /bin/sh and base system have are used.
+# OUTPUT_DIR/JadeHack.app (default: BUILD_TREE).  GAMEDIR, if given, is the
+# directory the installed `jadehack` shell script plays in (the GAMEDIR of
+# sys/unix/Makefile.top); the wrapper gets a symlink to it,
+# Resources/playground, and plays there, so that it shares the command line's
+# saves, record, bones and help files.  Without it, or if the directory is
+# not there, the wrapper plays in the HACKDIR compiled into it.  Only
+# commands the OPENSTEP /bin/sh and base system have are used.
 #
 # The wrapper is this tree's game binary under another name, plus the
 # property list and icon the Workspace Manager looks at.  Run from the
@@ -19,6 +24,7 @@ here=`cd "$here" && pwd`
 root=`cd "$here/../../.." && pwd`
 tree=${1-$root}
 out=${2-$tree}
+gamedir=${3-}
 exe=$tree/src/jadehack
 app=$out/JadeHack.app
 
@@ -54,6 +60,9 @@ cp "$app/Info.plist" "$app/Resources/Info-nextstep.plist"
 if test -f "$here/JadeHack.tiff"; then
     cp "$here/JadeHack.tiff" "$app/JadeHack.tiff"
     cp "$here/JadeHack.tiff" "$app/Resources/JadeHack.tiff"
+fi
+if test -n "$gamedir"; then
+    ln -s "$gamedir" "$app/Resources/playground" || exit 1
 fi
 echo "built $app"
 exit 0
