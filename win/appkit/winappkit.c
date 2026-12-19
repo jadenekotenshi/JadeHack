@@ -180,7 +180,7 @@ static const struct tb_button {
 #define AK_GRIDT    99	/* its type (0 would mean "unused") */
 #define GRID_COLS   80
 #define GRID_ROWS   24
-#define MSGHIST     60
+#define MSGHIST     200
 #define MSGMIN      4	/* fewest message lines kept on screen */
 #define MARGIN      6
 #define KEYQ        64
@@ -254,6 +254,7 @@ static int cell_w, cell_h;		/* map cell size in points */
 
 /* messages */
 static char *msghist[MSGHIST];
+static int msg_back = 0;	/* lines the message window is scrolled back from the newest */
 static int nmsgs = 0;
 static int unseen = 0;
 static int suppress_more = 0;
@@ -378,6 +379,7 @@ ak_hist_add(const char *s, int combine)
     int i;
     char *p;
 
+    msg_back = 0;	/* a new message brings the window back to the end */
     if (combine && nmsgs > 0 && unseen > 0) {
 	char *last = msghist[nmsgs - 1];
 	int len = strlen(last) + 2 + strlen(s);
@@ -727,25 +729,112 @@ ak_paint_map(void)
     }
 }
 
+/* ---- scrolling back through the messages (the Qt interface's message
+   window is a list you can scroll) ---- */
+
+#define MSB_W 12	/* the scroll bar's width */
+
+static int
+ak_msg_avail(void)
+{
+    return pl_active ? msglines - 1 : msglines;
+}
+
+/* how many lines the window can go back from the newest */
+static int
+ak_msg_maxback(void)
+{
+    int m = nmsgs - ak_msg_avail();
+
+    return m > 0 ? m : 0;
+}
+
+/* the knob of the bar: top and length in points, for the track of length
+   len; the arrows take MSB_W at each end */
+static void
+ak_msgbar_knob(first, avail, len, top, klen)
+int first, avail, len, *top, *klen;
+{
+    int track = len - 2 * MSB_W, k, range = nmsgs - avail;
+
+    k = track * avail / (nmsgs > 0 ? nmsgs : 1);
+    if (k < 10) k = 10;
+    if (k > track) k = track;
+    *klen = k;
+    *top = MSB_W + (range > 0 ? (track - k) * first / range : 0);
+}
+
+static void
+ak_paint_msgbar(first, avail)
+int first, avail;
+{
+    int x = Wl - MSB_W, len = avail * chh, top, klen;
+
+    if (ak_msg_maxback() == 0 || len < 4 * MSB_W) return;
+    ui_fill_rect(x, msg_y0, MSB_W, len, 0x242430u);
+    ui_frame_rect(x, msg_y0, MSB_W, len, EDGE_RGB);
+    ak_msgbar_knob(first, avail, len, &top, &klen);
+    ui_fill_rect(x + 2, msg_y0 + top, MSB_W - 4, klen,
+		 msg_back ? 0xa0a8c0u : 0x707890u);
+    /* the arrows */
+    ui_text(x + (MSB_W - cw) / 2, msg_y0 + (MSB_W - chh) / 2, "^", 1, TEXT_RGB, 0);
+    ui_text(x + (MSB_W - cw) / 2, msg_y0 + len - MSB_W + (MSB_W - chh) / 2, "v", 1,
+	    TEXT_RGB, 0);
+}
+
+/* go back (positive) or forward (negative) by this many lines */
+static void
+ak_msg_scroll(int delta)
+{
+    int old = msg_back;
+
+    msg_back += delta;
+    if (msg_back > ak_msg_maxback()) msg_back = ak_msg_maxback();
+    if (msg_back < 0) msg_back = 0;
+    if (msg_back != old) ak_repaint_rect(0, msg_y0 - 2, Wl, msg_h + 4);
+}
+
+/* a click on the bar: 1 if it was there */
+static int
+ak_msgbar_click(int x, int y)
+{
+    int avail = ak_msg_avail(), len = avail * chh, top, klen, first, rel;
+
+    if (ak_msg_maxback() == 0 || len < 4 * MSB_W) return 0;
+    if (x < Wl - MSB_W || x >= Wl || y < msg_y0 || y >= msg_y0 + len) return 0;
+    rel = y - msg_y0;
+    first = nmsgs - msg_back - avail;
+    if (first < 0) first = 0;
+    ak_msgbar_knob(first, avail, len, &top, &klen);
+    if (rel < MSB_W) ak_msg_scroll(1);
+    else if (rel >= len - MSB_W) ak_msg_scroll(-1);
+    else if (rel < top) ak_msg_scroll(avail - 1);
+    else if (rel >= top + klen) ak_msg_scroll(-(avail - 1));
+    return 1;
+}
+
 static void
 ak_paint_messages(void)
 {
     int i, first, line, y;
-    int nshow, avail;
+    int nshow, avail, end;
 
     ui_fill_rect(0, msg_y0 - 2, Wl, msg_h + 4, 0x181820u);
     /* a prompt takes the last line and scrolls the messages up one, as
        the curses port does, so the line before it stays readable */
     avail = pl_active ? msglines - 1 : msglines;
-    nshow = nmsgs < avail ? nmsgs : avail;
-    first = nmsgs - nshow;
+    if (msg_back > ak_msg_maxback()) msg_back = ak_msg_maxback();
+    end = nmsgs - msg_back;
+    nshow = end < avail ? end : avail;
+    first = end - nshow;
     for (i = 0, line = 0; i < nshow; i++, line++) {
 	int idx = first + i;
-	int isnew = (idx >= nmsgs - unseen);
+	int isnew = (msg_back == 0 && idx >= nmsgs - unseen);
 	y = msg_y0 + (avail - nshow + i) * chh;
 	ui_text(MARGIN, y, msghist[idx], (int) strlen(msghist[idx]),
 		isnew ? HEAD_RGB : DIM_RGB, 0);
     }
+    ak_paint_msgbar(first, avail);
     if (pl_active) {
 	char buf[BUFSZ + 60];
 	int n;
@@ -1939,6 +2028,12 @@ ak_handle_other(struct ui_event *ev)
     case UIEV_QUIT:
 	ak_quit_now();
 	return 1;
+    case UIEV_WHEEL:
+	/* over the message window: back through the messages */
+	if (ov_kind == OV_NONE && ev->x < Wl
+	    && ev->y >= msg_y0 - 2 && ev->y < msg_y0 + msg_h + 2)
+	    ak_msg_scroll(ev->key * 3);
+	return 1;
     case UIEV_SCALE:
 	tile_scale = ev->key;
 	ak_choose_scale();
@@ -2022,6 +2117,8 @@ ak_wait(int *key, int *mx, int *my, int *button, int *shift, int timeout)
 	}
 	if (ev.type == UIEV_CLICK) {
 	    *button = ev.button;
+	    if (ov_kind == OV_NONE && ev.button != 2
+		&& ak_msgbar_click(ev.x, ev.y)) continue;
 	    if (ov_kind == OV_NONE && ev.button != 2
 		&& ak_tb_hit(ev.x, ev.y) >= 0) {
 		/* a toolbar button: it types its command, but only when the

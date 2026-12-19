@@ -224,6 +224,18 @@ is skipped when the pane has no room for it and four lines of the list.  The
 `invusage` option (on by default) turns it off.  It is part of the inventory
 pane, so it needs `perm_invent`.  Checked only by compiling; not run in a window.
 
+## Scrolling back through the messages (from the Qt interface)
+
+The Qt interface's message window is a list you can scroll.  The AppKit message
+lines now keep the last 200 messages (they were 60) and can be scrolled back
+through, without ^P: a scroll bar appears at the right end of the message lines
+once there are more messages than lines, with an arrow at each end (one line a
+click) and the track above or below the knob (a page a click); on macOS and
+GNUstep the scroll wheel over the message lines moves three lines a notch (there
+is no wheel on OPENSTEP).  The bar has no dragging.  A new message brings the
+window back to the newest.  While scrolled back the lines are all drawn in the
+dimmer colour.  Checked only by compiling; not run in a window.
+
 ## OPENSTEP 4.2
 
 The Workspace Manager takes an application's icon from a read-only `__ICON`

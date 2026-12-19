@@ -140,6 +140,18 @@ static void ak_view_resized(int w, int h)
 - (BOOL)isOpaque { return YES; }
 - (BOOL)acceptsFirstResponder { return YES; }
 - (BOOL)acceptsFirstMouse:(NSEvent *)e { return YES; }
+#ifndef OPENSTEP
+- (void)scrollWheel:(NSEvent *)e
+{
+    NSPoint wp = [e locationInWindow];
+    float d = [e deltaY];
+    int lines = (int)d;
+
+    if (lines == 0 && d != 0.0) lines = d > 0 ? 1 : -1;
+    if (lines != 0)
+	post_event(UIEV_WHEEL, lines, (int)wp.x, (int)([self bounds].size.height - wp.y), 0);
+}
+#endif
 - (void)drawRect:(NSRect)r
 {
     NSRect b = [self bounds];

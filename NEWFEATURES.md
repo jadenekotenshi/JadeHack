@@ -421,3 +421,5 @@ On OPENSTEP, JadeHack.app now plays in the same directory as the installed `jade
 **AppKit status icons** (Batch 457). The AppKit window shows the status as the Qt interface does: icons for the attributes (green or red for a few turns when one changes), alignment, hunger, burden and the common conditions, and labelled fields for HP, Pw, AC, level, time, score, and the fields for `showthac0`, `showdmgbonus`, `showweight` and `showdmg`. `!statusicons` brings back the text lines.
 
 **AppKit worn-equipment picture** (Batch 458). The AppKit inventory pane starts with the Qt interface's picture of what you wear and wield, each item at its place on a body. The `invusage` option turns it off.
+
+**AppKit message scrolling** (Batch 459). The AppKit message lines keep the last 200 messages and can be scrolled back: a scroll bar at the right end (arrows and track clicks) and, on macOS and GNUstep, the scroll wheel. A new message brings the window back to the newest.

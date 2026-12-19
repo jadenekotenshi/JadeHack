@@ -26,6 +26,7 @@
 #define UIEV_QUIT    4		/* window closed or Quit chosen */
 #define UIEV_SCALE   5		/* View menu: key = new tile scale (0 = auto) */
 #define UIEV_REDRAW  6		/* something needs the whole window repainted */
+#define UIEV_WHEEL   7		/* scroll wheel at x,y: key = lines, positive for up (not on OPENSTEP) */
 
 #define UIK_UP      0x100
 #define UIK_DOWN    0x101
