@@ -7,8 +7,8 @@
 /* The OPENSTEP application wrapper (win/appkit/openstep) runs this same
    program as JadeHack.app/JadeHack.  OPENSTEP's libc has no setenv(), so it
    cannot use the macOS way of starting in an app; see main(). */
-#if defined(APPKIT_GRAPHICS) && defined(__NeXT__) && !defined(__APPLE__) \
-	&& !defined(AK_OSTEP_WRAPPER)
+#if defined(APPKIT_GRAPHICS) && (defined(__NeXT__) || defined(NeXT)) \
+	&& !defined(__APPLE__) && !defined(AK_OSTEP_WRAPPER)
 # define AK_OSTEP_WRAPPER
 #endif
 

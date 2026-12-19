@@ -1,0 +1,39 @@
+Building JadeHack on NeXTSTEP / OPENSTEP 4.2 (m68k, x86, SPARC)
+================================================================
+
+This is a short note, not a full recipe: the openstep-pkg package for JadeHack
+(https://github.com/jadenekotenshi/openstep-pkg) builds, installs and tests the
+game with the settings below.
+
+What the source does by itself
+------------------------------
+If the compiler defines NeXT or __NeXT__ (the system cc defines __NeXT__; gcc 4.2
+on OPENSTEP needs -DNeXT), the headers
+
+  - configure the game as a BSD system with termcap and no POSIX job control or
+    types (unixconf.h), instead of the Linux defaults;
+  - turn off menu colors by regular expression (OPENSTEP has no <regex.h>; the
+    pmatch() matching is used instead) and the dgamelaunch-only EXTRAINFO_FN, put
+    dump logs in dumplog/ in the playground and use /usr/local/bin/gzip for
+    COMPRESS (config.h);
+  - read include/ostepcmp.h, which supplies what the OPENSTEP libc lacks:
+    <stdint.h> types, the S_Ixxx permission bits, snprintf(), vsnprintf() and
+    strdup().
+
+What the build still has to be told
+-----------------------------------
+  - GNU make (the system make is BSD make).
+  - A compiler: CC=gcc-4.2 with -DNeXT.
+  - bison and flex for the level and dungeon compilers (YACC='bison -y',
+    LEX=flex), with -DYYMALLOC=malloc -DYYFREE=free in the compiler flags; the
+    lex and yacc output in sys/share is for older tools.
+  - ncurses for the curses interface and the tty library (-I.../include/ncurses,
+    WINTTYLIB=-lncurses).
+  - No games user or group: CHOWN=true CHGRP=true GAMEPERM=0755.
+  - m68k only: the assembler cannot encode displacements over 32K ("Fixup ... too
+    large for field width of 2"); compile with
+    -O1 -fno-inline-functions-called-once -fno-jump-tables.
+  - SPARC and m68k only: the libc's memcmp(), strcmp() and strncmp() compare bytes
+    as signed; the game needs unsigned comparisons.
+  - make APPKIT=1 OPENSTEP=1 for the AppKit interface (see win/appkit/README.md);
+    OPENSTEP=1 links the application icon into the program.

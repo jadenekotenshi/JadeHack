@@ -7,7 +7,9 @@ unsigned int good_random(void);
 
 #define RND(x) (good_random() % x)
 
+#ifndef NeXT	/* OPENSTEP: the types are in ostepcmp.h, from config.h */
 #include <stdint.h>
+#endif
 #include <sys/time.h>
 
 #ifdef OVL0

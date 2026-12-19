@@ -163,7 +163,7 @@ void
 dump_init ()
 {
   if (dump_fn[0]) {
-    mode_t dumpmode = S_IRUSR | S_IWUSR | S_IRGRP | S_IROTH;
+    int dumpmode = S_IRUSR | S_IWUSR | S_IRGRP | S_IROTH;
     char new_dump_fn[512];
     Sprintf(new_dump_fn, "%s", dump_format_str(dump_fn));
     dump_fp = fopen (new_dump_fn, "w");
@@ -182,7 +182,7 @@ void
 dump_init ()
 {
 #ifdef UNIX
-	mode_t dumpmode = S_IRUSR | S_IWUSR | S_IRGRP | S_IWGRP | S_IROTH;
+	int dumpmode = S_IRUSR | S_IWUSR | S_IRGRP | S_IWGRP | S_IROTH;
 #endif
   if (dump_fn[0]) {
     char *p = (char *) strstr(dump_fn, "%n");
@@ -1683,7 +1683,7 @@ mk_dgl_extrainfo()
 #ifdef EXTRAINFO_FN
     FILE *extrai = (FILE *)0;
 #ifdef UNIX
-    mode_t eimode = S_IRUSR | S_IWUSR | S_IRGRP | S_IROTH;
+    int eimode = S_IRUSR | S_IWUSR | S_IRGRP | S_IROTH;
 #endif
     char new_fn[512];
 

@@ -5,6 +5,17 @@
 #ifndef CONFIG_H /* make sure the compiler does not see the typedefs twice */
 #define CONFIG_H
 
+/* NeXTSTEP / OPENSTEP: the system compiler predefines __NeXT__, but gcc 4.2
+ * on OPENSTEP does not, and the rest of the code tests NeXT.  Let the two
+ * agree, and give the OPENSTEP libc the few things it lacks (see ostepcmp.h).
+ */
+#if defined(__NeXT__) && !defined(NeXT)
+# define NeXT 1
+#endif
+#ifdef NeXT
+# include "ostepcmp.h"
+#endif
+
 
 /*
  * Section 1:	Operating and window systems selection.
@@ -156,7 +167,7 @@
 #define NEWS "news"		/* the file containing the latest hack news */
 #define PANICLOG "paniclog"	/* log of panic and impossible events */
 #define DUMP_LOG				 /* turn on dumping */
-#if defined(__APPLE__) || defined(__NeXT__)
+#if defined(__APPLE__) || defined(NeXT)
 #define DUMP_FN "dumplog/%n.%t.txt"	/* in the playground (create dumplog/) */
 #else
 #define DUMP_FN "/dgldir/userdata/%N/%n/jadehack/dumplog/%t.sp.txt"
@@ -187,7 +198,11 @@
 #ifdef __APPLE__
 #define COMPRESS "/usr/bin/gzip" /* gzip lives here on macOS */
 #else
+# ifdef NeXT
+#define COMPRESS "/usr/local/bin/gzip" /* OPENSTEP has no gzip of its own */
+# else
 #define COMPRESS "/bin/gzip" /* FSF gzip compression */
+# endif
 #endif
 #define COMPRESS_EXTENSION ".gz" 	/* normal gzip extension */
 #endif
@@ -391,8 +406,10 @@ typedef long glyph_t;
 
 #if defined(TTY_GRAPHICS) || defined(MSWIN_GRAPHICS)
 # define MENU_COLOR
-# define MENU_COLOR_REGEX
-# define MENU_COLOR_REGEX_POSIX
+# ifndef NeXT	/* OPENSTEP has no <regex.h>: menu colors use pmatch() */
+#  define MENU_COLOR_REGEX
+#  define MENU_COLOR_REGEX_POSIX
+# endif
 /* if MENU_COLOR_REGEX is defined, use regular expressions (regex.h,
  * GNU specific functions by default, POSIX functions with
  * MENU_COLOR_REGEX_POSIX).
@@ -411,7 +428,9 @@ typedef long glyph_t;
 
 /* Filename for dgamelaunch extra info field.
    Can be left undefined for not writing extrainfo. */
+#ifndef NeXT
 #define EXTRAINFO_FN "/dgldir/extrainfo-sp/%n.extrainfo"
+#endif
 
 /* #define SIMPLE_MAIL */ /* dgamelaunch simple mail */
 
