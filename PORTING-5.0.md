@@ -4391,3 +4391,7 @@ Batch 463: poison blast is a level 5 spell of the matter school, not the attack 
 ## Batch 464
 
 **AppKit `popup_dialog`** (`win/appkit/winappkit.c`, `schemas/jadehack.txt`).  The option was parsed but the AppKit window did not say it supported it (`WC_POPUP_DIALOG` was not among its capabilities, so it was ignored), while the curses port draws questions in a popup window.  With it on and a map to draw on (`ak_popup_on()`: `pl_active`, the option, `game_started`, no overlay), every prompt that sets `pl_active`/`pl_text`/`pl_input` (the yes/no and choice questions with their counts, `getlin`, the `#` prompt, which all go through the same state) is drawn by `ak_paint_popup()` in a framed box on the map, a third of the way down, wrapped at spaces to at most 64 characters, instead of on the message line; the message lines keep their last line (`ak_msg_avail()`, `ak_paint_messages()`).  `ak_repaint_msgs()` also repaints the map area while the box is up or has just gone (`popup_shown`).  Added `WC_POPUP_DIALOG` to the port's capabilities and to `set_wc_option_mod_status()`, and the option to the options window's schema (`check_options.py` no longer lists it as missing).  Checked: compiles for macOS and GNUstep, lint clean, method order clean; not run in a window.
+
+## Release 1.22.5
+
+Batch 464: the AppKit window supports `popup_dialog` (questions asked in a box over the map instead of on the message line).  No game data or saved structures changed.  Not run in a window.
