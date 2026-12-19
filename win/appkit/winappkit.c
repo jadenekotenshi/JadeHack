@@ -275,6 +275,7 @@ static long st_chg_turn[6];	/* the turn an attribute last changed */
 static int st_chg_dir[6];	/* 1 up, -1 down */
 static int st_sx, st_sy, st_sw, st_sdraw, st_rowh;
 static int ak_stat_build(int width, int draw);
+static void ak_stage(const char *what);
 
 /* the toolbar's geometry (see ak_tb_geometry) */
 static int tb_on = 0;		/* the row is showing */
@@ -1588,6 +1589,12 @@ core_paint_splash(int w, int h)
 void
 core_paint(int w, int h)
 {
+    static int painted = 0;
+
+    if (!painted) {
+	painted = 1;
+	ak_stage("first paint");
+    }
     W = w; H = h;
     if (ov_kind == OV_SPLASH) {
 	ak_paint_splash(w, h, 1);
@@ -2205,6 +2212,17 @@ ak_more(void)
 
 static void ak_splash(void);
 
+/* JADEHACK_AKTRACE set: say how far start-up got, to find where a crash is */
+static void
+ak_stage(what)
+const char *what;
+{
+    if (getenv("JADEHACK_AKTRACE")) {
+	fprintf(stderr, "appkit: %s\n", what);
+	fflush(stderr);
+    }
+}
+
 void
 ak_init_nhwindows(argcp, argv)
 int *argcp;
@@ -2218,6 +2236,7 @@ char **argv;
     /* botl.c drops status pieces that start past the terminal width (CO),
        which is 0 here as there is no terminal; the status line has room
        for a line as long as BUFSZ */
+    ak_stage("ak_init_nhwindows: start");
     CO = BUFSZ - 1;
     LI = 24;
     /* take the AppKit options out of the way */
@@ -2229,12 +2248,16 @@ char **argv;
 	    for (mx = 0; mx < COLNO; mx++) mapg[my][mx] = cmap_to_glyph(S_stone);
     }
 
+    ak_stage("ak_init_nhwindows: screen size");
     ui_screen_size(&sw, &sh);
+    ak_stage("ak_init_nhwindows: text metrics");
     ui_text_metrics(&cw, &chh, &casc);
     if (cw < 4) cw = 8;
     if (chh < 8) chh = 16;
 
+    ak_stage("ak_init_nhwindows: loading tiles");
     tiles_loaded = ak_load_tiles();
+    ak_stage("ak_init_nhwindows: tiles loaded");
     if (tiles_loaded) {
 	use_tiles = 1;
 	iflags.wc_tiled_map = TRUE;
@@ -2265,12 +2288,14 @@ char **argv;
     if (dh > sh - 100) dh = sh - 100;
     if (dw < 640) dw = 640;
     if (dh < 480) dh = 480;
+    ak_stage("ak_init_nhwindows: opening the window");
     ui_scroller_callback(ak_scroll_cb);
     if (!ui_init(argcp, argv, &dw, &dh)) {
 	fprintf(stderr, "appkit: cannot open a window\n");
 	exit(EXIT_FAILURE);
     }
     ui_up = 1;
+    ak_stage("ak_init_nhwindows: window open");
     sbw = ui_scroller_width();
     W = dw; H = dh;
 #if (defined(__NeXT__) || defined(NeXT) || defined(AK_OSTEP_WRAPPER)) && !defined(__APPLE__)
@@ -2290,7 +2315,9 @@ char **argv;
     if (tiles_loaded)
 	(void) ui_load_tiles(tilergb, ntiles_loaded, tile_w, tile_h);
     ui_set_title("JadeHack");
+    ak_stage("ak_init_nhwindows: first layout");
     ak_layout();
+    ak_stage("ak_init_nhwindows: laid out");
 
     /* window 0: the grid used before the game starts */
     wins[AK_GRID].type = AK_GRIDT;

@@ -4359,3 +4359,7 @@ Pull request 1: JadeHack configures and builds on OPENSTEP 4.2 with `NeXT` defin
 ## Release 1.22.1
 
 Pull request 2: `include/ostepcmp.h` defines `S_ISDIR()` and `S_ISREG()` (from `S_IFMT`, only when missing) for OPENSTEP, whose `<sys/stat.h>` lacks them.  `unixmain.c` (the `JadeHack.app` playground link) calls `S_ISDIR()`, so the 1.22.0 link failed there with `_S_ISDIR` undefined.  The header is only read for `NeXT`, so no other system is affected; a test file that includes it with `NeXT` defined compiles on macOS.  The fix is not confirmed until OPENSTEP rebuilds.
+
+## Batch 460
+
+**Start-up stage trace for the AppKit port** (`win/appkit/winappkit.c`, `appkit_ui.m`).  A bus error right after launch on OPENSTEP (reported after 1.22.1 first built and ran there) has no backtrace to go on, so with `JADEHACK_AKTRACE` set the port prints `appkit: <stage>` on stderr, flushed, as each step of `ak_init_nhwindows()` and `ui_init()` is passed (screen size, text metrics, tiles, window opened, menus built, window shown, first layout) and at the first paint; the last line printed before the crash names the step.  Nothing else changes.  Checked: compiles for macOS and GNUstep, lint clean; the crash itself is not yet found.

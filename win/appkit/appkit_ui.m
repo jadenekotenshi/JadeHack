@@ -71,6 +71,15 @@ static int is_panel_window(id w)
 static struct ui_event evq[EVQ];
 static int evq_n = 0;
 
+/* JADEHACK_AKTRACE set: say how far start-up got, to find where a crash is */
+static void stage(const char *what)
+{
+    if (getenv("JADEHACK_AKTRACE")) {
+	fprintf(stderr, "appkit: %s\n", what);
+	fflush(stderr);
+    }
+}
+
 static void post_event(int type, int key, int x, int y, int button)
 {
     if (evq_n >= EVQ) return;
@@ -507,7 +516,9 @@ int ui_init(int *argc, char **argv, int *w, int *h)
     NSAutoreleasePool *pool = [[NSAutoreleasePool alloc] init];
 
     (void)pool;
+    stage("ui_init: start");
     [NSApplication sharedApplication];
+    stage("ui_init: NSApplication made");
     akdel = [[AKDelegate alloc] init];
     [NSApp setDelegate:akdel];
 #ifndef OPENSTEP
@@ -515,13 +526,17 @@ int ui_init(int *argc, char **argv, int *w, int *h)
     [NSApp setActivationPolicy:NSApplicationActivationPolicyRegular];
 #endif
 #endif
+    stage("ui_init: delegate set");
     build_menus();
+    stage("ui_init: menus built");
 
     r = NSMakeRect(60, 60, *w, *h);
     akwin = [[NSWindow alloc] initWithContentRect:r styleMask:AK_STYLE
 					  backing:NSBackingStoreBuffered defer:NO];
     if (!akwin) return 0;
+    stage("ui_init: window made");
     akview = [[AKView alloc] initWithFrame:NSMakeRect(0, 0, *w, *h)];
+    stage("ui_init: view made");
     [akwin setContentView:akview];
     [akwin setDelegate:akdel];
     [akwin setTitle:@"JadeHack"];
@@ -530,7 +545,9 @@ int ui_init(int *argc, char **argv, int *w, int *h)
     [akwin setMinSize:NSMakeSize(640, 480)];
 #endif
     [akwin makeFirstResponder:akview];
+    stage("ui_init: window set up");
     [akwin makeKeyAndOrderFront:nil];
+    stage("ui_init: window shown");
 #ifndef OPENSTEP
     [NSApp activateIgnoringOtherApps:YES];
     [NSApp finishLaunching];
@@ -540,6 +557,7 @@ int ui_init(int *argc, char **argv, int *w, int *h)
 	*w = (int)b.size.width;
 	*h = (int)b.size.height;
     }
+    stage("ui_init: done");
     return 1;
 }
 

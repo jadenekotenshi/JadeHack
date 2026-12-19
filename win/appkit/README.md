@@ -293,6 +293,7 @@ the icon sits are what to look at first.
 
 Set `JADEHACK_AKTRACE=1` to have the port print the screen, window, tile and
 text sizes at start-up and a line for every mouse click on stderr.
+It also prints a line as each stage of the start-up is passed (`appkit: ui_init: menus built`, `appkit: first paint`, ...), so when the game crashes early the last line says where.
 
 Only the part of the window that changed is repainted (one map cell, the
 message lines, the status lines), because a full tile repaint after every key
