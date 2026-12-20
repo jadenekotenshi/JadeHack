@@ -4444,3 +4444,7 @@ Batch 469: the GNUstep permanent inventory pane is readable again (it was drawn 
 ## Batch 471
 
 **AppKit: the ability scores in the icon status area were under the wrong labels** (`win/appkit/winappkit.c`, `st_attr`).  The game numbers its attributes `A_STR, A_INT, A_WIS, A_DEX, A_CON, A_CHA`, but the icons and labels run STR, DEX, CON, INT, WIS, CHA, and the code used the game's number for both, so the Intelligence value was shown under "DEX", Wisdom under "CON", Dexterity under "INT" and Constitution under "WIS".  The labels, icons and flash colours now go by the display slot and the value by the game's attribute number.  Checked on GNUstep under Xvfb by saving a character and loading it again with the text status line, which comes from botl.c: St, Dx, Co, In, Wi, Ch agree with STR, DEX, CON, INT, WIS, CHA.
+
+## Release 1.24.2
+
+Batches 470 and 471: the AppKit message window has the native scroll bar, on the left; the ability scores in the AppKit icon status area are under their own labels again.  No game data or save changes; saves from 1.24.1 load.
