@@ -8,8 +8,10 @@ the NetHack General Public License; see dat/license.
 This file has two parts.  The first part (below) says what is different from
 vanilla NetHack 3.4.3 and where it comes from.  The second part (after the
 line of dashes) is the original NetHack 3.4.3 README, which still describes how
-the source tree is laid out and how to build it.  The build is the standard
-NetHack 3.4.3 build (sys/unix/setup.sh and make); a full rebuild of the data
+the source tree is laid out and how to build it.  To build it on Unix, Linux or
+macOS run ./configure (./configure --help lists the options), make and make
+install; the standard NetHack 3.4.3 build (sys/unix/setup.sh and make) works
+too; a full rebuild of the data
 files (makedefs, dungeon, quest.dat and the .lev files, and "make dlb") is
 needed whenever objects, monsters, artifacts or special levels change.
 

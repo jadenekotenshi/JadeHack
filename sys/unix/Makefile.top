@@ -77,6 +77,19 @@ CHGRP = chgrp
 # end of configuration
 #
 
+# ./configure writes config.mk, which overrides the settings above
+-include config.mk
+
+# a plain "make" makes everything (the first rule below is only the program);
+# "make install" then installs it
+.DEFAULT_GOAL := all
+
+# these names are made by running make in dat, but a file or directory of the
+# same name in the top directory (README on a case-insensitive file system,
+# for one) would make them look up to date
+.PHONY: data rumors oracles options quest.dat guidebk newfeat readme \
+	dungeon spec_levs recover dlb Guidebook
+
 # The OPENSTEP application wrapper, JadeHack.app (see win/appkit/openstep):
 # a copy of the game that the Workspace Manager starts with the AppKit
 # interface, playing in the same GAMEDIR as the shell script does.  It is
@@ -236,7 +249,7 @@ dofiles:
 	cp util/recover $(GAMEDIR)
 	-rm -f $(SHELLDIR)/$(GAME)
 	sed -e 's;/usr/games/lib/jadehackdir;$(GAMEDIR);' \
-		-e 's;HACKDIR/jadehack;HACKDIR/$(GAME);' \
+		-e 's;JADEHACKGAME/jadehack;JADEHACKGAME/$(GAME);' \
 		< sys/unix/jadehack.sh \
 		> $(SHELLDIR)/$(GAME)
 # set up their permissions
@@ -288,11 +301,11 @@ install: $(GAME) recover $(VARDAT) dungeon spec_levs
 # not all mkdirs have -p; those that don't will create a -p directory
 	-mkdir -p $(SHELLDIR)
 	-rm -rf $(GAMEDIR) $(VARDIR)
-	-mkdir -p $(GAMEDIR) $(VARDIR) $(VARDIR)/save
+	-mkdir -p $(GAMEDIR) $(VARDIR) $(VARDIR)/save $(VARDIR)/dumplog
 	-rmdir ./-p
-	-$(CHOWN) $(GAMEUID) $(GAMEDIR) $(VARDIR) $(VARDIR)/save
-	$(CHGRP) $(GAMEGRP) $(GAMEDIR) $(VARDIR) $(VARDIR)/save
-	chmod $(DIRPERM) $(GAMEDIR) $(VARDIR) $(VARDIR)/save
+	-$(CHOWN) $(GAMEUID) $(GAMEDIR) $(VARDIR) $(VARDIR)/save $(VARDIR)/dumplog
+	$(CHGRP) $(GAMEGRP) $(GAMEDIR) $(VARDIR) $(VARDIR)/save $(VARDIR)/dumplog
+	chmod $(DIRPERM) $(GAMEDIR) $(VARDIR) $(VARDIR)/save $(VARDIR)/dumplog
 # set up the game files
 	( $(MAKE) dofiles )
 # set up some additional files
@@ -318,3 +331,9 @@ spotless:
 	( cd util ; $(MAKE) spotless )
 	( cd dat ; $(MAKE) spotless )
 	( cd doc ; $(MAKE) spotless )
+
+# 'make distclean' also removes what ./configure made (config.mk, config.log
+# and the Makefiles it copied into place); run ./configure again afterwards
+distclean: spotless
+	-rm -f config.mk config.log src/Makefile util/Makefile dat/Makefile
+	-rm -f Makefile

@@ -54,7 +54,9 @@
  * Some combinations make no sense.  See the installation document.
  */
 #define TTY_GRAPHICS	/* good old tty based graphics */
+#ifndef NO_CURSES_GRAPHICS	/* (./configure --disable-curses defines this) */
 #define CURSES_GRAPHICS     /* Proper curses interface */
+#endif
 /* #define X11_GRAPHICS */	/* X11 interface */
 /* #define QT_GRAPHICS */	/* Qt interface */
 /* #define GNOME_GRAPHICS */	/* Gnome interface */
@@ -167,10 +169,12 @@
 #define NEWS "news"		/* the file containing the latest hack news */
 #define PANICLOG "paniclog"	/* log of panic and impossible events */
 #define DUMP_LOG				 /* turn on dumping */
+#ifndef DUMP_FN		/* ./configure sets it for installs outside a chroot */
 #if defined(__APPLE__) || defined(NeXT)
 #define DUMP_FN "dumplog/%n.%t.txt"	/* in the playground (create dumplog/) */
 #else
 #define DUMP_FN "/dgldir/userdata/%N/%n/jadehack/dumplog/%t.sp.txt"
+#endif
 #endif
 /*#define DUMP_FN "/tmp/%t.sp.txt"*/
 #define DUMPMSGS 30
@@ -191,6 +195,10 @@
  */
 
 #ifdef UNIX
+/* ./configure finds gzip and defines COMPRESS and COMPRESS_EXTENSION, or
+   NO_COMPRESS when there is none; otherwise they are chosen here */
+# ifndef COMPRESS
+#  ifndef NO_COMPRESS
 /* path and file name extension for compression program */
 /* #define COMPRESS "/usr/bin/compress"	 Lempel-Ziv compression */
 /* #define COMPRESS_EXTENSION ".Z"	 compress's extension */
@@ -205,6 +213,8 @@
 # endif
 #endif
 #define COMPRESS_EXTENSION ".gz" 	/* normal gzip extension */
+#  endif
+# endif
 #endif
 
 #ifndef COMPRESS

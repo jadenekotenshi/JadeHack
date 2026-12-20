@@ -2625,9 +2625,13 @@ goodfruit:
         if (match_optname(opts, fullname, sizeof("petattr")-1, TRUE)) {
                 op = string_for_opt(opts, negated);
                 if (op && !negated) {
+#ifdef CURSES_GRAPHICS
                     iflags.wc2_petattr = curses_read_attrs(op);
                     if (!curses_read_attrs(op))
                         badoption(opts);
+#else
+                    badoption(opts);	/* the curses interface reads them */
+#endif
                 } else if (negated) bad_negation(fullname, TRUE);
                 return;
         }

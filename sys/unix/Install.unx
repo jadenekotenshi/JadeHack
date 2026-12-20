@@ -24,6 +24,19 @@
     (A more detailed explanation of the directory structure may be found
     in Files, which should be in the top directory.)
 
+1a. JadeHack:  most builds need no editing at all.  In the top directory run
+
+	./configure [options]
+	make
+	make install
+
+    (./configure --help lists the options: --prefix, --with-chroot,
+    --with-wizard, --disable-curses, --enable-appkit and so on).  It checks
+    the compiler, yacc, lex and the terminal library, writes config.mk, and
+    distributes the Makefiles as setup.sh does, so steps 2 to 5 below are
+    not needed (the rest of this file describes the manual way, which still
+    works and gives the same defaults).
+
 2.  Your Makefiles may still be in sys/unix with tags on the end of them.
     If so, run "sh setup.sh" in that directory to distribute the Makefiles
     to places they can do their work.  (If later official patches change

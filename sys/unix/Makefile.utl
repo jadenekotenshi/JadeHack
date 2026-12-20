@@ -116,6 +116,9 @@ LEXYYC = lex.yy.c
 # YTABH = y_tab.h
 # LEXYYC = lexyy.c
 
+# ./configure writes config.mk, which overrides the settings above
+-include ../config.mk
+
 
 
 # ----------------------------------------

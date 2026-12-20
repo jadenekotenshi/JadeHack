@@ -232,6 +232,16 @@ WINBEOBJ =
 WINSRC = $(WINTTYSRC) $(WINCURSESSRC)
 WINOBJ = $(WINTTYOBJ) $(WINCURSESOBJ)
 
+# ./configure writes config.mk, which overrides the settings above (and the
+# compiler, CFLAGS and LFLAGS set earlier) and says whether the curses
+# interface is left out (WITHOUT_CURSES), builds the AppKit one (APPKIT) and
+# on GNUstep (GNUSTEP)
+-include ../config.mk
+ifdef WITHOUT_CURSES
+WINSRC = $(WINTTYSRC)
+WINOBJ = $(WINTTYOBJ)
+endif
+
 # files for the AppKit tiled interface (macOS and OPENSTEP); build with
 # `make APPKIT=1` (needs GNU make).  tile.c is a generated source file.
 WINAPPKITSRC = ../win/appkit/winappkit.c ../win/appkit/appkit_ui.m \
@@ -299,7 +309,7 @@ endif
 # WINTTYLIB = -ltermcap
 # WINTTYLIB = -lcurses
 # WINTTYLIB = -lcurses16
-WINTTYLIB = -lncurses $(shell [ "`uname`" = Darwin ] || echo -ltinfo)
+WINTTYLIB ?= -lncurses $(shell [ "`uname`" = Darwin ] || echo -ltinfo)
 # WINTTYLIB = -ltermlib
 #
 # libraries for X11

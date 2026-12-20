@@ -1,10 +1,13 @@
 #!/bin/sh
 #	SCCS Id: @(#)nethack.sh	3.4	1990/02/26
 
-JADEHACKDIR=/usr/games/lib/jadehackdir
+# the game's directory (make install puts the real one here): the program is
+# in it, and the playground, with the data files, saves and scores, in var
+JADEHACKGAME=/usr/games/lib/jadehackdir
+HACK=$JADEHACKGAME/jadehack
+JADEHACKDIR=$JADEHACKGAME/var
 export JADEHACKDIR
 HACKDIR=$JADEHACKDIR
-HACK=$HACKDIR/jadehack
 MAXNROFPLAYERS=4
 
 # Since Nethack.ad is installed in HACKDIR, add it to XUSERFILESEARCHPATH
