@@ -4448,3 +4448,7 @@ Batch 469: the GNUstep permanent inventory pane is readable again (it was drawn 
 ## Release 1.24.2
 
 Batches 470 and 471: the AppKit message window has the native scroll bar, on the left; the ability scores in the AppKit icon status area are under their own labels again.  No game data or save changes; saves from 1.24.1 load.
+
+## Batch 472
+
+**Priest skills** (`src/u_init.c`, `Skill_P`).  Crossbow can now be advanced to Expert (was Basic), bow to Skilled (was Basic), and curved sword (scimitars) to Skilled (was restricted), after the Dungeons & Dragons priest and druid.  Checked in wizard mode: a new priest's `#enhance` lists curved sword, bow and crossbow.  The priest's other skills are as before.

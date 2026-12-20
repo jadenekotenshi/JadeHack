@@ -533,9 +533,10 @@ static const struct def_skill Skill_P[] = {
     { P_FLAIL, P_EXPERT },
     { P_HAMMER, P_EXPERT },		{ P_QUARTERSTAFF, P_EXPERT },
     { P_POLEARMS, P_SKILLED },		{ P_SPEAR, P_SKILLED },
+    { P_CURVED_SWORD, P_SKILLED },
     
-    { P_LANCE, P_BASIC },		{ P_BOW, P_BASIC },
-    { P_SLING, P_BASIC },		{ P_CROSSBOW, P_BASIC },
+    { P_LANCE, P_BASIC },		{ P_BOW, P_SKILLED },
+    { P_SLING, P_BASIC },		{ P_CROSSBOW, P_EXPERT },
     { P_DART, P_BASIC },		
     { P_BOOMERANG, P_BASIC },		{ P_UNICORN_HORN, P_SKILLED },
     { P_HEALING_SPELL, P_EXPERT },	{ P_DIVINATION_SPELL, P_EXPERT },
