@@ -257,7 +257,9 @@ At the top of the inventory pane (under its heading) is the Qt interface's
 wear and wield where it goes on a body (helmet, amulet and blindfold along the
 top; secondary weapon, shield, gloves, ring, with the weapon, cloak, gloves and
 ring on the other side; body armor; shirt; boots), each an empty floor tile
-where nothing is worn there.  With tiles the cells are at most 32 points (less
+where nothing is worn there.  Two places are not in the Qt picture: the belt,
+left of the shirt, and the launcher you have readied (`F`ire's launcher, not
+the weapon in your hands), right of it.  With tiles the cells are at most 32 points (less
 if the pane is narrow); without, they are glyphs of two characters' width.  It
 is skipped when the pane has no room for it and four lines of the list.  The
 `invusage` option (on by default) turns it off.  It is part of the inventory

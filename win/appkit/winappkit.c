@@ -1365,14 +1365,15 @@ ak_paint_status(void)
 /* What you wear and wield, as a picture of the body (the Qt interface's
    inventory usage window): three columns and six rows of cells, each the
    item in that place, an empty floor tile where there could be one and
-   nothing in the corners.
+   nothing in the corners.  (Not in the Qt picture: the belt and the readied
+   launcher, in the cells at the waist beside the shirt.)
 
        0 1 2
      0 s h b      s second weapon, h helmet, b blindfold
      1 S " w      S shield, " amulet, w weapon
      2 g C g      g gloves, C cloak
      3 = A =      = rings, A body armor
-     4   u        u shirt (boots when there is none)
+     4 B u L      B belt, u shirt (boots when there is none), L readied launcher
      5   f        f boots                                          */
 #define DOLL_COLS 3
 #define DOLL_ROWS 6
@@ -1431,10 +1432,10 @@ ak_paint_doll(x0, y0, dw, dh)
 int x0, y0, dw, dh;
 {
 #define DC(o, canbe, c, r) ak_doll_cell(o, canbe, x0 + (c) * dw, y0 + (r) * dh, dw, dh)
-    DC((struct obj *) 0, 0, 0, 4);
     DC((struct obj *) 0, 0, 0, 5);
-    DC((struct obj *) 0, 0, 2, 4);
     DC((struct obj *) 0, 0, 2, 5);
+    DC(uarmb, 1, 0, 4);
+    DC(ulauncher, 1, 2, 4);
     DC(uarm, 1, 1, 3);
     DC(uarmc, 1, 1, 2);
     DC(uarmh, 1, 1, 0);
