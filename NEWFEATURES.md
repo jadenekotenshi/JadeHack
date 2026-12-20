@@ -436,3 +436,5 @@ On OPENSTEP, JadeHack.app now plays in the same directory as the installed `jade
 
 **GNUstep app bundle.**  Built with the GNUstep window port (`./configure --windowports=tty,curses,gnustep`), `make` also builds a GNUstep `JadeHack.app` and `make install` puts it in GNUstep's system Applications folder, where GWorkspace, `openapp` and the dock find it.  On Window Maker Live it is also added to the Applications menu (Games > Adventure).  The app plays in its own `~/GNUstep/Library/ApplicationSupport/JadeHack`.
 
+
+**Native message scroll bar (AppKit).**  The message window of the AppKit/GNUstep interface now has the system's scroll bar, on the left as NeXT puts vertical bars, in place of the one the game drew: drag the knob, click the arrows or the track.

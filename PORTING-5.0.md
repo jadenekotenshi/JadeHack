@@ -4436,3 +4436,7 @@ Batch 468: a GNUstep application bundle is built and installed with the game whe
 ## Release 1.24.1
 
 Batch 469: the GNUstep permanent inventory pane is readable again (it was drawn gray on gray).  No game data or save changes; saves from 1.24.0 load.
+
+## Batch 470
+
+**AppKit/GNUstep: the message window uses the native scroll bar, on the left** (`win/appkit/winappkit.c`, `appkit_ui.m`, `appkit_ui.h`, `README.md`).  The message window's own-drawn scroll bar (at the right end, no dragging) is replaced by an `NSScroller`, a third bar beside the map's two (`ui_scroller_place/set(3, ...)`), on the left of the message lines as the NeXT guidelines place vertical scroll bars, with the arrows at the bottom like the map's.  The knob shows where the view is among the last 200 messages, can be dragged, the arrows move a line and the track a page, the wheel still moves three lines, and with nothing to scroll back to the knob fills the bar.  The message text, the prompt line and the capacity of a line (`ak_cols`) start to the right of the bar.  Checked on GNUstep under Xvfb in screenshots (bar shown, track click paged back to the oldest message, arrows moved one line each way); macOS and OPENSTEP compiled and linted only.

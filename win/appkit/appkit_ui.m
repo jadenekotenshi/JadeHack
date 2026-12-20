@@ -96,7 +96,8 @@ static void post_event(int type, int key, int x, int y, int button)
 static NSWindow *akwin = nil;
 static AKView *akview = nil;
 static NSScroller *akvscr = nil, *akhscr = nil;	/* the map's scroll bars */
-static int akv_in = 0, akh_in = 0;		/* ... and whether they are in the view */
+static NSScroller *akmscr = nil;		/* the message window's (bar 3) */
+static int akv_in = 0, akh_in = 0, akm_in = 0;	/* whether they are in the view */
 static void (*scroll_cb)(int, int, int) = NULL;
 static NSFont *font_norm = nil, *font_bold = nil;
 static float cellw = 8, cellh = 16, ascent = 12;
@@ -298,7 +299,7 @@ static void menu_macro(int tag);
 - (void)aboutAction:(id)sender { panel_about(); }
 - (void)scrollAction:(id)sender
 {
-    int bar = (sender == akhscr) ? 2 : 1, part;
+    int bar = (sender == akhscr) ? 2 : (sender == akmscr) ? 3 : 1, part;
     float f;
 
     if (!scroll_cb) return;
@@ -789,7 +790,8 @@ static int ui_next_event_raw(struct ui_event *ev, int timeout_ms)
 		[NSApp sendEvent:e];
 	    } else if ([e type] == AK_LEFTDOWN
 		&& (point_in_scroller(akvscr, akv_in, wp.x, wp.y)
-		    || point_in_scroller(akhscr, akh_in, wp.x, wp.y))) {
+		    || point_in_scroller(akhscr, akh_in, wp.x, wp.y)
+		    || point_in_scroller(akmscr, akm_in, wp.x, wp.y))) {
 		/* a click on a scroll bar is the scroller's: it follows the mouse
 		   itself, telling the game as it goes */
 		[NSApp sendEvent:e];
@@ -884,8 +886,8 @@ static NSScroller *make_scroller(int vertical)
 
 void ui_scroller_place(int bar, int x, int y, int len)
 {
-    NSScroller **sp = (bar == 1) ? &akvscr : &akhscr;
-    int *in = (bar == 1) ? &akv_in : &akh_in;
+    NSScroller **sp = (bar == 1) ? &akvscr : (bar == 3) ? &akmscr : &akhscr;
+    int *in = (bar == 1) ? &akv_in : (bar == 3) ? &akm_in : &akh_in;
     NSRect vb, r;
     float w;
 
@@ -898,10 +900,10 @@ void ui_scroller_place(int bar, int x, int y, int len)
 	}
 	return;
     }
-    if (!*sp) *sp = make_scroller(bar == 1);
+    if (!*sp) *sp = make_scroller(bar != 2);
     w = (float)ui_scroller_width();
     vb = [akview bounds];
-    if (bar == 1) r = NSMakeRect(x, vb.size.height - y - len, w, len);
+    if (bar != 2) r = NSMakeRect(x, vb.size.height - y - len, w, len);
     else r = NSMakeRect(x, vb.size.height - y - w, len, w);
     [*sp setFrame:r];
     if (!*in) {
@@ -913,7 +915,7 @@ void ui_scroller_place(int bar, int x, int y, int len)
 
 void ui_scroller_set(int bar, int pos, int range, int page, int total)
 {
-    NSScroller *s = (bar == 1) ? akvscr : akhscr;
+    NSScroller *s = (bar == 1) ? akvscr : (bar == 3) ? akmscr : akhscr;
     float v = 0.0, p = 1.0;
 
     if (!s) return;

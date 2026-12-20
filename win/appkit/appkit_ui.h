@@ -87,7 +87,8 @@ void ui_icon_draw(int strip, int index, int x, int y);
 void ui_post_key(int key);
 
 /* The map's scroll bars are the system's own scrollers, laid over the game's
-   view.  bar is 1 (vertical) or 2 (horizontal).  ui_scroller_place puts one
+   view.  bar is 1 (the map's vertical one), 2 (the map's horizontal one) or 3
+   (the message window's, vertical).  ui_scroller_place puts one
    at x,y (top left) with the given length -- the other side is
    ui_scroller_width() -- and a length of 0 takes it away; ui_scroller_set
    shows position pos of 0..range, with page of total cells in view.  What the

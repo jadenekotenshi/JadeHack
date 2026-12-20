@@ -247,6 +247,7 @@ static int sbw = 17;
 #define SBW (sbw)
 static int sv_x, sv_y, sv_len;
 static int sh_x, sh_y, sh_len;
+static int sm_len;		/* the message window's scroll bar (at x 0, y msg_y0) */
 static int vx = 1, vy = 0;		/* first visible map cell */
 static void ak_scrollers_place(void);
 static void ak_scrollers_sync(void);
@@ -370,10 +371,12 @@ ak_dup(const char *s)
     return p;
 }
 
+static void ak_msgbar_sync(void);
+
 static int
 ak_cols(void)	/* message line capacity in characters */
 {
-    int c = (Wl - 2 * MARGIN) / cw;
+    int c = (Wl - 2 * MARGIN - SBW) / cw;
     if (c < 20) c = 20;
     if (c > BUFSZ - 2) c = BUFSZ - 2;
     return c;
@@ -394,6 +397,7 @@ ak_hist_add(const char *s, int combine)
 	    sprintf(p, "%s  %s", last, s);
 	    free((genericptr_t) last);
 	    msghist[nmsgs - 1] = p;
+	    ak_msgbar_sync();
 	    return;
 	}
     }
@@ -404,6 +408,7 @@ ak_hist_add(const char *s, int combine)
     }
     msghist[nmsgs++] = ak_dup(s);
     unseen++;
+    ak_msgbar_sync();
 }
 
 static void
@@ -666,6 +671,8 @@ ak_layout(void)
 	if (!game_started || ov_kind == OV_GRID || ov_kind == OV_SPLASH)
 	    sv_len = sh_len = 0;	/* no map showing: no bars (the character
 					   selection screen, the title picture) */
+	sm_len = (game_started && ov_kind != OV_GRID && ov_kind != OV_SPLASH
+		  && msg_h > 4 * SBW) ? msg_h : 0;
 	spare = need_v ? SBW : 0;	/* the map starts right of the vertical bar */
 	map_x0 = spare + (Wl - spare - cols * cell_w) / 2;
 	if (map_x0 < spare + MARGIN) map_x0 = spare + MARGIN;
@@ -759,8 +766,6 @@ ak_paint_map(void)
 /* ---- scrolling back through the messages (the Qt interface's message
    window is a list you can scroll) ---- */
 
-#define MSB_W 12	/* the scroll bar's width */
-
 /* with popup_dialog a question is asked in a box over the map, not on the
    last message line (before the game has a map it stays on the line) */
 static int
@@ -785,37 +790,23 @@ ak_msg_maxback(void)
     return m > 0 ? m : 0;
 }
 
-/* the knob of the bar: top and length in points, for the track of length
-   len; the arrows take MSB_W at each end */
-static void
-ak_msgbar_knob(first, avail, len, top, klen)
-int first, avail, len, *top, *klen;
-{
-    int track = len - 2 * MSB_W, k, range = nmsgs - avail;
-
-    k = track * avail / (nmsgs > 0 ? nmsgs : 1);
-    if (k < 10) k = 10;
-    if (k > track) k = track;
-    *klen = k;
-    *top = MSB_W + (range > 0 ? (track - k) * first / range : 0);
-}
+/* the message window's native scroll bar (on the left, as the NeXT interface
+   guidelines have vertical bars): position 0 is the oldest message; with
+   nothing to scroll back to the knob fills the bar.  The values are only sent
+   when they changed. */
+static int mb_pos = -1, mb_range = -1, mb_page = -1, mb_total = -1;
 
 static void
-ak_paint_msgbar(first, avail)
-int first, avail;
+ak_msgbar_sync(void)
 {
-    int x = Wl - MSB_W, len = avail * chh, top, klen;
+    int range = ak_msg_maxback(), pos = range - msg_back;
+    int page = ak_msg_avail(), total = nmsgs;
 
-    if (ak_msg_maxback() == 0 || len < 4 * MSB_W) return;
-    ui_fill_rect(x, msg_y0, MSB_W, len, 0x242430u);
-    ui_frame_rect(x, msg_y0, MSB_W, len, EDGE_RGB);
-    ak_msgbar_knob(first, avail, len, &top, &klen);
-    ui_fill_rect(x + 2, msg_y0 + top, MSB_W - 4, klen,
-		 msg_back ? 0xa0a8c0u : 0x707890u);
-    /* the arrows */
-    ui_text(x + (MSB_W - cw) / 2, msg_y0 + (MSB_W - chh) / 2, "^", 1, TEXT_RGB, 0);
-    ui_text(x + (MSB_W - cw) / 2, msg_y0 + len - MSB_W + (MSB_W - chh) / 2, "v", 1,
-	    TEXT_RGB, 0);
+    if (range <= 0) { pos = 0; range = 0; page = total = 1; }
+    if (pos == mb_pos && range == mb_range && page == mb_page && total == mb_total)
+	return;
+    mb_pos = pos; mb_range = range; mb_page = page; mb_total = total;
+    ui_scroller_set(3, pos, range, page, total);
 }
 
 /* go back (positive) or forward (negative) by this many lines */
@@ -828,25 +819,7 @@ ak_msg_scroll(int delta)
     if (msg_back > ak_msg_maxback()) msg_back = ak_msg_maxback();
     if (msg_back < 0) msg_back = 0;
     if (msg_back != old) ak_repaint_rect(0, msg_y0 - 2, Wl, msg_h + 4);
-}
-
-/* a click on the bar: 1 if it was there */
-static int
-ak_msgbar_click(int x, int y)
-{
-    int avail = ak_msg_avail(), len = avail * chh, top, klen, first, rel;
-
-    if (ak_msg_maxback() == 0 || len < 4 * MSB_W) return 0;
-    if (x < Wl - MSB_W || x >= Wl || y < msg_y0 || y >= msg_y0 + len) return 0;
-    rel = y - msg_y0;
-    first = nmsgs - msg_back - avail;
-    if (first < 0) first = 0;
-    ak_msgbar_knob(first, avail, len, &top, &klen);
-    if (rel < MSB_W) ak_msg_scroll(1);
-    else if (rel >= len - MSB_W) ak_msg_scroll(-1);
-    else if (rel < top) ak_msg_scroll(avail - 1);
-    else if (rel >= top + klen) ak_msg_scroll(-(avail - 1));
-    return 1;
+    ak_msgbar_sync();
 }
 
 static void
@@ -868,22 +841,21 @@ ak_paint_messages(void)
 	int idx = first + i;
 	int isnew = (msg_back == 0 && idx >= nmsgs - unseen);
 	y = msg_y0 + (avail - nshow + i) * chh;
-	ui_text(MARGIN, y, msghist[idx], (int) strlen(msghist[idx]),
+	ui_text(MARGIN + SBW, y, msghist[idx], (int) strlen(msghist[idx]),
 		isnew ? HEAD_RGB : DIM_RGB, 0);
     }
-    ak_paint_msgbar(first, avail);
     if (pl_active && !ak_popup_on()) {
 	char buf[BUFSZ + 60];
 	int n;
-	ui_fill_rect(0, msg_y0 + (msglines - 1) * chh, Wl, chh, 0x303860u);
+	ui_fill_rect(SBW, msg_y0 + (msglines - 1) * chh, Wl - SBW, chh, 0x303860u);
 	if (pl_has_input) sprintf(buf, "%s%s_", pl_text, pl_input);
 	else sprintf(buf, "%s_", pl_text);
 	n = (int) strlen(buf);
 	if (n > ak_cols()) {	/* keep the end visible */
-	    ui_text(MARGIN, msg_y0 + (msglines - 1) * chh,
+	    ui_text(MARGIN + SBW, msg_y0 + (msglines - 1) * chh,
 		    buf + (n - ak_cols()), ak_cols(), HEAD_RGB, 1);
 	} else
-	    ui_text(MARGIN, msg_y0 + (msglines - 1) * chh, buf, n, HEAD_RGB, 1);
+	    ui_text(MARGIN + SBW, msg_y0 + (msglines - 1) * chh, buf, n, HEAD_RGB, 1);
     }
 }
 
@@ -911,6 +883,7 @@ ak_scrollers_sync(void)
 {
     ui_scroller_set(1, vy, ROWNO - map_rows, map_rows, ROWNO);
     ui_scroller_set(2, vx - 1, COLNO - 1 - map_cols, map_cols, COLNO - 1);
+    ak_msgbar_sync();
 }
 
 static void
@@ -918,6 +891,8 @@ ak_scrollers_place(void)
 {
     ui_scroller_place(1, sv_x, sv_y, sv_len);
     ui_scroller_place(2, sh_x, sh_y, sh_len);
+    ui_scroller_place(3, 0, msg_y0, sm_len);
+    mb_pos = -1;		/* the bar may be new: tell it where it is */
     ak_scrollers_sync();
 }
 
@@ -948,6 +923,25 @@ ak_scroll_cb(int bar, int part, int value)
 {
     int range, page, cur, target;
 
+    if (bar == 3) {
+	/* the message window: the knob's position counts from the oldest
+	   message, msg_back from the newest */
+	int mx = ak_msg_maxback(), pg = ak_msg_avail() - 1, want;
+
+	if (pg < 1) pg = 1;
+	switch (part) {
+	case UISB_LINE_BACK: want = msg_back + 1; break;
+	case UISB_LINE_FWD: want = msg_back - 1; break;
+	case UISB_PAGE_BACK: want = msg_back + pg; break;
+	case UISB_PAGE_FWD: want = msg_back - pg; break;
+	default: want = mx - (int) (((long) value * mx + 500L) / 1000L); break;
+	}
+	if (want != msg_back) {
+	    ak_msg_scroll(want - msg_back);
+	    ui_flush();
+	}
+	return;
+    }
     if (!game_started) return;
     if (bar == 1) { range = ROWNO - map_rows; page = map_rows; cur = vy; }
     else { range = COLNO - 1 - map_cols; page = map_cols; cur = vx - 1; }
@@ -2179,6 +2173,7 @@ static void
 ak_repaint_msgs(void)
 {
     ak_repaint_rect(0, msg_y0 - 2, Wl, msg_h + 4);
+    ak_msgbar_sync();	/* a prompt takes a line of the window */
     if (popup_shown || ak_popup_on()) {
 	/* the box is over the map: draw it, or take it away */
 	popup_shown = 0;
@@ -2326,8 +2321,6 @@ ak_wait(int *key, int *mx, int *my, int *button, int *shift, int timeout)
 	}
 	if (ev.type == UIEV_CLICK) {
 	    *button = ev.button;
-	    if (ov_kind == OV_NONE && ev.button != 2
-		&& ak_msgbar_click(ev.x, ev.y)) continue;
 	    if (ov_kind == OV_NONE && ev.button != 2
 		&& ak_tb_hit(ev.x, ev.y) >= 0) {
 		/* a toolbar button: it types its command, but only when the

@@ -250,13 +250,18 @@ pane, so it needs `perm_invent`.  Checked only by compiling; not run in a window
 
 The Qt interface's message window is a list you can scroll.  The AppKit message
 lines now keep the last 200 messages (they were 60) and can be scrolled back
-through, without ^P: a scroll bar appears at the right end of the message lines
-once there are more messages than lines, with an arrow at each end (one line a
-click) and the track above or below the knob (a page a click); on macOS and
-GNUstep the scroll wheel over the message lines moves three lines a notch (there
-is no wheel on OPENSTEP).  The bar has no dragging.  A new message brings the
-window back to the newest.  While scrolled back the lines are all drawn in the
-dimmer colour.  Checked only by compiling; not run in a window.
+through, without ^P: the window has the system's own scroll bar, on the left as
+the NeXT interface guidelines have vertical bars (the same kind, with the
+arrows at the bottom, as the map's), and its knob shows which part of the 200
+messages is in view; the arrows move a line a click, the track above or below
+the knob a page, and the knob can be dragged.  With nothing to scroll back to
+the knob fills the bar.  On macOS and GNUstep the scroll wheel over the message
+lines moves three lines a notch (there is no wheel on OPENSTEP).  A new message
+brings the window back to the newest.  While scrolled back the lines are all
+drawn in the dimmer colour.  The text starts to the right of the bar.  (This
+replaces a bar the game drew itself at the right end, which had no dragging.)
+Run and clicked on GNUstep under a virtual display (arrows and the track
+checked in screenshots); macOS and OPENSTEP only compiled.
 
 ## Speed on slow machines (68k)
 
