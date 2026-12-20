@@ -1307,7 +1307,8 @@ const char *ui_bundle_playground(void)
     }
     /* files the game expects to find and write */
     {
-	static const char *mine[] = { "perm", "record", "logfile", "xlogfile", 0 };
+	static const char *mine[] = { "perm", "record", "logfile", "xlogfile",
+				      "livelog", "wishtracker", 0 };
 	int k;
 	for (k = 0; mine[k]; k++) {
 	    NSString *p = [support stringByAppendingPathComponent:

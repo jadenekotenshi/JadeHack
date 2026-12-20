@@ -2646,6 +2646,12 @@ livelog_write_string(buffer)
      char *buffer;
 {
     FILE* livelogfile;
+    /* the lock is a link to the file, so it has to exist; a playground
+       made by hand, or by an older version, may not have it */
+    if ((livelogfile = fopen_datafile(LIVELOGFILE, "r", SCOREPREFIX)) != 0)
+	(void) fclose(livelogfile);
+    else if ((livelogfile = fopen_datafile(LIVELOGFILE, "a", SCOREPREFIX)) != 0)
+	(void) fclose(livelogfile);
     if(lock_file(LIVELOGFILE, SCOREPREFIX, 10)) {
        if(!(livelogfile = fopen_datafile(LIVELOGFILE, "a", SCOREPREFIX))) {
            pline("Cannot open live log file!");

@@ -4464,3 +4464,7 @@ Batch 472: priests can advance crossbow to Expert, bow to Skilled and curved swo
 ## Release 1.24.4
 
 Batch 473: the AppKit window's `keyboard_repeat` option and keypad 5.  No save or bones changes; saves from 1.24.3 load.
+
+## Batch 474
+
+**Livelog lock failure.**  The game locks a file by linking to it, so `livelog` has to exist before the first live-log line is written, and the GNUstep/macOS app's playground (`~/GNUstep/Library/ApplicationSupport/JadeHack`) never created it, so the first livelog event of a game (a wish, a unique kill, a crowning) said it could not lock livelog.  The app now creates `livelog` and `wishtracker` along with `perm`, `record`, `logfile` and `xlogfile`, and `livelog_write_string()` creates the file itself if it is missing, for playgrounds made by hand or by an older version.  Checked in wizard mode in a playground with no livelog: a wish created it and wrote its line.
