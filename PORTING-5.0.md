@@ -4472,3 +4472,7 @@ Batch 473: the AppKit window's `keyboard_repeat` option and keypad 5.  No save o
 ## Batch 475
 
 **Lightning bolt is a level 3 spell** (was 4; `objects.c`).  It costs 15 Pw to cast (five times the level) instead of 20, and its failure rate follows the lower level; acid blast, flame and ice strike stay at level 4.  Nothing else about it changed: below Skilled it is a ray, from Skilled up it is the barrage of lightning balls, as before.  Checked in wizard mode: a Wizard who learned it sees "lightning bolt, level 3, attack" in the `+` menu.
+
+## Batch 476
+
+**Lightning bolt stays a ray at every skill level** (`spell.c`).  Flame, ice strike, acid blast and poison blast still call down their barrage on a chosen square from Skilled; the lightning bolt no longer does, so Skilled and Expert casters aim it in a direction like a wand, and nothing about the ray changes with skill.  Checked in wizard mode in a test build with the skill forced to Expert (not kept): it asks "In what direction?" where the barrage spells ask for a square.

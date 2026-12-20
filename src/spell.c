@@ -1108,7 +1108,9 @@ boolean atme;
 	case SPE_LIGHTNING_BOLT:
 	case SPE_ACID_BLAST:
 	case SPE_POISON_BLAST:
-	    if (role_skill >= P_SKILLED) {
+	    /* from Skilled these call down a barrage on a chosen square;
+	       lightning bolt stays a ray at every skill level */
+	    if (role_skill >= P_SKILLED && pseudo->otyp != SPE_LIGHTNING_BOLT) {
 	        if (throwspell()) {
 		    cc.x=u.dx;cc.y=u.dy;
 		    n=rnd(8)+1;
