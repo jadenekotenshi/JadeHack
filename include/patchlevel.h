@@ -4,11 +4,11 @@
 
 /* JadeHack 1.5.0 (derived from SporkHack 0.7.0) */
 #define VERSION_MAJOR	1
-#define VERSION_MINOR	24
+#define VERSION_MINOR	25
 /*
  * PATCHLEVEL is updated for each release.
  */
-#define PATCHLEVEL	4
+#define PATCHLEVEL	0
 /*
  * Incrementing EDITLEVEL can be used to force invalidation of old bones
  * and save files.

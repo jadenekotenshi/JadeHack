@@ -4480,3 +4480,7 @@ Batch 473: the AppKit window's `keyboard_repeat` option and keypad 5.  No save o
 ## Batch 477
 
 **`openstep`, `gnustep` and `cocoa` are other names for the `appkit` window type** (`choose_windows()` in `windows.c`, so `windowtype:` in the options, `-w` on the command line and the default window all take them, in any case).  They are only recognised in a build that has the AppKit port; the "not recognized" list says so.  Checked on GNUstep: `-wopenstep`, `-wGNUSTEP`, `-wcocoa` and `windowtype:cocoa` all start the AppKit port (and stop at the missing display, as `-wappkit` does with no X server), and an unknown name still lists the choices.
+
+## Release 1.25.0
+
+Batches 474 to 477: the livelog lock fix, lightning bolt at level 3 and always a ray, and `openstep`, `gnustep` and `cocoa` as names for the appkit window type.  Saves from 1.24.4 load.
