@@ -1,0 +1,10 @@
+[Desktop Entry]
+Name=JadeHack
+Comment=JadeHack, a roguelike (the tiled GNUstep interface)
+Comment[de]=JadeHack, ein Roguelike (die Kachel-Oberfläche für GNUstep)
+Keywords=roguelike;nethack;game;dungeon;
+Type=Application
+Categories=Game;RolePlaying;
+Icon=@ICON@
+Exec=@EXEC@
+Terminal=false

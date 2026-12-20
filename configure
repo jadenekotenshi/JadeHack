@@ -31,6 +31,8 @@ want_curses=auto
 want_appkit=no
 want_gnustep=no
 default_window=
+gsapps=
+gsdesktop=
 compress=auto
 debug=no
 yacc_arg=
@@ -74,6 +76,13 @@ Interfaces:
                           macOS or OPENSTEP: needs the AppKit frameworks
   --with-gnustep          build the AppKit interface on GNUstep
                           (gnustep-config must be in the PATH)
+  --with-gnustep-apps=DIR where "make install" puts the GNUstep application
+                          bundle JadeHack.app  [what gnustep-config calls
+                          GNUSTEP_SYSTEM_APPS; on Window Maker Live that is
+                          GWorkspace's Applications folder]
+  --with-desktop-dir=DIR  where the JadeHack.desktop menu launcher goes
+                          [/usr/share/applications on Window Maker Live,
+                          otherwise none]
 
 Other:
   --enable-debug          no optimization, with debugging information
@@ -108,6 +117,8 @@ for arg in "$@"; do
     --enable-appkit)	want_appkit=yes ;;
     --disable-appkit)	want_appkit=no ;;
     --with-gnustep)	want_appkit=yes; want_gnustep=yes ;;
+    --with-gnustep-apps=*)	gsapps=`echo "$arg" | sed 's/^[^=]*=//'` ;;
+    --with-desktop-dir=*)	gsdesktop=`echo "$arg" | sed 's/^[^=]*=//'` ;;
     --windowports=*|--with-windowports=*)
 	# an exact list: those named are required, the others are not built
 	# (tty is always built)
@@ -435,6 +446,7 @@ fi
 
 appkit=no
 appkitflags=
+wmlive=no
 if test $want_appkit = yes; then
     check "for the AppKit interface"
     cat > $confdir/conftest.m <<EOF
@@ -450,6 +462,12 @@ EOF
 	if ( cd $confdir && $CC $gsflags -o conftest conftest.m $gslibs ) >> $log 2>&1; then
 	    appkit=yes
 	    result "GNUstep"
+	    if test -z "$gsapps"; then
+		gsapps=`gnustep-config --variable=GNUSTEP_SYSTEM_APPS 2>/dev/null`
+	    fi
+	    if test -f /etc/profile.wmlive; then
+		wmlive=yes
+	    fi
 	else
 	    die "cannot compile an AppKit program with $CC and gnustep-config (see $log)"
 	fi
@@ -568,6 +586,12 @@ if test $appkit = yes; then
     echo "APPKIT = 1" >> config.mk
     if test $want_gnustep = yes; then
 	echo "GNUSTEP = 1" >> config.mk
+	test -n "$gsapps" && echo "GSAPPDIR = $gsapps" >> config.mk
+	if test -n "$gsdesktop"; then
+	    echo "GSDESKTOPDIR = $gsdesktop" >> config.mk
+	elif test $wmlive = yes; then
+	    echo "GSDESKTOPDIR = /usr/share/applications" >> config.mk
+	fi
     fi
 fi
 if test ! -d .git; then
@@ -604,6 +628,14 @@ else
 fi
 test $appkit = yes && interfaces="$interfaces appkit"
 echo "  interfaces         $interfaces (default $default_window)"
+if test $want_gnustep = yes -a $appkit = yes; then
+    echo "  GNUstep app        JadeHack.app in ${gsapps:-the GNUstep system Applications folder}"
+    if test -n "$gsdesktop"; then
+	echo "  menu launcher      $gsdesktop/JadeHack.desktop"
+    elif test $wmlive = yes; then
+	echo "  menu launcher      /usr/share/applications/JadeHack.desktop (Window Maker Live)"
+    fi
+fi
 echo "  compiler           $CC $optflags$cflags_extra"
 if test -n "$compress_prog"; then
     echo "  compression        $compress_prog"

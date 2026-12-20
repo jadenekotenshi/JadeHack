@@ -102,6 +102,18 @@ CHGRP = chgrp
 APPDIR = /usr/local/Apps
 APPBUNDLE = auto
 
+# On GNUstep (./configure with the gnustep window port, or `make GNUSTEP=1`)
+# JadeHack.app is a GNUstep application bundle instead (win/appkit/gnustep):
+# the game with its data files and icon in Resources, which plays in the
+# user's own ~/GNUstep/Library/ApplicationSupport/JadeHack.  It is installed
+# in GSAPPDIR, by default the GNUSTEP_SYSTEM_APPS that gnustep-config reports
+# (where GWorkspace opens its Applications folder, and where openapp, the dock
+# and the Window Maker menus find it), with a JadeHack.desktop launcher in
+# GSDESKTOPDIR (default: /usr/share/applications on Window Maker Live, which
+# is also told to refresh its menus; none elsewhere).
+GSAPPDIR =
+GSDESKTOPDIR =
+
 DATHELP = help hh cmdhelp history opthelp wizhelp
 
 SPEC_LEVS = asmodeus.lev baalz.lev dispater.lev yeenoghu.lev geryon.lev demogorg.lev mephisto.lev bigrm-*.lev castle-?.lev keep?.lev hellfill.lev \
@@ -124,19 +136,30 @@ all:	$(GAME) recover Guidebook $(VARDAT) dungeon spec_levs check-dlb app
 	@echo "Done."
 
 # true (non-empty $$want) when the wrapper is wanted
-APPWANTED = want= ; case "$(APPBUNDLE)" in yes) want=yes ;; auto) if test -d /NextLibrary -o -d /NextApps; then want=yes; fi ;; esac ;
+APPWANTED = want= ; case "$(APPBUNDLE)" in yes) want=yes ;; auto) if test -d /NextLibrary -o -d /NextApps -o -n "$(GNUSTEP)"; then want=yes; fi ;; esac ;
 
 app:	$(GAME)
 	@$(APPWANTED) \
 	if test -n "$$want"; then \
+	    if test -n "$(GNUSTEP)"; then \
+		( ( cd util ; $(MAKE) tile2x11 ) && ( cd dat ; $(MAKE) x11tiles ) && \
+		  { test -f dat/nhdat || $(MAKE) dlb ; } && \
+		  sh win/appkit/gnustep/build-app.sh `pwd` `pwd` ) || \
+		    { if test "$(APPBUNDLE)" = yes; then exit 1; fi ; \
+		      echo "JadeHack.app was not built." ; } ; \
+	    else \
 	    sh win/appkit/openstep/build-app.sh `pwd` `pwd` $(GAMEDIR) || \
 		{ if test "$(APPBUNDLE)" = yes; then exit 1; fi ; \
 		  echo "JadeHack.app was not built." ; } ; \
+	    fi ; \
 	fi
 
 install-app: app
 	@$(APPWANTED) \
 	if test -n "$$want" -a -d JadeHack.app; then \
+	  if test -n "$(GNUSTEP)"; then \
+	    sh win/appkit/gnustep/install-app.sh JadeHack.app "$(GSAPPDIR)" "$(GSDESKTOPDIR)" ; \
+	  else \
 	    echo "installing JadeHack.app in $(APPDIR)" ; \
 	    p= ; \
 	    for d in `echo "$(APPDIR)" | sed 's#/# #g'` ; do \
@@ -147,6 +170,7 @@ install-app: app
 	    rm -rf "$(APPDIR)/JadeHack.app/Resources/playground" ; \
 	    ln -s "$(GAMEDIR)" "$(APPDIR)/JadeHack.app/Resources/playground" || exit 1 ; \
 	    chmod $(EXEPERM) "$(APPDIR)/JadeHack.app/JadeHack" ; \
+	  fi ; \
 	fi
 
 # Note: many of the dependencies below are here to allow parallel make

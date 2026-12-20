@@ -147,6 +147,28 @@ the program is the ordinary game (`OPTIONS=windowtype:appkit` for the window).
 The GNUmakefile is in its own directory because GNU make would read a
 `GNUmakefile` in the source tree's top before the game's `Makefile`.
 
+With `./configure --windowports=tty,curses,gnustep` the normal
+`make` and `make install` do all of this: `make` builds `JadeHack.app` in the
+build tree (`win/appkit/gnustep/build-app.sh`: the game binary with
+`Info-gnustep.plist`, the icon and the data files in `Resources`) and
+`make install` (`win/appkit/gnustep/install-app.sh`) puts it in the GNUstep
+system Applications folder, the `GNUSTEP_SYSTEM_APPS` that `gnustep-config`
+reports (`--with-gnustep-apps=DIR`, or `GSAPPDIR=` to make, change it); that is
+where GWorkspace opens its Applications folder and where `openapp`, the dock
+and the Window Maker menus look.  On Window Maker Live (found by its
+`/etc/profile.wmlive`), where that folder is
+`/usr/lib/<arch>/GNUstep/Applications` beside `GWorkspace.app`, the install
+also writes the freedesktop launcher `/usr/share/applications/JadeHack.desktop`
+and the Debian menu entry `/usr/share/menu/jadehack`
+(Applications > Games > Adventure) and runs `update-menus`, so the game is in the
+Window Maker Applications menu at once.  Elsewhere only the bundle is installed,
+plus the launcher if `--with-desktop-dir=DIR` (`GSDESKTOPDIR=`) names a
+directory.  The installing user needs write access to those directories (use
+root, as for the rest of `make install`); if not, the script says so and the
+game itself is still installed.  Removing it again: delete
+`JadeHack.app` from that folder and, on Window Maker Live, the two launcher
+files, then run `update-menus`.
+
 Tried on Debian 13 (arm64) with gnustep-gui 0.32, gnustep-back (Cairo) and
 gcc/gobjc 14, no clang: it compiles without errors, and in the X11 session
 the character selection, a new game with tiles, the inventory pane, the three

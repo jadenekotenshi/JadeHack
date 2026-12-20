@@ -27,10 +27,10 @@ ifeq ($(origin CC),default)
 CC    := clang
 endif
 APPS  ?= $(HOME)/GNUstep/Applications
+DESKTOP ?=
 APP    = $(TREE)/JadeHack.app
 VERSION := $(shell sed -n 's/.*HACKDIR "\/jadehack-\([0-9.]*\)\/var".*/\1/p' $(TREE)/include/config.h | head -1)
 STAMP  = $(TREE)/src/.gnustep-built
-DATA   = nhdat dungeon quest.dat x11tiles license symbols
 
 .PHONY: all game app install clean check
 
@@ -52,19 +52,10 @@ game: check
 	$(MAKE) -C $(TREE) dlb
 
 app: game
-	rm -rf $(APP)
-	mkdir -p $(APP)/Resources
-	cp $(TREE)/src/jadehack $(APP)/JadeHack
-	sed "s/@VERSION@/$(VERSION)/g" $(here)Info-gnustep.plist > $(APP)/Resources/Info-gnustep.plist
-	cp $(here)JadeHack.tiff $(APP)/Resources/JadeHack.tiff
-	for f in $(DATA); do test -f $(TREE)/dat/$$f && cp $(TREE)/dat/$$f $(APP)/Resources/$$f; done; true
-	@echo "built $(APP)"
+	sh $(here)build-app.sh $(TREE) $(TREE)
 
 install: app
-	mkdir -p $(APPS)
-	rm -rf $(APPS)/JadeHack.app
-	cp -R $(APP) $(APPS)/JadeHack.app
-	@echo "installed in $(APPS): start it with  openapp JadeHack"
+	sh $(here)install-app.sh $(APP) "$(APPS)" "$(DESKTOP)"
 
 clean:
 	rm -rf $(APP) $(STAMP)

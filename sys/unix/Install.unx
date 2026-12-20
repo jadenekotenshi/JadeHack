@@ -37,6 +37,10 @@
     not needed (the rest of this file describes the manual way, which still
     works and gives the same defaults).
 
+    On GNUstep (./configure --windowports=tty,curses,gnustep) the build also
+    makes JadeHack.app and "make install" installs it in GNUstep's system
+    Applications folder (see win/appkit/README.md).
+
 2.  Your Makefiles may still be in sys/unix with tags on the end of them.
     If so, run "sh setup.sh" in that directory to distribute the Makefiles
     to places they can do their work.  (If later official patches change

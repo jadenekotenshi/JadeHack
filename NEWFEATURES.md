@@ -433,3 +433,6 @@ On OPENSTEP, JadeHack.app now plays in the same directory as the installed `jade
 **Sparkles don't wait** (Batch 466). In the curses and AppKit windows the resist sparkle plays while the game waits for your next key, so its message shows at once and any key ends it, instead of the game pausing a second for it.
 
 **Build with ./configure.**  On Unix, Linux and macOS, `./configure; make; make install` builds and installs JadeHack without editing headers or Makefiles; `./configure --help` lists the options (install directory, chroot layout, wizard-mode user, which interfaces to build (`--windowports=tty,curses,appkit`) and which is the default (`--defaultwindowport=tty`), compression, and so on).  `make distclean` forgets the configuration.  The old `sh sys/unix/setup.sh` build still works.
+
+**GNUstep app bundle.**  Built with the GNUstep window port (`./configure --windowports=tty,curses,gnustep`), `make` also builds a GNUstep `JadeHack.app` and `make install` puts it in GNUstep's system Applications folder, where GWorkspace, `openapp` and the dock find it.  On Window Maker Live it is also added to the Applications menu (Games > Adventure).  The app plays in its own `~/GNUstep/Library/ApplicationSupport/JadeHack`.
+

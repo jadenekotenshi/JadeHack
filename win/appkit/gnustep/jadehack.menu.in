@@ -1,0 +1,3 @@
+?package(local.jadehack):needs="X11" section="Applications/Games/Adventure" \
+  title="JadeHack" longtitle="JadeHack, a roguelike (the tiled GNUstep interface)" \
+  icon="@ICON@" command="@APPSDIR@/JadeHack.app/JadeHack"
