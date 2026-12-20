@@ -4460,3 +4460,7 @@ Batch 472: priests can advance crossbow to Expert, bow to Skilled and curved swo
 ## Batch 473
 
 **AppKit: `keyboard_repeat`, and the keypad 5.**  A new `keyboard_repeat` option (off by default, set in the options window or `O`) controls whether a held movement key keeps moving in the AppKit window: off, the system's auto-repeats of the arrow, keypad and movement keys are ignored while the game waits for a command; on, they go through as before.  AppKit marks repeats with `isARepeat`, GNUstep does not, so a press of a key still held down (no release since, within a second) also counts as a repeat.  Checked on GNUstep under Xvfb: holding `l` for 1.5 s delivered 1 press and 20 repeats, all 20 dropped with the option off and all 21 delivered with it on.  The keypad 5 (and the Begin and Clear keys some keyboards send for it) was dropped as an unknown function key; it is now `5` under number_pad and `g` without, as in the curses interface, so the game handles it as in tty and curses.  Delivery of the key was checked in the event trace; the rush itself was not seen, the test hero being by a wall.
+
+## Release 1.24.4
+
+Batch 473: the AppKit window's `keyboard_repeat` option and keypad 5.  No save or bones changes; saves from 1.24.3 load.
