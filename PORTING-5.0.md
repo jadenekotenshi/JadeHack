@@ -4452,3 +4452,7 @@ Batches 470 and 471: the AppKit message window has the native scroll bar, on the
 ## Batch 472
 
 **Priest skills** (`src/u_init.c`, `Skill_P`).  Crossbow can now be advanced to Expert (was Basic), bow to Skilled (was Basic), and curved sword (scimitars) to Skilled (was restricted), after the Dungeons & Dragons priest and druid.  Checked in wizard mode: a new priest's `#enhance` lists curved sword, bow and crossbow.  The priest's other skills are as before.
+
+## Release 1.24.3
+
+Batch 472: priests can advance crossbow to Expert, bow to Skilled and curved sword to Skilled.  No save or bones changes beyond the skill limits; saves from 1.24.2 load.
