@@ -38,6 +38,7 @@
 #define UIK_PGDN    0x107
 #define UIK_DELETE  0x108	/* forward delete */
 #define UIK_INSERT  0x109
+#define UIK_CENTER  0x10A	/* the middle of the keypad (5 with Num Lock off) */
 
 struct ui_event {
     int type;
@@ -47,6 +48,7 @@ struct ui_event {
     int shift;		/* shift held (for running with the arrow keys) */
     int ctrl;
     int meta;		/* option/alt held: the key is meant as M-<key> */
+    int repeat;		/* the key is the system's auto-repeat of one held down */
 };
 
 /* Open the application and its window; return the content size. 0 on failure. */

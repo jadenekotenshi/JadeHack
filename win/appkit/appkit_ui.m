@@ -30,6 +30,7 @@
 #if defined(OPENSTEP) || defined(AK_GNUSTEP)	/* GNUstep: the older names are the safe ones */
 #define AK_ANYEVENT      NSAnyEventMask
 #define AK_KEYDOWN       NSKeyDown
+#define AK_KEYUP         NSKeyUp
 #define AK_LEFTDOWN      NSLeftMouseDown
 #define AK_RIGHTDOWN     NSRightMouseDown
 #define AK_FLAG_SHIFT    NSShiftKeyMask
@@ -40,6 +41,7 @@
 #else
 #define AK_ANYEVENT      NSEventMaskAny
 #define AK_KEYDOWN       NSEventTypeKeyDown
+#define AK_KEYUP         NSEventTypeKeyUp
 #define AK_LEFTDOWN      NSEventTypeLeftMouseDown
 #define AK_RIGHTDOWN     NSEventTypeRightMouseDown
 #define AK_FLAG_SHIFT    NSEventModifierFlagShift
@@ -680,6 +682,27 @@ void ui_invalidate_rect(int x, int y, int w, int h)
 					     w + 2, h + 2)];
 }
 
+/* Auto-repeat.  AppKit says so with isARepeat; GNUstep does not (its repeats
+   are plain key presses with no release between them), so a key pressed again
+   while the last press of it has had no release, and within a second, counts
+   as one too. */
+static int held_valid = 0;
+static unichar held_c = 0;
+static double held_t = 0;
+
+static int is_repeat(NSEvent *e, unichar c)
+{
+    double now = (double)[e timestamp];
+    int rep = [e isARepeat] ? 1 : 0;
+
+    if (!rep && held_valid && held_c == c && now - held_t >= 0 && now - held_t < 1.0)
+	rep = 1;
+    held_valid = 1;
+    held_c = c;
+    held_t = now;
+    return rep;
+}
+
 /* translate a key event; returns 1 if it yields a UIEV_KEY */
 static int key_from_event(NSEvent *e, struct ui_event *ev)
 {
@@ -700,6 +723,7 @@ static int key_from_event(NSEvent *e, struct ui_event *ev)
 	    ev->meta = 1;
 	}
     }
+    ev->repeat = is_repeat(e, c);
     switch (c) {
     case 0xF700: ev->key = UIK_UP; return 1;
     case 0xF701: ev->key = UIK_DOWN; return 1;
@@ -711,6 +735,7 @@ static int key_from_event(NSEvent *e, struct ui_event *ev)
     case 0xF72D: ev->key = UIK_PGDN; return 1;
     case 0xF728: ev->key = UIK_DELETE; return 1;
     case 0xF727: ev->key = UIK_INSERT; return 1;
+    case 0xF72A: case 0xF739: ev->key = UIK_CENTER; return 1;	/* keypad 5: Begin, Clear */
     case 0x0D: case 0x03: ev->key = '\n'; return 1;
     default: break;
     }
@@ -756,6 +781,7 @@ static int ui_next_event_raw(struct ui_event *ev, int timeout_ms)
 	int done = 0;
 
 	if (!e) { [pool release]; return 0; }
+	if ([e type] == AK_KEYUP) held_valid = 0;
 	if ([e type] == AK_KEYDOWN) {
 	    id kw = [e window];
 

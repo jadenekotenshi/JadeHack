@@ -311,6 +311,7 @@ struct instance_flags {
 	int      last_dmg_taken;	/* the latest hit you took, for the showdmg status field */
 	int      last_dmg_dealt;	/* the latest hit you gave */
 	boolean  toolbar;	/* the AppKit window's row of command buttons */
+	boolean  keyboard_repeat;	/* the AppKit window repeats movement keys held down */
 	boolean  showdmgbonus;	/* show your damage bonus in the status line */
 	boolean  showdmg;	/* show how much damage each hit does to you (and, at a high enough level, to them) */
 	boolean  showweight;	/* show inventory weight/capacity on the status line */

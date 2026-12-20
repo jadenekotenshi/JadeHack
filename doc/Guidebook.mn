@@ -1936,6 +1936,16 @@ Other interfaces ignore it.
 .lp invweight
 Show the weight of each item (the whole stack) in braces after its name in
 inventory lists, including the permanent inventory window (default off).
+.lp keyboard_repeat
+In the AppKit window, let a movement key that is held down keep moving (the
+system's key repeat).  Off by default: only the first press counts, and the
+repeats of the arrow keys, the keypad keys and the movement letters (or digits
+with number_pad) are ignored while the game waits for a command, as a held key
+would otherwise carry you on after the thing you meant to stop at.  Keys typed
+into a prompt or a menu always repeat.  The keypad 5 (also the Begin and Clear
+keys some keyboards send for it) is the same as in the tty and curses interfaces:
+5 with number_pad set (which the game takes as G, or g with number_pad:2), g
+without.  (Default off.)
 .lp legacy
 Display an introductory message when starting the game (default on).
 .lp lit_corridor

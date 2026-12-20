@@ -198,6 +198,18 @@ and without `-DAK_GNUSTEP`, and `lint_openstep.sh` is clean.
 
 ## Toolbar (from the Qt interface)
 
+Held keys and the keypad.  A movement key held down does not keep moving
+unless the `keyboard_repeat` option is on (default off): while the game waits for
+a command, the system's auto-repeats of an arrow, keypad or movement key are
+dropped (`ak_drop_repeat()` in `winappkit.c`; keys in prompts and menus always
+repeat).  AppKit tags a repeat itself (`isARepeat`); GNUstep never does, its
+repeats being plain presses with no release between them, so `is_repeat()` in
+`appkit_ui.m` also counts a press of the key that is still held down (no key up
+since, and within a second) as a repeat.  The keypad 5 (`UIK_CENTER`, which is
+also what the Begin and Clear keys some keyboards send for it) gives 5 under
+number_pad and g without, as curses does, so the game treats it as it does in
+the other interfaces.
+
 Above the messages is a row of buttons, as in the Qt interface: Again, Get, Kick,
 Throw, Fire, Drop, Eat, Rest and Cast A, B and C, with the Qt icons (12 by 13
 pixels, drawn at twice the size, converted by `tools/gen_toolbar.py` into

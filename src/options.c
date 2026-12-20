@@ -143,6 +143,7 @@ static struct Bool_Opt
 	{"invusage", &iflags.invusage, AK_FANCY, SET_IN_GAME},	/* AppKit: worn equipment picture */
 	{"invweight", &iflags.invweight, FALSE, SET_IN_GAME},
 	{"large_font", &iflags.obsolete, FALSE, SET_IN_FILE},	/* OBSOLETE */
+	{"keyboard_repeat", &iflags.keyboard_repeat, FALSE, SET_IN_GAME},	/* AppKit: a held movement key repeats */
 	{"legacy", &flags.legacy, TRUE, DISP_IN_GAME},
 	{"lit_corridor", &flags.lit_corridor, FALSE, SET_IN_GAME},
 	{"lootabc", &iflags.lootabc, FALSE, SET_IN_GAME},

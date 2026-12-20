@@ -2240,6 +2240,8 @@ ak_handle_other(struct ui_event *ev)
     return 0;
 }
 
+static int ak_drop_repeat(struct ui_event *);
+
 /* Wait for a key or a click.  Returns 1 for a key (in *key), 2 for a
    click on the map (map cell in *mx,*my and *button), 3 for a click that
    is not on the map (x,y in points). */
@@ -2318,6 +2320,8 @@ ak_wait(int *key, int *mx, int *my, int *button, int *shift, int timeout)
 	}
 	if ((ev.type == UIEV_KEY || ev.type == UIEV_CLICK) && sparkle_pending())
 	    sparkle_finish();
+	if (ev.type == UIEV_KEY && in_cmd_wait && !pl_active && ak_drop_repeat(&ev))
+	    continue;
 	if (ev.type == UIEV_KEY) {
 	    *key = ev.key;
 	    if (ev.meta && ev.key > 0 && ev.key < 0x7f) *key = ev.key | 0x80;
@@ -2349,6 +2353,26 @@ ak_wait(int *key, int *mx, int *my, int *button, int *shift, int timeout)
     }
 }
 
+/* Is this key a movement key, one the keyboard_repeat option governs? */
+static int
+ak_is_move_key(key)
+int key;
+{
+    if (key >= UIK_UP && key <= UIK_CENTER) return key != UIK_DELETE && key != UIK_INSERT;
+    if (key <= 0 || key > 0x7f) return 0;
+    if (iflags.num_pad) return key >= '1' && key <= '9';
+    return strchr("hjklyubnHJKLYUBN", key) != 0;
+}
+
+/* A held movement key's auto-repeats are dropped unless keyboard_repeat is on. */
+static int
+ak_drop_repeat(ev)
+struct ui_event *ev;
+{
+    return ev->repeat && !ev->ctrl && !ev->meta && !iflags.keyboard_repeat
+	&& ak_is_move_key(ev->key);
+}
+
 /* Translate a special key to what the game expects for movement. */
 static int
 ak_move_key(int key, int shift)
@@ -2368,6 +2392,7 @@ ak_move_key(int key, int shift)
     case UIK_PGDN: i = 7; break;
     case UIK_DELETE: return '\177';
     case UIK_INSERT: return 'i';
+    case UIK_CENTER: return iflags.num_pad ? '5' : 'g';
     default: return key;
     }
     if (iflags.num_pad) return nu[i];
@@ -2684,6 +2709,7 @@ ak_get_nh_event()
 
     while (ui_up && ui_next_event(&ev, 0)) {
 	if (ev.type == UIEV_KEY) {
+	    if (ak_drop_repeat(&ev)) continue;
 	    if (keyq_n < KEYQ) {
 		keyq[keyq_n++] = (ev.meta && ev.key > 0 && ev.key < 0x7f)
 				 ? (ev.key | 0x80) : ev.key;

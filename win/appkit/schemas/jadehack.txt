@@ -1,6 +1,7 @@
 game	jadehack	JadeHack	explicit	
 group	Movement and keys			
 enum	number_pad	0	Movement keys	0=Letter keys (h j k l y u b n)|1=Number pad|2=Number pad, old DOS style (5 means g)
+bool	keyboard_repeat	0	A held movement key keeps moving (the system's key repeat)	
 bool	travel	1	The _ travel command is available	
 bool	autoopen	1	Open doors by walking into them	
 bool	autounlock	1	Try to unlock a locked door or box	

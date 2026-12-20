@@ -8,6 +8,7 @@ static const char *const SCHEMA_jadehack[] = {
     "game\tjadehack\tJadeHack\texplicit\t",
     "group\tMovement and keys\t\t\t",
     "enum\tnumber_pad\t0\tMovement keys\t0=Letter keys (h j k l y u b n)|1=Number pad|2=Number pad, old DOS style (5 means g)",
+    "bool\tkeyboard_repeat\t0\tA held movement key keeps moving (the system's key repeat)\t",
     "bool\ttravel\t1\tThe _ travel command is available\t",
     "bool\tautoopen\t1\tOpen doors by walking into them\t",
     "bool\tautounlock\t1\tTry to unlock a locked door or box\t",
