@@ -1003,6 +1003,11 @@ void ui_text(int x, int y, const char *s, int n, unsigned rgb, int bold)
 	    nil];
 	[str drawAtPoint:NSMakePoint(x, curH - y - cellh) withAttributes:attr];
 	[str release];
+	/* drawing text with attributes may leave the text colour as the
+	   current colour (GNUstep does): do not trust the cached one, or the
+	   next fill in the colour just before the text goes out in the
+	   colour of the text (the inventory pane came out gray on gray) */
+	cur_rgb_ok = 0;
     }
 #endif
 }

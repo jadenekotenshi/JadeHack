@@ -4428,3 +4428,7 @@ Batch 467: a `./configure` script for Unix, Linux and macOS (`./configure; make;
 ## Release 1.24.0
 
 Batch 468: a GNUstep application bundle is built and installed with the game when the GNUstep window port is built, and integrated with Window Maker Live (menu entry and launcher).  No game data or save changes; saves from 1.23.x load.
+
+## Batch 469
+
+**GNUstep: the permanent inventory pane was gray on gray** (`win/appkit/appkit_ui.m`).  The 1.22.3 speed-up remembers the colour last set so `ui_fill_rect` and `ui_text` need not set it again.  On GNUstep, drawing a string with attributes leaves the text colour as the current colour, so when the first fill after the status area used the colour that was cached (both are 0x181820) the fill was skipped and the pane came out in the text's light gray, with the item lines (also light gray) unreadable.  Text drawn with attributes now forgets the cached colour.  Reproduced and checked in screenshots of the game running under Xvfb on a Window Maker Live machine; macOS and OPENSTEP draw as before (OPENSTEP sets colours through PostScript and is untouched).
