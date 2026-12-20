@@ -369,3 +369,5 @@ is far too slow on an emulated or old machine.
 
 Compile with `-DAK_TESTKEYS` and set `AK_TESTKEYS="wHMN.  i"` to queue keys
 at start-up for scripted screenshots.
+
+The window type may be given as `appkit`, `openstep`, `gnustep` or `cocoa` (`windowtype:` in the options, or `-w` on the command line); `choose_windows()` in `src/windows.c` maps the last three to `appkit`.

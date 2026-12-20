@@ -4476,3 +4476,7 @@ Batch 473: the AppKit window's `keyboard_repeat` option and keypad 5.  No save o
 ## Batch 476
 
 **Lightning bolt stays a ray at every skill level** (`spell.c`).  Flame, ice strike, acid blast and poison blast still call down their barrage on a chosen square from Skilled; the lightning bolt no longer does, so Skilled and Expert casters aim it in a direction like a wand, and nothing about the ray changes with skill.  Checked in wizard mode in a test build with the skill forced to Expert (not kept): it asks "In what direction?" where the barrage spells ask for a square.
+
+## Batch 477
+
+**`openstep`, `gnustep` and `cocoa` are other names for the `appkit` window type** (`choose_windows()` in `windows.c`, so `windowtype:` in the options, `-w` on the command line and the default window all take them, in any case).  They are only recognised in a build that has the AppKit port; the "not recognized" list says so.  Checked on GNUstep: `-wopenstep`, `-wGNUSTEP`, `-wcocoa` and `windowtype:cocoa` all start the AppKit port (and stop at the missing display, as `-wappkit` does with no X server), and an unknown name still lists the choices.

@@ -110,6 +110,12 @@ const char *s;
 {
     register int i;
 
+#ifdef APPKIT_GRAPHICS
+    /* the AppKit port is the OPENSTEP, GNUstep and Cocoa one: any of those
+       names will do for it */
+    if (!strcmpi(s, "openstep") || !strcmpi(s, "gnustep") || !strcmpi(s, "cocoa"))
+	s = "appkit";
+#endif
     for(i=0; winchoices[i].procs; i++)
 	if (!strcmpi(s, winchoices[i].procs->name)) {
 	    windowprocs = *winchoices[i].procs;
@@ -123,6 +129,9 @@ const char *s;
     raw_printf("Window type %s not recognized.  Choices are:", s);
     for(i=0; winchoices[i].procs; i++)
 	raw_printf("        %s", winchoices[i].procs->name);
+#ifdef APPKIT_GRAPHICS
+    raw_printf("(openstep, gnustep and cocoa are other names for appkit.)");
+#endif
 
     if (windowprocs.win_raw_print == def_raw_print)
 	terminate(EXIT_SUCCESS);
