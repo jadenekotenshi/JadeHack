@@ -33,6 +33,7 @@ rm -rf "$app"
 mkdir -p "$app/Contents/MacOS" "$app/Contents/Resources"
 cp "$tree/src/jadehack" "$app/Contents/MacOS/JadeHack"
 sed "s/@VERSION@/$version/g" "$here/Info.plist" > "$app/Contents/Info.plist"
+cp "$here/JadeHack.icns" "$app/Contents/Resources/JadeHack.icns"
 for f in nhdat dungeon quest.dat x11tiles license symbols; do
     [ -f "$tree/dat/$f" ] && cp "$tree/dat/$f" "$app/Contents/Resources/$f"
 done

@@ -6,6 +6,7 @@
 	<key>CFBundleDisplayName</key><string>JadeHack</string>
 	<key>CFBundleIdentifier</key><string>net.jadehack.JadeHack</string>
 	<key>CFBundleExecutable</key><string>JadeHack</string>
+	<key>CFBundleIconFile</key><string>JadeHack</string>
 	<key>CFBundlePackageType</key><string>APPL</string>
 	<key>CFBundleVersion</key><string>@VERSION@</string>
 	<key>CFBundleShortVersionString</key><string>@VERSION@</string>

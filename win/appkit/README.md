@@ -113,7 +113,12 @@ builds `JadeHack.app` there.  `ARCHS="arm64 x86_64"` makes a universal binary
 (only the native architecture has been tried), `MINVER=` changes the
 deployment target (default 12.0, the oldest the current SDK supports).
 `win/appkit/macos/JadeHack.xcodeproj` is an Xcode project whose one target
-runs the same script (set `JADEHACK_TREE` to the build tree).
+runs the same script (set `JADEHACK_TREE` to the build tree).  The bundle's
+icon, `Resources/JadeHack.icns`, is the same sprite as the OPENSTEP and
+GNUstep icons, in its original colours (those two are four grays);
+`win/appkit/macos/gen_icns.py` makes the checked-in `JadeHack.icns` from
+`win/appkit/openstep/JadeHack-src.tiff`, so building the app needs no
+`iconutil`.
 
 Launched from the Finder the app plays in
 `~/Library/Application Support/JadeHack`: the read-only data files are linked
