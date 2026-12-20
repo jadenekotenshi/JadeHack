@@ -112,6 +112,7 @@ curses_init_nhwindows(int *argcp, char **argv)
     iflags.wc2_guicolor = FALSE;
     set_wc2_option_mod_status(WC2_GUICOLOR, SET_IN_FILE);
 #endif
+    sparkle_async_on();         /* play sparkles while waiting for a key */
     noecho();
     raw();
     meta(stdscr, TRUE);
@@ -614,6 +615,23 @@ curses_nhgetch()
     int ch;
 
     curses_prehousekeeping();
+    /* a resist/shield sparkle plays while we wait, a frame every 50 ms, so
+       the message that goes with it has already been shown; a key ends it */
+    if (sparkle_pending()) {
+        while (sparkle_tick()) {
+            curses_refresh_nhwin(MAP_WIN);
+            timeout(50);
+            ch = getch();
+            timeout(-1);
+            if (ch != ERR) {
+                ungetch(ch);
+                break;
+            }
+        }
+        sparkle_finish();
+        curses_refresh_nhwin(MAP_WIN);
+        curses_prehousekeeping();
+    }
     ch = curses_read_char();
     curses_posthousekeeping();
 

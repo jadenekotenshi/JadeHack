@@ -2223,6 +2223,9 @@ off and on during and after sleep, for example.
 .lp sparkle
 Display a sparkly effect when a monster (including yourself) is hit by an
 attack to which it is resistant (default on).
+In the curses and AppKit windows the effect is played while the game waits for
+your next key, so the message that goes with it is not held up and any key
+ends it; the other interfaces play all of it before going on.
 .lp standout
 Boldface monsters and ``\fB--More--\fP'' (default off).
 .lp suppress_alert

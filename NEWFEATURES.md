@@ -429,3 +429,5 @@ On OPENSTEP, JadeHack.app now plays in the same directory as the installed `jade
 **AppKit `popup_dialog`** (Batch 464). With the `popup_dialog` option on, the AppKit window asks questions in a box over the map instead of on the message line.
 
 **Curses status wrap fix** (Batch 465). When the second status line is too long for the window and wraps, the conditions on the third line now follow the wrapped part instead of overwriting its first characters.
+
+**Sparkles don't wait** (Batch 466). In the curses and AppKit windows the resist sparkle plays while the game waits for your next key, so its message shows at once and any key ends it, instead of the game pausing a second for it.

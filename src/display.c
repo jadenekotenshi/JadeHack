@@ -779,7 +779,82 @@ show_mem:
  *
  * Put magic shield pyrotechnics at the given location.  This *could* be
  * pulled into a platform dependent routine for fancier graphics if desired.
+ *
+ * Normally the whole animation is played here, one frame to a delay_output(),
+ * so that the game (and the message that goes with the effect) waits for it.
+ * A window port that can do better calls sparkle_async_on(): the effect is
+ * then only noted here, and the port plays it, frame by frame with
+ * sparkle_tick(), while it waits for the next key, so the message shows at
+ * once and any key ends the effect.
  */
+#define MAX_SPARKS 8
+static struct spark_s {
+    xchar x, y;
+    int frame;
+} sparks[MAX_SPARKS];
+static int nsparks = 0;
+static boolean sparkle_async = FALSE;
+
+void
+sparkle_async_on()
+{
+    sparkle_async = TRUE;
+}
+
+/* the number of effects still to be played */
+int
+sparkle_pending()
+{
+    return nsparks;
+}
+
+/* forget the effects without restoring anything (the screen is being
+   redrawn from scratch) */
+void
+sparkle_forget()
+{
+    nsparks = 0;
+}
+
+/* show the next frame of every effect; the ones that are done are taken off
+   the screen again.  Returns the number still going. */
+int
+sparkle_tick()
+{
+    int i, n = 0;
+
+    if (!nsparks) return 0;
+    for (i = 0; i < nsparks; i++) {
+	if (sparks[i].frame < SHIELD_COUNT) {
+	    show_glyph(sparks[i].x, sparks[i].y,
+		       cmap_to_glyph(shield_static[sparks[i].frame]));
+	    sparks[i].frame++;
+	    n++;
+	} else {
+	    newsym(sparks[i].x, sparks[i].y);	/* restore what was there */
+	    sparks[i].frame = -1;
+	}
+    }
+    flush_screen(1);
+    /* compact the list, dropping the finished effects */
+    for (i = n = 0; i < nsparks; i++)
+	if (sparks[i].frame >= 0) sparks[n++] = sparks[i];
+    nsparks = n;
+    return nsparks;
+}
+
+/* end every effect now (a key was pressed) and restore the squares */
+void
+sparkle_finish()
+{
+    int i;
+
+    for (i = 0; i < nsparks; i++)
+	newsym(sparks[i].x, sparks[i].y);
+    if (nsparks) flush_screen(1);
+    nsparks = 0;
+}
+
 void
 shieldeff(x,y)
     xchar x,y;
@@ -788,6 +863,20 @@ shieldeff(x,y)
 
     if (!flags.sparkle) return;
     if (cansee(x,y)) {	/* Don't see anything if can't see the location */
+	if (sparkle_async) {
+	    for (i = 0; i < nsparks; i++)
+		if (sparks[i].x == x && sparks[i].y == y) {
+		    sparks[i].frame = 0;	/* start it over */
+		    return;
+		}
+	    if (nsparks < MAX_SPARKS) {
+		sparks[nsparks].x = x;
+		sparks[nsparks].y = y;
+		sparks[nsparks].frame = 0;
+		nsparks++;
+	    }
+	    return;
+	}
 	for (i = 0; i < SHIELD_COUNT; i++) {
 	    show_glyph(x, y, cmap_to_glyph(shield_static[i]));
 	    flush_screen(1);	/* make sure the glyph shows up */
@@ -1342,6 +1431,7 @@ void
 cls()
 {
     display_nhwindow(WIN_MESSAGE, FALSE); /* flush messages */
+    sparkle_forget();		/* their squares are gone with the screen */
     flags.botlx = 1;		/* force update of botl window */
     clear_nhwindow(WIN_MAP);	/* clear physical screen */
 

@@ -2295,15 +2295,29 @@ ak_wait(int *key, int *mx, int *my, int *button, int *shift, int timeout)
     ak_inv_sync();
     if (keyq_n > 0) {
 	int i;
+
+	if (sparkle_pending()) sparkle_finish();
 	*key = keyq[0];
 	for (i = 1; i < keyq_n; i++) keyq[i - 1] = keyq[i];
 	keyq_n--;
 	return 1;
     }
     for (;;) {
+	int sparks;
+
 	ak_inv_sync();
+	/* a sparkle plays while we wait (a frame every 50 ms), so the message
+	   that goes with it is already up; a key or a click ends it */
+	sparks = sparkle_pending() ? sparkle_tick() : 0;
 	ak_flush();
-	if (!ui_next_event(&ev, timeout)) return 0;
+	if (!ui_next_event(&ev, (sparks && (timeout < 0 || timeout > 50))
+				? 50 : timeout)) {
+	    if (sparks && timeout < 0) continue;
+	    if (sparks && timeout > 50) { timeout -= 50; continue; }
+	    return 0;
+	}
+	if ((ev.type == UIEV_KEY || ev.type == UIEV_CLICK) && sparkle_pending())
+	    sparkle_finish();
 	if (ev.type == UIEV_KEY) {
 	    *key = ev.key;
 	    if (ev.meta && ev.key > 0 && ev.key < 0x7f) *key = ev.key | 0x80;
@@ -2436,6 +2450,7 @@ char **argv;
        which is 0 here as there is no terminal; the status line has room
        for a line as long as BUFSZ */
     ak_stage("ak_init_nhwindows: start");
+    sparkle_async_on();	/* play sparkles while waiting for a key */
     CO = BUFSZ - 1;
     LI = 24;
     /* take the AppKit options out of the way */
