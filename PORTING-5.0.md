@@ -4468,3 +4468,7 @@ Batch 473: the AppKit window's `keyboard_repeat` option and keypad 5.  No save o
 ## Batch 474
 
 **Livelog lock failure.**  The game locks a file by linking to it, so `livelog` has to exist before the first live-log line is written, and the GNUstep/macOS app's playground (`~/GNUstep/Library/ApplicationSupport/JadeHack`) never created it, so the first livelog event of a game (a wish, a unique kill, a crowning) said it could not lock livelog.  The app now creates `livelog` and `wishtracker` along with `perm`, `record`, `logfile` and `xlogfile`, and `livelog_write_string()` creates the file itself if it is missing, for playgrounds made by hand or by an older version.  Checked in wizard mode in a playground with no livelog: a wish created it and wrote its line.
+
+## Batch 475
+
+**Lightning bolt is a level 3 spell** (was 4; `objects.c`).  It costs 15 Pw to cast (five times the level) instead of 20, and its failure rate follows the lower level; acid blast, flame and ice strike stay at level 4.  Nothing else about it changed: below Skilled it is a ray, from Skilled up it is the barrage of lightning balls, as before.  Checked in wizard mode: a Wizard who learned it sees "lightning bolt, level 3, attack" in the `+` menu.

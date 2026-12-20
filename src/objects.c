@@ -1118,7 +1118,7 @@ SPELL("tempest",		 "decrepit",    P_MATTER_SPELL,		  10,  3, 2, 1, NODIR,     CL
 SPELL("repair armor",	 "paperback",   P_MATTER_SPELL,		  15,  6, 3, 1, IMMEDIATE, HI_PAPER),
 SPELL("poison blast",	 "sticky",      P_MATTER_SPELL,		  10,  7, 5, 1, RAY,       CLR_GREEN),
 SPELL("shocking grasp",	 "canvas",      P_ENCHANTMENT_SPELL,		  25,  2, 1, 1, NODIR,     CLR_BROWN),
-SPELL("lightning bolt",	 "hardcover",   P_ATTACK_SPELL,		  10,  5, 4, 1, RAY,       CLR_BROWN),
+SPELL("lightning bolt",	 "hardcover",   P_ATTACK_SPELL,		  10,  5, 3, 1, RAY,       CLR_BROWN),
 SPELL("acid blast",		 "glossy",      P_ATTACK_SPELL,		  10,  6, 4, 1, RAY,       HI_PAPER),
 /* level 6 and 7 destructive spells outside the attack school; their 30
    points of probability came from force bolt, sleep, magic missile, healing
