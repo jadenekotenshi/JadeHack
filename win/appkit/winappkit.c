@@ -1136,24 +1136,29 @@ st_group(void)
     }
 }
 
+/* d is the place in the display order (STR, DEX, CON, INT, WIS, CHA: the
+   order of the icons and of the status lines); the game numbers its
+   attributes in another order (A_STR, A_INT, A_WIS, A_DEX, A_CON, A_CHA) */
 static void
-st_attr(i)
-int i;
+st_attr(d)
+int d;
 {
     static const char *const nm[6] = { "STR", "DEX", "CON", "INT", "WIS", "CHA" };
+    static const int game_attr[6] = { A_STR, A_DEX, A_CON, A_INT, A_WIS, A_CHA };
+    int i = game_attr[d];
     char buf[24];
     unsigned fg = TEXT_RGB;
     int v = ACURR(i);
 
     if (i == A_STR && v > 18) {
-	if (v > STR18(100)) Sprintf(buf, "%s:%d", nm[i], v - 100);
-	else if (v < STR18(100)) Sprintf(buf, "%s:18/%02d", nm[i], v - 18);
-	else Sprintf(buf, "%s:18/**", nm[i]);
+	if (v > STR18(100)) Sprintf(buf, "%s:%d", nm[d], v - 100);
+	else if (v < STR18(100)) Sprintf(buf, "%s:18/%02d", nm[d], v - 18);
+	else Sprintf(buf, "%s:18/**", nm[d]);
     } else
-	Sprintf(buf, "%s:%d", nm[i], v);
+	Sprintf(buf, "%s:%d", nm[d], v);
     if (st_chg_turn[i] > 0 && moves < st_chg_turn[i] + ST_FLASH)
 	fg = st_chg_dir[i] > 0 ? 0x60ff60u : 0xff6060u;
-    st_cell(SI_STR + i, buf, fg, 0, 10);
+    st_cell(SI_STR + d, buf, fg, 0, 10);
 }
 
 /* the whole area: width is what it may use; with draw set it is painted
