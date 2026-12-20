@@ -4488,3 +4488,7 @@ Batches 474 to 477: the livelog lock fix, lightning bolt at level 3 and always a
 ## Batch 478
 
 **The macOS `JadeHack.app` has an icon** (`win/appkit/macos`).  The bundle had none, so the Finder and the Dock showed the generic application icon.  `gen_icns.py` makes `JadeHack.icns` from the 48x48 sprite the OPENSTEP and GNUstep icons are made from (`win/appkit/openstep/JadeHack-src.tiff`), in its original colours, scaled by whole numbers so the pixels stay sharp (the 16 and 32 pixel sizes are averaged down); `Info.plist` names it with `CFBundleIconFile` and `build-app.sh` copies the checked-in file into `Contents/Resources`.  Checked by building the bundle (not launched).
+
+## Release 1.25.1
+
+Batch 478: the macOS `JadeHack.app` has an icon, the same sprite as the OPENSTEP and GNUstep ones.  Saves from 1.25.0 load.
