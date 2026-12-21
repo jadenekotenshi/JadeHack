@@ -4496,3 +4496,7 @@ Batch 478: the macOS `JadeHack.app` has an icon, the same sprite as the OPENSTEP
 ## Batch 479
 
 **The AppKit equipment picture shows the belt and the readied launcher** (`ak_paint_doll()` in `winappkit.c`).  The Qt-style picture of what you wear and wield had a gap at each side of the waist; the belt (`uarmb`) now goes left of the shirt and the launcher you have readied (`ulauncher`, as set by the readied-launcher command, which is not the weapon in your hands) right of it, each an empty floor tile when there is none.  The rings and the amulet were already in the picture.  Checked by compiling; not run in a window.
+
+## Release 1.25.2
+
+Batch 479: the AppKit equipment picture shows the belt and the readied launcher.  Saves from 1.25.1 load.

@@ -8,10 +8,10 @@
 ;--------------------------------
 
 ; The name of the installer
-Name "JadeHack 1.25.1"
+Name "JadeHack 1.25.2"
 
 ; The file to write
-OutFile "jadehack-1.25.1_setup.exe"
+OutFile "jadehack-1.25.2_setup.exe"
 
 ; The default installation directory
 InstallDir $PROGRAMFILES\JadeHack
