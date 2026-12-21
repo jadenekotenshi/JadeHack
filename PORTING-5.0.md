@@ -4504,3 +4504,7 @@ Batch 479: the AppKit equipment picture shows the belt and the readied launcher.
 ## Batch 480
 
 **Healthstone, talisman stone and salt chunk look like every other gray stone in the tile interfaces** (`win/share/objects.txt`).  Tiles 604, 605 and 607 had their own picture (a rock with sparkle lines), while the luckstone, loadstone, touchstone and flint share one plain tile, so any tile window type told the three apart from the rest, and the healthstone gave itself away.  All seven gray stones now use the same tile data; the picture is regenerated with the rest of the tiles at build time (`x11tiles`, `tile.c`), so nothing else needed to change.  Checked by rebuilding `x11tiles` (same size, new contents); not looked at in a window.
+
+## Release 1.25.3
+
+Batch 480: the healthstone, talisman stone and salt chunk use the common gray stone tile.  Saves from 1.25.2 load.
