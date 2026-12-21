@@ -416,11 +416,12 @@ register struct obj *spellbook;
 	if (delay && !confused && spellbook == book &&
 		    /* handle the sequence: start reading, get interrupted,
 		       have book become erased somehow, resume reading it */
-		    booktype != SPE_BLANK_PAPER) {
+		    booktype != SPE_BLANK_PAPER && booktype != SPE_MINDBURN) {
 		You("continue your efforts to memorize the spell.");
 	} else {
 		/* KMH -- Simplified this code */
-		if (booktype == SPE_BLANK_PAPER) {
+		if (booktype == SPE_BLANK_PAPER || booktype == SPE_MINDBURN) {
+			/* (mindburn was removed; a copy in an old game is blank) */
 			pline("This spellbook is all blank.");
 			makeknown(booktype);
 			return(1);
@@ -976,6 +977,18 @@ boolean atme;
 	struct obj* otmp;
 	coord cc;
 
+	/* mindburn was removed: a spell of it that an old game still knows is
+	   dropped from the list the first time it is cast */
+	if (spellid(spell) == SPE_MINDBURN) {
+	    int i;
+
+	    pline("The spell of mindburn has faded from your memory for good.");
+	    for (i = spell; i < MAXSPELL - 1; i++)
+		spl_book[i] = spl_book[i + 1];
+	    spellid(MAXSPELL - 1) = NO_SPELL;
+	    return(0);
+	}
+
 	/*
 	 * Spell casting no longer affects knowledge of the spell. A
 	 * decrement of spell knowledge is done every turn.
@@ -1318,7 +1331,6 @@ boolean atme;
 	/* the targeted spells: pick a monster or a square in view and the
 	   spell takes effect on whatever is there */
 	case SPE_HOLY_SMITE:
-	case SPE_MINDBURN:
 	case SPE_EXILE:
 	case SPE_POWER_SURGE:
 	case SPE_VICIOUS_MOCKERY:

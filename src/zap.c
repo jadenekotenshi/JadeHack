@@ -730,35 +730,6 @@ struct obj *otmp;
 		    pline("%s reels from your cutting remarks!", Monnam(mtmp));
 		(void) resist(mtmp, otmp->oclass, dmg, TELL);
 		break;
-	case SPE_MINDBURN:
-		reveal_invis = TRUE;
-		if (mindless(mtmp->data)) {
-		    shieldeff(mtmp->mx, mtmp->my);
-		    if (canseemon(mtmp))
-			pline("%s has no mind to affect.", Monnam(mtmp));
-		    break;
-		}
-		if (!resist(mtmp, otmp->oclass, 0, NOTELL)) {
-		    /* (tamedog() may replace the monster by a copy with the
-		       pet extension, so mtmp must not be used afterwards) */
-		    struct monst *pet = tamedog(mtmp, (struct obj *)0);
-
-		    if (pet) {
-			if (canseemon(pet))
-			    pline("%s is charmed!", Monnam(pet));
-			wake = FALSE;
-			reveal_invis = FALSE;
-			break;
-		    }
-		}
-		/* it resists (or cannot be charmed), so its mind burns instead */
-		dmg = book_boost(d(6,10)) + spell_damage_bonus();
-		if (dbldam) dmg *= 2;
-		if (dmg < 1) dmg = 1;
-		if (canseemon(mtmp))
-		    pline("%s mind burns!", s_suffix(Monnam(mtmp)));
-		(void) resist(mtmp, otmp->oclass, dmg, TELL);
-		break;
 	case SPE_EXILE:
 		reveal_invis = TRUE;
 		/* half the time the target is banished to nowhere at all (the
@@ -2195,7 +2166,6 @@ struct obj *obj, *otmp;
 	case SPE_SUPERIOR_HEALING:
 	case SPE_POLYMORPH_CREATURE:
 	case SPE_HOLY_SMITE:
-	case SPE_MINDBURN:
 	case SPE_VICIOUS_MOCKERY:
 	case SPE_EXILE:
 	case SPE_POWER_SURGE:
@@ -2862,16 +2832,6 @@ boolean ordinary;
 					       KILLED_BY);
 			if (ct) make_tormented(rnd(sides), "a bedeviling spell",
 					       KILLED_BY);
-		    }
-		    break;
-		case SPE_MINDBURN:
-		    if (Antimagic) {
-			shieldeff(u.ux, u.uy);
-			You_feel("a headache coming on, but it passes.");
-			monstseesu(M_SEEN_MAGR);
-		    } else {
-			Your("mind burns!");
-			damage = d(3,10);
 		    }
 		    break;
 		case SPE_EXILE:

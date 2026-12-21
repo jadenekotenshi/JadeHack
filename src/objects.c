@@ -1073,22 +1073,22 @@ POTION("water", "clear",                0, 0,          92, 100, CLR_CYAN),
 		SPBOOK_CLASS, prob, delay, \
 		50, level*100, 0, 0, 0, level, 20, color )
 SPELL("dig",             "parchment",   P_MATTER_SPELL,		  20,  6, 4, 1, RAY,       HI_PAPER),
-SPELL("magic missile",   "vellum",      P_ATTACK_SPELL,		  24,  2, 2, 1, RAY,       HI_PAPER),
+SPELL("magic missile",   "vellum",      P_ATTACK_SPELL,		  25,  2, 2, 1, RAY,       HI_PAPER),
 SPELL("flame",           "ragged",      P_ATTACK_SPELL,		  20,  4, 4, 1, RAY,       HI_PAPER),
 SPELL("ice strike",      "dog eared",   P_ATTACK_SPELL,		  10,  7, 4, 1, RAY,       HI_PAPER),
-SPELL("sleep",           "mottled",     P_ENCHANTMENT_SPELL,  28,  1, 1, 1, RAY,       HI_PAPER),
+SPELL("sleep",           "mottled",     P_ENCHANTMENT_SPELL,  29,  1, 1, 1, RAY,       HI_PAPER),
 SPELL("finger of death", "stained",     P_ATTACK_SPELL,		   5, 10, 7, 1, RAY,       HI_PAPER),
 SPELL("light",           "cloth",       P_DIVINATION_SPELL,	  24,  1, 1, 1, NODIR,     HI_CLOTH),
 SPELL("detect monsters", "leather",     P_DIVINATION_SPELL,	  20,  1, 3, 1, NODIR,     HI_LEATHER),
-SPELL("healing",         "white",       P_HEALING_SPELL,		  24,  2, 1, 1, IMMEDIATE, CLR_WHITE),
+SPELL("healing",         "white",       P_HEALING_SPELL,		  25,  2, 1, 1, IMMEDIATE, CLR_WHITE),
 SPELL("knock",           "pink",        P_MATTER_SPELL,		  25,  1, 1, 1, IMMEDIATE, CLR_BRIGHT_MAGENTA),
-SPELL("force bolt",      "red",         P_ATTACK_SPELL,		  27,  2, 1, 1, IMMEDIATE, CLR_RED),
+SPELL("force bolt",      "red",         P_ATTACK_SPELL,		  29,  2, 1, 1, IMMEDIATE, CLR_RED),
 SPELL("confuse monster", "orange",      P_ENCHANTMENT_SPELL,  22,  2, 2, 1, IMMEDIATE, CLR_ORANGE),
 SPELL("cure blindness",  "yellow",      P_HEALING_SPELL,		  20,  2, 2, 1, IMMEDIATE, CLR_YELLOW),
 SPELL("drain life",      "velvet",      P_ATTACK_SPELL,		  10,  2, 2, 1, IMMEDIATE, CLR_MAGENTA),
 SPELL("slow monster",    "light green", P_ENCHANTMENT_SPELL,  20,  2, 2, 1, IMMEDIATE, CLR_BRIGHT_GREEN),
 SPELL("wizard lock",     "dark green",  P_MATTER_SPELL,		  25,  3, 2, 1, IMMEDIATE, CLR_GREEN),
-SPELL("create monster",  "turquoise",   P_CLERIC_SPELL,		  26,  3, 2, 1, NODIR,     CLR_BRIGHT_CYAN),
+SPELL("create monster",  "turquoise",   P_CLERIC_SPELL,		  27,  3, 2, 1, NODIR,     CLR_BRIGHT_CYAN),
 SPELL("obtain food",     "cyan",        P_MATTER_SPELL,  	  21,  3, 1, 1, NODIR,     CLR_CYAN),
 SPELL("cause fear",      "light blue",  P_ENCHANTMENT_SPELL,  22,  3, 3, 1, NODIR,     CLR_BRIGHT_BLUE),
 SPELL("clairvoyance",    "dark blue",   P_DIVINATION_SPELL,	  15,  3, 3, 1, NODIR,     CLR_BLUE),
@@ -1122,10 +1122,18 @@ SPELL("lightning bolt",	 "hardcover",   P_ATTACK_SPELL,		  10,  5, 3, 1, RAY,   
 SPELL("acid blast",		 "glossy",      P_ATTACK_SPELL,		  10,  6, 4, 1, RAY,       HI_PAPER),
 /* level 6 and 7 destructive spells outside the attack school; their 30
    points of probability came from force bolt, sleep, magic missile, healing
-   and create monster */
+   and create monster (mindburn's 6 went back, see below) */
 SPELL("holy smite",		 "scorched",    P_CLERIC_SPELL,		   6,  8, 6, 1, IMMEDIATE, CLR_YELLOW),
 SPELL("true strike",		 "feathered",   P_DIVINATION_SPELL,	   6,  7, 6, 1, NODIR,     CLR_WHITE),
-SPELL("mindburn",		 "embossed",    P_ENCHANTMENT_SPELL,	   6,  7, 6, 1, IMMEDIATE, CLR_MAGENTA),
+/* mindburn was removed (vicious mockery is the enchantment school's damage
+   spell).  Its slot and its appearance stay so that the object numbers and
+   the shuffled appearances do not move and old saves still load: it is never
+   generated (probability 0, its 6 went back to force bolt, sleep, magic
+   missile, healing and create monster) and cannot be wished for, and a
+   copy from an old game is a blank book (see study_book() in spell.c). */
+OBJECT(OBJ("mindburn", "embossed"),
+       BITS(0,0,0,0,1,0,0,1,0,0,IMMEDIATE,P_ENCHANTMENT_SPELL,PAPER), 0,
+       SPBOOK_CLASS, 0, 7, 50, 600, 0, 0, 0, 6, 20, CLR_MAGENTA),
 SPELL("exile",			 "mildewed",    P_ESCAPE_SPELL,		   6,  9, 7, 1, IMMEDIATE, CLR_BLACK),
 SPELL("power surge",		 "crackling",   P_HEALING_SPELL,		   6,  7, 6, 1, IMMEDIATE, CLR_BRIGHT_GREEN),
 /* three spare appearances: no spellbook has them, so they only dilute the
