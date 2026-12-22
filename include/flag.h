@@ -251,6 +251,8 @@ struct instance_flags {
 	boolean wc_hilite_pet;		/* hilight pets                        */
 	boolean wc_ascii_map;		/* show map using traditional ascii    */
 	boolean wc_tiled_map;		/* show map using tiles                */
+	char	wc_map_choice;		/* the last of those two options that was
+					   given: 1 = ascii, 2 = tiles, 0 = none */
 	boolean wc_preload_tiles;	/* preload tiles into memory           */
 	int	wc_tile_width;		/* tile width                          */
 	int	wc_tile_height;		/* tile height                         */

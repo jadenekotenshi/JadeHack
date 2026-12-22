@@ -21,7 +21,7 @@ bool	dark_room	1	Show remembered dark room squares
 bool	use_inverse	1	Show detected monsters in inverse	
 bool	sparkle	1	Show sparkling effects when monsters resist	
 bool	standout	0	Use standout text for --More--	
-bool	tiled_map	1	Draw the map with tiles (from the next game)	
+bool	tiled_map	1	Draw the map with tiles	
 bool	statusicons	1	Show the status as icons and labelled fields (instead of the text lines)	
 bool	toolbar	1	Show the toolbar of command buttons above the messages	
 bool	perm_invent	0	Keep the inventory visible beside the map	

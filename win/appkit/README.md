@@ -344,6 +344,13 @@ of an item it means the item.  The `menu_next_page`, `menu_search` and other
 `menu_*` options work.  A count typed before an item's letter shows at the
 bottom of the menu, and Backspace corrects it.
 
+## Tiles or ASCII
+
+The map is drawn with tiles when the tile file is there.  `ascii_map` (or
+`!tiled_map`) in the options file gives the ASCII map instead, and either can
+be changed in play with `O` or in the Options window.  They are opposites: if
+both are given, the last one counts.
+
 ## Highlights on the map and in the status area
 
 - `hilite_obj_piles` puts a blue badge with a plus on a tile with more than one

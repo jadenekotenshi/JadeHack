@@ -2782,6 +2782,12 @@ goodfruit:
 			*(boolopt[i].addr) = !negated;
 			if ((boolopt[i].addr) == &flags.perm_invent)
 			    iflags.perm_inv_set = TRUE;
+			/* the two are opposites, and have defaults: remember
+			   what was asked for */
+			else if ((boolopt[i].addr) == &iflags.wc_ascii_map)
+			    iflags.wc_map_choice = negated ? 2 : 1;
+			else if ((boolopt[i].addr) == &iflags.wc_tiled_map)
+			    iflags.wc_map_choice = negated ? 1 : 2;
 
 			/* say so when a boolean is changed in the game
 			   (NetHack 5.0) */

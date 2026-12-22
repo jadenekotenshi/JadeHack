@@ -4560,3 +4560,9 @@ Batches 484 and 485: the AppKit window (macOS, GNUstep, OPENSTEP) supports `MENU
 - Two fixes on the way: in a menu to choose one thing, a group letter that fits one item now chooses it at once (it only marked it, as if several could be chosen), and the box is wide enough for its bottom line when there are several pages.
 
 Checked on GNUstep under a virtual display, with tiles and in ASCII, with the icon and the text status.  Not run: the group letter fix, and the macOS window (it builds).  Not tried on OPENSTEP.  No data or save changes.
+
+## Batch 487
+
+**AppKit window: `ascii_map` was ignored.**  `ak_init_nhwindows()` turned tiles on whenever the tile file loaded, whatever the options said.  The two options have defaults, so their values alone do not tell what was asked for: `options.c` now notes the last of `ascii_map` and `tiled_map` that was given in `iflags.wc_map_choice` (1 ASCII, 2 tiles, 0 neither), and `ak_map_mode()` follows it, at the start and when an option changes.  It keeps the two options opposite.  With neither given it is tiles, as before.  In play, turning `ascii_map` on used to do nothing; the Options window can now switch the map at once, and no longer says "from the next game".
+
+Checked on GNUstep: neither option, `ascii_map`, `!tiled_map`, `ascii_map` in the file with `tiled_map` in the environment, both directions with `O`, and the Options window with its saved file read by the next start.  The macOS app builds.  Not tried on OPENSTEP.  No save changes (`iflags` is not saved).

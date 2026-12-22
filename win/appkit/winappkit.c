@@ -2247,6 +2247,20 @@ int size;
     return 1;
 }
 
+/* Tiles or ASCII: tiles when there are any, unless the ascii_map or tiled_map
+   option says otherwise (the last one given counts).  Returns 1 if that is a
+   change, and the layout has to be done again. */
+static int
+ak_map_mode()
+{
+    int old = use_tiles;
+
+    use_tiles = (tiles_loaded && iflags.wc_map_choice != 1) ? 1 : 0;
+    iflags.wc_tiled_map = use_tiles ? TRUE : FALSE;
+    iflags.wc_ascii_map = use_tiles ? FALSE : TRUE;
+    return use_tiles != old;
+}
+
 static void
 ak_options_flush()
 {
@@ -2262,6 +2276,10 @@ ak_options_flush()
 	parseoptions(buf, FALSE, FALSE);
     }
     npend = 0;
+    if (ak_map_mode()) {
+	ak_layout();
+	ak_scroll_to(curs_x, curs_y);
+    }
     docrt();
     ak_repaint();
 }
@@ -2862,15 +2880,7 @@ char **argv;
     ak_stage("ak_init_nhwindows: loading tiles");
     tiles_loaded = ak_load_tiles();
     ak_stage("ak_init_nhwindows: tiles loaded");
-    if (tiles_loaded) {
-	use_tiles = 1;
-	iflags.wc_tiled_map = TRUE;
-	iflags.wc_ascii_map = FALSE;
-    } else {
-	use_tiles = 0;
-	iflags.wc_tiled_map = FALSE;
-	iflags.wc_ascii_map = TRUE;
-    }
+    (void) ak_map_mode();
     if (iflags.wc_tile_width > 0 && iflags.wc_tile_width % tile_w == 0)
 	tile_scale = iflags.wc_tile_width / tile_w;
     ak_choose_scale();
@@ -4211,8 +4221,7 @@ ak_preference_update(pref)
 const char *pref;
 {
     if (!strcmp(pref, "tiled_map") || !strcmp(pref, "ascii_map")) {
-	use_tiles = tiles_loaded && iflags.wc_tiled_map;
-	if (!use_tiles && tiles_loaded) iflags.wc_ascii_map = TRUE;
+	(void) ak_map_mode();
 	ak_layout();
 	ak_scroll_to(curs_x, curs_y);
 	ak_repaint();
