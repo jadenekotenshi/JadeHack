@@ -1317,7 +1317,7 @@ torment_tick()
 	torment_acted = FALSE;
 	u.utorment--;
 	while (n-- > 0) {
-	    dmg = rnd(4) + u.ulevel / 4;
+	    dmg = rnd(6);
 	    if (Upolyd) {
 		u.mh -= dmg;
 		if (u.mh < 1) {

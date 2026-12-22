@@ -4516,3 +4516,15 @@ Batch 480: the healthstone, talisman stone and salt chunk use the common gray st
 ## Release 1.25.4
 
 Batch 481: the spell of mindburn is removed (its book is an inert blank placeholder, its probability went back to force bolt, sleep, magic missile, healing and create monster).  Saves from 1.25.3 load; a known mindburn spell is dropped from the list when cast.
+
+## Batch 482
+
+**Torment hurts you for 1d6, not 1d4 plus a quarter of your level** (`torment_tick()` in `potion.c`).  The old rule made torment worse the higher your level, up to 330 points over a full 15 turns of moving at level 28 and above (30 hits of at most 4 plus a quarter of the level); the most it can do now is 180 (30 hits of 6), whatever your level, 90 when you stand still.  How long it lasts, the double hit when you move, fight, kick or throw, the booze numbing and the 15 turn limit are unchanged.  Monsters that are tormented (a weapon of torment, a tormenting spell) are not changed: they still take 1d4 plus a quarter of their level a turn (`mon_torment_tick()`).  No data or save changes; saves from 1.25.4 load.
+
+## Release 1.25.6
+
+Batches 482 and 483: torment hurts you for 1d6 a turn, not 1d4 plus a quarter of your level; and forgetting blank paper (a mind flayer's brain-eating) no longer reports an "impossible".  Saves from 1.25.4 load.
+
+## Batch 483
+
+**Forgetting blank paper no longer reports "named object not in disco"** (`undiscover_object()` in `o_init.c`).  Every hero knows blank paper from the start (`init_objects()` sets `oc_name_known` directly), so it is never in the discoveries list, and when a mind flayer's brain-eating attack picked it among the objects to forget, `undiscover_object()` could not find it and called `impossible()`.  Found by the `use` stress test (once in about twenty runs; the only caller is `forget_objects()` from that attack); reproduced for every role by making a new hero forget every object it knows.  The blank paper is still forgotten, as before; only the message is gone.  No data or save changes.

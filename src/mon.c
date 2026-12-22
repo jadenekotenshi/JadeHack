@@ -2159,9 +2159,9 @@ struct monst *mtmp;
 	if (canseemon(mtmp)) pline("%s looks less sick.", Monnam(mtmp));
 }
 
-/* Torment, for monsters: the same as for you (see make_tormented() in
-   potion.c): the turns stack up to fifteen, and every turn hurts a good
-   deal more than poison does.  Things that have no flesh to burn do not
+/* Torment, for monsters: like yours (see make_tormented() in potion.c) the
+   turns stack up to fifteen, and every turn hurts a good deal more than
+   poison does (1d4 plus a quarter of the monster's level; yours is 1d6).  Things that have no flesh to burn do not
    feel it. */
 void
 mon_torment(mtmp, turns)

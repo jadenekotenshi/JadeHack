@@ -403,7 +403,9 @@ register int oindx;
 
 	/* clear last slot */
 	if (found) disco[dindx-1] = 0;
-	else impossible("named object not in disco");
+	else if (oindx != SCR_BLANK_PAPER)	/* known from the start (see
+					   init_objects()), never in disco[] */
+	    impossible("named object not in disco");
 	update_inventory();
     }
 }

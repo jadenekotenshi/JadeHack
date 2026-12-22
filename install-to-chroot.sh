@@ -17,7 +17,7 @@ USRGRP="games:games"
 SP_GIT="/home/build/JadeHack"
 # HACKDIR from include/config.h; aka nethack subdir inside chroot
 # Make a new one each time save compat is broken
-SPSUBDIR="jadehack-1.25.4"
+SPSUBDIR="jadehack-1.25.6"
 #for combining xlogfile, etc on minor version bump
 # END OF CONFIG
 ##############################################################################
