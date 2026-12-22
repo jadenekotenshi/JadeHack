@@ -313,6 +313,22 @@ wanted again starts over.  What can be played is up to the system:
 Run on GNUstep under a virtual display: the colours checked in screenshots, the
 sounds by recording what was sent to the sound device.
 
+## Message types (`MSGTYPE`)
+
+`MSGTYPE` lines in the options file work as in the terminal interfaces, with
+the game's own wildcards for the pattern:
+
+    MSGTYPE=hide  "You swap places with *"
+    MSGTYPE=norep "You hear *"
+    MSGTYPE=stop  "You feel hungry*"
+    MSGTYPE=alert "*turning to stone*"
+
+`hide` (or `noshow`) leaves the message out, `norep` shows it once when it
+comes several times in a row, and `stop` (or `more`) waits at `--More--` after
+it.  `alert` puts an orange frame round the message lines and `<TAB>` after the
+message, and only the Tab key goes on: other keys and clicks are ignored, and
+it waits even when Esc has skipped the rest of the turn's `--More--`s.
+
 ## Speed on slow machines (68k)
 
 Drawing is what costs on a 68k NeXT, so: the colour and the font are set only

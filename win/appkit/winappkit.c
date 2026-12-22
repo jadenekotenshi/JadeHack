@@ -198,6 +198,7 @@ static const struct tb_button {
 #define DIM_RGB     0x8890a0u
 #define HEAD_RGB    0xffffffu
 #define SEL_RGB     0x405890u
+#define ALERT_RGB   0xff8838u
 
 struct amitem {
     anything id;
@@ -260,6 +261,7 @@ static int msg_back = 0;	/* lines the message window is scrolled back from the n
 static int nmsgs = 0;
 static int unseen = 0;
 static int suppress_more = 0;
+static int alert_on = 0;	/* a MSGTYPE=alert message is waiting for Tab */
 
 /* status: the text of the two lines, and the colour and attributes of each
    character (set by botl.c through status_color_hook when statuscolors is on) */
@@ -845,6 +847,19 @@ ak_paint_messages(void)
 	y = msg_y0 + (avail - nshow + i) * chh;
 	ui_text(MARGIN + SBW, y, msghist[idx], (int) strlen(msghist[idx]),
 		isnew ? HEAD_RGB : DIM_RGB, 0);
+    }
+    if (alert_on && nmsgs > 0) {
+	/* "<TAB>" after the message (over its end, if the line is full) and a
+	   frame round the message lines */
+	int col = (int) strlen(msghist[nmsgs - 1]) + 1, fx = SBW;
+
+	if (col > ak_cols() - 5) col = ak_cols() - 5;
+	if (col < 0) col = 0;
+	y = msg_y0 + (avail - 1) * chh;
+	ui_fill_rect(MARGIN + SBW + col * cw, y, 5 * cw, chh, ALERT_RGB);
+	ui_text(MARGIN + SBW + col * cw, y, "<TAB>", 5, 0x101018u, 1);
+	ui_frame_rect(fx, msg_y0 - 2, Wl - fx, msg_h + 4, ALERT_RGB);
+	ui_frame_rect(fx + 1, msg_y0 - 1, Wl - fx - 2, msg_h + 2, ALERT_RGB);
     }
     if (pl_active && !ak_popup_on()) {
 	char buf[BUFSZ + 60];
@@ -2484,6 +2499,29 @@ ak_move_key(int key, int shift)
     return shift ? (vi[i] - 'a' + 'A') : vi[i];
 }
 
+/* A message the options file marks MSGTYPE=alert: wait for Tab and nothing
+   else, so that neither the keys typed ahead nor a click can dismiss it, and
+   do so even when Esc has been used to skip the turn's other --More--s. */
+static void
+ak_alert(void)
+{
+    int key, mx, my, button, shift;
+    int saved_pl = pl_active;
+
+    pl_active = 0;
+    msg_back = 0;
+    alert_on = 1;
+    ak_msgbar_sync();
+    ak_repaint_msgs();
+    for (;;)
+	if (ak_wait(&key, &mx, &my, &button, &shift, -1) == 1 && key == '\t')
+	    break;
+    alert_on = 0;
+    pl_active = saved_pl;
+    unseen = 0;
+    ak_repaint_msgs();
+}
+
 /* the --More-- prompt */
 static void
 ak_more(void)
@@ -3153,7 +3191,8 @@ boolean blocking;
     if (win < 0 || win >= AK_MAXWIN || !wins[win].type) return;
     switch (wins[win].type) {
     case NHW_MESSAGE:
-	if (blocking && unseen) ak_more();
+	if (blocking && iflags.msg_is_alert) ak_alert();
+	else if (blocking && unseen) ak_more();
 	break;
     case NHW_MAP:
 	if (blocking && unseen) ak_more();

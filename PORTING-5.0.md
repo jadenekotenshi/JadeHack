@@ -4538,3 +4538,9 @@ Batches 482 and 483: torment hurts you for 1d6 a turn, not 1d4 plus a quarter of
 - `play_usersound()` calls `ui_play_sound()` in `appkit_ui.m`: `NSSound` on macOS and GNUstep (up to 32 files kept loaded), and on OPENSTEP 4.2, which has no `NSSound`, `sndplay` run from a double fork with any set-id privileges dropped.
 
 Checked on GNUstep under a virtual display: colours, underline and inverse in the inventory menu, the drop menu (selected lines too) and the pane; sounds recorded from the ALSA device, the right one for each message, also when repeated quickly.  The volume had no effect on GNUstep.  The macOS app builds and `NSSound` starts a file there, but its window was not run; the OPENSTEP branch has only been syntax-checked.  No data or save changes.
+
+## Batch 485
+
+**The AppKit window port supports `MSGTYPE=alert`.**  `hide`, `norep` and `stop` are dealt with in `vpline()` (`pline.c`) and already worked there, but the port ignored `iflags.msg_is_alert`, so an alert was an ordinary `--More--`: Space, Esc or a click dismissed it, and it was skipped when Esc had been used earlier in the turn.  `ak_alert()` in `winappkit.c` (called from `ak_display_nhwindow()`) now waits for Tab only, as the tty and curses ports do, with an orange frame round the message lines and `<TAB>` after the message.
+
+Checked on GNUstep under a virtual display: all four types, and that Space, Esc, Return and a click leave an alert up while Tab clears it.  Not run: an alert after Esc in the same turn.  The macOS app builds; OPENSTEP not tried.  No data or save changes.

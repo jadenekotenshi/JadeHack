@@ -442,3 +442,5 @@ On OPENSTEP, JadeHack.app now plays in the same directory as the installed `jade
 The AppKit window has a `keyboard_repeat` option (off by default): a movement key held down no longer keeps moving unless it is on, as with number_pad in the tty and curses interfaces nothing repeats unless the terminal does it for you.  The keypad 5 now works there too, as in the other interfaces.
 
 **Menu colours and sounds in the AppKit window** (Batch 484). `MENUCOLOR` lines (with the `menucolors` option on) now colour the menus and the inventory pane of the AppKit/GNUstep/OPENSTEP interface, and `SOUND` and `SOUNDDIR` lines play sound files when a matching message appears. See `win/appkit/README.md`.
+
+**`MSGTYPE=alert` in the AppKit window** (Batch 485). A message marked `alert` now frames the message lines in orange and waits for Tab, as in the terminal interfaces; it used to be an ordinary `--More--`. (`hide`, `norep` and `stop` already worked.)
