@@ -4544,3 +4544,7 @@ Checked on GNUstep under a virtual display: colours, underline and inverse in th
 **The AppKit window port supports `MSGTYPE=alert`.**  `hide`, `norep` and `stop` are dealt with in `vpline()` (`pline.c`) and already worked there, but the port ignored `iflags.msg_is_alert`, so an alert was an ordinary `--More--`: Space, Esc or a click dismissed it, and it was skipped when Esc had been used earlier in the turn.  `ak_alert()` in `winappkit.c` (called from `ak_display_nhwindow()`) now waits for Tab only, as the tty and curses ports do, with an orange frame round the message lines and `<TAB>` after the message.
 
 Checked on GNUstep under a virtual display: all four types, and that Space, Esc, Return and a click leave an alert up while Tab clears it.  Not run: an alert after Esc in the same turn.  The macOS app builds; OPENSTEP not tried.  No data or save changes.
+
+## Release 1.25.7
+
+Batches 484 and 485: the AppKit window (macOS, GNUstep, OPENSTEP) supports `MENUCOLOR`, `SOUND` and `MSGTYPE=alert`.  Nothing changes in the terminal interfaces or the game itself.  Saves from 1.25.6 load.
