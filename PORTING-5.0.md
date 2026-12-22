@@ -4566,3 +4566,7 @@ Checked on GNUstep under a virtual display, with tiles and in ASCII, with the ic
 **AppKit window: `ascii_map` was ignored.**  `ak_init_nhwindows()` turned tiles on whenever the tile file loaded, whatever the options said.  The two options have defaults, so their values alone do not tell what was asked for: `options.c` now notes the last of `ascii_map` and `tiled_map` that was given in `iflags.wc_map_choice` (1 ASCII, 2 tiles, 0 neither), and `ak_map_mode()` follows it, at the start and when an option changes.  It keeps the two options opposite.  With neither given it is tiles, as before.  In play, turning `ascii_map` on used to do nothing; the Options window can now switch the map at once, and no longer says "from the next game".
 
 Checked on GNUstep: neither option, `ascii_map`, `!tiled_map`, `ascii_map` in the file with `tiled_map` in the environment, both directions with `O`, and the Options window with its saved file read by the next start.  The macOS app builds.  Not tried on OPENSTEP.  No save changes (`iflags` is not saved).
+
+## Release 1.25.8
+
+Batches 486 and 487: in the AppKit window (macOS, GNUstep, OPENSTEP) the map highlights, the hit point bar and `ascii_map` work, the icon status area follows `STATUSCOLOR`, and menus have pictures, searching, the `menu_*` keys and a visible count.  Nothing changes in the terminal interfaces or the game itself.  Saves from 1.25.7 load.
