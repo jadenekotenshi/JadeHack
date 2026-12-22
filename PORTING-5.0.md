@@ -4548,3 +4548,15 @@ Checked on GNUstep under a virtual display: all four types, and that Space, Esc,
 ## Release 1.25.7
 
 Batches 484 and 485: the AppKit window (macOS, GNUstep, OPENSTEP) supports `MENUCOLOR`, `SOUND` and `MSGTYPE=alert`.  Nothing changes in the terminal interfaces or the game itself.  Saves from 1.25.6 load.
+
+## Batch 486
+
+**AppKit window: options that did nothing, and menus that lacked what the other ports have** (all in `winappkit.c`).
+
+- `hilite_obj_piles`, `hilite_hidden_stairs`: `ak_print_glyph()` keeps `mapglyph()`'s `MG_OBJPILE` and `MG_STAIRS` for each cell (`mapsp[][]`), asked when the game shows the cell and not when it is painted, so nothing changed out of sight is given away.  Badges on tiles, a background colour in ASCII.
+- `hitpointbar`: `ak_hp_bar()`, behind the hit points in the icon status area and in the text lines.
+- `statuscolors` in the icon status area: `st_pct_rgb()` and `st_text_rgb()` look the rules up with `botl.c`'s own functions.  The text lines already had them.
+- Menus: `:` searches (`ak_menu_search()`), `map_menu_cmd()` is applied so the `menu_*` options work, a typed count is shown and Backspace corrects it, and `menu_glyphs` draws the item's tile (or symbol).  OPENSTEP draws the symbol when the map's tiles do not fit a text line, because its tile cache holds one size and would be rebuilt at every repaint.
+- Two fixes on the way: in a menu to choose one thing, a group letter that fits one item now chooses it at once (it only marked it, as if several could be chosen), and the box is wide enough for its bottom line when there are several pages.
+
+Checked on GNUstep under a virtual display, with tiles and in ASCII, with the icon and the text status.  Not run: the group letter fix, and the macOS window (it builds).  Not tried on OPENSTEP.  No data or save changes.

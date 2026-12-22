@@ -329,6 +329,32 @@ it.  `alert` puts an orange frame round the message lines and `<TAB>` after the
 message, and only the Tab key goes on: other keys and clicks are ignored, and
 it waits even when Esc has skipped the rest of the turn's `--More--`s.
 
+## Menus: pictures, searching, your own keys
+
+With `menu_glyphs` on (the default) each item in a menu and in the inventory
+pane has its tile in front of it, or its map symbol in colour when the map is
+in ASCII.  OPENSTEP keeps the tiles ready in one size only, so there it is the
+symbol too unless the map's tiles fit a line of text (`tile_width` 16).
+
+`:` in a menu asks for a text to search for (upper and lower case are the
+same).  A menu to choose one thing takes the first item with it, a menu to
+choose several marks every item with it (or unmarks it, if it was marked), and
+a page to read goes to the next page with it.  When `:` is itself the letter
+of an item it means the item.  The `menu_next_page`, `menu_search` and other
+`menu_*` options work.  A count typed before an item's letter shows at the
+bottom of the menu, and Backspace corrects it.
+
+## Highlights on the map and in the status area
+
+- `hilite_obj_piles` puts a blue badge with a plus on a tile with more than one
+  object, and `hilite_hidden_stairs` a red one with steps on an object that
+  lies on stairs.  In ASCII they are a blue and a red background.
+- `hitpointbar` draws a bar behind the hit points, filled by how many you have
+  left: green, then yellow from a third, then red from a seventh (or under 6).
+- With `statuscolors` on, the `STATUSCOLOR` lines apply to the status area with
+  the icons too: hit points (and the bar), power, hunger, burden and the
+  conditions.  What no line covers keeps the colours it had.
+
 ## Speed on slow machines (68k)
 
 Drawing is what costs on a 68k NeXT, so: the colour and the font are set only

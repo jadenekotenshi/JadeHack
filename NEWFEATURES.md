@@ -444,3 +444,5 @@ The AppKit window has a `keyboard_repeat` option (off by default): a movement ke
 **Menu colours and sounds in the AppKit window** (Batch 484). `MENUCOLOR` lines (with the `menucolors` option on) now colour the menus and the inventory pane of the AppKit/GNUstep/OPENSTEP interface, and `SOUND` and `SOUNDDIR` lines play sound files when a matching message appears. See `win/appkit/README.md`.
 
 **`MSGTYPE=alert` in the AppKit window** (Batch 485). A message marked `alert` now frames the message lines in orange and waits for Tab, as in the terminal interfaces; it used to be an ordinary `--More--`. (`hide`, `norep` and `stop` already worked.)
+
+**More options work in the AppKit window** (Batch 486). `hilite_obj_piles`, `hilite_hidden_stairs` and `hitpointbar` did nothing there and now do; `statuscolors` also colours the status area with the icons; menus and the inventory pane show the tile of each item (`menu_glyphs`), can be searched with `:`, follow the `menu_*` key options and show a count as you type it.

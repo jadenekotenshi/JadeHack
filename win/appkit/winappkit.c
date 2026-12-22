@@ -199,6 +199,7 @@ static const struct tb_button {
 #define HEAD_RGB    0xffffffu
 #define SEL_RGB     0x405890u
 #define ALERT_RGB   0xff8838u
+#define STATBG      0x181820u
 
 struct amitem {
     anything id;
@@ -294,7 +295,7 @@ static int tb_x0 = 0, tb_y0 = 0;	/* top left of the first button */
 
 /* permanent inventory pane, filled by capturing display_inventory() */
 #define INVMAX 120
-struct invline { char accel; int attr; int mcolor, mattr; char *text; };
+struct invline { char accel; int attr; int mcolor, mattr; int glyph; char *text; };
 static struct invline invl[INVMAX];
 static int ninv = 0;
 static int inv_cap = 0;		/* a display_inventory() call is being captured */
@@ -304,6 +305,7 @@ static int inv_decided = 0;	/* the default has been applied */
 
 /* map */
 static int mapg[ROWNO][COLNO];
+static unsigned char mapsp[ROWNO][COLNO];	/* MG_STAIRS and MG_OBJPILE there */
 static int curs_x = 1, curs_y = 0;
 
 /* input */
@@ -326,6 +328,9 @@ static int ov_how = PICK_NONE;
 static int ov_page = 0, ov_npages = 1;
 static int ov_pagerows = 10;
 static int ov_count = 0;		/* typed count prefix */
+static int ov_gcols = 0;		/* columns kept for the pictures of the items */
+static int ov_finding = 0;		/* a menu search is being typed */
+static char ov_find[60];
 static int ov_x, ov_y, ov_w, ov_h;	/* box in points */
 static int ov_cols = 40;		/* box width in cells */
 static int ov_selmode_done = 0;
@@ -346,6 +351,7 @@ static const unsigned colors[16] = {
 };
 
 static void ak_menucolor(const char *, int *, int *);
+static int ak_pic_cols(void);
 static void ak_repaint(void);
 static void ak_repaint_rect(int, int, int, int);
 static void ak_layout(void);
@@ -605,7 +611,7 @@ ak_layout(void)
 
     inv_w = 0;
     if (inv_on) {
-	inv_w = 44 * cw + 2 * MARGIN;
+	inv_w = (44 + ak_pic_cols()) * cw + 2 * MARGIN;
 	if (inv_w > W / 3) inv_w = W / 3;
 	if (W - inv_w < 480) inv_w = 0;
     }
@@ -723,6 +729,34 @@ ak_draw_heart(int x, int y, int size)
 		ui_fill_rect(x + 1 + c * px, y + 1 + r * px, px, px, 0xff3860u);
 }
 
+/* hilite_hidden_stairs and hilite_obj_piles on a tile: a red badge with steps
+   in the lower left corner, a blue one with a plus in the lower right */
+static void
+ak_draw_marks(x, y, size, special)
+int x, y, size;
+unsigned special;
+{
+    int px = size / 16, b;
+
+    if (px < 1) px = 1;
+    b = 5 * px;
+    if ((special & MG_STAIRS) && iflags.hilite_hidden_stairs) {
+	int by = y + size - b;
+
+	ui_fill_rect(x, by, b, b, 0xc02020u);
+	ui_fill_rect(x + px, by + 3 * px, 3 * px, px, 0xffffffu);
+	ui_fill_rect(x + 2 * px, by + 2 * px, 2 * px, px, 0xffffffu);
+	ui_fill_rect(x + 3 * px, by + px, px, px, 0xffffffu);
+    }
+    if ((special & MG_OBJPILE) && iflags.hilite_obj_piles) {
+	int bx = x + size - b, by = y + size - b;
+
+	ui_fill_rect(bx, by, b, b, 0x2848d8u);
+	ui_fill_rect(bx + 2 * px, by + px, px, 3 * px, 0xffffffu);
+	ui_fill_rect(bx + px, by + 2 * px, 3 * px, px, 0xffffffu);
+    }
+}
+
 static void
 ak_paint_map(void)
 {
@@ -744,11 +778,16 @@ ak_paint_map(void)
 		ui_tile(idx, px, py, ts);
 		if (iflags.hilite_pet && glyph_is_pet(glyph))
 		    ak_draw_heart(px, py, ts);
+		if (mapsp[y][x]) ak_draw_marks(px, py, ts, (unsigned) mapsp[y][x]);
 	    } else {
 		mapglyph(glyph, &ch, &color, &special, x, y);
 		if (color < 0 || color > 15) color = CLR_GRAY;
 		if (iflags.hilite_pet && glyph_is_pet(glyph))
 		    ui_fill_rect(px, py, cell_w, cell_h, 0x602030u);
+		else if ((mapsp[y][x] & MG_STAIRS) && iflags.hilite_hidden_stairs)
+		    ui_fill_rect(px, py, cell_w, cell_h, 0x901818u);
+		else if ((mapsp[y][x] & MG_OBJPILE) && iflags.hilite_obj_piles)
+		    ui_fill_rect(px, py, cell_w, cell_h, 0x2038a0u);
 		if (ch != ' ') {
 		    s[0] = (char) ch; s[1] = 0;
 		    ui_text(px, py, s, 1, colors[color], 0);
@@ -887,7 +926,6 @@ int color, attr_bits;
 }
 #endif
 
-#define STATBG 0x181820u
 
 /* ---- the map's scroll bars ---- */
 
@@ -1114,6 +1152,87 @@ int which, x, y;
     }
 }
 
+/* ---- statuscolors and hitpointbar ---- */
+
+#if defined(STATUS_COLORS) && defined(TEXTCOLOR)
+extern const struct percent_color_option *hp_colors;
+extern const struct percent_color_option *pw_colors;
+extern const struct text_color_option *text_colors;
+extern struct color_option FDECL(text_color_of,
+			(const char *, const struct text_color_option *));
+extern struct color_option FDECL(percentage_color_of,
+			(int, int, const struct percent_color_option *));
+#endif
+
+/* for the next st_cell(): ATR_* bits, and whether the hit point bar is behind it */
+static int st_attrs = 0, st_hpbar = 0;
+
+#if defined(STATUS_COLORS) && defined(TEXTCOLOR)
+/* the colour a STATUSCOLOR rule gives, or dflt when it gives none; its
+   attributes are left for the next st_cell() */
+static unsigned
+st_rule(co, dflt)
+struct color_option co;
+unsigned dflt;
+{
+    st_attrs = co.attr_bits;
+    if (co.color < 0 || co.color > 15 || co.color == NO_COLOR) return dflt;
+    return co.color == CLR_BLACK ? DIM_RGB : colors[co.color];
+}
+#endif
+
+/* the colour of the hit points or the power (is_hp 0): a rule of the options
+   file, else dflt */
+static unsigned
+st_pct_rgb(is_hp, cur, max, dflt)
+int is_hp, cur, max;
+unsigned dflt;
+{
+#if defined(STATUS_COLORS) && defined(TEXTCOLOR)
+    if (iflags.use_status_colors)
+	return st_rule(percentage_color_of(cur, max, is_hp ? hp_colors : pw_colors),
+		       dflt);
+#endif
+    return dflt;
+}
+
+/* the same for hunger, burden and the conditions, which go by their text */
+static unsigned
+st_text_rgb(text, dflt)
+const char *text;
+unsigned dflt;
+{
+#if defined(STATUS_COLORS) && defined(TEXTCOLOR)
+    if (iflags.use_status_colors)
+	return st_rule(text_color_of(text, text_colors), dflt);
+#endif
+    return dflt;
+}
+
+/* the hitpointbar option: a bar w wide at x,y, filled by how healthy you are,
+   for the text to be drawn on */
+static void
+ak_hp_bar(x, y, w)
+int x, y, w;
+{
+    int hp = Upolyd ? u.mh : u.uhp, hpmax = Upolyd ? u.mhmax : u.uhpmax;
+    int fill, keep = st_attrs;
+    unsigned rgb = colors[CLR_GREEN];
+
+    if (hpmax < 1) return;
+    if (hp < 0) hp = 0;
+    if (hp > hpmax) hp = hpmax;
+    if (hp * 7 <= hpmax || hp < 6) rgb = colors[CLR_RED];
+    else if (hp * 3 <= hpmax) rgb = 0xd0a000u;
+    rgb = st_pct_rgb(1, hp, hpmax, rgb);
+    st_attrs = keep;
+    fill = (int) ((long) w * hp / hpmax);
+    if (hp > 0 && fill < 1) fill = 1;
+    ui_fill_rect(x, y, w, chh, 0x383844u);
+    /* darkened, so that light text can be read on it */
+    if (fill > 0) ui_fill_rect(x, y, fill, chh, (rgb >> 1) & 0x7f7f7fu);
+}
+
 /* one field: an optional picture and a text, at least minc characters wide;
    starts a new row if it does not fit on this one */
 static void
@@ -1138,9 +1257,24 @@ int bold, minc;
 	    ak_si_draw(icon, x, y + (st_rowh - SI_PX) / 2);
 	    x += SI_PX + 4;
 	}
-	if (text[0])
-	    ui_text(x, y + (st_rowh - chh) / 2, text, (int) strlen(text), fg, bold);
+	if (text[0]) {
+	    int ty = y + (st_rowh - chh) / 2, tw = (int) strlen(text) * cw;
+
+	    if (st_hpbar) {
+		ak_hp_bar(x, ty, tw);
+		fg = HEAD_RGB;
+	    } else if (st_attrs & (1 << ATR_INVERSE)) {
+		ui_fill_rect(x, ty, tw, chh, fg);
+		fg = STATBG;
+	    } else if (st_attrs & (1 << ATR_DIM))
+		fg = ((fg >> 1) & 0x7f7f7fu) + ((fg >> 3) & 0x1f1f1fu);
+	    if (st_attrs & ((1 << ATR_BOLD) | (1 << ATR_BLINK))) bold = 1;
+	    ui_text(x, ty, text, (int) strlen(text), fg, bold);
+	    if (st_attrs & (1 << ATR_ULINE))
+		ui_fill_rect(x, ty + chh - 1, tw, 1, fg);
+	}
     }
+    st_attrs = st_hpbar = 0;
     st_sx += w;
 }
 
@@ -1151,6 +1285,17 @@ st_group(void)
 	st_sx = 0;
 	st_sy += st_rowh;
     }
+}
+
+/* hunger, burden or a condition: rgb is its colour when no rule has another */
+static void
+st_cond(icon, text, rgb)
+int icon;
+const char *text;
+unsigned rgb;
+{
+    rgb = st_text_rgb(text, rgb);
+    st_cell(icon, text, rgb, 0, 0);
 }
 
 /* d is the place in the display order (STR, DEX, CON, INT, WIS, CHA: the
@@ -1233,10 +1378,13 @@ int width, draw;
     if (hp * 7 <= hpmax || hp < 6) fg = colors[CLR_RED];
     else if (hp * 3 <= hpmax) fg = colors[CLR_YELLOW];
     Sprintf(buf, "HP:%d(%d)", hp, hpmax);
+    fg = st_pct_rgb(1, hp, hpmax, fg);
+    st_hpbar = iflags.hitpointbar ? 1 : 0;
     st_cell(-1, buf, fg, 0, 13);
     fg = TEXT_RGB;
     if (u.uen * 3 <= u.uenmax && u.uenmax > 0) fg = colors[CLR_YELLOW];
     Sprintf(buf, "Pw:%d(%d)", u.uen, u.uenmax);
+    fg = st_pct_rgb(0, u.uen, u.uenmax, fg);
     st_cell(-1, buf, fg, 0, 13);
     Sprintf(buf, "AC:%d", u.uac);
     st_cell(-1, buf, TEXT_RGB, 0, 6);
@@ -1302,42 +1450,42 @@ int width, draw;
 
 	strcpy(buf, hu_stat[u.uhs]);
 	for (e = buf + strlen(buf); e > buf && e[-1] == ' '; ) *--e = 0;
-	st_cell(u.uhs == SATIATED ? SI_SATIATED : SI_HUNGRY, buf,
-		u.uhs > HUNGRY ? colors[CLR_RED] : colors[CLR_YELLOW], 0, 0);
+	st_cond(u.uhs == SATIATED ? SI_SATIATED : SI_HUNGRY, buf,
+		u.uhs > HUNGRY ? colors[CLR_RED] : colors[CLR_YELLOW]);
     }
     {
 	int cap = near_capacity();
 
 	if (cap > UNENCUMBERED)
-	    st_cell(SI_ENC1 + cap - 1, enc_stat[cap], colors[CLR_YELLOW], 0, 0);
+	    st_cond(SI_ENC1 + cap - 1, enc_stat[cap], colors[CLR_YELLOW]);
     }
-    if (Confusion) st_cell(SI_CONFUSED, "Conf", colors[CLR_YELLOW], 0, 0);
+    if (Confusion) st_cond(SI_CONFUSED, "Conf", colors[CLR_YELLOW]);
     if (Sick) {
 	if (u.usick_type & SICK_VOMITABLE)
-	    st_cell(SI_SICK_FP, "FoodPois", colors[CLR_RED], 0, 0);
+	    st_cond(SI_SICK_FP, "FoodPois", colors[CLR_RED]);
 	if (u.usick_type & SICK_NONVOMITABLE)
-	    st_cell(SI_SICK_IL, "Ill", colors[CLR_RED], 0, 0);
+	    st_cond(SI_SICK_IL, "Ill", colors[CLR_RED]);
     }
-    if (Blind) st_cell(SI_BLIND, "Blind", colors[CLR_YELLOW], 0, 0);
-    if (Stunned) st_cell(SI_STUNNED, "Stun", colors[CLR_YELLOW], 0, 0);
-    if (Hallucination) st_cell(SI_HALLU, "Hallu", colors[CLR_YELLOW], 0, 0);
+    if (Blind) st_cond(SI_BLIND, "Blind", colors[CLR_YELLOW]);
+    if (Stunned) st_cond(SI_STUNNED, "Stun", colors[CLR_YELLOW]);
+    if (Hallucination) st_cond(SI_HALLU, "Hallu", colors[CLR_YELLOW]);
     /* the conditions that have no picture in the Qt interface */
-    if (u.upoison) st_cell(-1, "Pois", colors[CLR_RED], 0, 0);
+    if (u.upoison) st_cond(-1, "Pois", colors[CLR_RED]);
     if (wither_stacks()) {
 	Sprintf(buf, wither_stacks() > 1 ? "Wither%d" : "Wither", wither_stacks());
-	st_cell(-1, buf, colors[CLR_RED], 0, 0);
+	st_cond(-1, buf, colors[CLR_RED]);
     }
     if (u.utorment)
-	st_cell(-1, u.utormentnumb ? "Numb" : "Torm", colors[CLR_RED], 0, 0);
-    if (u.uadrenaline > 0) st_cell(-1, "Adren", colors[CLR_BRIGHT_GREEN], 0, 0);
-    else if (u.uexhaust > 0) st_cell(-1, "Exhaust", colors[CLR_YELLOW], 0, 0);
-    if (Slow) st_cell(-1, "Slow", colors[CLR_YELLOW], 0, 0);
-    if (Levitation) st_cell(-1, "Lev", colors[CLR_CYAN], 0, 0);
-    if (Flying) st_cell(-1, "Fly", colors[CLR_CYAN], 0, 0);
-    if (u.usteed) st_cell(-1, "Ride", colors[CLR_CYAN], 0, 0);
-    if (Slimed) st_cell(-1, "Slime", colors[CLR_RED], 0, 0);
-    if (Stoned) st_cell(-1, "Stone", colors[CLR_RED], 0, 0);
-    if (Strangled) st_cell(-1, "Strngl", colors[CLR_RED], 0, 0);
+	st_cond(-1, u.utormentnumb ? "Numb" : "Torm", colors[CLR_RED]);
+    if (u.uadrenaline > 0) st_cond(-1, "Adren", colors[CLR_BRIGHT_GREEN]);
+    else if (u.uexhaust > 0) st_cond(-1, "Exhaust", colors[CLR_YELLOW]);
+    if (Slow) st_cond(-1, "Slow", colors[CLR_YELLOW]);
+    if (Levitation) st_cond(-1, "Lev", colors[CLR_CYAN]);
+    if (Flying) st_cond(-1, "Fly", colors[CLR_CYAN]);
+    if (u.usteed) st_cond(-1, "Ride", colors[CLR_CYAN]);
+    if (Slimed) st_cond(-1, "Slime", colors[CLR_RED]);
+    if (Stoned) st_cond(-1, "Stone", colors[CLR_RED]);
+    if (Strangled) st_cond(-1, "Strngl", colors[CLR_RED]);
     return st_sy + st_rowh;
 }
 
@@ -1355,8 +1503,19 @@ ak_paint_status(void)
 	return;
     }
     for (i = 0; i < status_lines; i++) {
+	int hp0 = -1, hp1 = -1;		/* the hit points, for the bar */
+
 	n = (int) strlen(statline[i]);
 	y = stat_y0 + i * chh;
+	if (iflags.hitpointbar && ak_stat_ready()) {
+	    char *p = strstr(statline[i], "HP:"), *q = p ? strchr(p, ')') : 0;
+
+	    if (q) {
+		hp0 = (int) (p - statline[i]);
+		hp1 = (int) (q - statline[i]) + 1;
+		ak_hp_bar(MARGIN + hp0 * cw, y, (hp1 - hp0) * cw);
+	    }
+	}
 	for (j = 0; j < n; j = k) {
 	    /* one run of characters that share a colour and attributes */
 	    for (k = j; k < n && statcol[i][k] == statcol[i][j]
@@ -1366,7 +1525,9 @@ ak_paint_status(void)
 	    fg = (statcol[i][j] < 16) ? colors[statcol[i][j]] : TEXT_RGB;
 	    bg = STATBG;
 	    if (statcol[i][j] == CLR_BLACK) fg = DIM_RGB;
-	    if (statatr[i][j] & (1 << ATR_INVERSE)) {
+	    if (j >= hp0 && j < hp1) {
+		if (statcol[i][j] < 16) fg = HEAD_RGB;	/* (the bar has the colour) */
+	    } else if (statatr[i][j] & (1 << ATR_INVERSE)) {
 		unsigned t = fg;
 		fg = bg;
 		bg = t;
@@ -1415,18 +1576,67 @@ int *color, *attr;
     *attr = ATR_NONE;
 }
 
+/* ---- the pictures of the items in menus (the menu_glyphs option) ---- */
+
+/* The size of a picture: a tile that fits a line of text, or 0 for the map's
+   symbol instead.  OPENSTEP keeps the tiles ready in one size only, the map's,
+   and would make them all again for another. */
+static int
+ak_pic_size(void)
+{
+#if defined(__NeXT__) && !defined(__APPLE__)
+    return (use_tiles && ts <= chh) ? ts : 0;
+#else
+    return !use_tiles ? 0 : chh < 16 ? chh : 16;
+#endif
+}
+
+/* how many columns of text a picture and the space after it take */
+static int
+ak_pic_cols(void)
+{
+    int size = ak_pic_size();
+
+    if (!iflags.use_menu_glyphs) return 0;
+    return size ? (size + 4 + cw - 1) / cw : 2;
+}
+
+static void
+ak_menu_pic(glyph, x, y)
+int glyph, x, y;
+{
+    int size = ak_pic_size(), idx, ch, color;
+    unsigned special;
+    char one[2];
+
+    if (glyph < 0 || glyph >= NO_GLYPH) return;
+    if (size) {
+	idx = glyph2tile[glyph];
+	if (idx < 0 || idx >= ntiles_loaded) return;
+	ui_tile(idx, x, y + (chh - size) / 2, size);
+	return;
+    }
+    mapglyph(glyph, &ch, &color, &special, 0, 0);
+    if (color < 0 || color > 15) color = CLR_GRAY;
+    one[0] = (char) ch;
+    one[1] = 0;
+    ui_text(x, y, one, 1, colors[color], 0);
+}
+
 /* Draw a menu line whose first pre characters (the letter in front) are not
    part of what MENUCOLOR colours.  rgb and bold are for a line, or the part
-   of it, that has no colour of its own; bg is what it is drawn on. */
+   of it, that has no colour of its own; bg is what it is drawn on.  After the
+   letter come gcols columns (0 for none) with the picture of the item. */
 static void
-ak_menu_text(x, y, s, n, pre, rgb, bold, mcolor, mattr, bg)
-int x, y, n, pre, bold, mcolor, mattr;
+ak_menu_text(x, y, s, n, pre, gcols, glyph, rgb, bold, mcolor, mattr, bg)
+int x, y, n, pre, gcols, glyph, bold, mcolor, mattr;
 const char *s;
 unsigned rgb, bg;
 {
     unsigned fg = rgb;
+    int plain = (mcolor < 0 || !iflags.use_menu_color);
 
-    if (mcolor < 0 || !iflags.use_menu_color) {
+    if (plain && gcols == 0) {
 	ui_text(x, y, s, n, rgb, bold);
 	return;
     }
@@ -1435,7 +1645,15 @@ unsigned rgb, bg;
     x += pre * cw;
     s += pre;
     n -= pre;
+    if (gcols > 0) {
+	ak_menu_pic(glyph, x, y);
+	x += gcols * cw;
+    }
     if (n <= 0) return;
+    if (plain) {
+	ui_text(x, y, s, n, rgb, bold);
+	return;
+    }
     if (mcolor != NO_COLOR) {
 	fg = colors[mcolor];
 	/* the dark colours would be lost on a selected line */
@@ -1578,14 +1796,15 @@ ak_paint_inv(void)
     shown = (ninv > rows) ? rows - 1 : ninv;
     for (i = 0; i < shown; i++) {
 	struct invline *l = &invl[i];
-	int n;
+	int n, g = l->accel ? ak_pic_cols() : 0;
 
 	if (l->accel) sprintf(buf, "%c) %s", l->accel, l->text);
 	else strncpy(buf, l->text, sizeof buf - 1);
 	buf[sizeof buf - 1] = 0;
 	n = (int) strlen(buf);
-	if (n > maxc) { n = maxc; buf[n - 1] = '~'; }	/* cut off */
+	if (n > maxc - g) { n = maxc - g; buf[n - 1] = '~'; }	/* cut off */
 	ak_menu_text(Wl + MARGIN, y + i * chh, buf, n, l->accel ? 3 : 0,
+		     g, l->glyph,
 		     l->accel ? TEXT_RGB : HEAD_RGB, l->accel ? 0 : 1,
 		     l->mcolor, l->mattr, 0x181820u);
     }
@@ -1593,6 +1812,23 @@ ak_paint_inv(void)
 	sprintf(buf, "(%d more)", ninv - shown);
 	ui_text(Wl + MARGIN, y + shown * chh, buf, (int) strlen(buf), DIM_RGB, 0);
     }
+}
+
+/* the line at the bottom of the menu/text box */
+static void
+ak_menu_foot(foot, page)
+char *foot;
+int page;
+{
+    if (ov_how == PICK_NONE)
+	strcpy(foot, ov_npages > 1 ?
+	       "Space: next page   Esc: close" : "Press a key to continue");
+    else if (ov_how == PICK_ONE)
+	strcpy(foot, "Press the letter to choose   Esc: cancel");
+    else
+	strcpy(foot, "Letters select   Return: done   Esc: cancel");
+    if (ov_npages > 1)
+	sprintf(foot + strlen(foot), "  (page %d of %d)", page, ov_npages);
 }
 
 /* the menu/text box */
@@ -1619,7 +1855,7 @@ ak_paint_overlay(void)
     shown = 0;
     for (i = 0; i < w->nitems; i++) {
 	struct amitem *it = &w->items[i];
-	int color = TEXT_RGB, pre = 0;
+	int color = TEXT_RGB, pre = 0, g;
 	unsigned bg = PANEL_RGB;
 	if (it->page != ov_page) continue;
 	if (it->hasid && ov_how != PICK_NONE) {
@@ -1641,28 +1877,32 @@ ak_paint_overlay(void)
 	    else if (it->attr == ATR_DIM) color = DIM_RGB;
 	    if (ov_how != PICK_NONE && !it->hasid) color = 0xa8c0ffu;
 	}
+	g = (it->hasid || it->glyph != NO_GLYPH) ? ov_gcols : 0;
 	n = (int) strlen(buf);
-	if (n > ov_cols - 2) n = ov_cols - 2;
-	ak_menu_text(tx, y, buf, n, pre, color, it->attr == ATR_BOLD,
+	if (n > ov_cols - 2 - g) n = ov_cols - 2 - g;
+	ak_menu_text(tx, y, buf, n, pre, g, it->glyph, color, it->attr == ATR_BOLD,
 		     it->mcolor, it->mattr, bg);
 	y += chh;
 	shown++;
     }
     /* footer */
     y = ov_y + ov_h - chh - chh / 2;
-    if (ov_how == PICK_NONE)
-	sprintf(foot, "%s", ov_npages > 1 ?
-		"Space: next page   Esc: close" : "Press a key to continue");
-    else if (ov_how == PICK_ONE)
-	sprintf(foot, "Press the letter to choose   Esc: cancel");
-    else
-	sprintf(foot, "Letters select   Return: done   Esc: cancel");
-    if (ov_npages > 1) {
-	char pg[32];
-	sprintf(pg, "  (page %d of %d)", ov_page + 1, ov_npages);
-	strcat(foot, pg);
+    if (ov_finding) {
+	sprintf(foot, "Search for: %s_", ov_find);
+	n = (int) strlen(foot);
+	shown = n > ov_cols ? n - ov_cols : 0;	/* keep the end visible */
+	ui_text(tx, y, foot + shown, n - shown, HEAD_RGB, 1);
+	return;
     }
-    ui_text(tx, y, foot, (int) strlen(foot), DIM_RGB, 0);
+    if (ov_count > 0) {
+	sprintf(foot, "Count: %d   then the letter of an item", ov_count);
+	ui_text(tx, y, foot, (int) strlen(foot), HEAD_RGB, 1);
+	return;
+    }
+    ak_menu_foot(foot, ov_page + 1);
+    n = (int) strlen(foot);
+    if (n > ov_cols) n = ov_cols;
+    ui_text(tx, y, foot, n, DIM_RGB, 0);
 }
 
 static void
@@ -2211,11 +2451,12 @@ ak_inv_clear(void)
 }
 
 static void
-ak_inv_add(char accel, int attr, const char *str)
+ak_inv_add(char accel, int attr, const char *str, int glyph)
 {
     if (ninv >= INVMAX) return;
     invl[ninv].accel = accel;
     invl[ninv].attr = attr;
+    invl[ninv].glyph = accel ? glyph : NO_GLYPH;
     invl[ninv].text = ak_dup(str);
     if (accel) ak_menucolor(str, &invl[ninv].mcolor, &invl[ninv].mattr);
     else invl[ninv].mcolor = -1;	/* the class headings are not coloured */
@@ -2605,7 +2846,10 @@ char **argv;
     {
 	int mx, my;
 	for (my = 0; my < ROWNO; my++)
-	    for (mx = 0; mx < COLNO; mx++) mapg[my][mx] = cmap_to_glyph(S_stone);
+	    for (mx = 0; mx < COLNO; mx++) {
+		mapg[my][mx] = cmap_to_glyph(S_stone);
+		mapsp[my][mx] = 0;
+	    }
     }
 
     ak_stage("ak_init_nhwindows: screen size");
@@ -2907,7 +3151,10 @@ int type;
 	ak_layout();		/* the map's scroll bars may now be shown */
 	ak_stage("map window laid out");
 	for (y = 0; y < ROWNO; y++)
-	    for (x = 0; x < COLNO; x++) mapg[y][x] = cmap_to_glyph(S_stone);
+	    for (x = 0; x < COLNO; x++) {
+		mapg[y][x] = cmap_to_glyph(S_stone);
+		mapsp[y][x] = 0;
+	    }
     }
     return i;
 }
@@ -2938,7 +3185,10 @@ winid win;
 	break;
     case NHW_MAP:
 	for (y = 0; y < ROWNO; y++)
-	    for (x = 0; x < COLNO; x++) mapg[y][x] = cmap_to_glyph(S_stone);
+	    for (x = 0; x < COLNO; x++) {
+		mapg[y][x] = cmap_to_glyph(S_stone);
+		mapsp[y][x] = 0;
+	    }
 	break;
     case NHW_STATUS:
 	break;
@@ -2989,20 +3239,33 @@ ak_menu_layout(struct awin *w)
     availw = Wl - lx - 2 * MARGIN;
     availh = ((sh_len > 0) ? sh_y - 1 : H - MARGIN) - MARGIN;
 
+    ov_pagerows = (availh - 4 * chh) / chh;
+    if (ov_pagerows < 4) ov_pagerows = 4;
+    ov_npages = w->nitems > 0 ? (w->nitems - 1) / ov_pagerows + 1 : 1;
+
+    /* pictures only when the menu is one of things that have them */
+    ov_gcols = 0;
+    for (i = 0; i < w->nitems; i++)
+	if (w->items[i].glyph != NO_GLYPH) { ov_gcols = ak_pic_cols(); break; }
+
     /* box width: widest line, at most the window */
     for (i = 0; i < w->nitems; i++) {
-	len = (int) strlen(w->items[i].text) + 6;
+	len = (int) strlen(w->items[i].text) + 6 + ov_gcols;
 	if (len > widest) widest = len;
     }
     if (w->prompt && (int) strlen(w->prompt) + 4 > widest)
 	widest = (int) strlen(w->prompt) + 4;
     if (widest < 44) widest = 44;
+    {
+	char foot[96];
+
+	ak_menu_foot(foot, ov_npages);
+	if ((int) strlen(foot) > widest) widest = (int) strlen(foot);
+    }
     ov_cols = widest;
     if (ov_cols > availw / cw - 2) ov_cols = availw / cw - 2;
     ov_w = ov_cols * cw + 2 * cw;
     if (ov_w > availw) ov_w = availw;
-    ov_pagerows = (availh - 4 * chh) / chh;
-    if (ov_pagerows < 4) ov_pagerows = 4;
 
     for (i = 0; i < w->nitems; i++) {
 	struct amitem *it = &w->items[i];
@@ -3047,13 +3310,98 @@ ak_menu_pick_at(struct awin *w, int x, int y)
 
 /* Show a menu or text window and wait. For PICK_NONE any key dismisses it
    (space pages). Returns the number of selected items, or -1 on cancel. */
+/* does a letter (or, with group set, a group letter) of the menu match? */
+static int
+ak_menu_has(struct awin *w, int key, int group)
+{
+    int i;
+
+    for (i = 0; i < w->nitems; i++) {
+	struct amitem *it = &w->items[i];
+
+	if (!it->hasid) continue;
+	if (it->accel == key && it->page == ov_page) return 1;
+	if (group && it->gacc && it->gacc == key) return 1;
+    }
+    return 0;
+}
+
+/* Type what to search the menu for, at the bottom of the box; returns 0 if
+   it was left with Esc or is empty. */
+static int
+ak_menu_ask(void)
+{
+    int key, mx, my, button, shift, n = 0;
+
+    ov_find[0] = 0;
+    ov_finding = 1;
+    for (;;) {
+	ak_repaint_rect(ov_x, ov_y, ov_w, ov_h);
+	if (ak_wait(&key, &mx, &my, &button, &shift, -1) != 1) continue;
+	if (key == '\n' || key == '\r') break;
+	if (key == '\033') { n = 0; break; }
+	if (key == '\b' || key == '\177' || key == UIK_DELETE) {
+	    if (n > 0) n--;
+	} else if (key == 0x15) {	/* ^U */
+	    n = 0;
+	} else if (key >= ' ' && key < 0x7f && n < (int) sizeof ov_find - 1)
+	    ov_find[n++] = (char) key;
+	ov_find[n] = 0;
+    }
+    ov_find[n] = 0;
+    ov_finding = 0;
+    return n > 0;
+}
+
+/* Search the menu: a menu to choose one thing from takes the first that has
+   the text in it (returns 1: done), one to choose several from marks (or
+   unmarks) all that have it, and a page to read goes to the next page with it.
+   The case of letters does not matter. */
+static int
+ak_menu_search(struct awin *w, int how)
+{
+    int i, k, first = -1;
+
+    if (!ak_menu_ask()) return 0;
+    if (how == PICK_NONE) {
+	for (k = 1; k <= ov_npages; k++) {
+	    int page = (ov_page + k) % ov_npages;
+
+	    for (i = 0; i < w->nitems; i++)
+		if (w->items[i].page == page && strstri(w->items[i].text, ov_find)) {
+		    ov_page = page;
+		    return 0;
+		}
+	}
+	ak_nhbell();
+	return 0;
+    }
+    for (i = 0; i < w->nitems; i++) {
+	struct amitem *it = &w->items[i];
+
+	if (!it->hasid || !strstri(it->text, ov_find)) continue;
+	if (first < 0) first = i;
+	if (how == PICK_ONE) break;
+	it->selected = !it->selected;
+	it->count = 0;
+    }
+    if (first < 0) {
+	ak_nhbell();
+	return 0;
+    }
+    ov_page = w->items[first].page;
+    if (how != PICK_ONE) return 0;
+    for (i = 0; i < w->nitems; i++) w->items[i].selected = (i == first);
+    return 1;
+}
+
 static int
 ak_menu_run(winid win, int how)
 {
     struct awin *w = &wins[win];
     int key, mx, my, button, shift;
     int i, n, done = 0, cancelled = 0;
-    int count = 0;
+    int count = 0, literal;
 
     ov_win = win;
     ov_how = how;
@@ -3086,15 +3434,42 @@ ak_menu_run(winid win, int how)
 	    continue;
 	}
 	if (r != 1) continue;
-	if (key == UIK_PGDN || key == UIK_DOWN || key == '>') {
+	if (key == UIK_PGDN || key == UIK_DOWN) {
 	    if (ov_page < ov_npages - 1) ov_page++;
 	    continue;
 	}
-	if (key == UIK_PGUP || key == UIK_UP || key == '<') {
+	if (key == UIK_PGUP || key == UIK_UP) {
 	    if (ov_page > 0) ov_page--;
 	    continue;
 	}
 	if (key == '\033') { cancelled = 1; done = 1; continue; }
+	/* the menu_* options can give the menu commands other keys; a letter
+	   shown in the menu means its item, not the command */
+	literal = 0;
+	if (key > 0 && key < 0x80) {
+	    int cmd = map_menu_cmd((char) key);
+
+	    if (cmd != key) key = cmd;
+	    else if (how != PICK_NONE && !(key >= '1' && key <= '9' && how == PICK_ANY))
+		literal = ak_menu_has(w, key, key == MENU_SEARCH
+					      || (key == '0' && !count));
+	}
+	if (literal) goto item;
+	if (key == MENU_NEXT_PAGE) {
+	    if (ov_page < ov_npages - 1) ov_page++;
+	    continue;
+	}
+	if (key == MENU_PREVIOUS_PAGE) {
+	    if (ov_page > 0) ov_page--;
+	    continue;
+	}
+	if (key == MENU_FIRST_PAGE) { ov_page = 0; continue; }
+	if (key == MENU_LAST_PAGE) { ov_page = ov_npages - 1; continue; }
+	if (key == MENU_SEARCH) {
+	    if (ak_menu_search(w, how)) done = 1;
+	    count = ov_count = 0;
+	    continue;
+	}
 	if (how == PICK_NONE) {
 	    if (key == ' ' && ov_page < ov_npages - 1) { ov_page++; continue; }
 	    done = 1;
@@ -3106,11 +3481,14 @@ ak_menu_run(winid win, int how)
 	    else done = 1;
 	    continue;
 	}
-	if (key == '^') { ov_page = 0; continue; }
-	if (key == '|') { ov_page = ov_npages - 1; continue; }
 	if (key >= '0' && key <= '9' && how == PICK_ANY) {
 	    count = count * 10 + (key - '0');
 	    if (count > 99999) count = 99999;
+	    ov_count = count;
+	    continue;
+	}
+	if ((key == '\b' || key == '\177') && count > 0) {
+	    count /= 10;
 	    ov_count = count;
 	    continue;
 	}
@@ -3135,6 +3513,7 @@ ak_menu_run(winid win, int how)
 	    continue;
 	}
 	/* an item letter (or a group letter) */
+ item:
 	n = 0;
 	for (i = 0; i < w->nitems; i++) {
 	    struct amitem *it = &w->items[i];
@@ -3149,7 +3528,14 @@ ak_menu_run(winid win, int how)
 	    }
 	}
 	if (!n) {	/* try group accelerators, then other pages */
-	    for (i = 0; i < w->nitems; i++) {
+	    int ngrp = 0;
+
+	    for (i = 0; i < w->nitems; i++)
+		if (w->items[i].hasid && w->items[i].gacc
+		    && w->items[i].gacc == key) ngrp++;
+	    /* to choose one thing, only a group of one will do */
+	    if (how == PICK_ONE && ngrp == 1) done = 1;
+	    for (i = 0; i < w->nitems && (how != PICK_ONE || ngrp == 1); i++) {
 		struct amitem *it = &w->items[i];
 		if (!it->hasid) continue;
 		if (it->gacc && it->gacc == key) {
@@ -3327,6 +3713,7 @@ const char *str;
 	it.text = ak_dup(str);
 	it.attr = attr;
 	it.mcolor = -1;		/* text, not a menu: MENUCOLOR leaves it alone */
+	it.glyph = NO_GLYPH;
 	ak_item_add(w, &it);
 	break;
     case AK_GRIDT:
@@ -3383,7 +3770,7 @@ boolean preselected;
     struct amitem it;
 
     if (inv_cap) {
-	ak_inv_add(ch, attr, str);
+	ak_inv_add(ch, attr, str, glyph);
 	return;
     }
     if (win < 0 || win >= AK_MAXWIN || !wins[win].type) return;
@@ -3478,6 +3865,16 @@ int glyph;
 {
     if (x < 0 || x >= COLNO || y < 0 || y >= ROWNO) return;
     mapg[y][x] = glyph;
+    mapsp[y][x] = 0;
+    if (glyph_is_object(glyph) || glyph_is_body(glyph)) {
+	/* asked now, as the terminals do, and not when the cell is painted:
+	   by then what lies there may have changed out of your sight */
+	int ch, color;
+	unsigned special = 0;
+
+	mapglyph(glyph, &ch, &color, &special, x, y);
+	mapsp[y][x] = (unsigned char) (special & (MG_STAIRS | MG_OBJPILE));
+    }
     ak_repaint_cell(x, y);
 }
 
