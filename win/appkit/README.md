@@ -282,6 +282,37 @@ replaces a bar the game drew itself at the right end, which had no dragging.)
 Run and clicked on GNUstep under a virtual display (arrows and the track
 checked in screenshots); macOS and OPENSTEP only compiled.
 
+## Menu colours and sounds (`MENUCOLOR`, `SOUND`)
+
+With the `menucolors` option on, the `MENUCOLOR` lines of the options file
+colour menu lines and the items of the inventory pane, as in the terminal
+interfaces: `MENUCOLOR=" cursed "=red&bold`.  Only the text is coloured, not
+the letter in front of it, and the pane's class headings are left alone.  The
+attributes are bold, dim, underline and inverse (blink is shown as bold); on a
+selected line the colour is lightened so it reads on the highlight.  Turning
+the option on or off shows at once.  The patterns are regular expressions,
+except on OPENSTEP, which has no `regex.h`: there they are the game's own
+wildcards, so write `"* cursed *"`.
+
+`SOUND` lines play a sound file when a matching message appears:
+
+    SOUNDDIR=/home/me/sounds
+    SOUND=MESG "*chime of a cash register*" "gong.wav" 50
+
+`SOUNDDIR` has to come before the `SOUND` lines that use it.  These patterns
+are the game's own wildcards on every system, and must match the whole message.
+The sound plays while the game goes on; one that is still playing when it is
+wanted again starts over.  What can be played is up to the system:
+
+- macOS: `NSSound`, so WAV, AIFF, MP3, AAC and the like.
+- GNUstep: `NSSound`, which reads files through libsndfile and plays them
+  through libao.  The last number, the volume, made no difference there.
+- OPENSTEP 4.2 has no `NSSound`; the game runs the system's `sndplay`, so use
+  `.snd` files.  The volume is ignored.  **Not tried on OPENSTEP.**
+
+Run on GNUstep under a virtual display: the colours checked in screenshots, the
+sounds by recording what was sent to the sound device.
+
 ## Speed on slow machines (68k)
 
 Drawing is what costs on a 68k NeXT, so: the colour and the font are set only

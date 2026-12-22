@@ -109,6 +109,12 @@
 # endif
 #endif
 
+#ifdef APPKIT_GRAPHICS		/* defined by the Makefile (make APPKIT=1) */
+# ifndef USER_SOUNDS
+#  define USER_SOUNDS		/* SOUND= patterns are matched with pmatch() */
+# endif
+#endif
+
 #ifdef GNOME_GRAPHICS
 # define USE_XPM		/* Use XPM format for images (required) */
 # define GRAPHIC_TOMBSTONE	/* Use graphical tombstone (rip.ppm) */
@@ -414,7 +420,7 @@ typedef long glyph_t;
  * bugs left here.
  */
 
-#if defined(TTY_GRAPHICS) || defined(MSWIN_GRAPHICS)
+#if defined(TTY_GRAPHICS) || defined(MSWIN_GRAPHICS) || defined(APPKIT_GRAPHICS)
 # define MENU_COLOR
 # ifndef NeXT	/* OPENSTEP has no <regex.h>: menu colors use pmatch() */
 #  define MENU_COLOR_REGEX

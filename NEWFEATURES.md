@@ -440,3 +440,5 @@ On OPENSTEP, JadeHack.app now plays in the same directory as the installed `jade
 **Native message scroll bar (AppKit).**  The message window of the AppKit/GNUstep interface now has the system's scroll bar, on the left as NeXT puts vertical bars, in place of the one the game drew: drag the knob, click the arrows or the track.
 
 The AppKit window has a `keyboard_repeat` option (off by default): a movement key held down no longer keeps moving unless it is on, as with number_pad in the tty and curses interfaces nothing repeats unless the terminal does it for you.  The keypad 5 now works there too, as in the other interfaces.
+
+**Menu colours and sounds in the AppKit window** (Batch 484). `MENUCOLOR` lines (with the `menucolors` option on) now colour the menus and the inventory pane of the AppKit/GNUstep/OPENSTEP interface, and `SOUND` and `SOUNDDIR` lines play sound files when a matching message appears. See `win/appkit/README.md`.

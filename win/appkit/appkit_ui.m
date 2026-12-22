@@ -24,6 +24,11 @@
 #include <string.h>
 #include <unistd.h>
 #include <sys/stat.h>
+#ifdef OPENSTEP
+#include <errno.h>
+#include <fcntl.h>
+#include <sys/wait.h>
+#endif
 #include "appkit_ui.h"
 
 /* ---- names that differ between OPENSTEP and current AppKit ---- */
@@ -868,6 +873,74 @@ int ui_next_event(struct ui_event *ev, int timeout_ms)
 }
 
 void ui_beep(void) { NSBeep(); }
+
+/* ---- the sounds of the options file's SOUND= lines ---- */
+
+#ifdef OPENSTEP
+/* OPENSTEP 4.2's AppKit has no NSSound: the system's own sndplay plays the
+   file (a .snd one).  It is started from a child that exits at once, so
+   nobody has to wait for it. [V] */
+void ui_play_sound(const char *path, int volume)
+{
+    int pid, fd;
+
+    pid = fork();
+    if (pid < 0) return;
+    if (pid == 0) {
+	if (fork() == 0) {
+	    setgid(getgid());
+	    setuid(getuid());
+	    fd = open("/dev/null", O_RDWR, 0);
+	    if (fd >= 0) {
+		dup2(fd, 0);
+		dup2(fd, 1);
+		dup2(fd, 2);
+	    }
+	    execl("/usr/bin/sndplay", "sndplay", path, (char *)0);
+	    execlp("sndplay", "sndplay", path, (char *)0);
+	}
+	_exit(0);
+    }
+    while (wait4(pid, (void *)0, 0, (void *)0) < 0 && errno == EINTR)
+	;
+}
+#else
+#define AK_NSOUNDS 32
+static NSSound *sounds[AK_NSOUNDS];	/* kept once loaded; nil if it would not load */
+static char *sound_path[AK_NSOUNDS];
+static int n_sounds = 0;
+
+void ui_play_sound(const char *path, int volume)
+{
+    NSAutoreleasePool *pool = [[NSAutoreleasePool alloc] init];
+    NSSound *s = nil;
+    int i;
+
+    for (i = 0; i < n_sounds; i++)
+	if (!strcmp(sound_path[i], path)) break;
+    if (i < n_sounds) {
+	s = sounds[i];
+    } else {
+	NSString *name = [[NSFileManager defaultManager]
+	    stringWithFileSystemRepresentation:path length:strlen(path)];
+
+	s = [[NSSound alloc] initWithContentsOfFile:name byReference:YES];
+	if (n_sounds < AK_NSOUNDS && (sound_path[n_sounds] = malloc(strlen(path) + 1)) != NULL) {
+	    strcpy(sound_path[n_sounds], path);
+	    sounds[n_sounds++] = s;
+	} else
+	    [s autorelease];
+    }
+    if (s) {
+	if (volume < 0) volume = 0;
+	if (volume > 100) volume = 100;
+	if ([s isPlaying]) [s stop];	/* the same one again: from the start */
+	[s setVolume:volume / 100.0];
+	[s play];
+    }
+    [pool release];
+}
+#endif
 
 void ui_post_key(int key) { post_event(UIEV_KEY, key, 0, 0, 0); }
 

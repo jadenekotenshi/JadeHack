@@ -4528,3 +4528,13 @@ Batches 482 and 483: torment hurts you for 1d6 a turn, not 1d4 plus a quarter of
 ## Batch 483
 
 **Forgetting blank paper no longer reports "named object not in disco"** (`undiscover_object()` in `o_init.c`).  Every hero knows blank paper from the start (`init_objects()` sets `oc_name_known` directly), so it is never in the discoveries list, and when a mind flayer's brain-eating attack picked it among the objects to forget, `undiscover_object()` could not find it and called `impossible()`.  Found by the `use` stress test (once in about twenty runs; the only caller is `forget_objects()` from that attack); reproduced for every role by making a new hero forget every object it knows.  The blank paper is still forgotten, as before; only the message is gone.  No data or save changes.
+
+## Batch 484
+
+**The AppKit window port supports `MENUCOLOR` and `SOUND`.**  It ignored both before: the `menucolors` option could be set but nothing looked at the colours, and `USER_SOUNDS` was only defined for Qt and Windows, so `SOUND=` lines were not even read.
+
+- `config.h`: `APPKIT_GRAPHICS` now turns on `USER_SOUNDS` (without `USER_SOUNDS_REGEX`, so `pmatch()` wildcards everywhere) and, for a build without the tty port, `MENU_COLOR`.  Builds without AppKit are unchanged.
+- `winappkit.c`: `ak_menucolor()` looks a line up once, when it is added to a menu or to the inventory pane; `ak_menu_text()` draws it, checking `iflags.use_menu_color` at that point.  Text windows and the pane's class headings are not coloured.  `ak_putstr()` calls `play_sound_for_message()` for the message window with the whole message, before it is wrapped.
+- `play_usersound()` calls `ui_play_sound()` in `appkit_ui.m`: `NSSound` on macOS and GNUstep (up to 32 files kept loaded), and on OPENSTEP 4.2, which has no `NSSound`, `sndplay` run from a double fork with any set-id privileges dropped.
+
+Checked on GNUstep under a virtual display: colours, underline and inverse in the inventory menu, the drop menu (selected lines too) and the pane; sounds recorded from the ALSA device, the right one for each message, also when repeated quickly.  The volume had no effect on GNUstep.  The macOS app builds and `NSSound` starts a file there, but its window was not run; the OPENSTEP branch has only been syntax-checked.  No data or save changes.

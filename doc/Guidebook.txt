@@ -3205,8 +3205,9 @@
 
                Some  platforms allow you to define sound files to be played
           when a message that matches a user-defined pattern  is  delivered
-          to the message window.  At this time the Qt port and the win32tty
-          and win32gui ports support the use of user sounds.
+          to the message window.  At this time the Qt  and  AppKit  ports
+          and the win32tty and win32gui ports support  the  use  of  user
+          sounds.
 
                The following config file entries are  relevant  to  mapping
           user sounds to messages:

@@ -70,6 +70,9 @@ void ui_invalidate_rect(int x, int y, int w, int h);	/* repaint only this part *
    Returns 1 and fills *ev, or 0 on timeout. */
 int  ui_next_event(struct ui_event *ev, int timeout_ms);
 void ui_beep(void);
+/* Start a sound file (volume 0..100) and return at once; one that cannot be
+   played is silently ignored. */
+void ui_play_sound(const char *path, int volume);
 void ui_shutdown(void);
 
 /* Drawing, only valid inside core_paint(). 0xRRGGBB colours. */

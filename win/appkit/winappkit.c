@@ -203,6 +203,7 @@ struct amitem {
     anything id;
     char accel, gacc;
     int attr;
+    int mcolor, mattr;	/* from the MENUCOLOR lines; mcolor -1 = none matched */
     int glyph;
     char *text;
     int selected;
@@ -291,7 +292,7 @@ static int tb_x0 = 0, tb_y0 = 0;	/* top left of the first button */
 
 /* permanent inventory pane, filled by capturing display_inventory() */
 #define INVMAX 120
-struct invline { char accel; int attr; char *text; };
+struct invline { char accel; int attr; int mcolor, mattr; char *text; };
 static struct invline invl[INVMAX];
 static int ninv = 0;
 static int inv_cap = 0;		/* a display_inventory() call is being captured */
@@ -342,6 +343,7 @@ static const unsigned colors[16] = {
     0x78ffff, 0xffffff
 };
 
+static void ak_menucolor(const char *, int *, int *);
 static void ak_repaint(void);
 static void ak_repaint_rect(int, int, int, int);
 static void ak_layout(void);
@@ -1361,6 +1363,80 @@ ak_paint_status(void)
     }
 }
 
+/* ---- MENUCOLOR ---- */
+
+#ifdef MENU_COLOR
+extern struct menucoloring *menu_colorings;
+#endif
+
+/* What the options file's MENUCOLOR lines say about this menu line: *color is
+   -1 when none of them matches.  It is looked up once, when the line is made,
+   and the menucolors option is checked when the line is drawn, so turning the
+   option on or off needs only a repaint. */
+static void
+ak_menucolor(str, color, attr)
+const char *str;
+int *color, *attr;
+{
+#ifdef MENU_COLOR
+    struct menucoloring *mc;
+
+    for (mc = menu_colorings; mc; mc = mc->next)
+# ifdef MENU_COLOR_REGEX
+#  ifdef MENU_COLOR_REGEX_POSIX
+	if (regexec(&mc->match, str, 0, NULL, 0) == 0) {
+#  else
+	if (re_search(&mc->match, str, strlen(str), 0, 9999, 0) >= 0) {
+#  endif
+# else
+	if (pmatch(mc->match, str)) {
+# endif
+	    *color = (mc->color >= 0 && mc->color < 16) ? mc->color : NO_COLOR;
+	    *attr = mc->attr;
+	    return;
+	}
+#endif
+    *color = -1;
+    *attr = ATR_NONE;
+}
+
+/* Draw a menu line whose first pre characters (the letter in front) are not
+   part of what MENUCOLOR colours.  rgb and bold are for a line, or the part
+   of it, that has no colour of its own; bg is what it is drawn on. */
+static void
+ak_menu_text(x, y, s, n, pre, rgb, bold, mcolor, mattr, bg)
+int x, y, n, pre, bold, mcolor, mattr;
+const char *s;
+unsigned rgb, bg;
+{
+    unsigned fg = rgb;
+
+    if (mcolor < 0 || !iflags.use_menu_color) {
+	ui_text(x, y, s, n, rgb, bold);
+	return;
+    }
+    if (pre > n) pre = n;
+    if (pre > 0) ui_text(x, y, s, pre, rgb, 0);
+    x += pre * cw;
+    s += pre;
+    n -= pre;
+    if (n <= 0) return;
+    if (mcolor != NO_COLOR) {
+	fg = colors[mcolor];
+	/* the dark colours would be lost on a selected line */
+	if (bg == SEL_RGB) fg = ((fg >> 1) & 0x7f7f7fu) + 0x7f7f7fu;
+    }
+    if (mattr == ATR_DIM)
+	fg = ((fg >> 1) & 0x7f7f7fu) + ((fg >> 3) & 0x1f1f1fu);
+    if (mattr == ATR_INVERSE) {
+	ui_fill_rect(x, y, n * cw, chh, fg);
+	fg = 0x101018u;
+    }
+    /* (nothing here blinks: such a line is bold) */
+    ui_text(x, y, s, n, fg, mattr == ATR_BOLD || mattr == ATR_BLINK);
+    if (mattr == ATR_ULINE) ui_fill_rect(x, y + chh - 1, n * cw, 1, fg);
+}
+
 /* the permanent inventory pane on the right */
 /* What you wear and wield, as a picture of the body (the Qt interface's
    inventory usage window): three columns and six rows of cells, each the
@@ -1494,8 +1570,9 @@ ak_paint_inv(void)
 	buf[sizeof buf - 1] = 0;
 	n = (int) strlen(buf);
 	if (n > maxc) { n = maxc; buf[n - 1] = '~'; }	/* cut off */
-	ui_text(Wl + MARGIN, y + i * chh, buf, n,
-		l->accel ? TEXT_RGB : HEAD_RGB, l->accel ? 0 : 1);
+	ak_menu_text(Wl + MARGIN, y + i * chh, buf, n, l->accel ? 3 : 0,
+		     l->accel ? TEXT_RGB : HEAD_RGB, l->accel ? 0 : 1,
+		     l->mcolor, l->mattr, 0x181820u);
     }
     if (shown < ninv) {
 	sprintf(buf, "(%d more)", ninv - shown);
@@ -1527,17 +1604,21 @@ ak_paint_overlay(void)
     shown = 0;
     for (i = 0; i < w->nitems; i++) {
 	struct amitem *it = &w->items[i];
-	int color = TEXT_RGB;
+	int color = TEXT_RGB, pre = 0;
+	unsigned bg = PANEL_RGB;
 	if (it->page != ov_page) continue;
 	if (it->hasid && ov_how != PICK_NONE) {
-	    if (it->selected)
+	    if (it->selected) {
+		bg = SEL_RGB;
 		ui_fill_rect(ov_x + 3, y, ov_w - 6, chh, SEL_RGB);
+	    }
 	    if (it->selected && it->count > 0)
 		sprintf(buf, "%c %c %ld %s", it->accel ? it->accel : ' ', '#',
 			it->count, it->text);
 	    else
 		sprintf(buf, "%c %c %s", it->accel ? it->accel : ' ',
 			it->selected ? '+' : '-', it->text);
+	    pre = (int) (strlen(buf) - strlen(it->text));
 	} else {
 	    strncpy(buf, it->text, BUFSZ);
 	    buf[BUFSZ] = 0;
@@ -1547,7 +1628,8 @@ ak_paint_overlay(void)
 	}
 	n = (int) strlen(buf);
 	if (n > ov_cols - 2) n = ov_cols - 2;
-	ui_text(tx, y, buf, n, color, it->attr == ATR_BOLD);
+	ak_menu_text(tx, y, buf, n, pre, color, it->attr == ATR_BOLD,
+		     it->mcolor, it->mattr, bg);
 	y += chh;
 	shown++;
     }
@@ -2120,6 +2202,8 @@ ak_inv_add(char accel, int attr, const char *str)
     invl[ninv].accel = accel;
     invl[ninv].attr = attr;
     invl[ninv].text = ak_dup(str);
+    if (accel) ak_menucolor(str, &invl[ninv].mcolor, &invl[ninv].mattr);
+    else invl[ninv].mcolor = -1;	/* the class headings are not coloured */
     ninv++;
 }
 
@@ -3146,6 +3230,9 @@ const char *str;
     switch (w->type) {
     case NHW_MESSAGE:
 	if (!*str) return;
+#ifdef USER_SOUNDS
+	play_sound_for_message(str);
+#endif
 	/* long messages: wrap at spaces */
 	while ((int) strlen(str) > ak_cols()) {
 	    int cut = ak_cols();
@@ -3200,6 +3287,7 @@ const char *str;
 	memset((genericptr_t) &it, 0, sizeof it);
 	it.text = ak_dup(str);
 	it.attr = attr;
+	it.mcolor = -1;		/* text, not a menu: MENUCOLOR leaves it alone */
 	ak_item_add(w, &it);
 	break;
     case AK_GRIDT:
@@ -3269,6 +3357,7 @@ boolean preselected;
     it.glyph = glyph;
     it.text = ak_dup(str);
     it.selected = it.hasid && preselected;
+    ak_menucolor(str, &it.mcolor, &it.mattr);
     ak_item_add(&wins[win], &it);
 }
 
@@ -3411,6 +3500,17 @@ int *x, *y, *mod;
 	}
     }
 }
+
+#if defined(USER_SOUNDS) && !defined(QT_GRAPHICS)	/* (qt_win.cpp has its own) */
+/* sounds.c found a SOUND= line for a message */
+void
+play_usersound(filename, volume)
+const char *filename;
+int volume;
+{
+    if (ui_up) ui_play_sound(filename, volume);
+}
+#endif
 
 void
 ak_nhbell()
