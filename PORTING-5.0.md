@@ -4627,3 +4627,9 @@ Batch 490: the AppKit interface on NeXTSTEP 3.3, and a build that needs less of 
 `win/appkit/macos/build-app.sh` left `JadeHack.app` with only the signature the linker puts on the bare program, so `codesign -v` said "code has no resources but signature indicates they must be present".  The script now signs the finished bundle as its last step (ad hoc, or with `SIGN_ID`) and checks the result.
 
 Tested: a build with the script; the app and a copy of it pass `codesign --verify --strict`.  Not tested: `SIGN_ID` with a real certificate.  No changes to the game.
+
+## Batch 492: Ogg sound files on macOS
+
+`SOUND` files in MP3 and FLAC already played on macOS and GNUstep, and Ogg on GNUstep, though the README did not say so.  On macOS `NSSound` loads an Ogg file but its `play` fails (so does `AVAudioPlayer`'s).  `ogg_to_wav()` in `appkit_ui.m` recognises the file by its first bytes, decodes it with `ExtAudioFile` to a WAV file in memory, and gives `NSSound` that.  `Makefile.src` links `AudioToolbox` on Darwin.  OPENSTEP and NeXTSTEP are unchanged: `.snd` only.
+
+Tested: on macOS 27, `ui_play_sound()` itself in a small program at volume 0 with WAV, AIFF, MP3, FLAC, AAC, Ogg Vorbis, Ogg Opus (stereo and mono), a damaged and an empty file.  On GNUstep, a small program making the same `NSSound` calls, with the output recorded: WAV, AIFF, MP3, FLAC, Ogg Vorbis and Opus all arrive in full.  Both builds complete.  Not tested: in a game, by ear, or on an older macOS.  (To record on GNUstep, redirect ALSA's `front` device as well as `default`: libao tries it first.)  No data or save changes.

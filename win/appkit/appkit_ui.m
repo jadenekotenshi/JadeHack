@@ -31,6 +31,9 @@
 #endif
 #include "appkit_ui.h"
 #include "ak_menus.h"
+#if !defined(OPENSTEP) && !defined(AK_GNUSTEP)
+#include <AudioToolbox/AudioToolbox.h>
+#endif
 
 /* ---- names that differ between OPENSTEP and current AppKit ---- */
 #if defined(OPENSTEP) || defined(AK_GNUSTEP)	/* GNUstep: the older names are the safe ones */
@@ -946,6 +949,84 @@ static NSSound *sounds[AK_NSOUNDS];	/* kept once loaded; nil if it would not loa
 static char *sound_path[AK_NSOUNDS];
 static int n_sounds = 0;
 
+#ifndef AK_GNUSTEP
+/* macOS decodes Ogg files (Vorbis and Opus) but NSSound loads them and then
+   does not play them: decode one here, to a WAV file in memory.  Gives nil if
+   it is not an Ogg file, or not one this macOS can decode. */
+#define AK_OGG_MAX (64L * 1024 * 1024)	/* bytes decoded: some six minutes */
+#define AK_WAVHDR 44
+
+static void put_le(unsigned char *p, unsigned long v, int n)
+{
+    while (n-- > 0) {
+	*p++ = (unsigned char)(v & 255);
+	v >>= 8;
+    }
+}
+
+static NSData *ogg_to_wav(NSString *name, const char *path)
+{
+    static char buf[32768];
+    unsigned char hdr[AK_WAVHDR];
+    ExtAudioFileRef af = NULL;
+    AudioStreamBasicDescription in, out;
+    AudioBufferList list;
+    UInt32 size = sizeof in, frames;
+    NSMutableData *data = nil;
+    unsigned long len;
+    FILE *fp = fopen(path, "rb");
+    int ogg;
+
+    if (!fp) return nil;
+    ogg = fread(hdr, 1, 4, fp) == 4 && !memcmp(hdr, "OggS", 4);
+    fclose(fp);
+    if (!ogg || ExtAudioFileOpenURL((CFURLRef)[NSURL fileURLWithPath:name], &af) || !af)
+	return nil;
+    memset(&in, 0, sizeof in);
+    if (!ExtAudioFileGetProperty(af, kExtAudioFileProperty_FileDataFormat, &size, &in)
+	&& in.mSampleRate > 0 && in.mChannelsPerFrame > 0) {
+	memset(&out, 0, sizeof out);
+	out.mSampleRate = in.mSampleRate;
+	out.mFormatID = kAudioFormatLinearPCM;
+	out.mFormatFlags = kAudioFormatFlagIsSignedInteger | kAudioFormatFlagIsPacked;
+	out.mChannelsPerFrame = in.mChannelsPerFrame > 1 ? 2 : 1;
+	out.mBitsPerChannel = 16;
+	out.mBytesPerFrame = out.mBytesPerPacket = 2 * out.mChannelsPerFrame;
+	out.mFramesPerPacket = 1;
+	if (!ExtAudioFileSetProperty(af, kExtAudioFileProperty_ClientDataFormat,
+				     sizeof out, &out)) {
+	    data = [NSMutableData dataWithLength:AK_WAVHDR];
+	    while ([data length] < AK_OGG_MAX) {
+		list.mNumberBuffers = 1;
+		list.mBuffers[0].mNumberChannels = out.mChannelsPerFrame;
+		list.mBuffers[0].mDataByteSize = sizeof buf;
+		list.mBuffers[0].mData = buf;
+		frames = sizeof buf / out.mBytesPerFrame;
+		if (ExtAudioFileRead(af, &frames, &list) || !frames) break;
+		[data appendBytes:buf length:frames * out.mBytesPerFrame];
+	    }
+	}
+    }
+    ExtAudioFileDispose(af);
+    if (!data || [data length] <= AK_WAVHDR) return nil;
+    len = [data length] - AK_WAVHDR;
+    memcpy(hdr, "RIFF", 4);
+    put_le(hdr + 4, len + AK_WAVHDR - 8, 4);
+    memcpy(hdr + 8, "WAVEfmt ", 8);
+    put_le(hdr + 16, 16, 4);
+    put_le(hdr + 20, 1, 2);			/* plain samples */
+    put_le(hdr + 22, out.mChannelsPerFrame, 2);
+    put_le(hdr + 24, (unsigned long)out.mSampleRate, 4);
+    put_le(hdr + 28, (unsigned long)out.mSampleRate * out.mBytesPerFrame, 4);
+    put_le(hdr + 32, out.mBytesPerFrame, 2);
+    put_le(hdr + 34, 16, 2);
+    memcpy(hdr + 36, "data", 4);
+    put_le(hdr + 40, len, 4);
+    [data replaceBytesInRange:NSMakeRange(0, AK_WAVHDR) withBytes:hdr];
+    return data;
+}
+#endif
+
 void ui_play_sound(const char *path, int volume)
 {
     NSAutoreleasePool *pool = [[NSAutoreleasePool alloc] init];
@@ -960,7 +1041,12 @@ void ui_play_sound(const char *path, int volume)
 	NSString *name = [[NSFileManager defaultManager]
 	    stringWithFileSystemRepresentation:path length:strlen(path)];
 
-	s = [[NSSound alloc] initWithContentsOfFile:name byReference:YES];
+#ifndef AK_GNUSTEP
+	NSData *wav = ogg_to_wav(name, path);
+
+	if (wav) s = [[NSSound alloc] initWithData:wav];
+#endif
+	if (!s) s = [[NSSound alloc] initWithContentsOfFile:name byReference:YES];
 	if (n_sounds < AK_NSOUNDS && (sound_path[n_sounds] = malloc(strlen(path) + 1)) != NULL) {
 	    strcpy(sound_path[n_sounds], path);
 	    sounds[n_sounds++] = s;

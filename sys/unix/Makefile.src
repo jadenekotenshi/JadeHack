@@ -260,6 +260,10 @@ WINAPPKITOBJ = winappkit.o appkit_ui.o appkit_panels.o appkit_options.o appkit_h
 	ak_rcfile.o ak_schema.o ak_schema_data.o \
 	md.o md_block.o md_inline.o md_rtf.o md_util.o nsenc.o tile.o
 WINAPPKITLIB = -framework AppKit -framework Foundation
+# macOS: AudioToolbox decodes Ogg sound files
+ifeq ($(shell uname 2>/dev/null),Darwin)
+WINAPPKITLIB += -framework AudioToolbox
+endif
 # On NeXTSTEP/OPENSTEP the Workspace Manager takes an application's icon from a
 # read-only __ICON segment linked into the executable, not from a file in the
 # .app folder, and silently refuses to start a bundle whose program has none.

@@ -315,9 +315,13 @@ are the game's own wildcards on every system, and must match the whole message.
 The sound plays while the game goes on; one that is still playing when it is
 wanted again starts over.  What can be played is up to the system:
 
-- macOS: `NSSound`, so WAV, AIFF, MP3, AAC and the like.
+- macOS: WAV, AIFF, MP3, FLAC, Ogg (Vorbis and Opus), AAC and the like, through
+  `NSSound`.  That does not play Ogg files itself, so the game decodes them
+  first (all of the file, up to some six minutes); it relies on macOS for the
+  decoding, which has been tried on macOS 27 only.
 - GNUstep: `NSSound`, which reads files through libsndfile and plays them
-  through libao.  The last number, the volume, made no difference there.
+  through libao: WAV, AIFF, FLAC, Ogg (Vorbis and Opus), and MP3 where
+  libsndfile is 1.1 or newer.  The last number, the volume, made no difference there.
 - OPENSTEP 4.2 has no `NSSound`; the game runs the system's `sndplay`, so use
   `.snd` files.  The volume is ignored.  **Not tried on OPENSTEP.**
 
