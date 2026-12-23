@@ -3244,6 +3244,8 @@ doapply()
 	struct obj *obj;
 	register int res = 1;
 	int breakchance;
+	unsigned o_id;
+	struct obj *otmp2;
 	char eroded[256];
 	char class_list[MAXOCLASSES+2];
 
@@ -3266,6 +3268,7 @@ doapply()
 	if (obj->oclass == WAND_CLASS)
 	    return do_break_wand(obj);
 
+	o_id = obj->o_id;
 	switch(obj->otyp){
 	case BLINDFOLD:
 	case LENSES:
@@ -3500,6 +3503,12 @@ doapply()
 		nomul(0, 0);
 		return 0;
 	}
+	/* it may be gone: a crystal ball explodes, an ointment is used up, a
+	   trap is set.  (The number too: something new may be where it was.) */
+	for (otmp2 = invent; otmp2; otmp2 = otmp2->nobj)
+	    if (otmp2 == obj && otmp2->o_id == o_id) break;
+	obj = otmp2;
+
 	if (res && obj && obj->oartifact) arti_speak(obj);
 	nomul(0, 0);
 	

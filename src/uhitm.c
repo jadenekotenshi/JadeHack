@@ -1304,6 +1304,7 @@ int dieroll;
 			}
 			if (thrown) obfree(obj, (struct obj *)0);
 			else useup(obj);
+			obj = 0;	/* gone: it is looked at below */
 			hittxt = TRUE;
 			get_dmg_bonus = FALSE;
 			tmp = 0;
@@ -1319,6 +1320,7 @@ int dieroll;
 			}
 			if (thrown) obfree(obj, (struct obj *)0);
 			else useup(obj);
+			obj = 0;	/* gone: it is looked at below */
 			hittxt = TRUE;
 			get_dmg_bonus = FALSE;
 			break;

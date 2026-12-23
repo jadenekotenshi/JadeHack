@@ -2990,7 +2990,7 @@ pick_animal()
 STATIC_OVL int
 sandestin_form()
 {
-	short pool[24];
+	short pool[10 * 3];	/* three for each line below */
 	int n = 0;
 
 #define ADDF(a,b,c) do { pool[n++] = a; pool[n++] = b; pool[n++] = c; } while (0)
