@@ -4621,3 +4621,9 @@ Also checked: the macOS and GNUstep builds; the stress tests on macOS.  No data 
 ## Release 1.27.0
 
 Batch 490: the AppKit interface on NeXTSTEP 3.3, and a build that needs less of the system.  No changes to the game itself.  Saves from 1.26.0 load.
+
+## Batch 491: sign the whole macOS app
+
+`win/appkit/macos/build-app.sh` left `JadeHack.app` with only the signature the linker puts on the bare program, so `codesign -v` said "code has no resources but signature indicates they must be present".  The script now signs the finished bundle as its last step (ad hoc, or with `SIGN_ID`) and checks the result.
+
+Tested: a build with the script; the app and a copy of it pass `codesign --verify --strict`.  Not tested: `SIGN_ID` with a real certificate.  No changes to the game.

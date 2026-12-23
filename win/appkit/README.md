@@ -126,6 +126,11 @@ GNUstep icons, in its original colours (those two are four grays);
 `win/appkit/openstep/JadeHack-src.tiff`, so building the app needs no
 `iconutil`.
 
+The script signs the finished app for use on this Mac (an "ad hoc" signature);
+`SIGN_ID="name of a certificate"` signs it with one from your keychain instead.
+Changing anything inside the app afterwards breaks the signature: run the
+script again rather than editing the app.  Neither kind is notarised by Apple.
+
 Launched from the Finder the app plays in
 `~/Library/Application Support/JadeHack`: the read-only data files are linked
 in from the bundle at every start, and saves, bones and the score file stay
