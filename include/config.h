@@ -251,7 +251,7 @@
  * otherwise it will be the current directory.
  */
 # ifndef HACKDIR
-#  define HACKDIR "/jadehack-1.27.0/var"
+#  define HACKDIR "/jadehack-1.28.0/var"
 /*#  define HACKDIR "/usr/games/lib/jadehackdir/var"*/
 # endif
 

@@ -4645,3 +4645,7 @@ Tested: on macOS 27, `ui_play_sound()` itself in a small program at volume 0 wit
 Tested on macOS: 23 files of different rates, depths and channels compared with ffmpeg's decoding, and thousands of damaged files with the address and undefined-behaviour checkers (nothing found; repeated for FLAC after the change to `dr_flac.h`).  On NeXTSTEP 3.3 for SPARC in QEMU, with the system's cc 2.5.8: all of it compiles; 5 decoded files compared with the Mac's differ by at most 1; FLAC, Ogg, MP3 and WAV played by a small program calling `aks_play()`, and the emulated sound chip's output recorded and found the same as the files; the directory is removed.  `nx_ui.m` compiles there.  The macOS and GNUstep builds complete and do not contain it.
 
 Not tested: inside the game itself on NeXTSTEP; anything on OPENSTEP; 68k (how long decoding takes there is not known), Intel and HP PA.  No data or save changes.
+
+## Release 1.28.0
+
+Batches 491 to 493: the macOS app is signed as a whole; Ogg sounds on macOS; WAV, MP3, Ogg Vorbis and FLAC sounds on OPENSTEP and NeXTSTEP.  No changes to the game itself.  Saves from 1.27.0 load.
