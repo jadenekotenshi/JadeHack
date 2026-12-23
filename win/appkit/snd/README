@@ -1,0 +1,21 @@
+Sound files for NeXTSTEP and OPENSTEP
+
+Those systems play .snd files and nothing else.  ak_sound.c decodes the other
+files that SOUND= lines name and runs the system's sndplay; it reads WAV files
+itself, and uses these decoders, all in the public domain (or, if you prefer,
+under the MIT licences that two of them carry):
+
+  minimp3.h      MP3          https://github.com/lieff/minimp3
+                              commit 0dd168c (2026-12-22), CC0
+  stb_vorbis.c   Ogg Vorbis   https://github.com/nothings/stb
+                              commit 2186693 (2026-12-11), v1.25
+  dr_flac.h      FLAC         https://github.com/mackron/dr_libs
+                              commit dfbebc3 (2026-11-26), v0.13.5
+
+minimp3.h and stb_vorbis.c are as they came.  dr_flac.h has one change, marked
+"JadeHack": it read the numbers in Ogg pages in the machine's own byte order, so
+FLAC in an Ogg file failed on big-endian machines.
+
+ak_mp3.c, ak_vorbis.c and ak_flac.c are the glue.  next/stdint.h stands in for
+the header that NeXT's compilers lack.  The macOS and GNUstep versions use none of this:
+NSSound plays the files there.

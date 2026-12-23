@@ -4633,3 +4633,15 @@ Tested: a build with the script; the app and a copy of it pass `codesign --verif
 `SOUND` files in MP3 and FLAC already played on macOS and GNUstep, and Ogg on GNUstep, though the README did not say so.  On macOS `NSSound` loads an Ogg file but its `play` fails (so does `AVAudioPlayer`'s).  `ogg_to_wav()` in `appkit_ui.m` recognises the file by its first bytes, decodes it with `ExtAudioFile` to a WAV file in memory, and gives `NSSound` that.  `Makefile.src` links `AudioToolbox` on Darwin.  OPENSTEP and NeXTSTEP are unchanged: `.snd` only.
 
 Tested: on macOS 27, `ui_play_sound()` itself in a small program at volume 0 with WAV, AIFF, MP3, FLAC, AAC, Ogg Vorbis, Ogg Opus (stereo and mono), a damaged and an empty file.  On GNUstep, a small program making the same `NSSound` calls, with the output recorded: WAV, AIFF, MP3, FLAC, Ogg Vorbis and Opus all arrive in full.  Both builds complete.  Not tested: in a game, by ear, or on an older macOS.  (To record on GNUstep, redirect ALSA's `front` device as well as `default`: libao tries it first.)  No data or save changes.
+
+## Batch 493: WAV, MP3, Ogg and FLAC sounds on OPENSTEP and NeXTSTEP
+
+`SOUND` lines there could only name `.snd` files.  New directory `win/appkit/snd`, built only on NeXT systems: `ak_sound.c` and three public-domain decoders (minimp3, stb_vorbis, dr_flac; versions in its `README`).
+
+- `ui_play_sound()` in both `appkit_ui.m` (OPENSTEP) and `nextstep/nx_ui.m` calls `aks_play()`, which does everything in a child's child with any set-id privileges dropped: it decodes the file to a 16-bit `.snd` in `/tmp/jadehack-snd.<pid>` (mode 700, checked to be the user's own directory), and runs `/usr/bin/sndplay`.  The name holds the path, size, time and volume, so a file is decoded once.  A second request while one is being decoded is dropped.  A file that cannot be decoded is remembered.  `atexit()` removes the directory.  NeXTSTEP used `SNDPlaySoundfile()` before; `.snd` files now go through `sndplay` there as well.
+- Sounds are converted to 22050 or 44100 Hz, mono or stereo, which every NeXT machine plays.
+- `dr_flac.h`: the numbers in Ogg pages are now read as little-endian; without that no checksum matched on a big-endian machine.  A bug in the original.
+
+Tested on macOS: 23 files of different rates, depths and channels compared with ffmpeg's decoding, and thousands of damaged files with the address and undefined-behaviour checkers (nothing found; repeated for FLAC after the change to `dr_flac.h`).  On NeXTSTEP 3.3 for SPARC in QEMU, with the system's cc 2.5.8: all of it compiles; 5 decoded files compared with the Mac's differ by at most 1; FLAC, Ogg, MP3 and WAV played by a small program calling `aks_play()`, and the emulated sound chip's output recorded and found the same as the files; the directory is removed.  `nx_ui.m` compiles there.  The macOS and GNUstep builds complete and do not contain it.
+
+Not tested: inside the game itself on NeXTSTEP; anything on OPENSTEP; 68k (how long decoding takes there is not known), Intel and HP PA.  No data or save changes.

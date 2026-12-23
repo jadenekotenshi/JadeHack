@@ -12,7 +12,6 @@
 #import <dpsclient/psops.h>
 #import <dpsclient/wraps.h>
 #import <drivers/event_status_driver.h>
-#import <sound/sound.h>
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
@@ -20,6 +19,7 @@
 #include <sys/time.h>
 #include "../appkit_ui.h"
 #include "../ak_menus.h"
+#include "../snd/ak_sound.h"
 #include "nx_panels.h"
 
 /* ---- events for the game ---- */
@@ -723,11 +723,10 @@ void ui_screen_size(int *w, int *h)
 /* the bundle is dealt with in unixmain.c, as on OPENSTEP */
 const char *ui_bundle_playground(void) { return 0; }
 
-/* A sound file (.snd) of the options file's SOUND= lines: the sound library
-   plays it in the background.  It has no volume of its own. */
+/* A sound file of the options file's SOUND= lines, played in the background */
 void ui_play_sound(const char *path, int volume)
 {
-    if (volume > 0) (void)SNDPlaySoundfile((char *)path, 0);
+    aks_play(path, volume);
 }
 
 /* ---- the fonts ---- */

@@ -322,8 +322,14 @@ wanted again starts over.  What can be played is up to the system:
 - GNUstep: `NSSound`, which reads files through libsndfile and plays them
   through libao: WAV, AIFF, FLAC, Ogg (Vorbis and Opus), and MP3 where
   libsndfile is 1.1 or newer.  The last number, the volume, made no difference there.
-- OPENSTEP 4.2 has no `NSSound`; the game runs the system's `sndplay`, so use
-  `.snd` files.  The volume is ignored.  **Not tried on OPENSTEP.**
+- OPENSTEP and NeXTSTEP play only `.snd` files themselves.  The game decodes
+  WAV, MP3, Ogg Vorbis and FLAC files (not Opus, AIFF or AAC) to a `.snd` file and
+  runs the system's `sndplay` on it, all in the background.  Each file is decoded
+  once in a game, so the first time it is wanted it may come a little late; the
+  decoded files are in `/tmp/jadehack-snd.<process number>`, about 10 MB for a
+  minute of stereo, and are removed when the game ends.  On a 68k machine short
+  `.snd` or WAV files are still the best choice.  The volume works for all but
+  `.snd` files.  See `win/appkit/snd/README`.  **Not tried on OPENSTEP.**
 
 Run on GNUstep under a virtual display: the colours checked in screenshots, the
 sounds by recording what was sent to the sound device.
@@ -524,7 +530,7 @@ What is particular to it:
   up in the system's key mapping.
 - The usual font is the user's own fixed-width font (Ohlfs, unless changed in
   Preferences).
-- Sounds are `.snd` files, played by the sound library; the volume is ignored.
+- Sounds are decoded and played as on OPENSTEP (see "Menu colours and sounds").
 
 ## Developer aid
 

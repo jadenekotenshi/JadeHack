@@ -304,6 +304,12 @@ WINAPPKITOBJ := $(filter-out appkit_%.o,$(WINAPPKITOBJ)) \
 	nx_ui.o nx_panels.o nx_options.o
 WINAPPKITLIB = -lNeXT_s
 endif
+# NeXTSTEP and OPENSTEP play only .snd files: win/appkit/snd decodes the others
+ifneq ($(OPENSTEP)$(NEXTSTEP3),)
+WINAPPKITSRC += ../win/appkit/snd/ak_sound.c ../win/appkit/snd/ak_mp3.c \
+	../win/appkit/snd/ak_vorbis.c ../win/appkit/snd/ak_flac.c
+WINAPPKITOBJ += ak_sound.o ak_mp3.o ak_vorbis.o ak_flac.o
+endif
 ifdef APPKIT
 WINSRC += $(WINAPPKITSRC)
 WINOBJ += $(WINAPPKITOBJ)
@@ -809,6 +815,17 @@ md_util.o: ../win/appkit/md/md_util.c ../win/appkit/md/md.h ../win/appkit/md/md_
 	$(CC) $(CFLAGS) -c ../win/appkit/md/md_util.c
 nsenc.o: ../win/appkit/md/nsenc.c ../win/appkit/md/nsenc.h ../win/appkit/md/nsenc_tab.h
 	$(CC) $(CFLAGS) -c ../win/appkit/md/nsenc.c
+ak_sound.o: ../win/appkit/snd/ak_sound.c ../win/appkit/snd/ak_sound.h
+	$(CC) $(CFLAGS) -c ../win/appkit/snd/ak_sound.c
+ak_mp3.o: ../win/appkit/snd/ak_mp3.c ../win/appkit/snd/ak_sound.h \
+		../win/appkit/snd/minimp3.h
+	$(CC) $(CFLAGS) -I../win/appkit/snd/next -c ../win/appkit/snd/ak_mp3.c
+ak_vorbis.o: ../win/appkit/snd/ak_vorbis.c ../win/appkit/snd/ak_sound.h \
+		../win/appkit/snd/stb_vorbis.c
+	$(CC) $(CFLAGS) -I../win/appkit/snd/next -c ../win/appkit/snd/ak_vorbis.c
+ak_flac.o: ../win/appkit/snd/ak_flac.c ../win/appkit/snd/ak_sound.h \
+		../win/appkit/snd/dr_flac.h
+	$(CC) $(CFLAGS) -I../win/appkit/snd/next -c ../win/appkit/snd/ak_flac.c
 tile.o: tile.c $(HACK_H)
 gnaskstr.o: ../win/gnome/gnaskstr.c ../win/gnome/gnaskstr.h \
 		../win/gnome/gnmain.h

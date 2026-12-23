@@ -24,13 +24,11 @@
 #include <string.h>
 #include <unistd.h>
 #include <sys/stat.h>
-#ifdef OPENSTEP
-#include <errno.h>
-#include <fcntl.h>
-#include <sys/wait.h>
-#endif
 #include "appkit_ui.h"
 #include "ak_menus.h"
+#ifdef OPENSTEP
+#include "snd/ak_sound.h"
+#endif
 #if !defined(OPENSTEP) && !defined(AK_GNUSTEP)
 #include <AudioToolbox/AudioToolbox.h>
 #endif
@@ -916,32 +914,11 @@ void ui_beep(void) { NSBeep(); }
 /* ---- the sounds of the options file's SOUND= lines ---- */
 
 #ifdef OPENSTEP
-/* OPENSTEP 4.2's AppKit has no NSSound: the system's own sndplay plays the
-   file (a .snd one).  It is started from a child that exits at once, so
-   nobody has to wait for it. [V] */
+/* OPENSTEP 4.2's AppKit has no NSSound: snd/ak_sound.c decodes the file if it
+   has to and has the system's own sndplay play it. */
 void ui_play_sound(const char *path, int volume)
 {
-    int pid, fd;
-
-    pid = fork();
-    if (pid < 0) return;
-    if (pid == 0) {
-	if (fork() == 0) {
-	    setgid(getgid());
-	    setuid(getuid());
-	    fd = open("/dev/null", O_RDWR, 0);
-	    if (fd >= 0) {
-		dup2(fd, 0);
-		dup2(fd, 1);
-		dup2(fd, 2);
-	    }
-	    execl("/usr/bin/sndplay", "sndplay", path, (char *)0);
-	    execlp("sndplay", "sndplay", path, (char *)0);
-	}
-	_exit(0);
-    }
-    while (wait4(pid, (void *)0, 0, (void *)0) < 0 && errno == EINTR)
-	;
+    aks_play(path, volume);
 }
 #else
 #define AK_NSOUNDS 32

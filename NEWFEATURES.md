@@ -443,7 +443,7 @@ The AppKit window has a `keyboard_repeat` option (off by default): a movement ke
 
 **Menu colours and sounds in the AppKit window** (Batch 484). `MENUCOLOR` lines (with the `menucolors` option on) now colour the menus and the inventory pane of the AppKit/GNUstep/OPENSTEP interface, and `SOUND` and `SOUNDDIR` lines play sound files when a matching message appears. See `win/appkit/README.md`.
 
-**Ogg sounds in the macOS app** (Batch 492). `SOUND` lines can name Ogg files (Vorbis or Opus) there too; WAV, AIFF, MP3 and FLAC already worked, and all of these work on GNUstep. OPENSTEP and NeXTSTEP still play only `.snd` files.
+**Ogg sounds in the macOS app** (Batch 492). `SOUND` lines can name Ogg files (Vorbis or Opus) there too; WAV, AIFF, MP3 and FLAC already worked, and all of these work on GNUstep. On OPENSTEP and NeXTSTEP, which played only `.snd` files, WAV, MP3, Ogg Vorbis and FLAC now work too (Batch 493).
 
 **`MSGTYPE=alert` in the AppKit window** (Batch 485). A message marked `alert` now frames the message lines in orange and waits for Tab, as in the terminal interfaces; it used to be an ordinary `--More--`. (`hide`, `norep` and `stop` already worked.)
 
