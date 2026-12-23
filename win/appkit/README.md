@@ -14,7 +14,7 @@ the tiles from `win/share`.  One game-side file, one AppKit-side file:
   (set automatically by gcc on NeXT), for OPENSTEP 4.2.
 
 Tiles come from the `x11tiles` file (`make x11tiles` in `dat/`).  Without it
-the port draws the ASCII map.  The View menu (macOS) or the `tile_width`
+the port draws the ASCII map.  The View menu or the `tile_width`
 option picks the tile size (1x, 2x, 3x; automatic by default).  Closing the
 window or choosing Quit saves the game, as a hangup does.
 
@@ -361,6 +361,40 @@ both are given, the last one counts.
 - With `statuscolors` on, the `STATUSCOLOR` lines apply to the status area with
   the icons too: hit points (and the bar), power, hunger, burden and the
   conditions.  What no line covers keeps the colours it had.
+- `energybar` (or `pwbar`, `mpbar`, `manabar`) does for your power what
+  `hitpointbar` does for hit points: blue, then purple from a third.
+
+## Fonts and the size of the map
+
+- View > Larger text (Command-+), Smaller text (Command--) and Usual text size;
+  View > Text font... (Command-t) and Font of the ASCII map... open the
+  system's Font panel.  Only a font whose letters are all equally wide is taken.
+- As options: `font_text` and `font_map` (a font or family name, or `default`),
+  `font_size_text` and `font_size_map` (7 to 48, or 0 for the usual size).  The
+  map's font is that of the text unless it has its own.  A text size at which
+  an 80 by 24 screen of text would not fit is made smaller.
+- What is chosen in the View menu lasts for the game; to keep it, open the
+  Options window, which then has it, and choose Save.
+- View > Fit the map to the window (Command-4), or `map_mode:fit_to_screen`:
+  the tiles, or the letters of an ASCII map, are as large as they can be with
+  the whole map in view, also when the window changes size.  Sizes between 16
+  and 32 pixels scale the tiles unevenly.  On OPENSTEP every new size rebuilds
+  the picture of all the tiles, which takes a while on a slow machine.
+- GNUstep's Font panel wants Set twice after a size was typed: the first click
+  only ends the typing.
+
+## `#` commands, the tombstone, saved games
+
+- `#` opens a box with the commands that start with what is typed.  Tab (or
+  Space) completes; the arrows, Page Up and Page Down choose; Return or a click
+  does it; Esc or a click elsewhere leaves.  With nothing typed, Tab or an arrow
+  lists them all; with the `extmenu` option they are listed at once.
+- The tombstone is `win/X11/rip.xpm`, made into `ak_rip.h` by
+  `tools/gen_rip.py`, enlarged until the lines fit on the stone.  In a window
+  too small for that it is the one made of letters.  `!tombstone` turns it off.
+- At the start, if `save` has games of yours under other names than the one you
+  are starting with, a menu offers them and a new game.  Not with `-u` or in
+  wizard mode.  (`ak_saved_games()`, called by `main()`.)
 
 ## Speed on slow machines (68k)
 

@@ -738,7 +738,7 @@ wintext.o: ../win/X11/wintext.c $(HACK_H) ../include/winX.h ../include/xwindow.h
 winval.o: ../win/X11/winval.c $(HACK_H) ../include/winX.h
 	$(CC) $(CFLAGS) -c ../win/X11/winval.c
 winappkit.o: ../win/appkit/winappkit.c ../win/appkit/appkit_ui.h $(HACK_H) \
-		../win/appkit/ak_toolbar.h ../win/appkit/ak_staticons.h ../include/dlb.h ../include/tile2x11.h
+		../win/appkit/ak_toolbar.h ../win/appkit/ak_staticons.h ../win/appkit/ak_rip.h ../include/dlb.h ../include/tile2x11.h
 	$(CC) $(CFLAGS) -c ../win/appkit/winappkit.c
 appkit_ui.o: ../win/appkit/appkit_ui.m ../win/appkit/appkit_ui.h
 	$(CC) $(CFLAGS) -c ../win/appkit/appkit_ui.m

@@ -24,9 +24,10 @@
 #define UIEV_CLICK   2		/* x, y, button (1 left, 2 right/ctrl) */
 #define UIEV_RESIZE  3		/* the content area changed size */
 #define UIEV_QUIT    4		/* window closed or Quit chosen */
-#define UIEV_SCALE   5		/* View menu: key = new tile scale (0 = auto) */
+#define UIEV_SCALE   5		/* View menu: key = new tile scale (0 = auto, -1 = fit the window) */
 #define UIEV_REDRAW  6		/* something needs the whole window repainted */
 #define UIEV_WHEEL   7		/* scroll wheel at x,y: key = lines, positive for up (not on OPENSTEP) */
+#define UIEV_FONT    8		/* View menu: larger text (key 1), smaller (-1), the usual size (0) */
 
 #define UIK_UP      0x100
 #define UIK_DOWN    0x101
@@ -54,7 +55,14 @@ struct ui_event {
 /* Open the application and its window; return the content size. 0 on failure. */
 int  ui_init(int *argc, char **argv, int *w, int *h);
 void ui_set_title(const char *title);
-void ui_text_metrics(int *cellw, int *cellh, int *ascent);
+/* The two fonts.  ui_set_font takes a font by name (0 or "": the system's own
+   fixed-width one) and size (0: the usual one, returned in *used); it returns
+   0, and takes the system's font, if there is none of that name or its letters
+   are not all equally wide.  ui_font_metrics gives the size of a letter. */
+#define UIF_TEXT 0		/* all text */
+#define UIF_MAP  1		/* the map, when it is in ASCII */
+int  ui_set_font(int slot, const char *name, int size, int *used);
+void ui_font_metrics(int slot, int *cellw, int *cellh);
 void ui_screen_size(int *w, int *h);
 
 /* Hand over the tiles: ntiles tiles of tw*th pixels, 3 bytes (r,g,b) per
@@ -79,10 +87,11 @@ void ui_shutdown(void);
 void ui_fill_rect(int x, int y, int w, int h, unsigned rgb);
 void ui_frame_rect(int x, int y, int w, int h, unsigned rgb);
 void ui_text(int x, int y, const char *s, int n, unsigned rgb, int bold);
+void ui_map_char(int x, int y, int ch, unsigned rgb);	/* in the map's font */
 void ui_tile(int index, int x, int y, int size);
 
 /* Small opaque pictures, as strips of n cells of w by h pixels (RGB, cell
-   after cell; the bytes stay with the caller).  Strips 0 and 1.  Returns 1 if
+   after cell; the bytes stay with the caller).  Strips 0 to 2.  Returns 1 if
    the strip can be drawn; draw cell index with its top left at x,y. */
 int  ui_icons_load(int strip, const unsigned char *rgb, int n, int w, int h);
 void ui_icon_draw(int strip, int index, int x, int y);

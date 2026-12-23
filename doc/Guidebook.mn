@@ -1873,11 +1873,19 @@ Note that in the next release, new symbols may be added,
 or the present ones rearranged.
 
 Cannot be set with the `O' command.
+.lp energybar
+Put a bar behind the figures for your power (Pw) on the bottom lines, filled
+by how much of it you have left, as hitpointbar does for your hit points
+(default off).
+It is implemented by the curses and AppKit interfaces.
+pwbar, mpbar and manabar are other names for it.
 .lp extmenu
 Changes the extended commands interface to pop-up a menu of available commands.  
 It is keystroke compatible with the traditional interface except that it does
 not require that you hit Enter. It is implemented only by the tty port 
 (default off), when the game has been compiled to support tty graphics.
+In the AppKit window, where the list can be used with this option off as well,
+it is there as soon as you press #.
 .lp female
 An obsolete synonym for ``gender:female''.
 Cannot be set with the `O' command.
@@ -2335,6 +2343,8 @@ NetHack should pass eight-bit character values (for example, specified with the
 option) straight through to your terminal (default off).
 .lp font_map	
 NetHack should use a font by the chosen name for the map window.
+In the AppKit window, for a map in ASCII; it must be a font whose letters are
+all equally wide.
 .lp font_menu	
 NetHack should use a font by the chosen name for menu windows.
 .lp font_message	
@@ -2343,8 +2353,11 @@ NetHack should use a font by the chosen name for the message window.
 NetHack should use a font by the chosen name for the status window.
 .lp font_text	
 NetHack should use a font by the chosen name for text windows.
+In the AppKit window it is the font of all the text; it must be one whose
+letters are all equally wide.
 .lp font_size_map	
 NetHack should use this size font for the map window.
+In the AppKit window, for a map in ASCII (0: that of the text).
 .lp font_size_menu	
 NetHack should use this size font for menu windows.
 .lp font_size_message 
@@ -2353,6 +2366,7 @@ NetHack should use this size font for the message window.
 NetHack should use this size font for the status window.
 .lp font_size_text	
 NetHack should use this size font for text windows.
+In the AppKit window it is the size of all the text (0: the usual size).
 .lp fullscreen
 NetHack should try and display on the entire screen rather than in a window.
 .lp hilite_pet
@@ -2364,6 +2378,8 @@ with tiles, generally displays a heart symbol near pets.
 NetHack should use a large font.
 .lp map_mode	
 NetHack should display the map in the manner specified.
+In the AppKit window, fit_to_screen makes the tiles (or the letters of a map
+in ASCII) as large as they can be with the whole map in view.
 .lp mouse_support
 Allow use of the mouse for input and travel.
 .lp player_selection

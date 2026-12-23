@@ -106,7 +106,8 @@ static struct Bool_Opt
 	{"DECgraphics", (boolean *)0, FALSE, SET_IN_FILE},
 #endif
 	{"eight_bit_tty", &iflags.wc_eight_bit_input, FALSE, SET_IN_GAME},	/*WC*/
-#if defined(TTY_GRAPHICS) || defined(CURSES_GRAPHICS)
+	{"energybar", &iflags.energybar, FALSE, SET_IN_GAME},
+#if defined(TTY_GRAPHICS) || defined(CURSES_GRAPHICS) || defined(APPKIT_GRAPHICS)
 	{"extmenu", &iflags.extmenu, FALSE, SET_IN_GAME},
 #else
 	{"extmenu", (boolean *)0, FALSE, SET_IN_FILE},
@@ -2741,6 +2742,18 @@ goodfruit:
 		}
 		return;
 	    }
+	}
+
+	/* other names of energybar */
+	if (match_optname(opts, "pwbar", 5, TRUE) ||
+		match_optname(opts, "mpbar", 5, TRUE) ||
+		match_optname(opts, "manabar", 7, TRUE)) {
+	    static char ebuf[40];
+	    char *val = index(opts, ':');
+
+	    if (!val) val = index(opts, '=');
+	    Sprintf(ebuf, "energybar%.20s", val ? val : "");
+	    opts = ebuf;
 	}
 
 	/* OK, if we still haven't recognized the option, check the boolean

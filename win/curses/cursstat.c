@@ -23,6 +23,7 @@ static void print_statdiff(const char *append, nhstat *, int, int);
 static void get_playerrank(char *);
 static int hpen_color(boolean, int, int);
 static void draw_bar(boolean, int, int, const char *);
+static void draw_energy_bar(const char *);
 static void draw_horizontal(int, int, int, int);
 static void draw_horizontal_new(int, int, int, int);
 static void draw_vertical(int, int, int, int);
@@ -394,7 +395,7 @@ draw_bar(boolean is_hp, int cur, int max, const char *title)
     attr = curses_color_attr(color, 0);
 
 #ifdef STATUS_COLORS
-    if (!iflags.hitpointbar) {
+    if (is_hp ? !iflags.hitpointbar : !iflags.energybar) {
         if (title)
             wprintw(win, "%s", title);
         else {
@@ -430,6 +431,19 @@ draw_bar(boolean is_hp, int cur, int max, const char *title)
     wprintw(win, "%.*s", len - fill, &buf[fill]);
     wattroff(win, attr);
     waddch(win, ']');
+}
+
+/* The energybar option where the figures have no bar of their own: they
+   become one, wide enough to be read as a bar when they are short.  (Fmt is
+   how that layout writes them.) */
+static void
+draw_energy_bar(const char *fmt)
+{
+    char buf[BUFSZ], padded[BUFSZ];
+
+    sprintf(buf, fmt, u.uen, u.uenmax);
+    sprintf(padded, "%-8s", buf);
+    draw_bar(FALSE, u.uen, u.uenmax, padded);
 }
 
 /* Update the status win - this is called when NetHack would normally
@@ -582,9 +596,13 @@ draw_horizontal(int x, int y, int hp, int hpmax)
     wattroff(win, hpattr);
 
     wprintw(win, " Pw:");
-    wattron(win, pwattr);
-    wprintw(win, "%d(%d)", u.uen, u.uenmax);
-    wattroff(win, pwattr);
+    if (iflags.energybar)
+        draw_energy_bar("%d(%d)");
+    else {
+        wattron(win, pwattr);
+        wprintw(win, "%d(%d)", u.uen, u.uenmax);
+        wattroff(win, pwattr);
+    }
 
     print_statdiff(" AC:", &prevac, u.uac, STAT_AC);
     if (iflags.showthac0) {
@@ -868,9 +886,13 @@ draw_vertical(int x, int y, int hp, int hpmax)
     wmove(win, y++, x);
 
     wprintw(win,   "Magic Power:   ");
-    wattron(win, pwattr);
-    wprintw(win, "%d/%d", u.uen, u.uenmax);
-    wattroff(win, pwattr);
+    if (iflags.energybar)
+        draw_energy_bar("%d/%d");
+    else {
+        wattron(win, pwattr);
+        wprintw(win, "%d/%d", u.uen, u.uenmax);
+        wattroff(win, pwattr);
+    }
     wmove(win, y++, x);
 
     print_statdiff("Armor Class:   ", &prevac, u.uac, STAT_AC);

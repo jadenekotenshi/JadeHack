@@ -204,6 +204,7 @@ struct instance_flags {
 	boolean use_status_colors; /* use color in status line; only if wc_color */
 #endif
     boolean hitpointbar;
+    boolean energybar;		/* the same for Pw */
 #ifdef MFLOPPY
 	boolean  checkspace;	/* check disk space before writing files */
 				/* (in iflags to allow restore after moving

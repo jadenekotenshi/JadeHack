@@ -106,16 +106,19 @@ static NSScroller *akvscr = nil, *akhscr = nil;	/* the map's scroll bars */
 static NSScroller *akmscr = nil;		/* the message window's (bar 3) */
 static int akv_in = 0, akh_in = 0, akm_in = 0;	/* whether they are in the view */
 static void (*scroll_cb)(int, int, int) = NULL;
-static NSFont *font_norm = nil, *font_bold = nil;
-static float cellw = 8, cellh = 16, ascent = 12;
 /* The game places text on a grid of whole-pixel cells (the cell width given
    to the game), but a font's real advance is seldom a whole number of pixels
    (OPENSTEP's 12 point Courier is 7.2, the game's cell 7), so a run of
    characters drifts away from the grid and the next run, which starts on the
    grid, lands on top of its last character ("HP:" and the digits after it).
    Each glyph is therefore spaced out (or in) to the grid's cell width. */
-static float cellx = 0;		/* OPENSTEP: extra width of a glyph, usually <= 0 */
-static float kern_n = 0, kern_b = 0;	/* macOS: the same, normal and bold */
+struct akfont {
+    NSFont *norm, *bold;
+    float w, h, asc;		/* the cell, and the baseline in it */
+    float cellx;		/* OPENSTEP: extra width of a glyph, usually <= 0 */
+    float kern_n, kern_b;	/* elsewhere: the same, normal and bold */
+};
+static struct akfont fonts[2];	/* UIF_TEXT and UIF_MAP */
 static int curH = 0;			/* height of the view while painting */
 static int painting = 0;
 /* the part of the view being repainted (top-left points, x1/y1 exclusive):
@@ -139,7 +142,8 @@ static NSColor *rgbcolor(unsigned rgb)
    to the window server, which is felt on a 68k).  Forgotten at the start of
    every paint. */
 static unsigned cur_rgb = 0;
-static int cur_rgb_ok = 0, cur_font_ok = 0;
+static int cur_rgb_ok = 0;
+static int cur_font_ok = 0;	/* 0, or 1 + the number of the font */
 
 static void set_rgb(unsigned rgb)
 {
@@ -173,8 +177,11 @@ static void ak_view_resized(int w, int h)
 @interface AKView : NSView
 @end
 
+static void font_chosen(id sender);
+
 @implementation AKView
 - (BOOL)isOpaque { return YES; }
+- (void)changeFont:(id)sender { font_chosen(sender); }
 - (BOOL)acceptsFirstResponder { return YES; }
 - (BOOL)acceptsFirstMouse:(NSEvent *)e { return YES; }
 #ifndef OPENSTEP
@@ -277,11 +284,15 @@ void panel_about(void)
 - (void)endingsAction:(id)sender;
 - (void)macroAction:(id)sender;
 - (void)toolbarAction:(id)sender;
+- (void)fontSizeAction:(id)sender;
+- (void)fontPanelAction:(id)sender;
+- (void)changeFont:(id)sender;
 - (void)aboutAction:(id)sender;
 - (void)scrollAction:(id)sender;
 @end
 
 static void menu_macro(int tag);
+static void show_font_panel(int slot);
 
 @implementation AKDelegate
 - (BOOL)windowShouldClose:(id)sender { post_event(UIEV_QUIT, 0, 0, 0, 0); return NO; }
@@ -303,6 +314,9 @@ static void menu_macro(int tag);
 - (void)endingsAction:(id)sender { panel_endings(); }
 - (void)macroAction:(id)sender { menu_macro([sender tag]); }
 - (void)toolbarAction:(id)sender { ak_option_apply(ak_toolbar_shown() ? "!toolbar" : "toolbar"); }
+- (void)fontSizeAction:(id)sender { post_event(UIEV_FONT, (int)[sender tag], 0, 0, 0); }
+- (void)fontPanelAction:(id)sender { show_font_panel((int)[sender tag]); }
+- (void)changeFont:(id)sender { font_chosen(sender); }
 - (void)aboutAction:(id)sender { panel_about(); }
 - (void)scrollAction:(id)sender
 {
@@ -452,7 +466,7 @@ static void add_separator(NSMenu *m)
 #endif
 }
 
-/* view menu: tile size */
+/* view menu: tile size, fonts */
 static void view_menu(NSMenu *main)
 {
     id top;
@@ -464,6 +478,13 @@ static void view_menu(NSMenu *main)
     add_item(sub, @"Tiles 1x", @selector(scaleAction:), @"1", 1);
     add_item(sub, @"Tiles 2x", @selector(scaleAction:), @"2", 2);
     add_item(sub, @"Tiles 3x", @selector(scaleAction:), @"3", 3);
+    add_item(sub, @"Fit the map to the window", @selector(scaleAction:), @"4", -1);
+    add_separator(sub);
+    add_item(sub, @"Larger text", @selector(fontSizeAction:), @"+", 1);
+    add_item(sub, @"Smaller text", @selector(fontSizeAction:), @"-", -1);
+    add_item(sub, @"Usual text size", @selector(fontSizeAction:), @"", 0);
+    add_item(sub, @"Text font...", @selector(fontPanelAction:), @"t", UIF_TEXT);
+    add_item(sub, @"Font of the ASCII map...", @selector(fontPanelAction:), @"", UIF_MAP);
     add_separator(sub);
     add_item(sub, @"Show or hide the toolbar", @selector(toolbarAction:), @"", 0);
     [main setSubmenu:sub forItem:top];
@@ -596,50 +617,162 @@ void ui_set_title(const char *title)
     if (akwin) [akwin setTitle:[NSString stringWithCString:title]];
 }
 
-static void make_fonts(void)
+/* ---- the fonts: one for the text, one for the map in ASCII ---- */
+
+/* (GNUstep's widthOfString: is that of the ink, not how far the pen moves) */
+static float text_width(NSFont *f, NSString *str)
 {
-    if (font_norm) return;
 #ifdef OPENSTEP
-    font_norm = [[NSFont userFixedPitchFontOfSize:12.0] retain];
-    if (!font_norm) font_norm = [[NSFont fontWithName:@"Courier" size:12.0] retain];
-    {
-	NSRect bb = [font_norm boundingRectForFont];
-	cellw = [font_norm widthOfString:@"M"];	/* [V] */
-	cellx = (float)((int)cellw) - cellw;	/* the game's cell is the whole pixels */
-	cellh = (float)((int)(bb.size.height + 0.99));
-	ascent = -bb.origin.y;
-	/* PSshow wants the baseline: ascent is measured from the cell bottom */
-    }
-    font_bold = font_norm;
+    return (float)[f widthOfString:str];
 #else
-    font_norm = [[NSFont userFixedPitchFontOfSize:13.0] retain];
-    if (!font_norm) font_norm = [[NSFont fontWithName:@"Menlo" size:13.0] retain];
-    font_bold = [[NSFontManager sharedFontManager] convertFont:font_norm
-						   toHaveTrait:NSBoldFontMask];
-    if (!font_bold) font_bold = font_norm;
-    [font_bold retain];
-    {
-	NSSize adv = [font_norm maximumAdvancement];
-	cellw = (float)ceil(adv.width);
-	kern_n = cellw - (float)[font_norm maximumAdvancement].width;
-	kern_b = cellw - (float)[font_bold maximumAdvancement].width;
-	cellh = (float)ceil([font_norm ascender] - [font_norm descender]
-			    + [font_norm leading]);
-	ascent = (float)ceil([font_norm ascender]);
-    }
+    return (float)[str sizeWithAttributes:
+	[NSDictionary dictionaryWithObject:f forKey:NSFontAttributeName]].width;
 #endif
-    if (cellw < 4) cellw = 8;
-    if (cellh < 8) cellh = 16;
 }
 
-void ui_text_metrics(int *cw, int *ch, int *asc)
+/* everything is placed on a grid, so only a font with all its letters equally
+   wide will do */
+static int is_fixed(NSFont *f)
+{
+    float d = text_width(f, @"MMMMMMMMMM") - text_width(f, @"iiiiiiiiii");
+
+    return d < 0.5 && d > -0.5;
+}
+
+/* the font of that name, a full name ("Courier-Bold") or that of a family
+   ("Courier"), or nil if there is none or it is not a fixed-width one */
+static NSFont *find_font(const char *name, float size)
+{
+    NSString *nm = [NSString stringWithCString:name];
+    NSFont *f = [NSFont fontWithName:nm size:size];
+
+    if (!f)
+	f = [[NSFontManager sharedFontManager] fontWithFamily:nm traits:0
+						       weight:5 size:size];
+    return (f && is_fixed(f)) ? f : nil;
+}
+
+#ifdef OPENSTEP
+#define DEFAULT_SIZE 12
+#define DEFAULT_FONT @"Courier"
+#else
+#define DEFAULT_SIZE 13
+#define DEFAULT_FONT @"Menlo"
+#endif
+
+int ui_set_font(int slot, const char *name, int size, int *used)
 {
     NSAutoreleasePool *pool = [[NSAutoreleasePool alloc] init];
-    make_fonts();
-    *cw = (int)cellw;
-    *ch = (int)cellh;
-    *asc = (int)ascent;
+    struct akfont *f;
+    NSFont *nf = nil;
+    int ok = 1;
+
+    if (slot != UIF_MAP) slot = UIF_TEXT;
+    f = &fonts[slot];
+    if (size <= 0) size = DEFAULT_SIZE;
+    if (name && *name) {
+	nf = find_font(name, (float)size);
+	if (!nf) ok = 0;
+    }
+    if (!nf) nf = [NSFont userFixedPitchFontOfSize:(float)size];
+    if (!nf) nf = [NSFont fontWithName:DEFAULT_FONT size:(float)size];
+    if (nf) {
+	[nf retain];
+	if (f->bold && f->bold != f->norm) [f->bold release];
+	if (f->norm) [f->norm release];
+	f->norm = f->bold = nf;
+    }
+#ifdef OPENSTEP
+    {
+	NSRect bb = [f->norm boundingRectForFont];
+	float w = text_width(f->norm, @"M");	/* [V] */
+
+	f->w = (float)((int)w);
+	f->cellx = f->w - w;	/* the game's cell is the whole pixels */
+	f->h = (float)((int)(bb.size.height + 0.99));
+	f->asc = -bb.origin.y;
+	/* PSshow wants the baseline: it is measured from the cell bottom */
+    }
+#else
+    f->bold = [[NSFontManager sharedFontManager] convertFont:f->norm
+						 toHaveTrait:NSBoldFontMask];
+    if (!f->bold) f->bold = f->norm;
+    if (f->bold != f->norm) [f->bold retain];
+    {
+	float wn = text_width(f->norm, @"MMMMMMMMMM") / 10.0;
+	float wb = text_width(f->bold, @"MMMMMMMMMM") / 10.0;
+
+	f->w = (float)ceil(wn - 0.01);
+	f->kern_n = f->w - wn;
+	f->kern_b = f->w - wb;
+	f->h = (float)ceil([f->norm ascender] - [f->norm descender]
+			   + [f->norm leading]);
+	f->asc = (float)ceil([f->norm ascender]);
+    }
+#endif
+    if (f->w < 4) f->w = 8;
+    if (f->h < 8) f->h = 16;
+    cur_font_ok = 0;
+    if (used) *used = size;
     [pool release];
+    return ok;
+}
+
+static void make_fonts(void)
+{
+    if (!fonts[UIF_TEXT].norm) (void)ui_set_font(UIF_TEXT, NULL, 0, NULL);
+    if (!fonts[UIF_MAP].norm) (void)ui_set_font(UIF_MAP, NULL, 0, NULL);
+}
+
+void ui_font_metrics(int slot, int *cw, int *ch)
+{
+    make_fonts();
+    *cw = (int)fonts[slot].w;
+    *ch = (int)fonts[slot].h;
+}
+
+/* The system's Font panel, for one of the two fonts.  What is chosen in it
+   comes to -changeFont:, of the game's view or of the application's delegate,
+   whichever window is the main one. */
+static int panel_font = UIF_TEXT;
+
+static void show_font_panel(int slot)
+{
+    static int registered = 0;
+    NSFontManager *fm = [NSFontManager sharedFontManager];
+
+    make_fonts();
+    panel_font = slot;
+    if (!registered) {
+	registered = 1;
+	ui_register_panel([fm fontPanel:YES]);
+    }
+    [fm setSelectedFont:fonts[slot].norm isMultiple:NO];
+    [fm orderFrontFontPanel:nil];
+}
+
+static void font_chosen(id sender)
+{
+    static int told = 0;
+    const char *what = (panel_font == UIF_MAP) ? "map" : "text";
+    NSFont *f = [sender convertFont:fonts[panel_font].norm];
+    char opt[200];
+
+    if (!f) return;
+    if (!is_fixed(f)) {
+	if (told) NSBeep();
+	else {
+	    told = 1;
+	    NSRunAlertPanel(@"Font", @"%@", @"OK", nil, nil,
+		@"The game needs a font whose letters are all equally wide, such as Courier.");
+	}
+	return;
+    }
+    if (strlen([[f fontName] cString]) > 150) return;
+    sprintf(opt, "font_%s:%s", what, [[f fontName] cString]);
+    ak_option_apply(opt);
+    sprintf(opt, "font_size_%s:%d", what, (int)([f pointSize] + 0.5));
+    ak_option_apply(opt);
 }
 
 void ui_screen_size(int *w, int *h)
@@ -1069,28 +1202,29 @@ void ui_frame_rect(int x, int y, int w, int h, unsigned rgb)
 #endif
 }
 
-void ui_text(int x, int y, const char *s, int n, unsigned rgb, int bold)
+static void draw_text(int slot, int x, int y, const char *s, int n, unsigned rgb, int bold)
 {
+    struct akfont *f = &fonts[slot];
     char buf[512];
 
     if (n <= 0) return;
     if (n > (int)sizeof buf - 1) n = (int)sizeof buf - 1;
-    if (!HIT(x, y, n * (int)cellw + 2, (int)cellh + 2)) return;
+    make_fonts();
+    if (!HIT(x, y, n * (int)f->w + 2, (int)f->h + 2)) return;
     memcpy(buf, s, (size_t)n);
     buf[n] = 0;
-    make_fonts();
 #ifdef OPENSTEP
-    if (!cur_font_ok) {
-	[font_norm set];
-	cur_font_ok = 1;
+    if (cur_font_ok != slot + 1) {
+	[f->norm set];
+	cur_font_ok = slot + 1;
     }
     set_rgb(rgb);
-    PSmoveto(x, curH - y - cellh + ascent);
-    if (cellx < -0.01 || cellx > 0.01) PSashow(cellx, 0.0, buf);
+    PSmoveto(x, curH - y - f->h + f->asc);
+    if (f->cellx < -0.01 || f->cellx > 0.01) PSashow(f->cellx, 0.0, buf);
     else PSshow(buf);
     if (bold) {
-	PSmoveto(x + 1, curH - y - cellh + ascent);
-	if (cellx < -0.01 || cellx > 0.01) PSashow(cellx, 0.0, buf);
+	PSmoveto(x + 1, curH - y - f->h + f->asc);
+	if (f->cellx < -0.01 || f->cellx > 0.01) PSashow(f->cellx, 0.0, buf);
 	else PSshow(buf);
     }
 #else
@@ -1098,11 +1232,13 @@ void ui_text(int x, int y, const char *s, int n, unsigned rgb, int bold)
 	NSString *str = [[NSString alloc] initWithBytes:buf length:(NSUInteger)n
 					       encoding:NSISOLatin1StringEncoding];
 	NSDictionary *attr = [NSDictionary dictionaryWithObjectsAndKeys:
-	    bold ? font_bold : font_norm, NSFontAttributeName,
+	    bold ? f->bold : f->norm, NSFontAttributeName,
 	    rgbcolor(rgb), NSForegroundColorAttributeName,
-	    [NSNumber numberWithFloat:(bold ? kern_b : kern_n)], NSKernAttributeName,
+	    [NSNumber numberWithFloat:(bold ? f->kern_b : f->kern_n)], NSKernAttributeName,
+	    /* no fi and fl drawn as one letter: that moves what follows */
+	    [NSNumber numberWithInt:0], NSLigatureAttributeName,
 	    nil];
-	[str drawAtPoint:NSMakePoint(x, curH - y - cellh) withAttributes:attr];
+	[str drawAtPoint:NSMakePoint(x, curH - y - f->h) withAttributes:attr];
 	[str release];
 	/* drawing text with attributes may leave the text colour as the
 	   current colour (GNUstep does): do not trust the cached one, or the
@@ -1111,6 +1247,20 @@ void ui_text(int x, int y, const char *s, int n, unsigned rgb, int bold)
 	cur_rgb_ok = 0;
     }
 #endif
+}
+
+void ui_text(int x, int y, const char *s, int n, unsigned rgb, int bold)
+{
+    draw_text(UIF_TEXT, x, y, s, n, rgb, bold);
+}
+
+void ui_map_char(int x, int y, int ch, unsigned rgb)
+{
+    char one[2];
+
+    one[0] = (char)ch;
+    one[1] = 0;
+    draw_text(UIF_MAP, x, y, one, 1, rgb, 0);
 }
 
 #if defined(OPENSTEP) || defined(AK_ATLAS)
@@ -1222,8 +1372,9 @@ void ui_tile(int index, int x, int y, int size)
    run of pixels, hundreds per picture.  They are made opaque (the game bakes
    the colour behind them in), kept as images, and drawn with one call.  A
    strip is n cells of w by h pixels, RGB, cell after cell; the bytes must stay
-   where they are.  Strip 0 and 1 are the game's. */
-#define NSTRIPS 2
+   where they are.  Strips 0 and 1 are the
+   small pictures of the window, 2 the tombstone. */
+#define NSTRIPS 3
 static struct icon_strip {
     int n, w, h;
     const unsigned char *bytes;

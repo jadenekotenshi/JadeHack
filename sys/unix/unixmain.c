@@ -38,6 +38,10 @@ static void FDECL(chdirx, (const char *,BOOLEAN_P));
 static boolean NDECL(whoami);
 static void FDECL(process_options, (int, char **));
 static const char *cmdline_wintype = (const char *)0;	/* -w */
+static boolean cmdline_name = FALSE;	/* -u was given */
+#ifdef APPKIT_GRAPHICS
+extern int NDECL(ak_saved_games);
+#endif
 
 #ifdef _M_UNIX
 extern void NDECL(check_sco_console);
@@ -264,6 +268,12 @@ char *argv[];
 #ifdef MAIL
 	getmailstatus();
 #endif
+#ifdef APPKIT_GRAPHICS
+	/* the window can offer the saved games of other names */
+	if (!wizard && !cmdline_name && !strcmp(windowprocs.name, "appkit")
+		&& ak_saved_games())
+	    exact_username = TRUE;
+#endif
 #ifdef WIZARD
 	if (wizard)
 		Strcpy(plname, "wizard");
@@ -430,6 +440,7 @@ char *argv[];
 			break;
 #endif
 		case 'u':
+			cmdline_name = TRUE;
 			if(argv[0][2])
 			  (void) strncpy(plname, argv[0]+2, sizeof(plname)-1);
 			else if(argc > 1) {

@@ -43,6 +43,7 @@
 - (BOOL)writeFile;
 - (void)refreshControls;
 - (void)syncFields;
+- (BOOL)fieldsDiffer;
 - (void)setDirty:(BOOL)flag;
 - (void)applyItem:(const HkSchemaItem *)it value:(const char *)v;
 - (void)controlChanged:(id)sender;
@@ -300,6 +301,23 @@ static AKOptions *optionsWindow = nil;
     }
 }
 
+/* does a field show something else than the file has? */
+- (BOOL)fieldsDiffer
+{
+    int i, n = hks_count(schema);
+    char cur[256];
+
+    for (i = 0; i < n && i < (int)[controls count]; i++) {
+	const HkSchemaItem *it = hks_item(schema, i);
+
+	if (it->kind != HKS_INT && it->kind != HKS_TEXT) continue;
+	hks_effective(rc, it, cur, sizeof(cur));
+	if (strcmp([pn_trim([[controls objectAtIndex:i] stringValue]) cString], cur) != 0)
+	    return YES;
+    }
+    return NO;
+}
+
 - (void)setDirty:(BOOL)flag
 {
     dirty = flag;
@@ -317,6 +335,8 @@ static AKOptions *optionsWindow = nil;
     if (ak_option_status(it->name) != 1) return;
     if (it->kind == HKS_BOOL)
 	sprintf(opt, "%s%s", (v[0] == '1') ? "" : "!", it->name);
+    else if (v[0] == '\0' && !strncmp(it->name, "font_", 5))
+	sprintf(opt, "%s:default", it->name);
     else if (v[0] == '\0')
 	return;					/* an empty value cannot be given to the running game */
     else if (strlen(v) < sizeof(opt) - strlen(it->name) - 2)
@@ -423,6 +443,8 @@ static AKOptions *optionsWindow = nil;
     } else {
 	[self refreshControls];
     }
+    /* a font chosen in the View menu is not in the file yet: it can be saved */
+    if ([self fieldsDiffer]) [self setDirty:YES];
     [window makeKeyAndOrderFront:nil];
 }
 

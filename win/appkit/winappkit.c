@@ -81,13 +81,15 @@ char *ak_get_color_string(void);
 void ak_start_screen(void);
 void ak_end_screen(void);
 void ak_preference_update(const char *);
+void ak_outrip(winid, int);
 
 static void ak_donull(void) { }
 
 struct window_procs appkit_procs = {
     "appkit",
     WC_COLOR | WC_HILITE_PET | WC_ASCII_MAP | WC_TILED_MAP | WC_MOUSE_SUPPORT
-	| WC_PERM_INVENT | WC_POPUP_DIALOG,
+	| WC_PERM_INVENT | WC_POPUP_DIALOG | WC_MAP_MODE
+	| WC_FONT_TEXT | WC_FONT_MAP | WC_FONTSIZ_TEXT | WC_FONTSIZ_MAP,
     0L,
     ak_init_nhwindows,
     ak_player_selection,
@@ -139,12 +141,13 @@ struct window_procs appkit_procs = {
 #endif
     ak_start_screen,
     ak_end_screen,
-    genl_outrip,
+    ak_outrip,
     ak_preference_update,
 };
 
 #include "ak_toolbar.h"
 #include "ak_staticons.h"
+#include "ak_rip.h"
 
 /* the toolbar: a row of buttons above the messages, from the Qt interface.
    Each types a command's keys (as the menus do) when the game is waiting for
@@ -190,6 +193,9 @@ static const struct tb_button {
 #define OV_MENU     1	/* menu or text window drawn over the map */
 #define OV_GRID     2	/* the character-selection grid, full window */
 #define OV_SPLASH   3	/* the title picture at start-up */
+#define OV_RIP      4	/* the tombstone, full window */
+#define OV_EXT      5	/* typing a # command, with the list of them */
+#define OV_FULL(k)  ((k) == OV_GRID || (k) == OV_SPLASH || (k) == OV_RIP)
 
 #define BG_RGB      0x101018u
 #define PANEL_RGB   0x202838u
@@ -231,12 +237,13 @@ static int ui_up = 0;		/* AppKit side is running */
 static int game_started = 0;	/* the map window has been created */
 static int use_tiles = 0;
 static int tiles_loaded = 0;
-static int tile_scale = 0;	/* 0 = automatic */
+static int tile_scale = 0;	/* 0 = automatic, -1 = what fits the window */
 static int ts = 16;		/* tile size in points on screen */
 
 /* geometry */
 static int W = 800, H = 600;
-static int cw = 8, chh = 16, casc = 12;
+static int cw = 8, chh = 16;		/* a letter of the text */
+static int mcw = 8, mchh = 16;		/* a letter of the map, when it is in ASCII */
 static int msg_y0, msg_h, map_y0, map_h, stat_y0, stat_h;
 static int msglines = MSGMIN;		/* message lines on screen (grows with a tall window) */
 static int Wl = 800;			/* width left of the inventory pane */
@@ -351,6 +358,7 @@ static const unsigned colors[16] = {
 };
 
 static void ak_menucolor(const char *, int *, int *);
+static void ak_menu_layout(struct awin *);
 static int ak_pic_cols(void);
 static void ak_repaint(void);
 static void ak_repaint_rect(int, int, int, int);
@@ -361,14 +369,16 @@ static void ak_layout(void);
 static void
 ak_set_overlay(int kind)
 {
-    int was = (ov_kind == OV_GRID || ov_kind == OV_SPLASH);
-    int now = (kind == OV_GRID || kind == OV_SPLASH);
+    int was = OV_FULL(ov_kind);
+    int now = OV_FULL(kind);
 
     ov_kind = kind;
     if (was != now && ui_up) ak_layout();
 }
 static void ak_quit_now(void);
 static void ak_more(void);
+static int ak_wait(int *, int *, int *, int *, int *, int);
+extern const char *const killed_by_prefix[];
 
 /* ------------------------------------------------------------------ */
 /* helpers */
@@ -604,6 +614,125 @@ ak_choose_scale(void)
     else ts = (sw >= 1800 && sh >= 1000) ? tile_w * 2 : tile_w;
 }
 
+/* ---- fonts ---- */
+
+#define FONT_MIN 7
+#define FONT_MAX 48
+static char fn_name[2][80];	/* what the options said when they were last applied */
+static int fn_want[2] = { -1, -1 };
+static int fn_text = 0, fn_map = 0;	/* the sizes in use */
+static int fit_w = -1, fit_h = -1;	/* the room the map's font was last fitted to */
+
+static const char *
+ak_font_opt(const char *s)
+{
+    return (s && strcmpi(s, "default")) ? s : "";
+}
+
+/* Set the fonts from the font_text, font_map, font_size_text and font_size_map
+   options, if they are not what was set before.  The screens of text the game
+   shows (80 by 24) have to fit maxw by maxh.  Returns 1 if something changed. */
+static int
+ak_fonts_sync(int maxw, int maxh)
+{
+    const char *tn = ak_font_opt(iflags.wc_font_text);
+    const char *mn = ak_font_opt(iflags.wc_font_map);
+    int want = iflags.wc_fontsiz_text, mwant = iflags.wc_fontsiz_map, ok, mok;
+    int newtn, newmn;
+
+    if (want == fn_want[0] && mwant == fn_want[1]
+	&& !strncmp(tn, fn_name[0], sizeof fn_name[0] - 1)
+	&& !strncmp(mn, fn_name[1], sizeof fn_name[1] - 1)) return 0;
+    newtn = strncmp(tn, fn_name[0], sizeof fn_name[0] - 1);
+    newmn = strncmp(mn, fn_name[1], sizeof fn_name[1] - 1);
+    strncpy(fn_name[0], tn, sizeof fn_name[0] - 1);
+    strncpy(fn_name[1], mn, sizeof fn_name[1] - 1);
+
+    if (want > 0 && want < FONT_MIN) want = FONT_MIN;
+    if (want > FONT_MAX) want = FONT_MAX;
+    ok = ui_set_font(UIF_TEXT, fn_name[0], want, &fn_text);
+    ui_font_metrics(UIF_TEXT, &cw, &chh);
+    while (want > 0 && fn_text > FONT_MIN
+	   && (GRID_COLS * cw > maxw || GRID_ROWS * chh > maxh)) {
+	(void) ui_set_font(UIF_TEXT, fn_name[0], fn_text - 1, &fn_text);
+	ui_font_metrics(UIF_TEXT, &cw, &chh);
+	want = fn_text;
+    }
+    iflags.wc_fontsiz_text = fn_want[0] = want;
+
+    /* the map's, which is the text's unless it has its own */
+    if (mwant < 0) mwant = 0;
+    if (mwant > 0 && mwant < FONT_MIN) mwant = FONT_MIN;
+    if (mwant > FONT_MAX) mwant = FONT_MAX;
+    mok = ui_set_font(UIF_MAP, fn_name[1][0] ? fn_name[1] : fn_name[0],
+		      mwant ? mwant : fn_text, &fn_map);
+    ui_font_metrics(UIF_MAP, &mcw, &mchh);
+    iflags.wc_fontsiz_map = fn_want[1] = mwant;
+    fit_w = fit_h = -1;
+    if (!ok && newtn) newmn = 0;
+    else ok = 1;
+    if (!ok || (!mok && fn_name[1][0] && newmn)) {
+	char buf[BUFSZ];
+
+	sprintf(buf, "There is no fixed-width font called \"%s\".",
+		ok ? fn_name[1] : fn_name[0]);
+	ak_hist_add(buf, 0);
+    }
+    return 1;
+}
+
+/* the map_mode:fit_to_screen option: the size of a tile, or of the map's font,
+   with which the whole map just fits in w by h */
+static void
+ak_fit_map(int w, int h)
+{
+    int lo, hi, mid;
+
+    if (use_tiles) {
+	ts = w / (COLNO - 1);
+	if (h / ROWNO < ts) ts = h / ROWNO;
+	if (ts < 8) ts = 8;
+	if (ts > 64) ts = 64;
+	return;
+    }
+    if (w == fit_w && h == fit_h) return;
+    fit_w = w;
+    fit_h = h;
+    lo = FONT_MIN;
+    hi = FONT_MAX + 1;		/* lo fits (or has to do), hi does not */
+    while (hi - lo > 1) {
+	mid = (lo + hi) / 2;
+	(void) ui_set_font(UIF_MAP, fn_name[1][0] ? fn_name[1] : fn_name[0],
+			   mid, &fn_map);
+	ui_font_metrics(UIF_MAP, &mcw, &mchh);
+	if (mcw * (COLNO - 1) <= w && mchh * ROWNO <= h) lo = mid;
+	else hi = mid;
+    }
+    (void) ui_set_font(UIF_MAP, fn_name[1][0] ? fn_name[1] : fn_name[0],
+		       lo, &fn_map);
+    ui_font_metrics(UIF_MAP, &mcw, &mchh);
+}
+
+/* Take over the map_mode and tile_width options if they changed. */
+static int
+ak_scale_sync(void)
+{
+    static int seen_width = 0;
+    int fit = (iflags.wc_map_mode == MAP_MODE_ASCII_FIT_TO_SCREEN), old = tile_scale;
+
+    if (iflags.wc_tile_width != seen_width) {
+	seen_width = iflags.wc_tile_width;
+	if (tile_w > 0 && seen_width > 0 && seen_width % tile_w == 0 && !fit)
+	    tile_scale = seen_width / tile_w;
+    }
+    if (fit) tile_scale = -1;
+    else if (tile_scale < 0) tile_scale = 0;
+    if (tile_scale == old) return 0;
+    if (old < 0) fn_want[1] = -1;	/* the map's font has its own size again */
+    ak_choose_scale();
+    return 1;
+}
+
 static void
 ak_layout(void)
 {
@@ -620,8 +749,15 @@ ak_layout(void)
     tb_on = tbspace > 0;
     tb_x0 = MARGIN;
     tb_y0 = MARGIN;
+    if (tile_scale < 0) {
+	int sth = (iflags.statusicons && ak_stat_ready())
+		  ? ak_stat_build(Wl - 2 * MARGIN, 0) : 3 * chh;
+
+	ak_fit_map(Wl - 2 * MARGIN,
+		   H - 4 * MARGIN - sth - tbspace - MSGMIN * chh);
+    }
     if (use_tiles) { cell_w = cell_h = ts; }
-    else { cell_w = cw; cell_h = chh; }
+    else { cell_w = mcw; cell_h = mchh; }
     /* three status lines (the conditions get one to themselves) when the
        window is tall enough to also show the message line and the whole map,
        two otherwise */
@@ -678,16 +814,31 @@ ak_layout(void)
 	    sh_y = map_y0 + map_h - SBW;
 	    sh_len = Wl - sh_x;
 	}
-	if (!game_started || ov_kind == OV_GRID || ov_kind == OV_SPLASH)
+	if (!game_started || OV_FULL(ov_kind))
 	    sv_len = sh_len = 0;	/* no map showing: no bars (the character
 					   selection screen, the title picture) */
-	sm_len = (game_started && ov_kind != OV_GRID && ov_kind != OV_SPLASH
+	sm_len = (game_started && !OV_FULL(ov_kind)
 		  && msg_h > 4 * SBW) ? msg_h : 0;
 	spare = need_v ? SBW : 0;	/* the map starts right of the vertical bar */
 	map_x0 = spare + (Wl - spare - cols * cell_w) / 2;
 	if (map_x0 < spare + MARGIN) map_x0 = spare + MARGIN;
     }
     ak_scrollers_place();
+}
+
+static void ak_scroll_to(int, int);
+
+/* the layout again, after a change of the window, the fonts or the tiles */
+static void
+ak_relayout(void)
+{
+    ak_layout();
+    if (game_started) ak_scroll_to(curs_x, curs_y);
+    if (ov_kind == OV_MENU && ov_win != WIN_ERR) {
+	ak_menu_layout(&wins[ov_win]);
+	if (ov_page >= ov_npages) ov_page = ov_npages - 1;
+    }
+    ak_repaint();
 }
 
 static void
@@ -764,7 +915,6 @@ ak_paint_map(void)
     int px, py;
     int ch, color;
     unsigned special;
-    char s[2];
 
     ak_stage1(&ak_seen[1], "first paint: map");
     for (y = vy; y < vy + map_rows && y < ROWNO; y++) {
@@ -788,10 +938,7 @@ ak_paint_map(void)
 		    ui_fill_rect(px, py, cell_w, cell_h, 0x901818u);
 		else if ((mapsp[y][x] & MG_OBJPILE) && iflags.hilite_obj_piles)
 		    ui_fill_rect(px, py, cell_w, cell_h, 0x2038a0u);
-		if (ch != ' ') {
-		    s[0] = (char) ch; s[1] = 0;
-		    ui_text(px, py, s, 1, colors[color], 0);
-		}
+		if (ch != ' ') ui_map_char(px, py, ch, colors[color]);
 	    }
 	}
     }
@@ -1152,7 +1299,7 @@ int which, x, y;
     }
 }
 
-/* ---- statuscolors and hitpointbar ---- */
+/* ---- statuscolors, hitpointbar and energybar ---- */
 
 #if defined(STATUS_COLORS) && defined(TEXTCOLOR)
 extern const struct percent_color_option *hp_colors;
@@ -1164,8 +1311,9 @@ extern struct color_option FDECL(percentage_color_of,
 			(int, int, const struct percent_color_option *));
 #endif
 
-/* for the next st_cell(): ATR_* bits, and whether the hit point bar is behind it */
-static int st_attrs = 0, st_hpbar = 0;
+/* for the next st_cell(): ATR_* bits, and whether a bar is behind it (1 the hit
+   points, 2 the power) */
+static int st_attrs = 0, st_bar = 0;
 
 #if defined(STATUS_COLORS) && defined(TEXTCOLOR)
 /* the colour a STATUSCOLOR rule gives, or dflt when it gives none; its
@@ -1209,22 +1357,25 @@ unsigned dflt;
     return dflt;
 }
 
-/* the hitpointbar option: a bar w wide at x,y, filled by how healthy you are,
-   for the text to be drawn on */
+/* the hitpointbar and energybar options: a bar w wide at x,y, filled by how
+   many hit points (or, with is_hp 0, how much power) you have left, for the
+   text to be drawn on */
 static void
-ak_hp_bar(x, y, w)
-int x, y, w;
+ak_pct_bar(is_hp, x, y, w)
+int is_hp, x, y, w;
 {
-    int hp = Upolyd ? u.mh : u.uhp, hpmax = Upolyd ? u.mhmax : u.uhpmax;
+    int hp = !is_hp ? u.uen : Upolyd ? u.mh : u.uhp;
+    int hpmax = !is_hp ? u.uenmax : Upolyd ? u.mhmax : u.uhpmax;
     int fill, keep = st_attrs;
     unsigned rgb = colors[CLR_GREEN];
 
-    if (hpmax < 1) return;
     if (hp < 0) hp = 0;
+    if (hpmax < 1) hpmax = 1;
     if (hp > hpmax) hp = hpmax;
-    if (hp * 7 <= hpmax || hp < 6) rgb = colors[CLR_RED];
+    if (!is_hp) rgb = (hp * 3 <= hpmax) ? 0xa040d0u : 0x4068f0u;
+    else if (hp * 7 <= hpmax || hp < 6) rgb = colors[CLR_RED];
     else if (hp * 3 <= hpmax) rgb = 0xd0a000u;
-    rgb = st_pct_rgb(1, hp, hpmax, rgb);
+    rgb = st_pct_rgb(is_hp, hp, hpmax, rgb);
     st_attrs = keep;
     fill = (int) ((long) w * hp / hpmax);
     if (hp > 0 && fill < 1) fill = 1;
@@ -1260,8 +1411,8 @@ int bold, minc;
 	if (text[0]) {
 	    int ty = y + (st_rowh - chh) / 2, tw = (int) strlen(text) * cw;
 
-	    if (st_hpbar) {
-		ak_hp_bar(x, ty, tw);
+	    if (st_bar) {
+		ak_pct_bar(st_bar == 1, x, ty, tw);
 		fg = HEAD_RGB;
 	    } else if (st_attrs & (1 << ATR_INVERSE)) {
 		ui_fill_rect(x, ty, tw, chh, fg);
@@ -1274,7 +1425,7 @@ int bold, minc;
 		ui_fill_rect(x, ty + chh - 1, tw, 1, fg);
 	}
     }
-    st_attrs = st_hpbar = 0;
+    st_attrs = st_bar = 0;
     st_sx += w;
 }
 
@@ -1379,12 +1530,13 @@ int width, draw;
     else if (hp * 3 <= hpmax) fg = colors[CLR_YELLOW];
     Sprintf(buf, "HP:%d(%d)", hp, hpmax);
     fg = st_pct_rgb(1, hp, hpmax, fg);
-    st_hpbar = iflags.hitpointbar ? 1 : 0;
+    st_bar = iflags.hitpointbar ? 1 : 0;
     st_cell(-1, buf, fg, 0, 13);
     fg = TEXT_RGB;
     if (u.uen * 3 <= u.uenmax && u.uenmax > 0) fg = colors[CLR_YELLOW];
     Sprintf(buf, "Pw:%d(%d)", u.uen, u.uenmax);
     fg = st_pct_rgb(0, u.uen, u.uenmax, fg);
+    st_bar = iflags.energybar ? 2 : 0;
     st_cell(-1, buf, fg, 0, 13);
     Sprintf(buf, "AC:%d", u.uac);
     st_cell(-1, buf, TEXT_RGB, 0, 6);
@@ -1503,17 +1655,22 @@ ak_paint_status(void)
 	return;
     }
     for (i = 0; i < status_lines; i++) {
-	int hp0 = -1, hp1 = -1;		/* the hit points, for the bar */
+	int b0[2], b1[2], b;		/* the hit points and the power, for the bars */
 
 	n = (int) strlen(statline[i]);
 	y = stat_y0 + i * chh;
-	if (iflags.hitpointbar && ak_stat_ready()) {
-	    char *p = strstr(statline[i], "HP:"), *q = p ? strchr(p, ')') : 0;
+	for (b = 0; b < 2; b++) {
+	    char *p, *q;
 
+	    b0[b] = b1[b] = -1;
+	    if (!(b ? iflags.energybar : iflags.hitpointbar) || !ak_stat_ready())
+		continue;
+	    p = strstr(statline[i], b ? "Pw:" : "HP:");
+	    q = p ? strchr(p, ')') : 0;
 	    if (q) {
-		hp0 = (int) (p - statline[i]);
-		hp1 = (int) (q - statline[i]) + 1;
-		ak_hp_bar(MARGIN + hp0 * cw, y, (hp1 - hp0) * cw);
+		b0[b] = (int) (p - statline[i]);
+		b1[b] = (int) (q - statline[i]) + 1;
+		ak_pct_bar(!b, MARGIN + b0[b] * cw, y, (b1[b] - b0[b]) * cw);
 	    }
 	}
 	for (j = 0; j < n; j = k) {
@@ -1525,7 +1682,7 @@ ak_paint_status(void)
 	    fg = (statcol[i][j] < 16) ? colors[statcol[i][j]] : TEXT_RGB;
 	    bg = STATBG;
 	    if (statcol[i][j] == CLR_BLACK) fg = DIM_RGB;
-	    if (j >= hp0 && j < hp1) {
+	    if ((j >= b0[0] && j < b1[0]) || (j >= b0[1] && j < b1[1])) {
 		if (statcol[i][j] < 16) fg = HEAD_RGB;	/* (the bar has the colour) */
 	    } else if (statatr[i][j] & (1 << ATR_INVERSE)) {
 		unsigned t = fg;
@@ -2101,6 +2258,240 @@ ak_paint_popup(void)
     (void) total;
 }
 
+/* ---- the tombstone ---- */
+
+/* the blank panel of the stone in the picture */
+#define RIP_PX 107
+#define RIP_PY 62
+#define RIP_PW 98
+#define RIP_PH 104
+#define RIP_LINES 7		/* name, gold, four of what killed you, year */
+static char rip_line[RIP_LINES][BUFSZ];
+static int rip_k = 0;		/* how many times enlarged */
+static int rip_w = 0;		/* the width that is shown, enlarged */
+
+static void
+ak_paint_rip(void)
+{
+    int x0 = (W - rip_w) / 2, y0, i, n, cx, y;
+    static const char more[] = "Press a key to continue";
+
+    ui_fill_rect(0, 0, W, H, 0x000000u);
+    y0 = (H - RIP_H * rip_k - 2 * chh) / 2;
+    if (y0 < 0) y0 = 0;
+    ui_icon_draw(2, 0, x0, y0);
+    cx = x0 + (RIP_PX + RIP_PW / 2) * rip_k;
+    y = y0 + RIP_PY * rip_k + (RIP_PH * rip_k - RIP_LINES * chh) / 2;
+    for (i = 0; i < RIP_LINES; i++) {
+	n = (int) strlen(rip_line[i]);
+	ui_text(cx - n * cw / 2, y + i * chh, rip_line[i], n, 0x101010u, 1);
+    }
+    n = (int) strlen(more);
+    ui_text((W - n * cw) / 2, y0 + RIP_H * rip_k + chh / 2, more, n, DIM_RGB, 0);
+}
+
+/* The stone with your name on it, before the text of the end of the game.  The
+   picture is enlarged until the lines fit on the stone; when there is no room
+   for that it is the one made of letters, in the text. */
+void
+ak_outrip(win, how)
+winid win;
+int how;
+{
+    static unsigned char *pic = 0;
+    char buf[BUFSZ], *p;
+    int i, k, x, y, maxc, line, n;
+    int key, mx, my, button, shift;
+
+    for (k = 1; RIP_PW * k < 17 * cw || RIP_PH * k < RIP_LINES * chh; k++) continue;
+    rip_k = k;
+    rip_w = (RIP_W * k > W) ? W / k * k : RIP_W * k;
+    if (!ui_up || RIP_H * k + 2 * chh > H || rip_w < (RIP_PX + RIP_PW + 12) * k) {
+	genl_outrip(win, how);
+	return;
+    }
+    if (pic) free((genericptr_t) pic);
+    pic = (unsigned char *) malloc((size_t) rip_w * RIP_H * k * 3);
+    if (!pic) {
+	genl_outrip(win, how);
+	return;
+    }
+    {
+	unsigned char *o = pic;
+
+	for (y = 0; y < RIP_H * k; y++)
+	    for (x = 0; x < rip_w; x++) {
+		const char *c = strchr(rip_chars, rip_pic[y / k][x / k]);
+		unsigned rgb = rip_pal[c ? (int) (c - rip_chars) : 0];
+
+		*o++ = (unsigned char) (rgb >> 16);
+		*o++ = (unsigned char) (rgb >> 8);
+		*o++ = (unsigned char) rgb;
+	    }
+    }
+    if (!ui_icons_load(2, pic, 1, rip_w, RIP_H * k)) {
+	genl_outrip(win, how);
+	return;
+    }
+
+    maxc = RIP_PW * k / cw - 1;
+    sprintf(rip_line[0], "%.*s", maxc, plname);
+#ifndef GOLDOBJ
+    sprintf(rip_line[1], "%ld Au", u.ugold);
+#else
+    sprintf(rip_line[1], "%ld Au", done_money);
+#endif
+    switch (killer_format) {
+    case KILLED_BY_AN:
+	sprintf(buf, "%s%s", killed_by_prefix[how], an(killer));
+	break;
+    case KILLED_BY:
+	sprintf(buf, "%s%s", killed_by_prefix[how], killer);
+	break;
+    default:
+	strcpy(buf, killer);
+	break;
+    }
+    for (line = 2, p = buf; line < RIP_LINES - 1; line++) {
+	n = (int) strlen(p);
+	if (n > maxc) {
+	    for (i = maxc; i > 0 && p[i] != ' '; i--) continue;
+	    n = i > 0 ? i : maxc;
+	}
+	sprintf(rip_line[line], "%.*s", n, p);
+	p += n;
+	while (*p == ' ') p++;
+    }
+    sprintf(rip_line[RIP_LINES - 1], "%4d", getyear());
+
+    ak_set_overlay(OV_RIP);
+    ak_repaint();
+    (void) ak_wait(&key, &mx, &my, &button, &shift, -1);
+    ak_set_overlay(OV_NONE);
+    ak_repaint();
+}
+
+/* ---- typing a # command ---- */
+
+#define EXT_MAX 200
+#define EXT_NAMEW 17		/* columns for the name of a command */
+static char ex_text[40];
+static int ex_sel = -1;		/* the line chosen with the arrows, or -1 */
+static int ex_top = 0;		/* the first line shown */
+static int ex_rows = 8;		/* lines in the box */
+static int ex_all = 0;		/* list the commands before anything is typed */
+static int ex_n = 0;
+static short ex_match[EXT_MAX];	/* the commands that start with ex_text */
+
+static void
+ak_ext_find(void)
+{
+    int i, j, len = (int) strlen(ex_text);
+
+    ex_n = 0;
+    if (len || ex_all)
+	for (i = 0; extcmdlist[i].ef_txt && ex_n < EXT_MAX; i++) {
+	    if (strncmpi(ex_text, extcmdlist[i].ef_txt, len)) continue;
+	    /* the game's table is not quite in order */
+	    for (j = ex_n++; j > 0; j--) {
+		if (strcmp(extcmdlist[ex_match[j - 1]].ef_txt,
+			   extcmdlist[i].ef_txt) <= 0) break;
+		ex_match[j] = ex_match[j - 1];
+	    }
+	    ex_match[j] = (short) i;
+	}
+    if (ex_sel >= ex_n) ex_sel = ex_n - 1;
+    if (ex_sel >= 0 && ex_sel < ex_top) ex_top = ex_sel;
+    if (ex_sel >= ex_top + ex_rows) ex_top = ex_sel - ex_rows + 1;
+    if (ex_top > ex_n - ex_rows) ex_top = ex_n - ex_rows;
+    if (ex_top < 0) ex_top = 0;
+}
+
+/* the box keeps its size while you type, so only it has to be painted; it
+   stays clear of the map's scroll bars, which lie above all that is painted */
+static void
+ak_ext_box(void)
+{
+    int lx = (sv_len > 0) ? SBW : 0, availw = Wl - lx - 2 * MARGIN;
+    int bottom = (sh_len > 0) ? sh_y - 1 : map_y0 + map_h;
+
+    ov_cols = 66;
+    if (ov_cols > availw / cw - 2) ov_cols = availw / cw - 2;
+    ov_w = (ov_cols + 2) * cw;
+    ex_rows = (bottom - map_y0 - 4 * chh) / chh;
+    if (ex_rows > 16) ex_rows = 16;
+    if (ex_rows < 3) ex_rows = 3;
+    ov_h = (ex_rows + 4) * chh;
+    ov_x = lx + MARGIN + (availw - ov_w) / 2;
+    ov_y = map_y0;
+}
+
+static void
+ak_paint_ext(void)
+{
+    char buf[BUFSZ];
+    int i, n, y, tx;
+
+    ak_ext_box();
+    ui_fill_rect(ov_x, ov_y, ov_w, ov_h, PANEL_RGB);
+    ui_frame_rect(ov_x, ov_y, ov_w, ov_h, EDGE_RGB);
+    ui_frame_rect(ov_x + 1, ov_y + 1, ov_w - 2, ov_h - 2, EDGE_RGB);
+    tx = ov_x + cw;
+    y = ov_y + chh / 2;
+    sprintf(buf, "# %s_", ex_text);
+    ui_text(tx, y, buf, (int) strlen(buf), HEAD_RGB, 1);
+    y += chh + chh / 2;
+    for (i = ex_top; i < ex_n && i < ex_top + ex_rows; i++, y += chh) {
+	const struct ext_func_tab *e = &extcmdlist[ex_match[i]];
+
+	if (i == ex_sel) ui_fill_rect(ov_x + 3, y, ov_w - 6, chh, SEL_RGB);
+	n = (int) strlen(e->ef_txt);
+	ui_text(tx, y, e->ef_txt, n, HEAD_RGB, 0);
+	if (n < EXT_NAMEW) n = EXT_NAMEW;
+	else n++;
+	sprintf(buf, "%.*s", ov_cols > n ? ov_cols - n : 0, e->ef_desc);
+	ui_text(tx + n * cw, y, buf, (int) strlen(buf), TEXT_RGB, 0);
+    }
+    if (!ex_n)
+	ui_text(tx, y, ex_text[0] ? "No command starts with that."
+				  : "Type a command, or Tab for the list.",
+		ex_text[0] ? 28 : 36, DIM_RGB, 0);
+    strcpy(buf, "Tab: complete   Arrows: choose   Return: do it");
+    if (ex_n > ex_rows)
+	sprintf(buf + strlen(buf), "   (%d-%d of %d)", ex_top + 1,
+		ex_top + ex_rows, ex_n);
+    n = (int) strlen(buf);
+    if (n > ov_cols) n = ov_cols;
+    ui_text(tx, ov_y + ov_h - chh - chh / 2, buf, n, DIM_RGB, 0);
+}
+
+/* Tab: to the end of the line chosen, or as far as all that match agree */
+static void
+ak_ext_complete(void)
+{
+    const char *t;
+    int i, len;
+
+    if (!ex_n) {
+	if (ex_text[0]) ak_nhbell();
+	else ex_all = 1;
+	return;
+    }
+    t = extcmdlist[ex_match[ex_sel >= 0 ? ex_sel : 0]].ef_txt;
+    len = (int) strlen(t);
+    if (ex_sel < 0)
+	for (i = 1; i < ex_n; i++)
+	    while (len > 0 && strncmpi(t, extcmdlist[ex_match[i]].ef_txt, len)) len--;
+    if (len >= (int) sizeof ex_text) len = (int) sizeof ex_text - 1;
+    if (len <= (int) strlen(ex_text)) {
+	if (ex_n > 1 && ex_text[0]) ak_nhbell();
+	return;
+    }
+    strncpy(ex_text, t, len);
+    ex_text[len] = 0;
+    ex_sel = -1;
+}
+
 void
 core_paint(int w, int h)
 {
@@ -2119,6 +2510,10 @@ core_paint(int w, int h)
 	ak_paint_grid();
 	return;
     }
+    if (ov_kind == OV_RIP) {
+	ak_paint_rip();
+	return;
+    }
     ui_fill_rect(0, 0, W, H, BG_RGB);
     ak_paint_toolbar();
     ak_paint_messages();
@@ -2128,6 +2523,7 @@ core_paint(int w, int h)
     ak_paint_status();
     if (inv_w > 0) ak_paint_inv();
     if (ov_kind == OV_MENU) ak_paint_overlay();
+    if (ov_kind == OV_EXT) ak_paint_ext();
     ak_paint_popup();
 }
 
@@ -2208,7 +2604,7 @@ int size;
     int on;
     const char *v = 0;
     static const char burden[6] = { 'u', 'b', 's', 'n', 't', 'l' };
-    char tmp[4];
+    char tmp[16];
 
     if (size < 2 || !option_status(name, &on)) return 0;
     if (on >= 0) {
@@ -2216,7 +2612,18 @@ int size;
 	buf[1] = 0;
 	return 1;
     }
-    if (!strcmpi(name, "number_pad")) {
+    if (!strcmpi(name, "font_text")) v = ak_font_opt(iflags.wc_font_text);
+    else if (!strcmpi(name, "font_map")) v = ak_font_opt(iflags.wc_font_map);
+    else if (!strcmpi(name, "font_size_text")) {
+	sprintf(tmp, "%d", iflags.wc_fontsiz_text);
+	v = tmp;
+    } else if (!strcmpi(name, "font_size_map")) {
+	sprintf(tmp, "%d", iflags.wc_fontsiz_map);
+	v = tmp;
+    } else if (!strcmpi(name, "map_mode")) {
+	v = iflags.wc_map_mode == MAP_MODE_ASCII_FIT_TO_SCREEN ? "fit_to_screen"
+							       : "tiles";
+    } else if (!strcmpi(name, "number_pad")) {
 	tmp[0] = !iflags.num_pad ? '0' : iflags.num_pad_mode ? '2' : '1';
 	tmp[1] = 0;
 	v = tmp;
@@ -2261,6 +2668,17 @@ ak_map_mode()
     return use_tiles != old;
 }
 
+/* what the options say about the map and the fonts; 1 if that changed */
+static int
+ak_prefs_sync()
+{
+    int changed = ak_map_mode();
+
+    if (ak_scale_sync()) changed = 1;
+    if (ak_fonts_sync(W, H)) changed = 1;
+    return changed;
+}
+
 static void
 ak_options_flush()
 {
@@ -2276,11 +2694,9 @@ ak_options_flush()
 	parseoptions(buf, FALSE, FALSE);
     }
     npend = 0;
-    if (ak_map_mode()) {
-	ak_layout();
-	ak_scroll_to(curs_x, curs_y);
-    }
+    if (ak_prefs_sync()) ak_relayout();
     docrt();
+    flush_screen(1);	/* docrt() only fills the game's own copy of the map */
     ak_repaint();
 }
 
@@ -2575,9 +2991,7 @@ ak_handle_other(struct ui_event *ev)
     switch (ev->type) {
     case UIEV_RESIZE:
     case UIEV_REDRAW:
-	ak_layout();
-	if (game_started) ak_scroll_to(curs_x, curs_y);
-	ak_repaint();
+	ak_relayout();
 	return 1;
     case UIEV_QUIT:
 	ak_quit_now();
@@ -2589,11 +3003,22 @@ ak_handle_other(struct ui_event *ev)
 	    ak_msg_scroll(ev->key * 3);
 	return 1;
     case UIEV_SCALE:
-	tile_scale = ev->key;
+	iflags.wc_map_mode = (ev->key < 0) ? MAP_MODE_ASCII_FIT_TO_SCREEN
+					   : MAP_MODE_TILES;
+	(void) ak_prefs_sync();
+	if (ev->key >= 0) tile_scale = ev->key;
 	ak_choose_scale();
-	ak_layout();
-	if (game_started) ak_scroll_to(curs_x, curs_y);
-	ak_repaint();
+	ak_relayout();
+	return 1;
+    case UIEV_FONT:
+	{
+	    int old = fn_text;
+
+	    iflags.wc_fontsiz_text = ev->key ? fn_text + ev->key : 0;
+	    (void) ak_prefs_sync();
+	    if (ev->key && fn_text == old) ak_nhbell();
+	    ak_relayout();
+	}
 	return 1;
     }
     return 0;
@@ -2873,22 +3298,19 @@ char **argv;
     ak_stage("ak_init_nhwindows: screen size");
     ui_screen_size(&sw, &sh);
     ak_stage("ak_init_nhwindows: text metrics");
-    ui_text_metrics(&cw, &chh, &casc);
-    if (cw < 4) cw = 8;
-    if (chh < 8) chh = 16;
+    (void) ak_fonts_sync(sw - 40, sh - 100);
 
     ak_stage("ak_init_nhwindows: loading tiles");
     tiles_loaded = ak_load_tiles();
     ak_stage("ak_init_nhwindows: tiles loaded");
     (void) ak_map_mode();
-    if (iflags.wc_tile_width > 0 && iflags.wc_tile_width % tile_w == 0)
-	tile_scale = iflags.wc_tile_width / tile_w;
+    (void) ak_scale_sync();
     ak_choose_scale();
 
     /* default window: the whole map plus the text around it */
-    dw = (use_tiles ? ts : cw) * (COLNO - 1) + 2 * MARGIN
+    dw = (use_tiles ? ts : mcw) * (COLNO - 1) + 2 * MARGIN
 	 + 44 * cw + 2 * MARGIN;		/* and the inventory pane */
-    dh = (use_tiles ? ts : chh) * ROWNO + (MSGMIN + 4) * chh
+    dh = (use_tiles ? ts : mchh) * ROWNO + (MSGMIN + 4) * chh
 	 + (iflags.statusicons ? 6 * (chh + 4 > SI_PX + 2 ? chh + 4 : SI_PX + 2)
 			       : 3 * chh)
 	 + 4 * MARGIN + ak_tb_space(dw);
@@ -2902,6 +3324,8 @@ char **argv;
     if (dh > sh - 100) dh = sh - 100;
     if (dw < 640) dw = 640;
     if (dh < 480) dh = 480;
+    if (dw < GRID_COLS * cw) dw = GRID_COLS * cw;
+    if (dh < GRID_ROWS * chh) dh = GRID_ROWS * chh;
     ak_stage("ak_init_nhwindows: opening the window");
     ui_scroller_callback(ak_scroll_cb);
     if (!ui_init(argcp, argv, &dw, &dh)) {
@@ -2952,7 +3376,9 @@ char **argv;
     }
 #endif
     set_wc_option_mod_status(WC_TILED_MAP | WC_ASCII_MAP | WC_HILITE_PET
-			     | WC_TILE_WIDTH | WC_SPLASH_SCREEN | WC_POPUP_DIALOG,
+			     | WC_TILE_WIDTH | WC_SPLASH_SCREEN | WC_POPUP_DIALOG
+			     | WC_MAP_MODE | WC_FONT_TEXT | WC_FONT_MAP
+			     | WC_FONTSIZ_TEXT | WC_FONTSIZ_MAP,
 			     SET_IN_GAME);
     iflags.window_inited = 1;
     ak_splash();
@@ -3028,6 +3454,92 @@ ak_player_selection()
 	ak_exit_nhwindows((char *) 0);
 	terminate(EXIT_SUCCESS);
     }
+}
+
+/* Offer the saved games of this user when there are any but the one that
+   would be taken up anyway (that of plname): a menu of them and of a new game.
+   Returns 1, with the name in plname, if one was chosen.  Called by main()
+   when no name was given with -u. */
+#define SAVED_MAX 30
+int
+ak_saved_games()
+{
+    /* listed by ls, as the dumps are (see ak_dumplogs) */
+    static char names[SAVED_MAX][PL_NSIZ];
+    long times[SAVED_MAX];
+    FILE *ls;
+    char nm[256], uid[24], own[PL_NSIZ], path[300], line[BUFSZ], when[24], *p;
+    int n = 0, others = 0, i, len, ulen, chosen = 0;
+    struct stat sb;
+    winid win;
+    anything any;
+    menu_item *sel = (menu_item *) 0;
+
+    /* plname as it is in the name of a file, without a role after it */
+    strncpy(own, plname, sizeof own - 1);
+    own[sizeof own - 1] = 0;
+    regularize(own);
+    sprintf(uid, "%d", (int) getuid());
+    ulen = (int) strlen(uid);
+    if ((ls = popen("ls -1 save 2>/dev/null", "r")) == 0) return 0;
+    while (n < SAVED_MAX && fgets(nm, sizeof nm, ls) != 0) {
+	len = (int) strlen(nm);
+	while (len > 0 && (nm[len - 1] == '\n' || nm[len - 1] == '\r')) nm[--len] = 0;
+	sprintf(path, "save/%s", nm);
+	if ((p = strchr(nm, '.')) != 0) {
+	    if (strcmp(p, ".gz") && strcmp(p, ".Z")) continue;
+	    *p = 0;
+	}
+	/* (a digit after the number: that of another user) */
+	if (strncmp(nm, uid, ulen) || !nm[ulen]
+	    || (nm[ulen] >= '0' && nm[ulen] <= '9')) continue;
+	if (!strcmp(nm + ulen, "wizard") || strlen(nm + ulen) >= PL_NSIZ) continue;
+	if (stat(path, &sb) != 0 || sb.st_size == 0) continue;
+	strcpy(names[n], nm + ulen);
+	times[n] = (long) sb.st_mtime;
+	len = (int) strlen(names[n]);
+	if (strcmp(names[n], own)
+	    && (strncmp(names[n], own, len) || own[len] != '-')) others++;
+	n++;
+    }
+    (void) pclose(ls);
+    if (!others) return 0;
+
+    win = ak_create_nhwindow(NHW_MENU);
+    ak_start_menu(win);
+    for (i = 0; i < n; i++) {
+	any.a_void = 0;
+	any.a_int = i + 1;
+	ak_format_time(times[i], when, (int) sizeof when);
+	sprintf(line, "%-20s saved %s", names[i], when);
+	ak_add_menu(win, NO_GLYPH, &any, 0, 0, ATR_NONE, line, FALSE);
+    }
+    any.a_void = 0;
+    ak_add_menu(win, NO_GLYPH, &any, 0, 0, ATR_NONE, "", FALSE);
+    any.a_int = SAVED_MAX + 1;
+    if (own[0] && (p = strrchr(own, '-')) != 0 && p > own) *p = 0;
+    for (i = 0; i < n && strcmp(names[i], own); i++) continue;
+    if (own[0] && i == n) {
+	sprintf(line, "A new game, as %s", own);
+	ak_add_menu(win, NO_GLYPH, &any, 'N', 0, ATR_NONE, line, FALSE);
+    } else {
+	/* that name has a saved game: a new one needs another name */
+	ak_add_menu(win, NO_GLYPH, &any, 'N', 0, ATR_NONE,
+		    "A new game, under another name", FALSE);
+    }
+    ak_end_menu(win, "Go on with a saved game?");
+    if (ak_select_menu(win, PICK_ONE, &sel) > 0) {
+	int k = sel[0].item.a_int;
+
+	if (k <= SAVED_MAX) {
+	    strcpy(plname, names[k - 1]);
+	    chosen = 1;
+	} else if (i < n || !own[0])
+	    plname[0] = 0;		/* main() asks for it */
+	free((genericptr_t) sel);
+    }
+    ak_destroy_nhwindow(win);
+    return chosen;
 }
 
 void
@@ -4155,18 +4667,70 @@ char def;
 int
 ak_get_ext_cmd()
 {
-    char buf[BUFSZ];
-    int i, match = -1, n = 0, len;
+    int key, mx, my, button, shift, r, i, len, pick = -1;
 
-    if (ak_line_input("# ", buf, BUFSZ, 1)) return -1;
-    len = (int) strlen(buf);
-    if (!len) return -1;
-    for (i = 0; extcmdlist[i].ef_txt; i++)
-	if (!strcmpi(buf, extcmdlist[i].ef_txt)) return i;
-    for (i = 0; extcmdlist[i].ef_txt; i++)
-	if (!strncmpi(buf, extcmdlist[i].ef_txt, len)) { match = i; n++; }
-    if (n == 1) return match;
-    return -1;
+    ak_mark_seen();
+    ex_text[0] = 0;
+    ex_sel = -1;
+    ex_top = 0;
+    ex_all = iflags.extmenu ? 1 : 0;
+    ak_ext_box();
+    ak_ext_find();
+    ak_set_overlay(OV_EXT);
+    for (;;) {
+	ak_repaint_rect(ov_x, ov_y, ov_w, ov_h);
+	r = ak_wait(&key, &mx, &my, &button, &shift, -1);
+	len = (int) strlen(ex_text);
+	if (r == 3) {
+	    if (mx < ov_x || mx >= ov_x + ov_w || my < ov_y || my >= ov_y + ov_h)
+		break;
+	    i = my - (ov_y + 2 * chh);
+	    i = (i < 0) ? -1 : ex_top + i / chh;
+	    if (i < ex_top || i >= ex_n || i >= ex_top + ex_rows) continue;
+	    pick = ex_match[i];
+	    break;
+	}
+	if (r != 1) continue;
+	if (key == '\033') break;
+	if (key == '\n' || key == '\r') {
+	    if (ex_sel >= 0) { pick = ex_match[ex_sel]; break; }
+	    if (!len) break;
+	    for (i = 0; i < ex_n; i++)
+		if (!strcmpi(ex_text, extcmdlist[ex_match[i]].ef_txt))
+		    pick = ex_match[i];
+	    if (pick < 0 && ex_n == 1) pick = ex_match[0];
+	    if (pick >= 0) break;
+	    ak_nhbell();
+	    if (!ex_n) break;
+	    continue;		/* several: go on typing, or choose one */
+	}
+	if (key == UIK_DOWN || key == UIK_UP || key == UIK_PGDN || key == UIK_PGUP) {
+	    ex_all = 1;
+	    ak_ext_find();
+	    if (key == UIK_DOWN) ex_sel++;
+	    else if (key == UIK_PGDN) ex_sel += ex_rows;
+	    else if (key == UIK_UP) ex_sel--;
+	    else ex_sel -= ex_rows;
+	    if (ex_sel < 0) ex_sel = 0;
+	} else if (key == '\t' || key == ' ') {
+	    ak_ext_complete();
+	} else if (key == '\b' || key == '\177' || key == UIK_DELETE) {
+	    if (len) ex_text[len - 1] = 0;
+	    ex_sel = -1;
+	} else if (key == 0x15) {	/* ^U */
+	    ex_text[0] = 0;
+	    ex_sel = -1;
+	} else if (key > ' ' && key < 0x7f && len < (int) sizeof ex_text - 1) {
+	    ex_text[len] = (char) key;
+	    ex_text[len + 1] = 0;
+	    ex_sel = -1;
+	    ex_top = 0;
+	}
+	ak_ext_find();
+    }
+    ak_set_overlay(OV_NONE);
+    ak_repaint_rect(ov_x, ov_y, ov_w, ov_h);
+    return pick;
 }
 
 void
@@ -4220,20 +4784,11 @@ void
 ak_preference_update(pref)
 const char *pref;
 {
-    if (!strcmp(pref, "tiled_map") || !strcmp(pref, "ascii_map")) {
-	(void) ak_map_mode();
-	ak_layout();
-	ak_scroll_to(curs_x, curs_y);
-	ak_repaint();
-    } else if (!strcmp(pref, "tile_width")) {
-	if (tile_w > 0 && iflags.wc_tile_width > 0
-	    && iflags.wc_tile_width % tile_w == 0) {
-	    tile_scale = iflags.wc_tile_width / tile_w;
-	    ak_choose_scale();
-	    ak_layout();
-	    ak_scroll_to(curs_x, curs_y);
-	    ak_repaint();
-	}
+    if (!strcmp(pref, "tiled_map") || !strcmp(pref, "ascii_map")
+	|| !strcmp(pref, "tile_width") || !strcmp(pref, "map_mode")
+	|| !strncmp(pref, "font_", 5)) {
+	(void) ak_prefs_sync();
+	ak_relayout();
     }
 }
 

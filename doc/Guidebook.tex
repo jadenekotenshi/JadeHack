@@ -2304,11 +2304,20 @@ or the present ones rearranged.
 
 Cannot be set with the `{\tt O}' command.
 %.lp
+\item[\ib{energybar}]
+Put a bar behind the figures for your power (Pw) on the bottom lines, filled
+by how much of it you have left, as hitpointbar does for your hit points
+(default off).
+It is implemented by the curses and AppKit interfaces.
+pwbar, mpbar and manabar are other names for it.
+%.lp
 \item[\ib{extmenu}]
 Changes the extended commands interface to pop-up a menu of available commands.
 It is keystroke compatible with the traditional interface except that it does
 not require that you hit Enter.  It is implemented only by the tty port 
 (default off), when the game has been compiled to support tty graphics.
+In the AppKit window, where the list can be used with this option off as well,
+it is there as soon as you press \#.
 %.lp
 \item[\ib{female}]
 An obsolete synonym for ``{\tt gender:female}''.  Cannot be set with the
@@ -2762,6 +2771,8 @@ traps \/} option) straight through to your terminal (default off).
 %.lp
 \item[\ib{font\_map}]
 NetHack should use a font by the chosen name for the map window.
+In the AppKit window, for a map in ASCII; it must be a font whose letters are
+all equally wide.
 %.lp
 \item[\ib{font\_menu}]
 NetHack should use a font by the chosen name for menu windows.
@@ -2774,9 +2785,12 @@ NetHack should use a font by the chosen name for the status window.
 %.lp
 \item[\ib{font\_text}]
 NetHack should use a font by the chosen name for text windows.
+In the AppKit window it is the font of all the text; it must be one whose
+letters are all equally wide.
 %.lp
 \item[\ib{font\_size\_map}]
 NetHack should use this size font for the map window.
+In the AppKit window, for a map in ASCII (0: that of the text).
 %.lp
 \item[\ib{font\_size\_menu}]
 NetHack should use this size font for menu windows.
@@ -2789,6 +2803,7 @@ NetHack should use this size font for the status window.
 %.lp
 \item[\ib{font\_size\_text}]
 NetHack should use this size font for text windows.
+In the AppKit window it is the size of all the text (0: the usual size).
 %.lp
 \item[\ib{fullscreen}]
 NetHack should try and display on the entire screen rather than in a window.
@@ -2804,6 +2819,8 @@ NetHack should use a large font.
 %.lp
 \item[\ib{map\_mode}]
 NetHack should display the map in the manner specified.
+In the AppKit window, fit\_to\_screen makes the tiles (or the letters of a map
+in ASCII) as large as they can be with the whole map in view.
 %.lp
 \item[\ib{mouse\_support}]
 Allow use of the mouse for input and travel.

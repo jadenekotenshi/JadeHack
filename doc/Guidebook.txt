@@ -2377,12 +2377,21 @@
 
             Cannot be set with the `O' command.
 
+          energybar
+            Put a bar behind the figures for your power (Pw) on the bottom
+            lines, filled by how much of it you have left, as hitpointbar
+            does for your hit points (default off). It is implemented by
+            the curses and AppKit interfaces. pwbar, mpbar and manabar are
+            other names for it.
+
           extmenu
             Changes  the  extended  commands  interface to pop-up a menu of
             available commands.  It is keystroke compatible with the tradi-
             tional  interface  except that it does not require that you hit
             Enter. It is implemented only by the tty  port  (default  off),
             when the game has been compiled to support tty graphics.
+            In the AppKit window, where the list can be used with this
+            option off as well, it is there as soon as you press #.
 
           female
             An  obsolete synonym for ``gender:female''.  Cannot be set with
@@ -2931,6 +2940,8 @@
           font_map
             NetHack should use a font by the chosen name for the  map  win-
             dow.
+            In the AppKit window, for a map in ASCII; it must be a font
+            whose letters are all equally wide.
 
           font_menu
             NetHack  should use a font by the chosen name for menu windows.
@@ -2945,9 +2956,12 @@
 
           font_text
             NetHack should use a font by the chosen name for text  windows.
+            In the AppKit window it is the font of all the text; it must be
+            one whose letters are all equally wide.
 
           font_size_map
             NetHack should use this size font for the map window.
+            In the AppKit window, for a map in ASCII (0: that of the text).
 
           font_size_menu
             NetHack should use this size font for menu windows.
@@ -2960,6 +2974,8 @@
 
           font_size_text
             NetHack should use this size font for text windows.
+            In the AppKit window it is the size of all the text (0: the
+            usual size).
 
           fullscreen
             NetHack should try and display on the entire screen rather than
@@ -2989,6 +3005,9 @@
 
           map_mode
             NetHack should display the map in the manner specified.
+            In the AppKit window, fit_to_screen makes the tiles (or the
+            letters of a map in ASCII) as large as they can be with the
+            whole map in view.
 
           mouse_support
             Allow use of the mouse for input and travel.

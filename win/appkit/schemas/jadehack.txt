@@ -8,7 +8,7 @@ bool	autounlock	1	Try to unlock a locked door or box
 bool	autodig	0	Dig when moving into rock while wielding a digging tool	
 bool	rest_on_space	0	Space bar rests	
 bool	cmdassist	1	Help when a command is used wrongly	
-bool	extmenu	0	Menu for extended (#) commands	
+bool	extmenu	0	List the # commands as soon as # is pressed	
 bool	ignintr	0	Ignore the interrupt key	
 enum	runmode	run	How running is shown	teleport=Jump to the end|run=Fast|walk=Step by step|crawl=Slowly
 group	Display			
@@ -22,6 +22,11 @@ bool	use_inverse	1	Show detected monsters in inverse
 bool	sparkle	1	Show sparkling effects when monsters resist	
 bool	standout	0	Use standout text for --More--	
 bool	tiled_map	1	Draw the map with tiles	
+enum	map_mode	tiles	Size of the map	tiles=As the tiles or the font|fit_to_screen=Fit the window
+text	font_text		Font of the text, such as Courier (empty: the usual one)	
+int	font_size_text	0	Size of the text (0: the usual size)	0..48
+text	font_map		Font of the map in ASCII (empty: that of the text)	
+int	font_size_map	0	Size of the map's font (0: that of the text)	0..48
 bool	statusicons	1	Show the status as icons and labelled fields (instead of the text lines)	
 bool	toolbar	1	Show the toolbar of command buttons above the messages	
 bool	perm_invent	0	Keep the inventory visible beside the map	
@@ -40,6 +45,7 @@ bool	showweight	0	Show the weight you carry and what you can carry
 bool	showrealtime	0	Show the real time played	
 bool	show_dgn_name	1	Show the dungeon name in the status line	
 bool	hitpointbar	0	Show a bar behind the hit point figure	
+bool	energybar	0	Show a bar behind the power (Pw) figure	
 bool	statuscolors	1	Colour the status line by condition	
 group	Messages and menus			
 enum	menustyle	full	Menu style	traditional=Traditional|combination=Combination|full=Full menus|partial=Partial
