@@ -4617,3 +4617,7 @@ Batch 488: `energybar` in the curses interface and the AppKit window; in the App
 Tested on NeXTSTEP 3.3 for SPARC in QEMU, compiled with the system's cc 2.5.8: a game from character selection to the tombstone, save and restore, tiles at several sizes, menus, travel by click, the options window (saved, and applied to the running game), scores, help, fonts, `JadeHack.app` opened by the Workspace, and the tty interface.  Not tested: 68k, Intel and HP PA machines; sounds that can be heard; the build under GNU make on NeXTSTEP itself (the commands it would run were taken from `make -n` on another machine, and `lev_lex.c` from flex there).
 
 Also checked: the macOS and GNUstep builds; the stress tests on macOS.  No data or save changes.
+
+## Release 1.27.0
+
+Batch 490: the AppKit interface on NeXTSTEP 3.3, and a build that needs less of the system.  No changes to the game itself.  Saves from 1.26.0 load.
