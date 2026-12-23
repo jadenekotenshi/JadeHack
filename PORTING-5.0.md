@@ -4585,3 +4585,19 @@ Batches 486 and 487: in the AppKit window (macOS, GNUstep, OPENSTEP) the map hig
 - Two fixes on the way: after a change in the Options window the map was blank until the next move (`docrt()` without `flush_screen()`), and GNUstep drew "fi" and "fl" as one letter in fonts that have one, which moved the rest of the line (ligatures are now off).
 
 Checked on GNUstep under a virtual display: named fonts, sizes 7 to 24 in play, the Font panel (size and family), tiles and ASCII fitted, the `#` box with typing, Tab, arrows, paging and a click, the tombstone, and the saved games (going on with one, a new game, none asked with `-u`).  Curses: all three status layouts, the other names and `!`.  Stress tests (use, items, corpse) survived with 0 mismatches.  The macOS app builds; its window was not run.  OPENSTEP: only the source check.  Not run: the small-window fallback of the tombstone.  No save changes (`iflags` is not saved).
+
+## Batch 489
+
+**A crash with sandestins, and other memory errors.**  The `use` stress test died about once in twenty runs (signal 6, nothing in the panic log), always at the last random wand; found with AddressSanitizer.
+
+- `sandestin_form()` (`mon.c`): the list of forms you are weak to had room for 24 and can get 30, so a sandestin that could see you and changed shape while you lacked nine or more of the ten protections it looks at (the resistances, magic resistance, free action, a helmet) wrote past the end of it.  On macOS that ends the game.  In the game since Batch 380 (1.4.0).
+- `doapply()` (`apply.c`): the code after the `switch` (an artifact speaking, a damaged tool breaking) looked at the item even when using it had destroyed it, as a crystal ball that explodes, and could free it a second time.  It is now looked up in the inventory again.
+- `hmon_hitmon()` (`uhitm.c`): cream pies, blinding venom and acid venom were looked at after they were gone.
+- `makeplural()` (`objnam.c`): "shuriken" and "matza" were compared from before the start of a shorter word; "matza" could also never match, and now becomes "matzot".
+- `nul[]` (`decl.c`) was shorter than the `struct fruit` that `savefruitchn()` writes from it on 64-bit machines.  The size of a save does not change.
+
+Checked: 95 runs of the `use` test and one each of `items` and `corpse` survived, and 15, 1 and 1 runs of them under AddressSanitizer reported nothing.  No data or save changes.
+
+## Release 1.26.0
+
+Batch 488: `energybar` in the curses interface and the AppKit window; in the AppKit window (macOS, GNUstep, OPENSTEP) a choice of fonts, a map that fits the window, a list of `#` commands, the tombstone picture and a menu of saved games.  Batch 489: a crash when a sandestin changed shape near a hero with few resistances, and other memory errors.  Saves from 1.25.8 load.

@@ -1,4 +1,4 @@
-# JadeHack 1.25.8: what is new
+# JadeHack 1.26.0: what is new
 
 JadeHack is SporkHack (itself a NetHack 3.4.3 variant) with a large amount of
 material ported from NetHack 5.0 and other variants (SLASH'EM, SlashTHEM,
@@ -450,3 +450,5 @@ The AppKit window has a `keyboard_repeat` option (off by default): a movement ke
 **`energybar`** (Batch 488), also called `pwbar`, `mpbar` and `manabar`: a bar behind your power, as `hitpointbar` has for hit points, in the curses interface and the AppKit window. With curses' newer status layout (`!classic_status`) `hitpointbar` used to give both bars; it now gives only the one for hit points.
 
 **Fonts, a fitted map, a list of `#` commands, a tombstone and saved games in the AppKit window** (Batch 488). The View menu makes the text larger or smaller and opens the system's Font panel, for the text and for the ASCII map; the same is in the options `font_text`, `font_size_text`, `font_map` and `font_size_map`. "Fit the map to the window" (`map_mode:fit_to_screen`) keeps the whole map in view. `#` lists the commands that match what you type: Tab completes, the arrows or a click choose. The end of a game shows the tombstone picture of the X11 and Qt interfaces. When you have saved games under other names than the one you are starting with, you are asked whether to go on with one of them.
+
+**Crashes fixed** (Batch 489). The game could end when a sandestin changed shape in sight of a hero with few resistances, and when using an item destroyed it (a crystal ball that explodes).
