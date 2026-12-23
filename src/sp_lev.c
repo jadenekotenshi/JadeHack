@@ -3049,7 +3049,7 @@ spo_monster(coder)
     int nparams = 0;
 
     struct opvar *varparam;
-    struct opvar *id, *coord, *has_inv;
+    struct opvar *id, *mcoord, *has_inv;
     monster tmpmons;
 
     tmpmons.peaceful = -1;
@@ -3166,14 +3166,14 @@ spo_monster(coder)
 	}
     }
 
-    if (!OV_pop_c(coord)) panic("no monster coord?");
+    if (!OV_pop_c(mcoord)) panic("no monster coord?");
 
     if (!OV_pop_typ(id, SPOVAR_MONST)) panic("no mon type");
 
     tmpmons.id = SP_MONST_PM(OV_i(id));
     tmpmons.class = SP_MONST_CLASS(OV_i(id));
-    tmpmons.x = SP_COORD_X(OV_i(coord));
-    tmpmons.y = SP_COORD_Y(OV_i(coord));
+    tmpmons.x = SP_COORD_X(OV_i(mcoord));
+    tmpmons.y = SP_COORD_Y(OV_i(mcoord));
     tmpmons.has_invent = OV_i(has_inv);
 
     create_monster(&tmpmons, coder->croom);
@@ -3182,7 +3182,7 @@ spo_monster(coder)
     free(tmpmons.appear_as.str);
 
     opvar_free(id);
-    opvar_free(coord);
+    opvar_free(mcoord);
     opvar_free(has_inv);
     opvar_free(varparam);
 }
@@ -3504,15 +3504,15 @@ void
 spo_engraving(coder)
      struct sp_coder *coder;
 {
-    struct opvar *etyp, *txt, *coord;
+    struct opvar *etyp, *txt, *mcoord;
     engraving tmpe;
 
     if (!OV_pop_i(etyp) ||
 	!OV_pop_s(txt) ||
-	!OV_pop_c(coord)) return;
+	!OV_pop_c(mcoord)) return;
 
-    tmpe.x = SP_COORD_X(OV_i(coord));
-    tmpe.y = SP_COORD_Y(OV_i(coord));
+    tmpe.x = SP_COORD_X(OV_i(mcoord));
+    tmpe.y = SP_COORD_Y(OV_i(mcoord));
     tmpe.engr.str = OV_s(txt);
     tmpe.etype = OV_i(etyp);
 
@@ -3520,7 +3520,7 @@ spo_engraving(coder)
 
     opvar_free(etyp);
     opvar_free(txt);
-    opvar_free(coord);
+    opvar_free(mcoord);
 }
 
 void
@@ -3611,14 +3611,14 @@ spo_stair(coder)
      struct sp_coder *coder;
 {
     xchar x,y;
-    struct opvar *up, *coord;
+    struct opvar *up, *mcoord;
     struct trap *badtrap;
 
     if (!OV_pop_i(up) ||
-	!OV_pop_c(coord)) return;
+	!OV_pop_c(mcoord)) return;
 
-    x = SP_COORD_X(OV_i(coord));
-    y = SP_COORD_Y(OV_i(coord));
+    x = SP_COORD_X(OV_i(mcoord));
+    y = SP_COORD_Y(OV_i(mcoord));
 
     if (coder->croom) {
 	get_location(&x, &y, DRY, coder->croom);
@@ -3631,7 +3631,7 @@ spo_stair(coder)
 	SpLev_Map[x][y] = 1;
     }
 
-    opvar_free(coord);
+    opvar_free(mcoord);
     opvar_free(up);
 }
 
@@ -3640,13 +3640,13 @@ spo_ladder(coder)
      struct sp_coder *coder;
 {
     xchar x,y;
-    struct opvar *up, *coord;
+    struct opvar *up, *mcoord;
 
     if (!OV_pop_i(up) ||
-	!OV_pop_c(coord)) return;
+	!OV_pop_c(mcoord)) return;
 
-    x = SP_COORD_X(OV_i(coord));
-    y = SP_COORD_Y(OV_i(coord));
+    x = SP_COORD_X(OV_i(mcoord));
+    y = SP_COORD_Y(OV_i(mcoord));
 
     get_location(&x, &y, DRY, coder->croom);
 
@@ -3659,7 +3659,7 @@ spo_ladder(coder)
 	xdnladder = x; ydnladder = y;
 	levl[x][y].ladder = LA_DOWN;
     }
-    opvar_free(coord);
+    opvar_free(mcoord);
     opvar_free(up);
 }
 
@@ -3667,13 +3667,13 @@ void
 spo_grave(coder)
      struct sp_coder *coder;
 {
-    struct opvar *coord, *typ, *txt;
+    struct opvar *mcoord, *typ, *txt;
     schar x,y;
     if (!OV_pop_i(typ) ||
 	!OV_pop_s(txt) ||
-	!OV_pop_c(coord)) return;
+	!OV_pop_c(mcoord)) return;
 
-    x = SP_COORD_X(OV_i(coord)); y = SP_COORD_Y(OV_i(coord));
+    x = SP_COORD_X(OV_i(mcoord)); y = SP_COORD_Y(OV_i(mcoord));
     get_location(&x, &y, DRY, coder->croom);
 
     if (isok(x, y) && !t_at(x, y)) {
@@ -3685,7 +3685,7 @@ spo_grave(coder)
 	}
     }
 
-    opvar_free(coord);
+    opvar_free(mcoord);
     opvar_free(typ);
     opvar_free(txt);
 }
@@ -3694,21 +3694,21 @@ void
 spo_altar(coder)
      struct sp_coder *coder;
 {
-    struct opvar *al, *shrine, *coord;
+    struct opvar *al, *shrine, *mcoord;
     altar tmpaltar;
 
     if (!OV_pop_i(al) ||
 	!OV_pop_i(shrine) ||
-	!OV_pop_c(coord)) return;
+	!OV_pop_c(mcoord)) return;
 
-    tmpaltar.x = SP_COORD_X(OV_i(coord));
-    tmpaltar.y = SP_COORD_Y(OV_i(coord));
+    tmpaltar.x = SP_COORD_X(OV_i(mcoord));
+    tmpaltar.y = SP_COORD_Y(OV_i(mcoord));
     tmpaltar.align = OV_i(al);
     tmpaltar.shrine = OV_i(shrine);
 
     create_altar(&tmpaltar, coder->croom);
 
-    opvar_free(coord);
+    opvar_free(mcoord);
     opvar_free(shrine);
     opvar_free(al);
 }
@@ -3717,16 +3717,16 @@ void
 spo_wallwalk(coder)
      struct sp_coder *coder;
 {
-    struct opvar *coord, *fgtyp, *bgtyp, *chance;
+    struct opvar *mcoord, *fgtyp, *bgtyp, *chance;
     xchar x,y;
 
     if (!OV_pop_i(chance) ||
 	!OV_pop_typ(bgtyp, SPOVAR_MAPCHAR) ||
 	!OV_pop_typ(fgtyp, SPOVAR_MAPCHAR) ||
-	!OV_pop_c(coord)) return;
+	!OV_pop_c(mcoord)) return;
 
-    x = SP_COORD_X(OV_i(coord));
-    y = SP_COORD_Y(OV_i(coord));
+    x = SP_COORD_X(OV_i(mcoord));
+    y = SP_COORD_Y(OV_i(mcoord));
     get_location(&x, &y, DRY|WET, coder->croom);
 
     if (SP_MAPCHAR_TYP(OV_i(fgtyp)) >= MAX_TYPE) return;
@@ -3734,7 +3734,7 @@ spo_wallwalk(coder)
 
     wallwalk_right(x, y, SP_MAPCHAR_TYP(OV_i(fgtyp)), SP_MAPCHAR_LIT(OV_i(fgtyp)), SP_MAPCHAR_TYP(OV_i(bgtyp)), OV_i(chance));
 
-    opvar_free(coord);
+    opvar_free(mcoord);
     opvar_free(chance);
     opvar_free(fgtyp);
     opvar_free(bgtyp);
@@ -3745,18 +3745,18 @@ spo_trap(coder)
      struct sp_coder *coder;
 {
     struct opvar *type;
-    struct opvar *coord;
+    struct opvar *mcoord;
     trap tmptrap;
 
     if (!OV_pop_i(type) ||
-	!OV_pop_c(coord)) return;
+	!OV_pop_c(mcoord)) return;
 
-    tmptrap.x = SP_COORD_X(OV_i(coord));
-    tmptrap.y = SP_COORD_Y(OV_i(coord));
+    tmptrap.x = SP_COORD_X(OV_i(mcoord));
+    tmptrap.y = SP_COORD_Y(OV_i(mcoord));
     tmptrap.type = OV_i(type);
 
     create_trap(&tmptrap, coder->croom);
-    opvar_free(coord);
+    opvar_free(mcoord);
     opvar_free(type);
 }
 
@@ -3764,14 +3764,14 @@ void
 spo_gold(coder)
      struct sp_coder *coder;
 {
-    struct opvar *coord, *amt;
+    struct opvar *mcoord, *amt;
     gold tmpgold;
-    if (!OV_pop_c(coord) || !OV_pop_i(amt)) return;
-    tmpgold.x = SP_COORD_X(OV_i(coord));
-    tmpgold.y = SP_COORD_Y(OV_i(coord));
+    if (!OV_pop_c(mcoord) || !OV_pop_i(amt)) return;
+    tmpgold.x = SP_COORD_X(OV_i(mcoord));
+    tmpgold.y = SP_COORD_Y(OV_i(mcoord));
     tmpgold.amount = OV_i(amt);
     create_gold(&tmpgold, coder->croom);
-    opvar_free(coord);
+    opvar_free(mcoord);
     opvar_free(amt);
 }
 
@@ -3898,7 +3898,7 @@ selection_rndcoord(ov, x,y)
     struct opvar *ov;
     schar *x, *y;
 {
-    struct opvar *coord;
+    struct opvar *mcoord;
     int idx = 0;
     int c;
     int dx,dy;
@@ -4333,15 +4333,15 @@ spo_spill(coder)
      struct sp_coder *coder;
 {
     spill sp;
-    struct opvar *coord,*typ,*dir,*count,*lit;
+    struct opvar *mcoord,*typ,*dir,*count,*lit;
     if (!OV_pop_i(lit) ||
 	!OV_pop_i(count) ||
 	!OV_pop_i(dir) ||
 	!OV_pop_i(typ) ||
-	!OV_pop_c(coord)) return;
+	!OV_pop_c(mcoord)) return;
 
-    sp.x = SP_COORD_X(OV_i(coord));
-    sp.y = SP_COORD_Y(OV_i(coord));
+    sp.x = SP_COORD_X(OV_i(mcoord));
+    sp.y = SP_COORD_Y(OV_i(mcoord));
 
     sp.lit = OV_i(lit);
     sp.count = OV_i(count);
@@ -4350,7 +4350,7 @@ spo_spill(coder)
 
     spill_terrain(&sp, coder->croom);
 
-    opvar_free(coord);
+    opvar_free(mcoord);
     opvar_free(typ);
     opvar_free(dir);
     opvar_free(count);
@@ -4542,20 +4542,20 @@ spo_drawbridge(coder)
      struct sp_coder *coder;
 {
     xchar x,y;
-    struct opvar *dir, *db_open, *coord;
+    struct opvar *dir, *db_open, *mcoord;
 
     if (!OV_pop_i(dir) ||
 	!OV_pop_i(db_open) ||
-	!OV_pop_c(coord)) return;
+	!OV_pop_c(mcoord)) return;
 
-    x = SP_COORD_X(OV_i(coord));
-    y = SP_COORD_Y(OV_i(coord));
+    x = SP_COORD_X(OV_i(mcoord));
+    y = SP_COORD_Y(OV_i(mcoord));
     get_location(&x, &y, DRY|WET, coder->croom);
     if (!create_drawbridge(x, y, OV_i(dir), OV_i(db_open)))
 	impossible("Cannot create drawbridge.");
     SpLev_Map[x][y] = 1;
 
-    opvar_free(coord);
+    opvar_free(mcoord);
     opvar_free(db_open);
     opvar_free(dir);
 }
@@ -4565,17 +4565,17 @@ spo_mazewalk(coder)
      struct sp_coder *coder;
 {
     xchar x,y;
-    struct opvar *ftyp, *fstocked,*fdir, *coord;
+    struct opvar *ftyp, *fstocked,*fdir, *mcoord;
     int dir;
 
     if (!OV_pop_i(ftyp) ||
 	!OV_pop_i(fstocked) ||
 	!OV_pop_i(fdir) ||
-	!OV_pop_c(coord)) return;
+	!OV_pop_c(mcoord)) return;
 
     dir = OV_i(fdir);
-    x = SP_COORD_X(OV_i(coord));
-    y = SP_COORD_Y(OV_i(coord));
+    x = SP_COORD_X(OV_i(mcoord));
+    y = SP_COORD_Y(OV_i(mcoord));
 
     get_location(&x, &y, DRY|WET, coder->croom);
 
@@ -4628,7 +4628,7 @@ spo_mazewalk(coder)
     walkfrom(x, y, OV_i(ftyp));
     if (OV_i(fstocked)) fill_empty_maze();
 
-    opvar_free(coord);
+    opvar_free(mcoord);
     opvar_free(fdir);
     opvar_free(fstocked);
     opvar_free(ftyp);
@@ -5527,7 +5527,7 @@ sp_lev *lvl;
 		struct opvar *a;
 		struct opvar *b;
 		struct opvar *x, *y;
-		struct opvar *coord;
+		struct opvar *mcoord;
 
 		if (!OV_pop_i(a) || !OV_pop_i(b)) break;
 
@@ -5543,8 +5543,8 @@ sp_lev *lvl;
 			{
 			    /* (2 * int) to coord */
 			    if (!OV_pop_i(y) || !OV_pop_i(x)) break;
-			    coord = opvar_new_coord(OV_i(x), OV_i(y));
-			    splev_stack_push(coder->stack, coord);
+			    mcoord = opvar_new_coord(OV_i(x), OV_i(y));
+			    splev_stack_push(coder->stack, mcoord);
 			    opvar_free(x);
 			    opvar_free(y);
 			}
@@ -5559,12 +5559,12 @@ sp_lev *lvl;
 		    case SPOVAR_INT:
 			{
 			    /* coord to (2 * int) */
-			    if (!OV_pop_c(coord)) break;
-			    x = opvar_new_int(SP_COORD_X(OV_i(coord)));
-			    y = opvar_new_int(SP_COORD_Y(OV_i(coord)));
+			    if (!OV_pop_c(mcoord)) break;
+			    x = opvar_new_int(SP_COORD_X(OV_i(mcoord)));
+			    y = opvar_new_int(SP_COORD_Y(OV_i(mcoord)));
 			    splev_stack_push(coder->stack, y);
 			    splev_stack_push(coder->stack, x);
-			    opvar_free(coord);
+			    opvar_free(mcoord);
 			}
 			break;
 		    default:

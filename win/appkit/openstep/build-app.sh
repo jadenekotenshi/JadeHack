@@ -19,7 +19,11 @@
 # Workspace (that is, by a path with ".app/" in it) the program plays in the
 # normal playground, with the appkit interface; see unixmain.c.  Exit status:
 # 0 built, 1 the game is missing, 2 it was built without the AppKit port.
-here=`dirname "$0"`
+# (NeXTSTEP 3.3 has no dirname)
+case "$0" in
+*/*) here=`echo "$0" | sed 's#/[^/]*$##'` ;;
+*) here=. ;;
+esac
 here=`cd "$here" && pwd`
 root=`cd "$here/../../.." && pwd`
 tree=${1-$root}

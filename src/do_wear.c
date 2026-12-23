@@ -1066,10 +1066,11 @@ void
 Ring_on(obj)
 register struct obj *obj;
 {
-    if (obj->otyp == RIN_AGGRAVATE_MONSTER)
-	reset_rndmonst(NON_PM);	/* level difficulty changes */
     long oldprop = u.uprops[objects[obj->otyp].oc_oprop].extrinsic;
     int old_attrib, which;
+
+    if (obj->otyp == RIN_AGGRAVATE_MONSTER)
+	reset_rndmonst(NON_PM);	/* level difficulty changes */
 
     if (obj == uwep) setuwep((struct obj *) 0);
     if (obj == uswapwep) setuswapwep((struct obj *) 0);
@@ -1213,10 +1214,11 @@ Ring_off_or_gone(obj,gone)
 register struct obj *obj;
 boolean gone;
 {
-    if (obj->otyp == RIN_AGGRAVATE_MONSTER)
-	reset_rndmonst(NON_PM);	/* level difficulty changes */
     long mask = (obj->owornmask & W_RING);
     int old_attrib, which;
+
+    if (obj->otyp == RIN_AGGRAVATE_MONSTER)
+	reset_rndmonst(NON_PM);	/* level difficulty changes */
 
     takeoff_mask &= ~mask;
     if(!(u.uprops[objects[obj->otyp].oc_oprop].extrinsic & mask))

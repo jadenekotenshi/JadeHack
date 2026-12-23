@@ -1112,6 +1112,7 @@ boolean twoweap; /* used to restore twoweapon mode if wielded weapon returns */
 			return;
 		}
 	} else {
+		boolean obj_destroyed = FALSE;
 		urange = (int)(ACURRSTR)/2;
 
 		/* hard limit this so crossbows will fire further
@@ -1191,7 +1192,6 @@ boolean twoweap; /* used to restore twoweapon mode if wielded weapon returns */
 		if (Underwater) range = 1;
 		if (tethered_weapon && range > BOLT_LIM/2) range = BOLT_LIM/2;
 
-		boolean obj_destroyed = FALSE;
 		mon = bhit(u.dx, u.dy, range, THROWN_WEAPON,
 			   (int FDECL((*),(MONST_P,OBJ_P)))0,
 			   (int FDECL((*),(OBJ_P,OBJ_P)))0,

@@ -12,6 +12,8 @@ the tiles from `win/share`.  One game-side file, one AppKit-side file:
   events into a small set of key/click/resize events, and draws rectangles,
   text and tiles.  Builds for current macOS and, with `-DOPENSTEP`
   (set automatically by gcc on NeXT), for OPENSTEP 4.2.
+- `nextstep/nx_ui.m` -- the same functions for NeXTSTEP 3, whose Application
+  Kit is the one before OpenStep.  See "NeXTSTEP 3.3" below.
 
 Tiles come from the `x11tiles` file (`make x11tiles` in `dat/`).  Without it
 the port draws the ASCII map.  The View menu or the `tile_width`
@@ -25,6 +27,10 @@ has the shared helpers):
 - `appkit_help.m` -- Help > JadeHack Help (Cmd-?).
 - `appkit_controls.m` -- Game > Controls (Cmd-K).
 - `appkit_scores.m` -- Game > Scores and Game > Endings.
+- `nextstep/nx_panels.m`, `nextstep/nx_options.m` -- all of these for NeXTSTEP 3.
+- `ak_menus.h`, `ak_controls.h`, `ak_topics.h`, `ak_scores.h` -- what is in the
+  menus, the controls window and the help window, and the reader of `xlogfile`:
+  shared by both sets of windows, so change them there.
 - `ak_rcfile.[ch]`, `ak_schema.[ch]`, `schemas/jadehack.txt`,
   `tools/gen_schemas.py` -- the options file editor and the option list the
   options window shows (from StepHack, which runs on OPENSTEP 4.2 too).
@@ -445,9 +451,8 @@ tile's pixels on every repaint was far too slow.  `-DAK_ATLAS` builds the same
 atlas path on current macOS so it can be tried there.  **This has
 not been compiled on OPENSTEP yet**; the lines in `appkit_ui.m` marked `[V]`
 are the ones most likely to need a change (the `psops.h` path, `widthOfString:`
-for the cell width, the event-loop calls).  NeXTSTEP 3.3 is not supported
-yet: it has no Foundation, so it needs its own UI file behind
-`appkit_ui.h`.
+for the cell width, the event-loop calls).  NeXTSTEP 3.3 has its own files,
+see below.
 
 ### JadeHack.app on OPENSTEP
 
@@ -477,6 +482,40 @@ that the path the program was started by contains `.app/` (see `unixmain.c`).
 application wrappers in the openstep-pkg tree; if the Workspace does not
 show the icon or will not start the program, the property list and where
 the icon sits are what to look at first.
+
+## NeXTSTEP 3.3
+
+NeXTSTEP 3 has the Application Kit from before OpenStep: no Foundation, no
+`NS` names, C strings, and events and rectangles as plain structs.  The port
+for it is in `win/appkit/nextstep`:
+
+- `nx_ui.m` -- the functions of `appkit_ui.h`;
+- `nx_panels.m` -- the help, controls, scores and endings windows;
+- `nx_options.m` -- the options window.
+
+`winappkit.c`, the option list, the options file editor and the Markdown
+converter are the same files as everywhere else, so the game's window looks
+and works the same.  It is written for the system's own `cc` (gcc 2.5.8) and
+links with `-lNeXT_s` alone.
+
+`./configure --windowports=tty,appkit` finds out by itself which of the two
+kits the system has.  Without configure, `make APPKIT=1` uses this one where
+`/NextLibrary` exists and has no `Frameworks/AppKit.framework`;
+`NEXTSTEP3=1` asks for it.  `make` also builds `JadeHack.app`, as on OPENSTEP.
+
+What is particular to it:
+
+- The game has its own event loop, so `-run` is called once at the start, to
+  let the kit finish starting, and stopped at once.  The kit then thinks it is
+  in no loop at all, and an alert would never close; `AKApplication` tells it
+  otherwise.
+- Views have no list of parts to repaint, so `nx_ui.m` keeps one.
+- With Alternate held a key gives another character (Alternate-p is a Greek
+  letter).  The game wants the key itself for its Meta commands; it is looked
+  up in the system's key mapping.
+- The usual font is the user's own fixed-width font (Ohlfs, unless changed in
+  Preferences).
+- Sounds are `.snd` files, played by the sound library; the volume is ignored.
 
 ## Developer aid
 

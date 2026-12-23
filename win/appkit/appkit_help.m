@@ -6,6 +6,7 @@
  */
 #include "appkit_panels.h"
 #include "appkit_ui.h"
+#include "ak_topics.h"
 #include <string.h>
 #include <stdlib.h>
 #include <string.h>
@@ -13,18 +14,6 @@
 
 #define HELP_W 780.0
 #define HELP_H 640.0
-#define NTOPICS 9
-
-/* title, data file */
-static const char *topic_title[NTOPICS] = {
-    "The Guidebook", "What JadeHack adds", "README", "Commands (the ? menu)",
-    "Command help", "Option help", "Game help", "History of the game", "License"
-};
-static const char *topic_file[NTOPICS] = {
-    "guidebk", "newfeat", "readme", "hh", "cmdhelp", "opthelp", "help", "history", "license"
-};
-/* the topics written in Markdown, which are shown formatted */
-static const int topic_md[NTOPICS] = { 0, 1, 0, 0, 0, 0, 0, 0, 0 };
 
 @interface AKHelp : NSObject
 {

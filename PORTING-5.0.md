@@ -4601,3 +4601,19 @@ Checked: 95 runs of the `use` test and one each of `items` and `corpse` survived
 ## Release 1.26.0
 
 Batch 488: `energybar` in the curses interface and the AppKit window; in the AppKit window (macOS, GNUstep, OPENSTEP) a choice of fonts, a map that fits the window, a list of `#` commands, the tombstone picture and a menu of saved games.  Batch 489: a crash when a sandestin changed shape near a hero with few resistances, and other memory errors.  Saves from 1.25.8 load.
+
+## Batch 490
+
+**The AppKit interface on NeXTSTEP 3.3.**  NeXTSTEP 3 has the Application Kit from before OpenStep: no Foundation, no `NS` classes.  It gets its own implementation of the functions of `appkit_ui.h`; everything above them is shared.
+
+- New in `win/appkit/nextstep`: `nx_ui.m` (window, drawing, events, menus, fonts, sounds), `nx_panels.m` (help, controls, scores, endings) and `nx_options.m` (options window).
+- The tables both versions use moved from `appkit_ui.m`, `appkit_controls.m`, `appkit_help.m` and `appkit_scores.m` to `ak_menus.h`, `ak_controls.h`, `ak_topics.h` and `ak_scores.h`.
+- `Makefile.src` chooses the version (`NEXTSTEP3`), and links `-lNeXT_s`.  It no longer needs `printf` to recognise a NeXT compiler.
+- `configure` recognises the old kit; asks for a curses with colour, which NeXT's is not; and asks for a real flex, as the level compiler's scanner uses flex's buffers (a plain `lex` was accepted before, and failed later in the build).
+- For systems without `dirname` and `mkdir -p`: `openstep/build-app.sh` does without the first, and `make install` uses the new `sys/unix/mkdirs.sh`.
+- `lev_comp.y`: a larger stack for the old yaccs, whose fixed one of 150 the castle, `castlev.des` and `gehennom.des` overflowed.
+- For gcc 2.5.8: declarations moved to the start of a block in `do_wear.c`, `dothrow.c`, `end.c` and `worm.c`, and the variables called `coord`, which is also a type, renamed in `sp_lev.c`.  No change in what they do.
+
+Tested on NeXTSTEP 3.3 for SPARC in QEMU, compiled with the system's cc 2.5.8: a game from character selection to the tombstone, save and restore, tiles at several sizes, menus, travel by click, the options window (saved, and applied to the running game), scores, help, fonts, `JadeHack.app` opened by the Workspace, and the tty interface.  Not tested: 68k, Intel and HP PA machines; sounds that can be heard; the build under GNU make on NeXTSTEP itself (the commands it would run were taken from `make -n` on another machine, and `lev_lex.c` from flex there).
+
+Also checked: the macOS and GNUstep builds; the stress tests on macOS.  No data or save changes.

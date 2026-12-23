@@ -274,12 +274,31 @@ OPENSTEP = 1
 endif
 endif
 ifeq ($(OPENSTEP),)
-ifneq ($(shell printf '\043ifdef __NeXT__\nnextstep\n\043endif\n' | $(CC) -E -x c - 2>/dev/null | grep nextstep),)
+ifneq ($(shell echo __NeXT__ | $(CC) -E - 2>/dev/null | grep '^ *1 *$$'),)
 OPENSTEP = 1
 endif
 endif
 ifneq ($(OPENSTEP),)
 ICONFLAGS = -sectcreate __ICON __header ../win/appkit/openstep/JadeHack.iconheader -segprot __ICON r r -sectcreate __ICON app ../win/appkit/openstep/JadeHack.tiff
+endif
+# NeXTSTEP 3 has the Application Kit from before OpenStep (no AppKit.framework
+# and no Foundation): the interface for it is in win/appkit/nextstep, the rest
+# is shared.  This is on where the system is NeXT's but the framework is not
+# there, or with NEXTSTEP3=1 given to make.
+ifeq ($(NEXTSTEP3),)
+ifneq ($(wildcard /NextLibrary),)
+ifeq ($(wildcard /NextLibrary/Frameworks/AppKit.framework /System/Library/Frameworks/AppKit.framework),)
+NEXTSTEP3 = 1
+endif
+endif
+endif
+ifneq ($(NEXTSTEP3),)
+WINAPPKITSRC := $(filter-out ../win/appkit/appkit_%.m,$(WINAPPKITSRC)) \
+	../win/appkit/nextstep/nx_ui.m ../win/appkit/nextstep/nx_panels.m \
+	../win/appkit/nextstep/nx_options.m
+WINAPPKITOBJ := $(filter-out appkit_%.o,$(WINAPPKITOBJ)) \
+	nx_ui.o nx_panels.o nx_options.o
+WINAPPKITLIB = -lNeXT_s
 endif
 ifdef APPKIT
 WINSRC += $(WINAPPKITSRC)
@@ -740,7 +759,8 @@ winval.o: ../win/X11/winval.c $(HACK_H) ../include/winX.h
 winappkit.o: ../win/appkit/winappkit.c ../win/appkit/appkit_ui.h $(HACK_H) \
 		../win/appkit/ak_toolbar.h ../win/appkit/ak_staticons.h ../win/appkit/ak_rip.h ../include/dlb.h ../include/tile2x11.h
 	$(CC) $(CFLAGS) -c ../win/appkit/winappkit.c
-appkit_ui.o: ../win/appkit/appkit_ui.m ../win/appkit/appkit_ui.h
+appkit_ui.o: ../win/appkit/appkit_ui.m ../win/appkit/appkit_ui.h \
+		../win/appkit/ak_menus.h
 	$(CC) $(CFLAGS) -c ../win/appkit/appkit_ui.m
 appkit_panels.o: ../win/appkit/appkit_panels.m ../win/appkit/appkit_panels.h
 	$(CC) $(CFLAGS) -c ../win/appkit/appkit_panels.m
@@ -748,14 +768,24 @@ appkit_options.o: ../win/appkit/appkit_options.m ../win/appkit/appkit_panels.h \
 		../win/appkit/ak_schema.h ../win/appkit/ak_rcfile.h
 	$(CC) $(CFLAGS) -c ../win/appkit/appkit_options.m
 appkit_help.o: ../win/appkit/appkit_help.m ../win/appkit/appkit_panels.h \
-		../win/appkit/appkit_ui.h ../win/appkit/md/md.h
+		../win/appkit/appkit_ui.h ../win/appkit/ak_topics.h ../win/appkit/md/md.h
 	$(CC) $(CFLAGS) -c ../win/appkit/appkit_help.m
 appkit_controls.o: ../win/appkit/appkit_controls.m ../win/appkit/appkit_panels.h \
-		../win/appkit/appkit_ui.h
+		../win/appkit/appkit_ui.h ../win/appkit/ak_controls.h
 	$(CC) $(CFLAGS) -c ../win/appkit/appkit_controls.m
 appkit_scores.o: ../win/appkit/appkit_scores.m ../win/appkit/appkit_panels.h \
-		../win/appkit/appkit_ui.h
+		../win/appkit/appkit_ui.h ../win/appkit/ak_scores.h
 	$(CC) $(CFLAGS) -c ../win/appkit/appkit_scores.m
+nx_ui.o: ../win/appkit/nextstep/nx_ui.m ../win/appkit/nextstep/nx_panels.h \
+		../win/appkit/appkit_ui.h ../win/appkit/ak_menus.h
+	$(CC) $(CFLAGS) -c ../win/appkit/nextstep/nx_ui.m
+nx_panels.o: ../win/appkit/nextstep/nx_panels.m ../win/appkit/nextstep/nx_panels.h \
+		../win/appkit/appkit_ui.h ../win/appkit/ak_controls.h \
+		../win/appkit/ak_topics.h ../win/appkit/ak_scores.h ../win/appkit/md/md.h
+	$(CC) $(CFLAGS) -c ../win/appkit/nextstep/nx_panels.m
+nx_options.o: ../win/appkit/nextstep/nx_options.m ../win/appkit/nextstep/nx_panels.h \
+		../win/appkit/appkit_ui.h ../win/appkit/ak_schema.h ../win/appkit/ak_rcfile.h
+	$(CC) $(CFLAGS) -c ../win/appkit/nextstep/nx_options.m
 ak_rcfile.o: ../win/appkit/ak_rcfile.c ../win/appkit/ak_rcfile.h
 	$(CC) $(CFLAGS) -c ../win/appkit/ak_rcfile.c
 ak_schema.o: ../win/appkit/ak_schema.c ../win/appkit/ak_schema.h \

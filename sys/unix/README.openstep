@@ -37,3 +37,22 @@ What the build still has to be told
     as signed; the game needs unsigned comparisons.
   - make APPKIT=1 OPENSTEP=1 for the AppKit interface (see win/appkit/README.md);
     OPENSTEP=1 links the application icon into the program.
+
+NeXTSTEP 3.3
+------------
+The same source builds with the system's own cc (gcc 2.5.8) from NeXTSTEP
+Developer; -DNeXT is not needed.  configure works with the system's sh.
+
+  - GNU make and flex are needed here too; the system's make and lex will not
+    do.  The system's yacc is enough.
+  - ./configure --windowports=tty,appkit.  The system's curses is the old BSD
+    one, without colour, so the curses interface needs ncurses.
+  - The AppKit interface has its own files for this system
+    (win/appkit/nextstep); configure and the Makefile choose them.  By hand:
+    make APPKIT=1 NEXTSTEP3=1 OPENSTEP=1
+  - gcc 2.5 is strict where later ones are not: declarations come first in a
+    block, and a variable cannot have the name of a type.
+  - The system has no dirname, printf, cut or id, and its mkdir has no -p; keep
+    them out of the build scripts.
+  - Programs with windows start only from a login session on the screen, not
+    from a remote shell.

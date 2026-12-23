@@ -21,6 +21,12 @@
  #pragma alloca		/* keep leading space! */
 #endif
 
+/* the stack of the old yaccs has a fixed size, usually 150, which the bigger
+   levels overflow; bison's grows */
+#if !defined(YYBISON) && !defined(YYMAXDEPTH)
+# define YYMAXDEPTH 2000
+#endif
+
 #include "hack.h"
 #include "sp_lev.h"
 

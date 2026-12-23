@@ -216,7 +216,9 @@ echo "JadeHack $version"
 
 # ---- the system ---------------------------------------------------------
 
-system=`uname -s 2>/dev/null`
+# NeXTSTEP has neither uname nor id; its sh says so unless in a subshell
+system=`(uname -s) 2>/dev/null`
+test -z "$system" -a -d /NextApps && system=NeXTSTEP
 test -z "$system" && system=unknown
 check "the system"
 result "$system"
@@ -355,22 +357,32 @@ if test -z "$YACC"; then
 fi
 result "$YACC"
 
-check "for lex"
+# the level compiler's scanner needs flex (many systems call it lex)
+check "for flex"
+cat > $confdir/conftest.l <<EOF
+%%
+a	{ return 1; }
+%%
+EOF
+is_flex() {
+    ( cd $confdir && rm -f lex.yy.c && $1 conftest.l ) >> $log 2>&1 &&
+	grep yy_create_buffer $confdir/lex.yy.c > /dev/null 2>&1
+}
+LEX=
 if test -n "$lex_arg"; then
-    LEX=$lex_arg
+    is_flex "$lex_arg" && LEX=$lex_arg
 else
-    LEX=
-    find_prog lex
-    if test -n "$found"; then
-	LEX=lex
-    else
-	find_prog flex
-	test -n "$found" && LEX=flex
-    fi
+    for cand in flex lex; do
+	find_prog $cand
+	if test -n "$found" && is_flex $cand; then
+	    LEX=$cand
+	    break
+	fi
+    done
 fi
 if test -z "$LEX"; then
     result "not found"
-    die "no lex or flex: the level compiler cannot be built"
+    die "no flex (this system's lex is not flex): the level compiler cannot be built"
 fi
 result "$LEX"
 
@@ -400,10 +412,10 @@ result "$ttylib"
 
 curses_ok=no
 if test $want_curses != no; then
-    check "for <curses.h> and initscr() (curses interface)"
+    check "for <curses.h> with colour (curses interface)"
     cat > $confdir/conftest.c <<EOF
 #include <curses.h>
-int main() { initscr(); endwin(); return 0; }
+int main() { initscr(); start_color(); keypad(stdscr, 1); endwin(); return 0; }
 EOF
     if try_cc "" "$ttylib"; then
 	curses_ok=yes
@@ -411,7 +423,7 @@ EOF
     else
 	result no
 	if test $want_curses = yes; then
-	    die "--enable-curses was given but curses.h or initscr() is not available"
+	    die "the curses interface was asked for but there is no ncurses (or other curses with colour) here"
 	fi
     fi
     cat > $confdir/conftest.c <<EOF
@@ -445,6 +457,7 @@ fi
 # ---- AppKit -------------------------------------------------------------
 
 appkit=no
+nextstep3=no
 appkitflags=
 wmlive=no
 if test $want_appkit = yes; then
@@ -480,7 +493,19 @@ EOF
 	    appkit=yes
 	    result "yes"
 	else
-	    die "cannot compile an AppKit program with $CC (see $log); on GNUstep use --with-gnustep"
+	    # NeXTSTEP 3: the Application Kit from before OpenStep
+	    cat > $confdir/conftest.m <<EOF
+#import <appkit/appkit.h>
+int main() { [Application new]; return 0; }
+EOF
+	    echo "$CC conftest.m -lNeXT_s" >> $log
+	    if ( cd $confdir && $CC -o conftest conftest.m -lNeXT_s ) >> $log 2>&1; then
+		appkit=yes
+		nextstep3=yes
+		result "yes (NeXTSTEP 3)"
+	    else
+		die "cannot compile an AppKit program with $CC (see $log); on GNUstep use --with-gnustep"
+	    fi
 	fi
     fi
 fi
@@ -503,10 +528,10 @@ esac
 
 # ---- the people ---------------------------------------------------------
 
-me=`id -un 2>/dev/null`
-test -z "$me" && me=`whoami 2>/dev/null`
-mygroup=`id -gn 2>/dev/null`
-myuid=`id -u 2>/dev/null`
+me=`(id -un) 2>/dev/null`
+test -z "$me" && me=`(whoami) 2>/dev/null`
+mygroup=`(id -gn) 2>/dev/null`
+myuid=`(id -u) 2>/dev/null`
 test -z "$owner" && owner=$me
 test -z "$group" && group=$mygroup
 test -z "$wizard" && wizard=$me
@@ -584,6 +609,7 @@ if test $curses_ok = no; then
 fi
 if test $appkit = yes; then
     echo "APPKIT = 1" >> config.mk
+    test $nextstep3 = yes && echo "NEXTSTEP3 = 1" >> config.mk
     if test $want_gnustep = yes; then
 	echo "GNUSTEP = 1" >> config.mk
 	test -n "$gsapps" && echo "GSAPPDIR = $gsapps" >> config.mk

@@ -959,10 +959,13 @@ die:
 #endif
 
 	if (strcmp(flags.end_disclose, "none") && how != PANICKED) {
-		disclose(how, taken);
 #if defined(DUMP_LOG) && defined(DUMPMSGS)
 		char tmpbuf[BUFSZ];
 		int i, j;
+#endif
+
+		disclose(how, taken);
+#if defined(DUMP_LOG) && defined(DUMPMSGS)
 		if (lastmsg >= 0) {
 		  dump ("", "Latest messages");
 		for (j = lastmsg + 1; j < DUMPMSGS + lastmsg + 1; j++) {

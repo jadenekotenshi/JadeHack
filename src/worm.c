@@ -86,6 +86,7 @@ int
 get_wormno()
 {
     return (0);
+    {
     register int new_wormno = 1;
 
     while (new_wormno < MAX_NUM_WORMS) {
@@ -95,6 +96,7 @@ get_wormno()
     }
 
     return(0);	/* level infested with worms */
+    }
 }
 
 /*
@@ -114,6 +116,7 @@ initworm(worm, wseg_count)
     int wseg_count;
 {
     return;
+    {
     register struct wseg *seg, *new_tail = create_worm_tail(wseg_count);
     register int wnum = worm->wormno;
 
@@ -130,6 +133,7 @@ initworm(worm, wseg_count)
 	seg->wy      = worm->my;
     }
     wgrowtime[wnum] = 0L;
+    }
 }
 
 
@@ -146,6 +150,7 @@ toss_wsegs(curr, display_update)
     register boolean display_update;
 {
     return;
+    {
     register struct wseg *seg;
 
     while (curr) {
@@ -165,6 +170,7 @@ toss_wsegs(curr, display_update)
 	dealloc_seg(curr);
 	curr = seg;
     }
+    }
 }
 
 
@@ -179,6 +185,7 @@ shrink_worm(wnum)
     int wnum;	/* worm number */
 {
     return;
+    {
     struct wseg *seg;
 
     if (wtails[wnum] == wheads[wnum]) return;	/* no tail */
@@ -187,6 +194,7 @@ shrink_worm(wnum)
     wtails[wnum] = seg->nseg;
     seg->nseg = (struct wseg *) 0;
     toss_wsegs(seg, TRUE);
+    }
 }
 
 /*
@@ -201,6 +209,7 @@ worm_move(worm)
     struct monst *worm;
 {
     return;
+    {
     register struct wseg *seg, *new_seg;	/* new segment */
     register int	 wnum = worm->wormno;	/* worm number */
 
@@ -236,6 +245,7 @@ worm_move(worm)
     } else
 	/* The worm doesn't grow, so the last segment goes away. */
 	shrink_worm(wnum);
+    }
 }
 
 /*
@@ -250,12 +260,14 @@ worm_nomove(worm)
     register struct monst *worm;
 {
     return;
+    {
     shrink_worm((int) worm->wormno);	/* shrink */
 
     if (worm->mhp > 3)
 	worm->mhp -= 3;		/* mhpmax not changed!  no need to call damage_mon() here */
     else
 	worm->mhp = 1;
+    }
 }
 
 /*
@@ -270,6 +282,7 @@ wormgone(worm)
     register struct monst *worm;
 {
     return;
+    {
     register int wnum = worm->wormno;
 
 /*  if (!wnum) return;  bullet proofing */
@@ -282,6 +295,7 @@ wormgone(worm)
     toss_wsegs(wtails[wnum], TRUE);
 
     wheads[wnum] = wtails[wnum] = (struct wseg *) 0;
+    }
 }
 
 /*
@@ -296,6 +310,7 @@ wormhitu(worm)
     register struct monst *worm;
 {
     return;
+    {
     register int wnum = worm->wormno;
     register struct wseg *seg;
 
@@ -309,6 +324,7 @@ wormhitu(worm)
     for (seg = wtails[wnum]; seg; seg = seg->nseg)
 	if (distu(seg->wx, seg->wy) < 3)
 	    (void) mattacku(worm);
+    }
 }
 
 /*  cutoff()
@@ -321,12 +337,14 @@ cutoff(worm, tail)
     struct wseg *tail;
 {
     return;
+    {
 	if (flags.mon_moving)
 	    pline("Part of the tail of %s is cut off.", mon_nam(worm));
 	else
 	    You("cut part of the tail off of %s.", mon_nam(worm));
 	toss_wsegs(tail, TRUE);
 	if (worm->mhp > 1) worm->mhp /= 2;
+    }
 }
 
 /*  cutworm()
@@ -344,6 +362,7 @@ cutworm(worm, x, y, weap)
     struct obj *weap;
 {
     return;
+    {
     register struct wseg  *curr, *new_tail;
     register struct monst *new_worm;
     int wnum = worm->wormno;
@@ -436,6 +455,7 @@ cutworm(worm, x, y, weap)
 	pline("%s is cut in half.", Monnam(worm));
     else
 	You("cut %s in half.", mon_nam(worm));
+    }
 }
 
 
@@ -451,6 +471,7 @@ see_wsegs(worm)
     struct monst *worm;
 {
     return;
+    {
     struct wseg *curr = wtails[worm->wormno];
 
 /*  if (!mtmp->wormno) return;  bullet proofing */
@@ -458,6 +479,7 @@ see_wsegs(worm)
     while (curr != wheads[worm->wormno]) {
 	newsym(curr->wx,curr->wy);
 	curr = curr->nseg;
+    }
     }
 }
 
@@ -472,6 +494,7 @@ detect_wsegs(worm, use_detection_glyph)
     boolean use_detection_glyph;
 {
     return;
+    {
     int num;
     struct wseg *curr = wtails[worm->wormno];
 
@@ -483,6 +506,7 @@ detect_wsegs(worm, use_detection_glyph)
 		monnum_to_glyph(what_mon(PM_LONG_WORM_TAIL));
 	show_glyph(curr->wx,curr->wy,num);
 	curr = curr->nseg;
+    }
     }
 }
 
@@ -498,6 +522,7 @@ save_worm(fd, mode)
     int fd, mode;
 {
     return;
+    {
     int i;
     int count;
     struct wseg *curr, *temp;
@@ -533,6 +558,7 @@ save_worm(fd, mode)
 	}
     }
 
+    }
 }
 
 /*
@@ -545,6 +571,7 @@ rest_worm(fd)
     int fd;
 {
     return;
+    {
     int i, j, count;
     struct wseg *curr, *temp;
 
@@ -567,6 +594,7 @@ rest_worm(fd)
 	wheads[i] = curr;
     }
     mread(fd, (genericptr_t) wgrowtime, sizeof(wgrowtime));
+    }
 }
 
 /*
@@ -579,6 +607,7 @@ place_wsegs(worm)
     struct monst *worm;
 {
     return;
+    {
     struct wseg *curr = wtails[worm->wormno];
 
 /*  if (!mtmp->wormno) return;  bullet proofing */
@@ -586,6 +615,7 @@ place_wsegs(worm)
     while (curr != wheads[worm->wormno]) {
 	place_worm_seg(worm,curr->wx,curr->wy);
 	curr = curr->nseg;
+    }
     }
 }
 
@@ -602,6 +632,7 @@ remove_worm(worm)
     register struct monst *worm;
 {
     return;
+    {
     register struct wseg *curr = wtails[worm->wormno];
 
 /*  if (!mtmp->wormno) return;  bullet proofing */
@@ -610,6 +641,7 @@ remove_worm(worm)
 	remove_monster(curr->wx, curr->wy);
 	newsym(curr->wx, curr->wy);
 	curr = curr->nseg;
+    }
     }
 }
 
@@ -628,6 +660,7 @@ place_worm_tail_randomly(worm, x, y)
     xchar x, y;
 {
     return;
+    {
     int wnum = worm->wormno;
     struct wseg *curr = wtails[wnum];
     struct wseg *new_tail;
@@ -669,6 +702,7 @@ place_worm_tail_randomly(worm, x, y)
 	    toss_wsegs(curr, FALSE);    /* no place for the rest of it */
 	    curr = (struct wseg *) 0;
 	}
+    }
     }
 }
 
@@ -720,6 +754,7 @@ count_wsegs(mtmp)
     struct monst *mtmp;
 {
     return 0;
+    {
     register int i=0;
     register struct wseg *curr = (wtails[mtmp->wormno])->nseg;
 
@@ -731,6 +766,7 @@ count_wsegs(mtmp)
     }
 
     return i;
+    }
 }
 
 /*  create_worm_tail()
@@ -743,6 +779,7 @@ create_worm_tail(num_segs)
     int num_segs;
 {
     return (struct wseg *)0;
+    {
     register int i=0;
     register struct wseg *new_tail, *curr;
 
@@ -763,6 +800,7 @@ create_worm_tail(num_segs)
     }
 
     return (new_tail);
+    }
 }
 
 /*  worm_known()
@@ -776,6 +814,7 @@ worm_known(worm)
 struct monst *worm;
 {
     return FALSE;
+    {
     struct wseg *curr = wtails[worm->wormno];
 
     while (curr) {
@@ -783,6 +822,7 @@ struct monst *worm;
 	curr = curr->nseg;
     }
     return FALSE;
+    }
 }
 
 /*worm.c*/
