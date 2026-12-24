@@ -4655,3 +4655,7 @@ Batches 491 to 493: the macOS app is signed as a whole; Ogg sounds on macOS; WAV
 **Ninja crossbow skill** (`src/u_init.c`, `Skill_N`).  Crossbow can now be advanced to Skilled (was restricted), the same as bow.  Skill limits are set when a character is created and kept in the save, so only new Ninjas get it.
 
 Checked in wizard mode: a new Ninja's `#enhance` lists crossbow as Unskilled, and it advances to Basic and then Skilled and no further.  The Ninja's other skills are as before.  No save or bones changes.
+
+## Release 1.28.1
+
+Batch 494: Ninjas can advance crossbow to Skilled.  No save or bones changes beyond the skill limit; saves from 1.28.0 load.
