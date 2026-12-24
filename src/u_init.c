@@ -501,7 +501,8 @@ static const struct def_skill Skill_N[] = {
     { P_MACE, P_SKILLED },		{ P_FLAIL, P_EXPERT },
     { P_HAMMER, P_BASIC },		{ P_POLEARMS, P_SKILLED },
     { P_SPEAR, P_BASIC },
-    { P_BOW, P_SKILLED },		{ P_DART, P_EXPERT },
+    { P_BOW, P_SKILLED },		{ P_CROSSBOW, P_SKILLED },
+    { P_DART, P_EXPERT },
     { P_ATTACK_SPELL, P_BASIC },	{ P_ESCAPE_SPELL, P_SKILLED },
     { P_MATTER_SPELL, P_SKILLED },	{ P_ENCHANTMENT_SPELL, P_SKILLED },
 #ifdef STEED

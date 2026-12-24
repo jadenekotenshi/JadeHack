@@ -4649,3 +4649,9 @@ Not tested: inside the game itself on NeXTSTEP; anything on OPENSTEP; 68k (how l
 ## Release 1.28.0
 
 Batches 491 to 493: the macOS app is signed as a whole; Ogg sounds on macOS; WAV, MP3, Ogg Vorbis and FLAC sounds on OPENSTEP and NeXTSTEP.  No changes to the game itself.  Saves from 1.27.0 load.
+
+## Batch 494
+
+**Ninja crossbow skill** (`src/u_init.c`, `Skill_N`).  Crossbow can now be advanced to Skilled (was restricted), the same as bow.  Skill limits are set when a character is created and kept in the save, so only new Ninjas get it.
+
+Checked in wizard mode: a new Ninja's `#enhance` lists crossbow as Unskilled, and it advances to Basic and then Skilled and no further.  The Ninja's other skills are as before.  No save or bones changes.
