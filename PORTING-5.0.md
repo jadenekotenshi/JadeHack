@@ -4659,3 +4659,9 @@ Checked in wizard mode: a new Ninja's `#enhance` lists crossbow as Unskilled, an
 ## Release 1.28.1
 
 Batch 494: Ninjas can advance crossbow to Skilled.  No save or bones changes beyond the skill limit; saves from 1.28.0 load.
+
+## Batch 495
+
+**Barbarian bow skill** (`src/u_init.c`, `Skill_B`).  Bow can now be advanced to Skilled (was Basic), so that Barbarians have a real ranged option.  Archeologists, Monks and Valkyries are now the only roles that cannot reach Skilled in any of bow, crossbow and dart, on purpose: they have boomerangs and spears, magic, and daggers.  Skill limits are set when a character is created and kept in the save, so only new Barbarians get it.
+
+Checked in wizard mode: a new Barbarian's bow skill advances from Unskilled to Basic and then Skilled and no further.  No save or bones changes.
