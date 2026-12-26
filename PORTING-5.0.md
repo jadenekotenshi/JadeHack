@@ -4671,3 +4671,7 @@ Checked in wizard mode: a new Barbarian's bow skill advances from Unskilled to B
 **No nymph gardens above the Oracle** (`src/mklev.c`, `theme_eligible()`).  The Garden, the themed room full of sleeping wood nymphs (Batch 17), is now only made at the Oracle's depth or deeper; it could appear from the first level on.  Above that another theme is picked instead, so themed rooms are as common as before.  Single nymphs generated at random are unchanged, and so are levels that have already been made.
 
 Checked with a temporary build in which every eligible room is themed and each choice is logged, over levels 1 to 12 of 24 games each: 0 gardens in 565 themed rooms above the Oracle (the old code: 42 in 502), and 22 in 301 from the Oracle down.  No save or bones changes.
+
+## Release 1.28.2
+
+Batches 495 and 496: Barbarians can advance bow to Skilled; no nymph gardens above the Oracle.  No save or bones changes beyond the skill limit; saves from 1.28.1 load.
