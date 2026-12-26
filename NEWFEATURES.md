@@ -458,3 +458,5 @@ The AppKit window has a `keyboard_repeat` option (off by default): a movement ke
 **The AppKit window on NeXTSTEP 3.3** (Batch 490). The graphical interface now also runs on NeXTSTEP 3.3, whose Application Kit is the one before OpenStep: the same window, menus, toolbar, tiles, inventory pane, options, help and scores, and a `JadeHack.app` for the Workspace. `./configure --windowports=tty,appkit` picks the right version for the system. See `sys/unix/README.openstep`.
 
 **Barbarians can reach Skilled in the bow** (Batch 495). It was Basic. Only new characters get it.
+
+**No nymph gardens above the Oracle** (Batch 496). The themed room full of sleeping wood nymphs is now only made at the Oracle's depth or deeper.

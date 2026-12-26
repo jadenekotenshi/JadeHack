@@ -4665,3 +4665,9 @@ Batch 494: Ninjas can advance crossbow to Skilled.  No save or bones changes bey
 **Barbarian bow skill** (`src/u_init.c`, `Skill_B`).  Bow can now be advanced to Skilled (was Basic), so that Barbarians have a real ranged option.  Archeologists, Monks and Valkyries are now the only roles that cannot reach Skilled in any of bow, crossbow and dart, on purpose: they have boomerangs and spears, magic, and daggers.  Skill limits are set when a character is created and kept in the save, so only new Barbarians get it.
 
 Checked in wizard mode: a new Barbarian's bow skill advances from Unskilled to Basic and then Skilled and no further.  No save or bones changes.
+
+## Batch 496
+
+**No nymph gardens above the Oracle** (`src/mklev.c`, `theme_eligible()`).  The Garden, the themed room full of sleeping wood nymphs (Batch 17), is now only made at the Oracle's depth or deeper; it could appear from the first level on.  Above that another theme is picked instead, so themed rooms are as common as before.  Single nymphs generated at random are unchanged, and so are levels that have already been made.
+
+Checked with a temporary build in which every eligible room is themed and each choice is logged, over levels 1 to 12 of 24 games each: 0 gardens in 565 themed rooms above the Oracle (the old code: 42 in 502), and 22 in 301 from the Oracle down.  No save or bones changes.

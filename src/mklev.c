@@ -2090,7 +2090,9 @@ struct mkroom *croom;
 	    case 1:  return (boolean) (level_difficulty() >= 4);	/* boulders */
 	    case 7:  return (boolean) !croom->rlit;		/* lamp */
 	    case 11: return (boolean) !level.flags.noteleport;	/* tele hub */
-	    case 12: return (boolean) croom->rlit;		/* garden */
+	    case 12: return (boolean) (croom->rlit &&	/* garden */
+			/* its nymphs are too much above the Oracle */
+			depth(&u.uz) >= depth(&oracle_level));
 	    default: return TRUE;
 	}
 }
