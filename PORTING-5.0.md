@@ -4685,3 +4685,7 @@ Batches 495 and 496: Barbarians can advance bow to Skilled; no nymph gardens abo
 - The damage of the spell cast at yourself is unchanged (2d6).
 
 Checked with a temporary hook, 4000 times each: damage 1 to 12, 2 to 24 and 3 to 36 by skill; a jackal's bite and a hobgoblin's weapon against AC6 hit 75% of the time and 50% when mocked; a soldier ant's second attack is unaffected; a jackal against another monster 45% and 20%; an arrow 65% and 40%; a halberd 69% and 46%; always used up by the first roll.  Saves from 1.28.2 load.
+
+## Release 1.28.3
+
+Batch 497: vicious mockery's damage goes by skill, and what it hurts has -5 to hit on its next attack roll.  Saves from 1.28.2 load.
