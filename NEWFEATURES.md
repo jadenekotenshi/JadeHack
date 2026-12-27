@@ -57,7 +57,7 @@ Three more demon lords have lairs of their own, so every lord and prince of Gehe
 
 The **Longbow of Diana** (Batch 383) never runs out of arrows: while it is wielded, shooting fires a copy of the quivered arrow and leaves the quiver untouched. The copy always spends itself (it breaks on a hit and fades on a miss), so it cannot be used to farm enchanted arrows. Its `#invoke` is unchanged.
 
-**Vicious mockery** (Batch 384) is a new level 1 enchantment spell: 2d12 damage to one monster you aim at, however oddly placed, with no beam and no effect on objects (mindless monsters are deaf to it). Bards now start with it instead of the sleep spellbook.
+**Vicious mockery** (Batch 384, 497) is a new level 1 enchantment spell: 1d12 damage (2d12 at Skilled, 3d12 at Expert) to one monster you aim at, however oddly placed, with no beam and no effect on objects (mindless monsters are deaf to it). A monster it hurts has -5 to hit on its next attack roll. Bards now start with it instead of the sleep spellbook.
 
 **Complete tile set** (Batch 385): the tile files for tiled window ports now cover every monster, object and map symbol (previously about 190 monsters, 190 objects and a few map symbols had none, and the rest were out of step). The new tiles are recolored copies of the nearest existing ones, as stand-ins for real art; the tty game is unaffected. About a third of them (Batch 386: merozalghi, the Lovecraftian monsters, many animals, new weapons, staves, belts and armor) are now hand-drawn rather than recolored.
 

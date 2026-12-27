@@ -3470,6 +3470,19 @@ int damtype, dam;
     }
 }
 
+/* How much worse a monster's attack roll is because vicious mockery has hurt
+ * it.  Only the first roll suffers, so call this once for each roll made:
+ * asking uses it up.
+ */
+int
+mock_penalty(mon)
+struct monst *mon;
+{
+	if (!mon->mmocked) return 0;
+	mon->mmocked = 0;
+	return 5;
+}
+
 /* Damages mon by amount of type; handles vulnerabilities.
  * Returns whether mon should have died or not.
  */

@@ -190,6 +190,18 @@ wounds_dice()
 	}
 }
 
+/* the dice (of d12) that vicious mockery rolls: 1, or 2 at skilled and 3 at
+   expert in enchantment */
+static int
+mockery_dice()
+{
+	switch (P_SKILL(P_ENCHANTMENT_SPELL)) {
+	    case P_EXPERT:  return 3;
+	    case P_SKILLED: return 2;
+	    default:	    return 1;
+	}
+}
+
 /* how many turns of regeneration regenerate wounds gives, by clerical skill:
    2d6, 2d10, 3d10 and 4d10 */
 int
@@ -724,11 +736,14 @@ struct obj *otmp;
 			pline("%s is deaf to your insults.", Monnam(mtmp));
 		    break;
 		}
-		dmg = book_boost(d(2,12)) + spell_damage_bonus();
+		dmg = book_boost(d(mockery_dice(),12)) + spell_damage_bonus();
 		if (dmg < 1) dmg = 1;
 		if (canseemon(mtmp))
 		    pline("%s reels from your cutting remarks!", Monnam(mtmp));
+		/* even what resists takes half, and the insult rankles: it is
+		   worse at its next attack roll */
 		(void) resist(mtmp, otmp->oclass, dmg, TELL);
+		if (!DEADMONSTER(mtmp)) mtmp->mmocked = 1;
 		break;
 	case SPE_EXILE:
 		reveal_invis = TRUE;

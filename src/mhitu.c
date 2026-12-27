@@ -689,7 +689,7 @@ mattacku(mtmp)
 			if((!range2 || snap) && (!MON_WEP(mtmp) || mtmp->mconf || Conflict ||
 					!touch_petrifies(youmonst.data))) {
 			    if (foundyou) {
-				if(tmp > (j = rnd(20+i))) {
+				if(tmp > (j = rnd(20+i) + mock_penalty(mtmp))) {
 				    if (mattk->aatyp != AT_KICK ||
 					    !thick_skinned(youmonst.data))
 					sum[i] = hitmu(mtmp, mattk);
@@ -722,7 +722,7 @@ mattacku(mtmp)
 		case AT_ENGL:
 			if (!range2) {
 			    if(foundyou) {
-				if(u.uswallow || tmp > (j = rnd(20+i))) {
+				if(u.uswallow || tmp > (j = rnd(20+i) + mock_penalty(mtmp))) {
 				    /* Force swallowing monster to be
 				     * displayed even when player is
 				     * moving away */
@@ -779,7 +779,9 @@ mattacku(mtmp)
 				    tmp += hittmp;
 				    mswings(mtmp, otmp);
 				}
-				if(tmp > (j = dieroll = rnd(20+i)))
+				dieroll = rnd(20+i);
+				j = dieroll + mock_penalty(mtmp);
+				if(tmp > j)
 				    sum[i] = hitmu(mtmp, mattk);
 				else
 				    missmu(mtmp, (tmp == j), mattk);

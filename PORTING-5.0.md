@@ -4675,3 +4675,13 @@ Checked with a temporary build in which every eligible room is themed and each c
 ## Release 1.28.2
 
 Batches 495 and 496: Barbarians can advance bow to Skilled; no nymph gardens above the Oracle.  No save or bones changes beyond the skill limit; saves from 1.28.1 load.
+
+## Batch 497
+
+**Vicious mockery hurts less and spoils an attack** (`src/zap.c`).  The damage goes by enchantment skill, `mockery_dice()`: 1d12 up to Basic, 2d12 at Skilled, 3d12 at Expert (it was 2d12 for everyone).  A monster that survives the damage gets -5 to hit on its next attack roll.  One that resists still takes half, so it is marked too; mindless monsters take no damage and are not.
+
+- The mark is a new bit in `struct monst`, `mmocked`, in space that was unused after `wormno`, so the structure keeps its size and layout.  Several castings before the monster attacks do not add up, and the mark does not time out.
+- `mock_penalty()` (`mon.c`) gives the 5 and clears the mark, so only the first roll of a monster with several attacks suffers.  It is called at each roll to hit: melee and engulfing, against you (`mhitu.c`) and against other monsters (`mhitm.c`), and missiles, spit and polearms aimed at you (`mthrowu.c`).  Attacks that do not roll to hit (gazes, spells, explosions, thrown potions), breath and wands neither suffer nor use it up.
+- The damage of the spell cast at yourself is unchanged (2d6).
+
+Checked with a temporary hook, 4000 times each: damage 1 to 12, 2 to 24 and 3 to 36 by skill; a jackal's bite and a hobgoblin's weapon against AC6 hit 75% of the time and 50% when mocked; a soldier ant's second attack is unaffected; a jackal against another monster 45% and 20%; an arrow 65% and 40%; a halberd 69% and 46%; always used up by the first roll.  Saves from 1.28.2 load.

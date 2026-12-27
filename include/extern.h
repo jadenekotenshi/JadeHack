@@ -1302,6 +1302,7 @@ E void FDECL(golemeffects, (struct monst *,int,int));
 E boolean FDECL(angry_guards, (BOOLEAN_P));
 E void NDECL(pacify_guards);
 E boolean FDECL(damage_mon,(struct monst*,int,int));
+E int FDECL(mock_penalty, (struct monst *));
 
 /* ### mondata.c ### */
 

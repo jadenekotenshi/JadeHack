@@ -325,7 +325,7 @@ mattackm(magr, mdef)
 		    break;
 		}
 		dieroll = rnd(20 + i);
-		strike = (tmp > dieroll);
+		strike = (tmp > dieroll + mock_penalty(magr));
 		/* KMH -- don't accumulate to-hit bonuses */
 		if (otmp)
 		    tmp -= hitval(otmp, mdef);
@@ -382,7 +382,7 @@ mattackm(magr, mdef)
 		if (u.uswallow && magr == u.ustuck)
 		    strike = 0;
 		else {
-		    if ((strike = (tmp > rnd(20+i))))
+		    if ((strike = (tmp > rnd(20+i) + mock_penalty(magr))))
 			res[i] = gulpmm(magr, mdef, mattk);
 		    else
 			missmm(magr, mdef, mattk);

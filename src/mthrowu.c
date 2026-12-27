@@ -454,7 +454,8 @@ m_throw(mon, x, y, dx, dy, range, obj)
 			    /* fall through */
 			case CREAM_PIE:
 			case BLINDING_VENOM:
-			    hitu = thitu(8, 0, singleobj, (char *)0);
+			    hitu = thitu(8 - mock_penalty(mon), 0, singleobj,
+					 (char *)0);
 			    break;
 			default:
 			    dam = dmgval(singleobj, &youmonst);
@@ -472,6 +473,7 @@ m_throw(mon, x, y, dx, dy, range, obj)
 				 /* eagle-eyed monsters get a BIG bonus here */
 				 if (is_accurate(mon->data)) { hitv += mon->m_lev; }
 			    if (dam < 1) dam = 1;
+			    hitv -= mock_penalty(mon);
 			    hitu = thitu(hitv, dam, singleobj, (char *)0);
 		    }
 		    if (hitu && singleobj->opoisoned &&
@@ -620,6 +622,7 @@ struct monst *mtmp;
 	    if (hitv < -4) hitv = -4;
 	    if (bigmonst(youmonst.data)) hitv++;
 	    hitv += 8 + otmp->spe;
+	    hitv -= mock_penalty(mtmp);
 	    if (dam < 1) dam = 1;
 
 	    (void) thitu(hitv, dam, otmp, (char *)0);
