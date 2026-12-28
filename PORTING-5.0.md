@@ -4689,3 +4689,9 @@ Checked with a temporary hook, 4000 times each: damage 1 to 12, 2 to 24 and 3 to
 ## Release 1.28.3
 
 Batch 497: vicious mockery's damage goes by skill, and what it hurts has -5 to hit on its next attack roll.  Saves from 1.28.2 load.
+
+## Batch 498
+
+**configure works with GCC 15 and later** (`configure`).  Those compilers use C23 by default, in which `int f();` means that `f` takes no arguments and old-style function definitions are gone, and this code is full of both.  configure stopped with "no library with tgetent() found" although ncurses was installed, because its own test program was refused.  It now compiles a small old-style program first, and when that fails it adds the first of `-std=gnu17`, `-std=gnu11`, `-std=gnu99` and `-std=gnu89` that works to `CC`, so that every compile gets it.  Compilers that take old-style C anyway are used as before.  When building without configure, give make `CC="gcc -std=gnu17"`.
+
+Checked on Debian forky (GCC 16.2, GNUstep 0.33, arm64): tty, curses and GNUstep build, and a game starts, saves and restores in the GNUstep window.  On macOS and Debian 13 configure chooses the same flags as before.  Not run on OPENSTEP or NeXTSTEP.  No changes to the game.

@@ -260,6 +260,33 @@ else
     die "$CC cannot make a program (see $log)"
 fi
 
+# C23 (the default from gcc 15 on) reads "int f();" as "f takes no arguments"
+# and has no old-style function definitions, and this code uses both: ask for
+# the C before it.  It goes into CC, so that every compile gets it.
+cat > $confdir/conftest.c <<EOF
+int f();
+int main() { return f(0, 0); }
+int f(a, b) int a, b; { return a + b; }
+EOF
+check "whether $CC takes old-style C"
+if try_cc "" ""; then
+    result yes
+else
+    oldstyle=no
+    for std in -std=gnu17 -std=gnu11 -std=gnu99 -std=gnu89; do
+	if try_cc "$std" ""; then
+	    CC="$CC $std"
+	    oldstyle="with $std"
+	    break
+	fi
+    done
+    result "$oldstyle"
+    test "$oldstyle" = no && die "$CC does not compile old-style (K&R) C (see $log)"
+fi
+cat > $confdir/conftest.c <<EOF
+int main() { return 0; }
+EOF
+
 # flags: -fcommon (this code has tentative definitions in headers) and the
 # warning that is only a nuisance, if the compiler knows them
 cflags_extra=
